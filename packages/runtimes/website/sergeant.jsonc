@@ -1,6 +1,8 @@
 {
   "name": "@bradenm/website",
   "kind": "astro:app",
+  // Lint reads the types Astro generates in `.astro`, which no cache key covers.
+  "uncached": true,
   "dependencies": [
     "@bradenm/book-atlas",
     "@bradenm/bookshelf",
