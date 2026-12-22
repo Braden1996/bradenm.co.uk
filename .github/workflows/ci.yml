@@ -43,6 +43,9 @@ jobs:
           curl -fsSL "https://github.com/Braden1996/sergeant-releases/releases/download/$SGT_VERSION/install.sh" | sh
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
 
+      - name: Let Sergeant isolate its runs
+        run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+
       - name: Install dependencies
         run: |
           sgt providers install --frozen
@@ -74,6 +77,9 @@ jobs:
         run: |
           curl -fsSL "https://github.com/Braden1996/sergeant-releases/releases/download/$SGT_VERSION/install.sh" | sh
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+
+      - name: Let Sergeant isolate its runs
+        run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
 
       - name: Install dependencies
         run: |
