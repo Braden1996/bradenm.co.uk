@@ -1,0 +1,15 @@
+{
+  "$schema": "./.sergeant/schema.json",
+  "plugins": ["ts", "bun", "oxlint", "astro", "playwright", "syncpack"],
+  "packages": ["packages/libraries/*", "packages/runtimes/*"],
+  "boundaries": { "noUnitCycles": true },
+  // A test that reads a file by a path it works out, or loads a native module, runs where it
+  // is and is not kept. A sandbox could not know what to hold, nor a cached pass vouch for it.
+  "cache": { "untrackable": "degrade" },
+  // Nothing outside this repository imports these packages, so an export nobody here uses is unused.
+  "unused": {
+    "enabled": true,
+    "entryExports": "internal",
+    "rules": { "dependencies": "error", "testOnly": "error" },
+  },
+}

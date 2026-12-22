@@ -1,5 +1,6 @@
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+
 import sharp from "sharp";
 
 const directory = path.dirname(fileURLToPath(import.meta.url));
@@ -26,8 +27,7 @@ const rows = [
   ["@", "#", "8", "B", "R", "M", "W", "X"],
 ];
 
-const escapeXml = (value) =>
-  value.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
+const escapeXml = (value) => value.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
 
 const glyphs = [];
 for (let row = 0; row < cells; row++) {

@@ -1,5 +1,3 @@
-// cspell:words ffmpeg fract greyscale Lanczos oxlint supersampling typogravure
-
 import { spawn } from "node:child_process";
 import { createHash } from "node:crypto";
 import fs from "node:fs/promises";
@@ -11,14 +9,8 @@ import sharp from "sharp";
 
 const SCRIPT_DIRECTORY = path.dirname(fileURLToPath(import.meta.url));
 const TOUCHDESIGNER_DIRECTORY = path.resolve(SCRIPT_DIRECTORY, "..");
-const DEFAULT_SOURCE_VIDEO = path.join(
-  TOUCHDESIGNER_DIRECTORY,
-  "input/braden-gelato-clean-loop-v2.mp4",
-);
-const DEFAULT_MATTE_VIDEO = path.join(
-  TOUCHDESIGNER_DIRECTORY,
-  "input/braden-gelato-clean-matte-loop-v2.mp4",
-);
+const DEFAULT_SOURCE_VIDEO = path.join(TOUCHDESIGNER_DIRECTORY, "input/braden-gelato-clean-loop-v2.mp4");
+const DEFAULT_MATTE_VIDEO = path.join(TOUCHDESIGNER_DIRECTORY, "input/braden-gelato-clean-matte-loop-v2.mp4");
 const PROP_SUPPORT = path.join(TOUCHDESIGNER_DIRECTORY, "assets/prop-support.png");
 const REFERENCE_ATLAS = path.join(TOUCHDESIGNER_DIRECTORY, "assets/reference-glyph-atlas.png");
 
@@ -190,7 +182,7 @@ async function extractFrames(videoPath, frameIndices, outputPattern) {
   ]);
 }
 
-async function loadRaw(file, options = {}) {
+function loadRaw(file, options = {}) {
   let image = sharp(file);
   if (options.greyscale) image = image.greyscale();
   if (options.blur) image = image.blur(options.blur);
@@ -229,9 +221,7 @@ function makeSourceLuma(source) {
   for (let index = 0; index < WIDTH * HEIGHT; index += 1) {
     const sourceIndex = index * source.info.channels;
     luma[index] = Math.round(
-      source.data[sourceIndex] * 0.2126 +
-        source.data[sourceIndex + 1] * 0.7152 +
-        source.data[sourceIndex + 2] * 0.0722,
+      source.data[sourceIndex] * 0.2126 + source.data[sourceIndex + 1] * 0.7152 + source.data[sourceIndex + 2] * 0.0722,
     );
   }
 
@@ -241,22 +231,17 @@ function makeSourceLuma(source) {
 function makeFrameSamplers({ matte, propSupport, sourceFar, sourceForm, sourceLuma, sourceNear }) {
   function subjectAt(stageX, stageY) {
     const point = stageToSource(stageX, stageY);
-    const dynamic =
-      bilinear(matte.data, WIDTH, HEIGHT, matte.info.channels, point.x, point.y) / 255;
-    const support =
-      bilinear(propSupport.data, WIDTH, HEIGHT, propSupport.info.channels, point.x, point.y) / 255;
+    const dynamic = bilinear(matte.data, WIDTH, HEIGHT, matte.info.channels, point.x, point.y) / 255;
+    const support = bilinear(propSupport.data, WIDTH, HEIGHT, propSupport.info.channels, point.x, point.y) / 255;
     return smoothstep(0.04, 0.92, Math.max(dynamic, support));
   }
 
   function toneAt(stageX, stageY) {
     const point = stageToSource(stageX, stageY);
     const luma = bilinear(sourceLuma, WIDTH, HEIGHT, 1, point.x, point.y) / 255;
-    const near =
-      bilinear(sourceNear.data, WIDTH, HEIGHT, sourceNear.info.channels, point.x, point.y) / 255;
-    const far =
-      bilinear(sourceFar.data, WIDTH, HEIGHT, sourceFar.info.channels, point.x, point.y) / 255;
-    const form =
-      bilinear(sourceForm.data, WIDTH, HEIGHT, sourceForm.info.channels, point.x, point.y) / 255;
+    const near = bilinear(sourceNear.data, WIDTH, HEIGHT, sourceNear.info.channels, point.x, point.y) / 255;
+    const far = bilinear(sourceFar.data, WIDTH, HEIGHT, sourceFar.info.channels, point.x, point.y) / 255;
+    const form = bilinear(sourceForm.data, WIDTH, HEIGHT, sourceForm.info.channels, point.x, point.y) / 255;
     const step = 3.25;
     const gradientX =
       (bilinear(sourceLuma, WIDTH, HEIGHT, 1, point.x + step, point.y) -
@@ -270,9 +255,7 @@ function makeFrameSamplers({ matte, propSupport, sourceFar, sourceForm, sourceLu
     const signedDetail = 1.12 * (near - luma) + 0.76 * (far - luma) + 0.38 * (form - luma);
     const navySeparation = (1 - smoothstep(0.18, 0.31, luma)) * smoothstep(0.022, 0.15, luma);
 
-    return clamp(
-      base + signedDetail + 0.18 * Math.hypot(gradientX, gradientY) - 0.11 * navySeparation,
-    );
+    return clamp(base + signedDetail + 0.18 * Math.hypot(gradientX, gradientY) - 0.11 * navySeparation);
   }
 
   return { subjectAt, toneAt };
@@ -283,16 +266,7 @@ function sampleAtlas(atlas, glyphIndex, localX, localY) {
   const row = Math.floor(glyphIndex / ATLAS_COLUMNS);
   const sampleX = column * ATLAS_CELL_SIZE + clamp(localX) * (ATLAS_CELL_SIZE - 1);
   const sampleY = row * ATLAS_CELL_SIZE + clamp(localY) * (ATLAS_CELL_SIZE - 1);
-  return (
-    bilinear(
-      atlas.data,
-      atlas.info.width,
-      atlas.info.height,
-      atlas.info.channels,
-      sampleX,
-      sampleY,
-    ) / 255
-  );
+  return bilinear(atlas.data, atlas.info.width, atlas.info.height, atlas.info.channels, sampleX, sampleY) / 255;
 }
 
 function buildCellField(subjectAt, toneAt) {
@@ -357,12 +331,8 @@ function renderMaster(atlas, cellField, subjectAt) {
       const neutral = colour[0] * 0.2126 + colour[1] * 0.7152 + colour[2] * 0.0722;
       const variation = 1 - desaturation;
       const outputIndex = (y * MASTER_WIDTH + x) * 4;
-      output[outputIndex] = Math.round(
-        mix(colour[0], neutral, desaturation) + 5 * cell.umberVariation * variation,
-      );
-      output[outputIndex + 1] = Math.round(
-        mix(colour[1], neutral, desaturation) + 2 * cell.umberVariation * variation,
-      );
+      output[outputIndex] = Math.round(mix(colour[0], neutral, desaturation) + 5 * cell.umberVariation * variation);
+      output[outputIndex + 1] = Math.round(mix(colour[1], neutral, desaturation) + 2 * cell.umberVariation * variation);
       output[outputIndex + 2] = Math.round(mix(colour[2], neutral, desaturation));
       output[outputIndex + 3] = Math.round(alpha * 255);
     }
@@ -411,10 +381,7 @@ async function renderFrame({
 
   // This is the only portrait downsample: all carrier construction above happens at
   // the true 2400x1600 master, then Lanczos3 resolves the printed microstructure once.
-  await master
-    .resize(WIDTH, HEIGHT, { kernel: sharp.kernel.lanczos3 })
-    .png({ compressionLevel: 9 })
-    .toFile(outputPath);
+  await master.resize(WIDTH, HEIGHT, { kernel: sharp.kernel.lanczos3 }).png({ compressionLevel: 9 }).toFile(outputPath);
 
   return Math.round(performance.now() - startedAt);
 }
@@ -429,9 +396,7 @@ async function main() {
   const { frameIndices, keepMaster, matteVideo, outDirectory, sourceVideo } = parseArguments();
   const framesDirectory = path.join(outDirectory, "frames");
   const mastersDirectory = path.join(outDirectory, "masters-2400x1600");
-  const decodeDirectory = await fs.mkdtemp(
-    path.join(os.tmpdir(), "braden-reference-glyph-decode-"),
-  );
+  const decodeDirectory = await fs.mkdtemp(path.join(os.tmpdir(), "braden-reference-glyph-decode-"));
 
   await fs.mkdir(framesDirectory, { recursive: true });
   if (keepMaster) await fs.mkdir(mastersDirectory, { recursive: true });
@@ -453,12 +418,8 @@ async function main() {
     for (let decodedIndex = 0; decodedIndex < frameIndices.length; decodedIndex += 1) {
       const frameIndex = frameIndices[decodedIndex];
       const decodedName = String(decodedIndex + 1).padStart(3, "0");
-      const outputPath = path.join(
-        framesDirectory,
-        `frame-${String(frameIndex).padStart(3, "0")}.png`,
-      );
+      const outputPath = path.join(framesDirectory, `frame-${String(frameIndex).padStart(3, "0")}.png`);
       // Rendering sequentially bounds the 2400x1600 RGBA working set for a full loop.
-      // oxlint-disable-next-line no-await-in-loop
       const milliseconds = await renderFrame({
         atlas,
         frameIndex,
@@ -470,9 +431,7 @@ async function main() {
         sourcePath: path.join(decodeDirectory, `source-${decodedName}.png`),
       });
       timings.push({ frameIndex, milliseconds, output: outputPath });
-      console.log(
-        `Rendered frame ${frameIndex}/${FRAME_COUNT} in ${(milliseconds / 1000).toFixed(2)}s`,
-      );
+      console.log(`Rendered frame ${frameIndex}/${FRAME_COUNT} in ${(milliseconds / 1000).toFixed(2)}s`);
     }
 
     const manifest = {
@@ -507,10 +466,7 @@ async function main() {
       timings,
       version: 1,
     };
-    await fs.writeFile(
-      path.join(outDirectory, "render-manifest.json"),
-      `${JSON.stringify(manifest, null, 2)}\n`,
-    );
+    await fs.writeFile(path.join(outDirectory, "render-manifest.json"), `${JSON.stringify(manifest, null, 2)}\n`);
   } finally {
     await fs.rm(decodeDirectory, { force: true, recursive: true });
   }

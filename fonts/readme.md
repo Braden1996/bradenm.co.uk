@@ -1,5 +1,3 @@
-<!-- cspell:words fonttools hmtx Brotli subsetting -->
-
 # Font generation
 
 `bun run build:fonts` generates the committed web fonts using the pinned Python,

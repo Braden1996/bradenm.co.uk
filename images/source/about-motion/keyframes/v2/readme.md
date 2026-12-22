@@ -1,5 +1,3 @@
-<!-- cspell:words venv -->
-
 # Gelato portrait motion v2
 
 This directory preserves the authored source material and the exact 48-frame RGB sequence used

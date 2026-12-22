@@ -4,14 +4,16 @@ This repository is a static Astro site for `bradenm.co.uk`.
 
 ## Stack and Workflow
 
-- Use Bun for package management and scripts.
+- [Sergeant](https://github.com/Braden1996/sergeant-releases) (`sgt`, version pinned in `.github/workflows/ci.yml`) builds, checks and tests the repository. Install its pinned plugins with `sgt providers install --frozen`, then packages with `sgt install`, which uses Bun and the committed `bun.lock`.
+- Runtimes live in `packages/runtimes/*` and shared code in `packages/libraries/*`. A library never imports a runtime, and units never form a cycle.
 - Prefer Astro-native patterns before introducing new frameworks or client-side abstractions.
-- Keep the site buildable with `bun run build` and keep checks passing with `bun run check`.
+- Keep the site buildable with `bun run build` and keep checks passing with `bun run check`. `sgt check` covers formatting, lint, types, spelling, boundaries, unused code and, through Syncpack, version drift. Shared versions belong in the `catalog` in `package.json`.
 - Cloudflare Pages deploys from the generated static output.
 
 ## Code Style
 
-- Follow the existing Prettier configuration: 2 spaces, semicolons, double quotes, trailing commas, and a 100 character print width.
+- Formatting, lint and TypeScript settings come from Sergeant's presets (`@sgt-build/*`). Run `sgt fix`; do not add local overrides without a reason beside them.
+- A file that does work when imported is named `*.effect.*`. Record a deliberate exception with `sgt allow --reason`, never an inline disable comment. Do not add Knip; `sgt unused` does its job.
 - Keep Astro components and layouts simple and colocated with the page or feature they support.
 - Do not hand-edit generated Rulesync outputs. Update `.rulesync/**` sources and regenerate instead.
 
@@ -25,4 +27,4 @@ This repository is a static Astro site for `bradenm.co.uk`.
 
 - Treat `AGENTS.md`, `CLAUDE.md`, and `.github/copilot-instructions.md` as generated files owned by Rulesync.
 - Keep local `.claude/`, `.cursor/`, and `.cursorignore` artifacts out of commits.
-- Avoid editing `dist/`, `.astro/`, `node_modules/`, or font binaries unless the task explicitly requires it.
+- Avoid editing `.sergeant/`, `.astro/`, `node_modules/`, or font binaries unless the task explicitly requires it.

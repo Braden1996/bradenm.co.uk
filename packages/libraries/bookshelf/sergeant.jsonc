@@ -1,0 +1,5 @@
+{
+  "name": "@bradenm/bookshelf",
+  "kind": "ts:pure",
+  "dependencies": ["@bradenm/maths"],
+}

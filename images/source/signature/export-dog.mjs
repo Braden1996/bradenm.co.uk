@@ -1,10 +1,11 @@
 import sharp from "sharp";
+
 import { rigDogFrames } from "./rig-dog.mjs";
 
 const width = 300;
 const height = 360;
 const sourceDirectory = "images/source/signature";
-const outputDirectory = "public/about/signature";
+const outputDirectory = "packages/runtimes/website/public/about/signature";
 const bodyReferences = new Map();
 
 async function cutout(source, region) {
@@ -70,13 +71,7 @@ async function cutout(source, region) {
         current + info.width,
       ];
       for (const neighbour of neighbours) {
-        if (
-          neighbour < 0 ||
-          neighbour >= labels.length ||
-          labels[neighbour] ||
-          !data[neighbour * 4 + 3]
-        )
-          continue;
+        if (neighbour < 0 || neighbour >= labels.length || labels[neighbour] || !data[neighbour * 4 + 3]) continue;
         labels[neighbour] = label;
         component.push(neighbour);
       }
@@ -115,10 +110,7 @@ async function exportFrames(sources, regions, columns, rows, pose) {
           spriteHeight = [258, 233, 210, 185, 170][index - 5];
         }
       }
-      const sprite = await sharp(trimmed)
-        .resize(spriteWidth, spriteHeight, { fit: "fill" })
-        .png()
-        .toBuffer();
+      const sprite = await sharp(trimmed).resize(spriteWidth, spriteHeight, { fit: "fill" }).png().toBuffer();
       return sharp({ create: { width, height, channels: 4, background: "#00000000" } })
         .composite([
           {
@@ -135,10 +127,7 @@ async function exportFrames(sources, regions, columns, rows, pose) {
     bodyReferences.set("seated", frames[0]);
     bodyReferences.set("lying", frames[10]);
   }
-  const aligned =
-    pose === "sprites"
-      ? frames
-      : rigDogFrames(frames, bodyReferences.get(pose), width, height, pose);
+  const aligned = pose === "sprites" ? frames : rigDogFrames(frames, bodyReferences.get(pose), width, height, pose);
   const layers = await Promise.all(
     aligned.map(async (frame, index) => ({
       input: await sharp(frame, { raw: { width, height, channels: 4 } })
@@ -160,18 +149,14 @@ async function exportFrames(sources, regions, columns, rows, pose) {
     .composite(pose === "sprites" ? layers.slice(5, 10) : layers)
     .png()
     .toBuffer();
-  await sharp(atlas)
-    .webp({ lossless: true, effort: 6 })
-    .toFile(`${outputDirectory}/dog-${pose}.webp`);
+  await sharp(atlas).webp({ lossless: true, effort: 6 }).toFile(`${outputDirectory}/dog-${pose}.webp`);
 }
 
 function gridRegions(columns, rows) {
   return rows
     .slice(0, -1)
     .flatMap((top, row) =>
-      columns
-        .slice(0, -1)
-        .map((left, column) => [left, top, columns[column + 1] - left, rows[row + 1] - top]),
+      columns.slice(0, -1).map((left, column) => [left, top, columns[column + 1] - left, rows[row + 1] - top]),
     );
 }
 
@@ -208,9 +193,7 @@ await exportFrames(
   "lying",
 );
 await exportFrames(
-  ["up-30", "up-15", "level", "down-15", "down-30"].map(
-    (name) => `${sourceDirectory}/dog-seated-rows/${name}.png`,
-  ),
+  ["up-30", "up-15", "level", "down-15", "down-30"].map((name) => `${sourceDirectory}/dog-seated-rows/${name}.png`),
   [
     ...gridRegions([0, 313, 621, 931, 1241, 1551, 1862, 2172], [0, 724]),
     ...gridRegions([0, 310, 621, 931, 1241, 1551, 1862, 2172], [0, 724]),

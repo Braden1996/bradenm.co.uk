@@ -14,7 +14,7 @@ import numpy as np
 
 
 ROOT = Path(__file__).resolve().parents[3]
-OUTPUT = ROOT / "public/about/signature"
+OUTPUT = ROOT / "packages/runtimes/website/public/about/signature"
 WIDTH, HEIGHT, STEP, QUANTIZATION = 150, 180, 10, 16
 MAX_FRACTION = 0.62
 MAX_DEFORMATION_NORM = 0.35

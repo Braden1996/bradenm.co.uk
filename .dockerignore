@@ -1,7 +1,8 @@
-node_modules
-dist
-.astro
+**/node_modules
+.sergeant
+artifacts
+**/.astro
 .git
 .DS_Store
 *.tsbuildinfo
-public/fonts/Inter-Regular.subset.woff2
+packages/runtimes/website/public/fonts/Inter-Regular.subset.woff2

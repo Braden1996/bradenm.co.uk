@@ -1,7 +1,5 @@
 # Portrait interpolation bake
 
-<!-- cspell:ignore venv numpy contrib bunx -->
-
 The CPU bake reads the original packed portrait video and `prop-support.png`. It
 computes optical flow between adjacent frames and matches dots to unique target
 cells. The source frames retain their original content and order.
@@ -13,12 +11,12 @@ atlas and metadata to their separate source locations:
 python3.12 -m venv /tmp/portrait-authoring
 /tmp/portrait-authoring/bin/python -m pip install numpy==1.26.4 opencv-contrib-python==4.11.0.86
 /tmp/portrait-authoring/bin/python touchdesigner/scripts/bake-portrait-correspondence.py
-cp artifacts/portrait-correspondence/correspondence.png images/source/about-motion/packed/portrait-correspondence.png
+cp artifacts/portrait-correspondence/correspondence.png packages/runtimes/website/src/images/about-motion/packed/portrait-correspondence.png
 cp artifacts/portrait-correspondence/correspondence.json artifacts/portrait-correspondence/interpolation-confidence.json images/source/about-motion/interpolation/
 bun x prettier --write images/source/about-motion/interpolation/*.json
 ```
 
-The default source is `images/source/about-motion/packed/portrait-packed.mp4`;
+The default source is `packages/runtimes/website/src/images/about-motion/packed/portrait-packed.mp4`;
 `--source`, `--out`, and `--support` override the inputs and output directory. Bake
 outputs live under `artifacts/portrait-correspondence`. Keep the runtime PNG only
 in `packed/`, with its metadata in `interpolation/`.
@@ -62,7 +60,7 @@ bunx playwright install chromium
 bun touchdesigner/scripts/extract-packed-still.mjs
 bun touchdesigner/scripts/render-live-poster.mjs \
   --width 1800 --display-width 480 \
-  --out images/source/about-motion/rendered/poster.png
+  --out packages/runtimes/website/src/images/about-motion/rendered/poster.png
 ```
 
 The extraction command uses the production video-frame decoder and captures

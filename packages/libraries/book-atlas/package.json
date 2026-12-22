@@ -1,0 +1,19 @@
+{
+  "name": "@bradenm/book-atlas",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Draws the table of books in WebGL.",
+  "type": "module",
+  "exports": {
+    "./*": "./src/*.ts"
+  },
+  "dependencies": {
+    "@bradenm/bookshelf": "workspace:*",
+    "@bradenm/browser-kit": "workspace:*",
+    "three": "catalog:"
+  },
+  "devDependencies": {
+    "@types/bun": "catalog:",
+    "@types/three": "catalog:"
+  }
+}

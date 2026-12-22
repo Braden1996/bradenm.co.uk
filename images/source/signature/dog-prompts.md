@@ -1,5 +1,3 @@
-<!-- cspell:words checkerboard -->
-
 # Dog sprites
 
 Generated with the built-in ChatGPT image generation tool from the dog in
@@ -9,7 +7,7 @@ the export script can remove the surrounding background and preserve the white c
 
 Run `bun images/source/signature/export-dog.mjs` to align and export the atlases.
 Each output cell is 150 × 180; all frames share a ground line. The transition
-atlas, `public/about/signature/dog-sprites.webp`, has five columns and three rows.
+atlas, `packages/runtimes/website/public/about/signature/dog-sprites.webp`, has five columns and three rows.
 Columns in its first and last rows are left, front, right, up, down. The middle
 row contains five successive frames lowering from seated to lying. Reverse
 them to sit up.

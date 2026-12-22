@@ -1,7 +1,5 @@
 # Typographic portrait — TouchDesigner authoring project
 
-<!-- cspell:words venv keyint faststart libx264 hstack bunx SwiftShader -->
-
 `about-portrait.toe` is the look-development source for the animated portrait on the
 homepage. TouchDesigner is used to tune and render the effect; it is deliberately **not**
 part of the website runtime.
@@ -89,7 +87,7 @@ video.
 ## Live-runtime poster
 
 The website no longer ships the rendered alpha videos: the runtime effect is a WebGL2
-port of the carrier (`src/features/about/client/typogravure-shaders.ts`) fed by a packed
+port of the carrier (`packages/runtimes/website/src/features/about/client/typogravure-shaders.ts`) fed by a packed
 colour|matte H.264 loop, with fine glyph marks at a 3.6 x 3.87 pitch. Correspondence
 between adjacent source frames moves the marks and blends their appearance using one
 shared, brief transition; low-confidence transitions preserve sharp source frames.
@@ -172,7 +170,7 @@ after changing the correspondence or print shader.
 `render-reference-glyph-portrait.mjs` below remains the renderer for the original approved
 look.
 
-The runtime assets in `images/source/about-motion/packed/` are produced with:
+The runtime assets in `packages/runtimes/website/src/images/about-motion/packed/` are produced with:
 
 ```sh
 ffmpeg -i touchdesigner/input/braden-gelato-clean-loop-v2.mp4 \
@@ -181,7 +179,7 @@ ffmpeg -i touchdesigner/input/braden-gelato-clean-loop-v2.mp4 \
   -c:v libx264 -preset veryslow -crf 22 -pix_fmt yuv420p \
   -g 4 -keyint_min 4 -sc_threshold 0 -bf 0 \
   -colorspace bt709 -color_primaries bt709 -color_trc bt709 -color_range tv \
-  -movflags +faststart -an images/source/about-motion/packed/portrait-packed.mp4
+  -movflags +faststart -an packages/runtimes/website/src/images/about-motion/packed/portrait-packed.mp4
 ```
 
 Extract the packed still from the resulting MP4 with `extract-packed-still.mjs` as described

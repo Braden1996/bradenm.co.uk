@@ -1,11 +1,9 @@
-<!-- cspell:words Impallari -->
-
 # Note lettering
 
 Book inspection and hover notes use **Caveat Medium**, by Pablo Impallari and contributors,
 for the author and category annotations. Body copy remains Newsreader.
 
-The Latin WOFF2 is self-hosted at `public/fonts/caveat-medium.latin.woff2`. It is
+The Latin WOFF2 is self-hosted at `packages/runtimes/website/public/fonts/caveat-medium.latin.woff2`. It is
 requested only when a visible note uses the font; no Google Fonts requests run
 in visitors' browsers. The font is distributed under the SIL Open Font License
 in `caveat-ofl.txt`.

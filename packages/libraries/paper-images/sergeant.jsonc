@@ -1,0 +1,5 @@
+{
+  "name": "@bradenm/paper-images",
+  "kind": "ts:node",
+  "dependencies": ["@bradenm/paper"],
+}

@@ -1,0 +1,13 @@
+{
+  "name": "@bradenm/paper",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Paints paper, pigment, brush strokes and washes into plain pixel buffers.",
+  "type": "module",
+  "exports": {
+    "./*": "./src/*.ts"
+  },
+  "devDependencies": {
+    "@types/bun": "catalog:"
+  }
+}

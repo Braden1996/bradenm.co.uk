@@ -1,0 +1,34 @@
+{
+  "name": "@bradenm/website",
+  "version": "0.0.0",
+  "private": true,
+  "description": "The Astro site at bradenm.co.uk.",
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "sync": "astro sync",
+    "check:deployment": "bun scripts/check-deployment.effect.mjs",
+    "bookshelf:atlas-assets": "bun scripts/sync-bookshelf-atlas.effect.ts",
+    "bookshelf:covers": "node scripts/sync-bookshelf-covers.effect.mjs",
+    "bookshelf:metadata": "bun scripts/sync-bookshelf-metadata.effect.ts",
+    "portrait:silhouette": "node scripts/sync-portrait-silhouette.effect.mjs",
+    "site:images": "node scripts/sync-site-image-metadata.effect.mjs"
+  },
+  "dependencies": {
+    "@bradenm/book-atlas": "workspace:*",
+    "@bradenm/bookshelf": "workspace:*",
+    "@bradenm/browser-kit": "workspace:*",
+    "@bradenm/maths": "workspace:*",
+    "@bradenm/paper": "workspace:*",
+    "@bradenm/paper-images": "workspace:*",
+    "astro": "catalog:",
+    "sharp": "catalog:",
+    "valibot": "catalog:"
+  },
+  "devDependencies": {
+    "@astrojs/check": "catalog:",
+    "@playwright/test": "catalog:",
+    "@types/bun": "catalog:",
+    "helmlab": "catalog:"
+  }
+}

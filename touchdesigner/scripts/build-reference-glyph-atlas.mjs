@@ -1,5 +1,6 @@
-import { fileURLToPath } from "node:url";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
+
 import sharp from "sharp";
 
 const scriptDirectory = path.dirname(fileURLToPath(import.meta.url));
@@ -44,11 +45,7 @@ const sourceAlpha = Buffer.alloc(source.info.width * source.info.height);
 for (let index = 0; index < sourceAlpha.length; index += 1) {
   const sourceIndex = index * source.info.channels;
   const estimates = [0, 1, 2]
-    .map((channel) =>
-      clamp(
-        (paper[channel] - source.data[sourceIndex + channel]) / (paper[channel] - ink[channel]),
-      ),
-    )
+    .map((channel) => clamp((paper[channel] - source.data[sourceIndex + channel]) / (paper[channel] - ink[channel])))
     .toSorted((a, b) => a - b);
   sourceAlpha[index] = Math.round(255 * Math.pow(clamp((estimates[1] - 0.025) / 0.91), 0.84));
 }
@@ -83,8 +80,7 @@ function sampleCell(cellIndex, localX, localY) {
   const cell = cellStatistics[cellIndex];
   const sampleX = cell.column * pitchX + clamp(localX) * (pitchX - 0.001);
   const sampleY = cell.row * pitchY + clamp(localY) * (pitchY - 0.001);
-  const value =
-    bilinear(sourceAlpha, source.info.width, source.info.height, sampleX, sampleY) / 255;
+  const value = bilinear(sourceAlpha, source.info.width, source.info.height, sampleX, sampleY) / 255;
 
   return Math.pow(clamp((value - cell.low) / (cell.high - cell.low)), 0.78);
 }

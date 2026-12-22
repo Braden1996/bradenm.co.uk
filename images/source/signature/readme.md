@@ -6,7 +6,7 @@ generation tool; the original handwriting remains intact.
 
 ## Website files
 
-All files below are in `public/about/signature/` and include an alpha channel.
+All files below are in `packages/runtimes/website/public/about/signature/` and include an alpha channel.
 
 | File               | Dimensions | Contents                                         |
 | ------------------ | ---------- | ------------------------------------------------ |
@@ -72,7 +72,7 @@ fully consistent surfaces and geometrically precise orientation.
 - [Motion measurements](dog-motion-readme.md): numeric correspondence generation, rebuild
   instructions and binary layout. The build checks that measurements match the artwork hashes.
 
-The pen paths are in `src/features/about/lib/signature-strokes.ts`, using the same 1000 × 334
+The pen paths are in `packages/runtimes/website/src/features/about/lib/signature-strokes.ts`, using the same 1000 × 334
 coordinates as the handwriting layer.
 
 ## Export

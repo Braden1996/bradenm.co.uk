@@ -1,21 +1,22 @@
-// cspell:words typogravure swiftshader bunx
+import fs from "node:fs/promises";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { parseArgs } from "node:util";
+
 // Bake the SSR portrait with the actual WebGL renderer and committed packed
 // still. There is deliberately no second implementation of the print recipe.
 // Run with Bun and an installed Playwright Chromium:
 //   bun touchdesigner/scripts/render-live-poster.mjs
 import { chromium } from "@playwright/test";
-import fs from "node:fs/promises";
-import path from "node:path";
-import { fileURLToPath } from "node:url";
-import { parseArgs } from "node:util";
 import sharp from "sharp";
-import { MEDIA_TO_STAGE_X, rearAboutBlocks } from "../../src/features/about/lib/about-blocks";
-import { getPortraitGeneratedAssets } from "../../src/features/about/lib/portrait-generated-assets";
+
+import { MEDIA_TO_STAGE_X, rearAboutBlocks } from "../../packages/runtimes/website/src/features/about/lib/about-blocks";
+import { getPortraitGeneratedAssets } from "../../packages/runtimes/website/src/features/about/lib/portrait-generated-assets";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const { values: args } = parseArgs({
   options: {
-    out: { type: "string", default: "images/source/about-motion/rendered/poster.png" },
+    out: { type: "string", default: "packages/runtimes/website/src/images/about-motion/rendered/poster.png" },
     width: { type: "string", default: "1800" },
     "display-width": { type: "string", default: "480" },
     frame: { type: "string" },
@@ -59,33 +60,27 @@ if (path.extname(outputPath).toLowerCase() !== ".png") {
   throw new Error("--out must name a PNG file so the portrait retains transparency");
 }
 const selectedFrame = args.frame === undefined ? null : Number(args.frame);
-if (
-  selectedFrame !== null &&
-  (!Number.isInteger(selectedFrame) || selectedFrame < 1 || selectedFrame > 48)
-) {
+if (selectedFrame !== null && (!Number.isInteger(selectedFrame) || selectedFrame < 1 || selectedFrame > 48)) {
   throw new Error("--frame must be an integer between 1 and 48");
 }
 if (
   (selectedFrame !== null || args["motion-preview"] || args["solid-source"]) &&
   !process.argv.some((argument) => argument === "--out" || argument.startsWith("--out="))
 ) {
-  throw new Error(
-    "Frame and motion diagnostics require an explicit --out path to protect the SSR poster",
-  );
+  throw new Error("Frame and motion diagnostics require an explicit --out path to protect the SSR poster");
 }
 
 const bundle = await Bun.build({
-  entrypoints: [path.join(ROOT, "src/features/about/client/typogravure-renderer.ts")],
+  entrypoints: [path.join(ROOT, "packages/runtimes/website/src/features/about/client/typogravure-renderer.ts")],
   target: "browser",
   format: "esm",
   minify: false,
 });
-if (!bundle.success)
-  throw new AggregateError(bundle.logs, "Could not bundle the portrait renderer");
+if (!bundle.success) throw new AggregateError(bundle.logs, "Could not bundle the portrait renderer");
 const rendererBundle = bundle.outputs[0];
 if (!rendererBundle) throw new Error("Portrait renderer bundle is empty");
 
-const packedDirectory = path.join(ROOT, "images/source/about-motion/packed");
+const packedDirectory = path.join(ROOT, "packages/runtimes/website/src/images/about-motion/packed");
 const paint = await getPortraitGeneratedAssets();
 const blockRects = Object.entries(rearAboutBlocks).map(([name, block]) => ({
   name,
@@ -99,7 +94,6 @@ const assets = new Map([
   ["/source.mp4", Bun.file(path.join(packedDirectory, "portrait-packed.mp4"))],
 ]);
 for (const [name, asset] of assets) {
-  // eslint-disable-next-line no-await-in-loop -- Check each required input before starting the browser.
   if (!(await asset.exists())) throw new Error(`Missing portrait input: ${name}`);
 }
 
@@ -142,7 +136,7 @@ async function renderPortrait(browser, url, cssWidth, ratio, frameNumbers = [sel
     const capture = await page.evaluate(
       async (configuration) => {
         const { createTypogravureRenderer } = await import("/renderer.js");
-        // eslint-disable-next-line unicorn/consistent-function-scoping -- Playwright serializes this callback into an isolated browser context.
+        // Playwright serializes this callback into an isolated browser context.
         const loadImage = async (imageURL) => {
           const image = new Image();
           image.src = imageURL;
@@ -165,11 +159,9 @@ async function renderPortrait(browser, url, cssWidth, ratio, frameNumbers = [sel
           video.playsInline = true;
           await new Promise((resolve, reject) => {
             video.addEventListener("loadeddata", resolve, { once: true });
-            video.addEventListener(
-              "error",
-              () => reject(new Error("Could not decode packed portrait video")),
-              { once: true },
-            );
+            video.addEventListener("error", () => reject(new Error("Could not decode packed portrait video")), {
+              once: true,
+            });
             video.src = "/source.mp4";
           });
         }
@@ -197,11 +189,7 @@ async function renderPortrait(browser, url, cssWidth, ratio, frameNumbers = [sel
               paint: name === "green" ? green : blue,
               rect,
             }));
-        const renderer = await createTypogravureRenderer(
-          canvas,
-          { atlas, correspondence, propSupport },
-          blocks,
-        );
+        const renderer = await createTypogravureRenderer(canvas, { atlas, correspondence, propSupport }, blocks);
         if (!renderer) throw new Error("Could not initialize the production WebGL2 renderer");
         const prints = [];
         let controlPng;
@@ -213,14 +201,11 @@ async function renderPortrait(browser, url, cssWidth, ratio, frameNumbers = [sel
           for (const frame of configuration.frameNumbers) {
             const time = frame === null ? 6.5 / 12 : (frame - 0.5) / 12;
             if (frame !== null) {
-              // eslint-disable-next-line no-await-in-loop -- A shared video must finish decoding one seek before the next frame is sampled.
               await new Promise((resolve, reject) => {
                 video.addEventListener("seeked", resolve, { once: true });
-                video.addEventListener(
-                  "error",
-                  () => reject(new Error(`Could not seek portrait frame ${frame}`)),
-                  { once: true },
-                );
+                video.addEventListener("error", () => reject(new Error(`Could not seek portrait frame ${frame}`)), {
+                  once: true,
+                });
                 video.currentTime = time;
               });
             }
@@ -255,11 +240,7 @@ async function renderPortrait(browser, url, cssWidth, ratio, frameNumbers = [sel
               }
             }
           }
-          if (
-            prints.length > 1 &&
-            prints[0].frame === prints.at(-1).frame &&
-            prints[0].png !== prints.at(-1).png
-          ) {
+          if (prints.length > 1 && prints[0].frame === prints.at(-1).frame && prints[0].png !== prints.at(-1).png) {
             throw new Error("Returning to the first pose did not restore the same particles");
           }
           return { prints, controlPng, width: canvas.width, height: canvas.height };
@@ -275,7 +256,6 @@ async function renderPortrait(browser, url, cssWidth, ratio, frameNumbers = [sel
     const frames = [];
     for (const print of capture.prints) {
       const stagePng = Buffer.from(print.png.split(",")[1], "base64");
-      // eslint-disable-next-line no-await-in-loop -- Crop one frame at a time to bound native image memory.
       const poster = await sharp(stagePng)
         .extract({
           left: Math.round((capture.width - targetWidth) / 2),
@@ -285,13 +265,10 @@ async function renderPortrait(browser, url, cssWidth, ratio, frameNumbers = [sel
         })
         .png({ compressionLevel: 9 })
         .toBuffer();
-      // eslint-disable-next-line no-await-in-loop -- Validate each decoded frame before retaining it.
       const statistics = await sharp(poster).stats();
       const alpha = statistics.channels[3];
       if (!alpha || (!args["solid-source"] && alpha.min !== 0) || alpha.max === 0) {
-        throw new Error(
-          "The rendered portrait must contain visible ink and preserve its paper channels",
-        );
+        throw new Error("The rendered portrait must contain visible ink and preserve its paper channels");
       }
       frames.push({
         poster,
@@ -338,9 +315,7 @@ async function writeMotionPreview(frames, destination) {
   const columns = Math.min(5, frames.length);
   for (const [index, frame] of frames.entries()) {
     const name = `frame-${String(frame.frame ?? 7).padStart(2, "0")}-${String(index).padStart(2, "0")}`;
-    // eslint-disable-next-line no-await-in-loop -- Keep output order aligned with the sequence and its return pose.
     await fs.writeFile(path.join(directory, `${name}.png`), frame.poster);
-    // eslint-disable-next-line no-await-in-loop -- Bound sharp's native buffers to one contact-sheet tile.
     const thumb = await sharp(frame.poster)
       .flatten({ background: PAPER })
       .resize(tileWidth, tileHeight)
@@ -392,8 +367,7 @@ async function measureTone(poster) {
         for (let x = xStart; x < xEnd; x++) {
           const pixel = (y * info.width + x) * 4;
           const alpha = data[pixel + 3] / 255;
-          const ink =
-            (data[pixel] * 0.2126 + data[pixel + 1] * 0.7152 + data[pixel + 2] * 0.0722) / 255;
+          const ink = (data[pixel] * 0.2126 + data[pixel + 1] * 0.7152 + data[pixel + 2] * 0.0722) / 255;
           coverage += alpha;
           luma += ink * alpha + PAPER_LUMA * (1 - alpha);
         }
@@ -408,9 +382,7 @@ async function verifySizes(browser, url) {
   const measurements = [];
   for (const width of [480, 800, 1200]) {
     for (const ratio of [1, 2]) {
-      // eslint-disable-next-line no-await-in-loop -- Keep software GPU memory bounded and each measurement isolated.
       const { poster } = await renderPortrait(browser, url, width, ratio);
-      // eslint-disable-next-line no-await-in-loop -- Measure each completed render before releasing its image.
       const regions = await measureTone(poster);
       measurements.push({ width, ratio, regions });
       console.log(JSON.stringify({ width, ratio, regions }));
@@ -440,9 +412,7 @@ try {
     args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"],
   });
   const url = `http://127.0.0.1:${server.port}/?portrait-debug`;
-  const frameNumbers = args["motion-preview"]
-    ? [1, 7, 13, 19, 25, 31, 37, 43, 48, 1]
-    : [selectedFrame];
+  const frameNumbers = args["motion-preview"] ? [1, 7, 13, 19, 25, 31, 37, 43, 48, 1] : [selectedFrame];
   const { poster, height, frames, motionControl } = await renderPortrait(
     browser,
     url,

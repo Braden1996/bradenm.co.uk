@@ -1,0 +1,36 @@
+---
+import sharp from "sharp";
+import { getPaperAssets } from "../lib/paper-assets";
+import { paperSheetPixelSize, paperSheetTileSize, renderPaperSheet } from "@bradenm/paper/texture";
+
+// The sheet is baked HERE, at build time, and travels in the markup: it is on
+// screen with the first paint, and nothing repaints it later. AVIF, because the
+// grain is only a level or two deep and WebP's quantiser rounds that to nothing.
+const avif = await sharp(Buffer.from(renderPaperSheet()), {
+  raw: { channels: 4, height: paperSheetPixelSize, width: paperSheetPixelSize },
+})
+  .avif({ quality: 65 })
+  .toBuffer();
+// The bottom-edge gradient wash, baked the same way. Its strength is folded
+// into the alpha channel because a background layer cannot carry an opacity.
+const washImage = (await getPaperAssets()).wash.url;
+const sheetVariable = `:root{--paper-sheet:url("data:image/avif;base64,${avif.toString("base64")}");--paper-sheet-size:${paperSheetTileSize}px;--paper-wash:url("${washImage}")}`;
+---
+
+<style is:inline set:html={sheetVariable}></style>
+
+<style is:global>
+  /* One even stock with one grain. It scrolls with the content and shares the
+     sheet's resistance correction, so it never slides under the writing. Nothing
+     here is fixed to the viewport: a fixed layer makes the browser repaint the
+     whole sheet on every scrolled frame. The root is the same colour behind it. */
+  html {
+    background-color: var(--color-bg-canvas);
+  }
+
+  .page-wrap {
+    background: var(--paper-sheet) center calc(50% + var(--paper-scroll-compensation, 0px)) /
+      var(--paper-sheet-size) var(--paper-sheet-size) repeat local var(--color-bg-canvas);
+    background-blend-mode: multiply;
+  }
+</style>

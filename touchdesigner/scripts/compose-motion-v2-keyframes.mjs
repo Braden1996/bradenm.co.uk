@@ -1,5 +1,3 @@
-// cspell:words keyframes
-
 import { createHash } from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
@@ -61,10 +59,7 @@ async function main() {
       "Each selected pose is a complete, composition-locked frame. Keeping those accepted pixels intact reproduces the independently approved hand, spoon, glasses, and bite motion exactly; gelato continuity is applied later as a final-space prop patch.",
     poses: manifestPoses,
   };
-  await fs.writeFile(
-    path.join(V2_ROOT, "canonical-manifest.json"),
-    `${JSON.stringify(manifest, null, 2)}\n`,
-  );
+  await fs.writeFile(path.join(V2_ROOT, "canonical-manifest.json"), `${JSON.stringify(manifest, null, 2)}\n`);
 }
 
 await main();

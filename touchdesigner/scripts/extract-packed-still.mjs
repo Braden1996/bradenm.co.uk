@@ -1,11 +1,11 @@
-// cspell:words bunx
-// Decode the reference through the runtime's own immutable frame loader, then
-// preserve its pixels losslessly so playback cannot re-ink the resting pose.
-import { chromium } from "@playwright/test";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
+
+// Decode the reference through the runtime's own immutable frame loader, then
+// preserve its pixels losslessly so playback cannot re-ink the resting pose.
+import { chromium } from "@playwright/test";
 import sharp from "sharp";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
@@ -13,11 +13,11 @@ const { values: args } = parseArgs({
   options: {
     source: {
       type: "string",
-      default: "images/source/about-motion/packed/portrait-packed.mp4",
+      default: "packages/runtimes/website/src/images/about-motion/packed/portrait-packed.mp4",
     },
     out: {
       type: "string",
-      default: "images/source/about-motion/packed/portrait-packed-still.webp",
+      default: "packages/runtimes/website/src/images/about-motion/packed/portrait-packed-still.webp",
     },
     frame: { type: "string", default: "6" },
     check: { type: "boolean", default: false },
@@ -51,7 +51,7 @@ if (path.extname(outputPath).toLowerCase() !== ".webp") {
 const source = Bun.file(path.resolve(ROOT, args.source));
 if (!(await source.exists())) throw new Error(`Missing packed video: ${args.source}`);
 const bundle = await Bun.build({
-  entrypoints: [path.join(ROOT, "src/features/about/client/video-frame-decoder.ts")],
+  entrypoints: [path.join(ROOT, "packages/runtimes/website/src/features/about/client/video-frame-decoder.ts")],
   target: "browser",
   format: "esm",
 });
@@ -65,12 +65,9 @@ const server = Bun.serve({
   fetch(request) {
     const pathname = new URL(request.url).pathname;
     if (pathname === "/") {
-      return new Response(
-        "<!doctype html><html><title>Portrait reference extraction</title></html>",
-        {
-          headers: { "Content-Type": "text/html; charset=utf-8" },
-        },
-      );
+      return new Response("<!doctype html><html><title>Portrait reference extraction</title></html>", {
+        headers: { "Content-Type": "text/html; charset=utf-8" },
+      });
     }
     if (pathname === "/decoder.js") {
       return new Response(decoderBundle, {
@@ -93,10 +90,7 @@ try {
     const { createVideoFrameDecoder } = await import("/decoder.js");
     const decoder = createVideoFrameDecoder("/source.mp4", 12);
     try {
-      const bitmaps = await Promise.all([
-        decoder.decode(frameIndex, 0),
-        decoder.decode(frameIndex, 1),
-      ]);
+      const bitmaps = await Promise.all([decoder.decode(frameIndex, 0), decoder.decode(frameIndex, 1)]);
       return bitmaps.map((bitmap) => {
         try {
           if (bitmap.width !== 2400 || bitmap.height !== 800) {

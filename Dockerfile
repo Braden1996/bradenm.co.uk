@@ -58,11 +58,11 @@ RUN fonttools varLib.instancer newsreader-variable.woff2 wght=400 opsz=18 \
 # WOFF2's optional horizontal-metrics transform removes duplicate bearings
 # without changing any decoded font table. Caveat is already a static subset;
 # preserve its complete glyph set, hints, contextual alternates and kerning.
-COPY public/fonts/caveat-medium.latin.woff2 ./caveat-medium.latin.woff2
+COPY packages/runtimes/website/public/fonts/caveat-medium.latin.woff2 ./caveat-medium.latin.woff2
 COPY fonts/optimize.py ./optimize.py
 RUN python optimize.py *.subset.woff2 caveat-medium.latin.woff2
 
-# Target: extract subset fonts only (docker build --target fonts-out --output public/fonts .)
+# Target: extract subset fonts only (docker build --target fonts-out --output packages/runtimes/website/public/fonts .)
 FROM scratch AS fonts-out
 COPY --from=fonts /fonts/source-sans-3-variable.subset.woff2 /source-sans-3-variable.subset.woff2
 COPY --from=fonts /fonts/recoleta-semibold.subset.woff2 /recoleta-semibold.subset.woff2
@@ -72,17 +72,21 @@ COPY --from=fonts /fonts/caveat-medium.latin.woff2 /caveat-medium.latin.woff2
 
 # Stage 2: Build site
 FROM oven/bun:1.3.14 AS build
+RUN apt-get update && apt-get install --yes --no-install-recommends ca-certificates curl && \
+  rm -rf /var/lib/apt/lists/*
+COPY --from=node:24.11.0-slim /usr/local/bin/node /usr/local/bin/node
+ENV SGT_VERSION=v0.29.2 SGT_INSTALL=/usr/local/bin
+RUN curl -fsSL "https://github.com/Braden1996/sergeant-releases/releases/download/$SGT_VERSION/install.sh" | sh
 WORKDIR /app
-COPY package.json bun.lock* ./
-RUN bun install --frozen-lockfile
 COPY . .
-COPY --from=fonts /fonts/source-sans-3-variable.subset.woff2 public/fonts/source-sans-3-variable.subset.woff2
-COPY --from=fonts /fonts/recoleta-semibold.subset.woff2 public/fonts/recoleta-semibold.subset.woff2
-COPY --from=fonts /fonts/newsreader-regular.subset.woff2 public/fonts/newsreader-regular.subset.woff2
-COPY --from=fonts /fonts/newsreader-italic.subset.woff2 public/fonts/newsreader-italic.subset.woff2
-COPY --from=fonts /fonts/caveat-medium.latin.woff2 public/fonts/caveat-medium.latin.woff2
+RUN sgt providers install --frozen && sgt install
+COPY --from=fonts /fonts/source-sans-3-variable.subset.woff2 packages/runtimes/website/public/fonts/source-sans-3-variable.subset.woff2
+COPY --from=fonts /fonts/recoleta-semibold.subset.woff2 packages/runtimes/website/public/fonts/recoleta-semibold.subset.woff2
+COPY --from=fonts /fonts/newsreader-regular.subset.woff2 packages/runtimes/website/public/fonts/newsreader-regular.subset.woff2
+COPY --from=fonts /fonts/newsreader-italic.subset.woff2 packages/runtimes/website/public/fonts/newsreader-italic.subset.woff2
+COPY --from=fonts /fonts/caveat-medium.latin.woff2 packages/runtimes/website/public/fonts/caveat-medium.latin.woff2
 RUN bun run build
 
 # Stage 3: Output
 FROM scratch AS dist
-COPY --from=build /app/dist /
+COPY --from=build /app/.sergeant/out/bradenm/website /

@@ -2,7 +2,7 @@
 
 `bun run build` starts with a small catalogue sync, then builds the static Astro
 site. Previously checked titles use the committed cache, so an unchanged build
-makes no external metadata requests. Adding a title to `data/bookshelf.json`
+makes no external metadata requests. Adding a title to `packages/libraries/bookshelf/src/data/bookshelf.json`
 automatically queues a lookup on the next build.
 
 ```sh
@@ -37,15 +37,15 @@ their source attribution stays in the metadata rather than a link on the note. H
 text are stripped. Categories are a small set of readable labels derived from
 the catalogue's subjects. Missing or uncertain fields remain absent.
 
-- `data/bookshelf-metadata-cache.json` saves matches, source work/edition IDs,
+- `packages/libraries/bookshelf/src/data/bookshelf-metadata-cache.json` saves matches, source work/edition IDs,
   timestamps, failure reasons, source subjects and fetched details.
-- `data/bookshelf-details.json` contains hand-curated overrides. Its fields win
+- `packages/libraries/bookshelf/src/data/bookshelf-details.json` contains hand-curated overrides. Its fields win
   over fetched values, and curated descriptions replace excerpt attribution.
   An empty string suppresses a known incorrect field. For example, the catalogue
   year for _Meditations_ refers to a later edition, so it is not shown as the
   work's first publication date.
-- `data/bookshelf-metadata.json` is the merged, generated public payload.
-- `data/bookshelf-metadata-report.json` records coverage and missing fields for
+- `packages/libraries/bookshelf/src/data/bookshelf-metadata.json` is the merged, generated public payload.
+- `packages/libraries/bookshelf/src/data/bookshelf-metadata-report.json` records coverage and missing fields for
   every incomplete title.
 
 Failed refreshes retain previously successful details. Unmatched and failed

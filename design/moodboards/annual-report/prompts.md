@@ -1,7 +1,5 @@
 # Annual-report homepage moodboards
 
-<!-- cspell:words glassmorphism grotesk moodboard moodboards -->
-
 Generated with the built-in image generation workflow using the current homepage screenshot as
 a visual reference rather than an edit target.
 

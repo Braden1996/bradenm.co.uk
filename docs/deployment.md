@@ -1,8 +1,6 @@
-<!-- cspell:ignore bunx cloudflareinsights -->
-
 # Deployment
 
-GitHub Actions builds and checks the static Astro site, then uploads the tested `dist/` output to
+GitHub Actions builds and checks the static Astro site, then uploads the tested output to
 Cloudflare Pages project `bradenm-co-uk`. The production branch is `master` and the intended custom
 domain is [bradenm.co.uk](https://bradenm.co.uk).
 
@@ -20,11 +18,12 @@ with the tested artifact. See the [Web Analytics CSP guidance](https://developer
 
 ## Build and CI
 
-Use Node 24 from `.node-version` and the Bun version pinned in `package.json`. Install dependencies
-with `bun ci`, which uses the committed lockfile without updating it. Reproduce the CI build with:
+Use Node 24 from `.node-version` and the Bun version pinned in `package.json`. Install [Sergeant](https://github.com/Braden1996/sergeant-releases)
+at the version in `.github/workflows/ci.yml`, then the dependencies with `sgt install`. Reproduce the CI build with:
 
 ```sh
-bun ci
+sgt providers install --frozen
+sgt install
 BOOKSHELF_METADATA_OFFLINE=1 bun run check
 BOOKSHELF_METADATA_OFFLINE=1 bun run build
 bun run check:deployment
@@ -38,7 +37,7 @@ separately when changing the bookshelf; see [bookshelf metadata](bookshelf-metad
 
 [CI](../.github/workflows/ci.yml) runs for pull requests, pushes to `master`, and manual runs. It
 runs repository checks and produces one static build. The `site-dist-<commit SHA>` artifact contains
-`dist/`; browser behaviour and performance checks download and test that exact output. Build output
+`.sergeant/out/bradenm/website/`; browser behaviour and performance checks download and test that exact output. Build output
 and browser/performance evidence are retained for 14 days. Lighthouse runs separately from three
 browser shards, each with one browser worker on its own machine. All jobs must succeed before
 deployment. Diagnostic artifacts are named `lighthouse` and `browser-1` through `browser-3`.
@@ -53,11 +52,11 @@ commit, and downloads the artifact from that specific CI run. Deployment passes 
 and the tested `--commit-hash` to Wrangler. Pull requests, failed CI, and superseded commits do not
 deploy. There is no separate unchecked manual deployment trigger.
 
-The normal build uses committed assets in `public/`, including every font referenced by the site.
+The normal build uses committed assets in `packages/runtimes/website/public/`, including every font referenced by the site.
 Astro includes the shared layout and route styles in the HTML so direct visits and fetched rooms
 can paint without another stylesheet request.
 Docker is optional: `bun run build:docker` packages a static build, and `bun run build:fonts`
-regenerates font subsets from `fonts/source/`. Review and commit regenerated `public/fonts/` files
+regenerates font subsets from `fonts/source/`. Review and commit regenerated `packages/runtimes/website/public/fonts/` files
 when changing fonts; CI does not regenerate them during deployment.
 
 ## Cloudflare and GitHub configuration
@@ -80,7 +79,7 @@ are not required. Do not enable a second automatic Cloudflare build alongside th
 4. Run CI on `master` once the workflow changes are on that branch. After CI and CD succeed,
    confirm the production deployment in Pages names the same commit. Open the deployment URL and
    `https://bradenm.co.uk`, then test `/`, `/bookshelf`, navigation, missing-page behaviour, fonts,
-   and the response headers in `public/_headers`. Follow the
+   and the response headers in `packages/runtimes/website/public/_headers`. Follow the
    [deployment verification checks](performance.md#deployment-verification).
 
 ## Redeploy and recover

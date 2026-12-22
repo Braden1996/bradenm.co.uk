@@ -24,7 +24,7 @@ def repository_root():
 parser = argparse.ArgumentParser(description=__doc__)
 root = repository_root()
 parser.add_argument(
-    "--source", type=Path, default=root / "images/source/about-motion/packed/portrait-packed.mp4"
+    "--source", type=Path, default=root / "packages/runtimes/website/src/images/about-motion/packed/portrait-packed.mp4"
 )
 parser.add_argument("--out", type=Path, default=root / "artifacts/portrait-correspondence")
 parser.add_argument(

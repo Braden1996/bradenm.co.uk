@@ -71,7 +71,7 @@ jobs:
 
       - name: Validate downloaded output
         if: steps.current.outputs.deploy == 'true'
-        run: bun scripts/check-deployment.mjs "$RUNNER_TEMP/pages-deployment/dist"
+        run: bun packages/runtimes/website/scripts/check-deployment.effect.mjs "$RUNNER_TEMP/pages-deployment/dist"
 
       - name: Verify deployment credentials
         if: steps.current.outputs.deploy == 'true'

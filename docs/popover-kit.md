@@ -1,5 +1,3 @@
-<!-- cspell:ignore dialog Skyrim -->
-
 # Popover Kit
 
 Small Astro components share the site's paper, painted dividers, typography and action placement.
@@ -8,10 +6,10 @@ Escape, dismissal and lifecycle. About's existing card remains its single server
 
 ```astro
 ---
-import PopoverKit from "../src/components/popover-kit/popover-kit.astro";
-import PopoverHeader from "../src/components/popover-kit/popover-header.astro";
-import PopoverBody from "../src/components/popover-kit/popover-body.astro";
-import PopoverFooter from "../src/components/popover-kit/popover-footer.astro";
+import PopoverKit from "../packages/runtimes/website/src/components/popover-kit/popover-kit.astro";
+import PopoverHeader from "../packages/runtimes/website/src/components/popover-kit/popover-header.astro";
+import PopoverBody from "../packages/runtimes/website/src/components/popover-kit/popover-body.astro";
+import PopoverFooter from "../packages/runtimes/website/src/components/popover-kit/popover-footer.astro";
 ---
 
 <PopoverKit surface="paper" aria-labelledby="note-title">
@@ -63,7 +61,7 @@ Reduced motion uses immediate dismissal.
 
 ## Book information
 
-`data/bookshelf-details.json` contains optional, reviewed records matched by both title and author.
+`packages/libraries/bookshelf/src/data/bookshelf-details.json` contains optional, reviewed records matched by both title and author.
 The static `/bookshelf/details.json` endpoint is requested only on first inspection. Failed requests,
 missing records and invalid JSON keep the available title, author and owned formats. A late response
 cannot replace the information for a different selected book.
@@ -75,7 +73,7 @@ The first two also have verified original publication years. Additional records 
 current reprint date as the work's original publication date or assume its page count matches an
 owned copy. Missing information is omitted, with no placeholder labels or guessed descriptions.
 
-The browser checks in `browser-tests/popover-kit.browser.ts` exercise painted company notes,
+The browser checks in `packages/runtimes/website-e2e/src/popover-kit.e2e.ts` exercise painted company notes,
 keyboard focus, actions, backdrop dismissal, desktop/mobile rotation, repeated inspection, short
 windows and delayed/failed metadata. Captures are written to `artifacts/atlas/`.
 

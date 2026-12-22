@@ -1,6 +1,6 @@
-/node_modules
-/dist
-/.astro
+node_modules/
+/.sergeant/
+.astro/
 .DS_Store
 *.tsbuildinfo
 __pycache__/
@@ -12,7 +12,7 @@ rulesync.local.jsonc
 .cursor/
 .cursorignore
 
-/artifacts/
+artifacts/
 /test-results/
 /playwright-report/
-/images/source/about-motion/rendered/poster-preview.png
+/packages/runtimes/website/src/images/about-motion/rendered/poster-preview.png

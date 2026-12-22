@@ -1,0 +1,25 @@
+{
+  "name": "@bradenm/website-e2e",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Drives the built site in a real browser: behaviour, geometry and performance budgets.",
+  "type": "module",
+  "scripts": {
+    "browser": "playwright test",
+    "performance": "bun scripts/check-performance.effect.mjs",
+    "render": "bun scripts/measure-render.effect.mjs",
+    "serve": "bun scripts/performance-server.mjs"
+  },
+  "dependencies": {
+    "@bradenm/bookshelf": "workspace:*",
+    "@bradenm/browser-kit": "workspace:*",
+    "@playwright/test": "catalog:",
+    "sharp": "catalog:",
+    "valibot": "catalog:"
+  },
+  "devDependencies": {
+    "@types/bun": "catalog:",
+    "@types/node": "catalog:",
+    "lighthouse": "catalog:"
+  }
+}

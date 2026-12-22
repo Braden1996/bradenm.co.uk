@@ -1,0 +1,12 @@
+{
+  "name": "@bradenm/website",
+  "kind": "astro:app",
+  "dependencies": [
+    "@bradenm/book-atlas",
+    "@bradenm/bookshelf",
+    "@bradenm/browser-kit",
+    "@bradenm/maths",
+    "@bradenm/paper",
+    "@bradenm/paper-images",
+  ],
+}

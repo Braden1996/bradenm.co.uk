@@ -1,7 +1,7 @@
 # Seated dog head poses
 
 The five selected strips in `dog-seated-rows/` provide 35 seated Newfoundland drawings for
-`public/about/signature/dog-seated.webp`. The website atlas is 1050 × 900 pixels, arranged as
+`packages/runtimes/website/public/about/signature/dog-seated.webp`. The website atlas is 1050 × 900 pixels, arranged as
 seven columns and five rows of 150 × 180 pixel cells.
 
 The strips were generated with the built-in ChatGPT image generation tool. Crops of the original

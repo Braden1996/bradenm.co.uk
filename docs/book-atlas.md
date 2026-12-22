@@ -1,5 +1,3 @@
-<!-- cspell:ignore clearcoat shadowmap PMREM dialog overscroll bunx SwiftShader llvmpipe softpipe -->
-
 # Book Atlas
 
 The desktop bookshelf opens with all 165 books scattered across the available viewport. Mobile
@@ -28,10 +26,8 @@ and owned formats. Select it to bring a large book to the centre of the viewport
 appears on a torn notebook note beneath the cover. Drag the book, or use
 arrow keys with the book focused, to turn it fully around (vertical tilt is limited to 36 degrees).
 Home returns to the initial orientation. Escape, the backdrop or the close icon returns it to the
-table and restores focus and camera position. Short windows allow scrolling inside inspection to
-keep the book and its text readable. The table itself remains fixed.
-The book's physical center, including its thickness, meets the viewport center before any internal
-scrolling. Closing folds the note into a small paper ball and fades it away; reduced motion skips
+table and restores focus and camera position. Inspection never scrolls: the
+note takes the room its words need and the book is held up in what is left. Closing folds the note into a small paper ball and fades it away; reduced motion skips
 the effect.
 
 Arrow keys move through the collection; Home and End reach its boundaries and bring the focused
@@ -44,6 +40,9 @@ its upright grid, animates reordered results and uses normal page scrolling; sel
 loads a light 3D inspection on demand. The mobile grid itself still needs no 3D download.
 
 ## Rendering and ownership
+
+The catalogue, layout, camera and transitions live in `packages/libraries/bookshelf`; the WebGL scene
+in `packages/libraries/book-atlas`; and the page's input and dialog in the website's bookshelf feature.
 
 - `atlas-layout.ts` defines deterministic visual profiles and a packing pass with continuous
   positions, rotated footprints and gaps. Title order follows the horizontal axis without
@@ -113,13 +112,13 @@ bun run check:atlas-assets
 
 The atlas command renders transparent 640px previews using the same scene and lighting, then
 builds content-hashed preview and cover sheets. It records provenance and dimensions in
-`data/bookshelf-atlas.json`; the freshness check covers rendering and sheet-generation inputs.
+`packages/libraries/bookshelf/src/data/bookshelf-atlas.json`; the freshness check covers rendering and sheet-generation inputs.
 `--limit 12` produces a representative proof without replacing the public manifest.
 
 Cover candidates use 256/512/768px widths where originals permit; inspection masters are capped
 at 1536px on the longest edge without upscaling. Recorded source URLs and edition matches remain
-in `data/bookshelf-covers.json`. Only 24 sources reach 1000px on the longest edge; the remaining
-141 are recorded in `data/bookshelf-cover-quality.json`. Median source height is still 500px,
+in `packages/libraries/bookshelf/src/data/bookshelf-covers.json`. Only 24 sources reach 1000px on the longest edge; the remaining
+141 are recorded in `packages/libraries/bookshelf/src/data/bookshelf-cover-quality.json`. Median source height is still 500px,
 so some close-ups remain limited by their original artwork.
 
 ## Verification
@@ -134,7 +133,7 @@ bun run check:performance
 For an already running development server, run the bookshelf checks against that same server:
 
 ```sh
-BROWSER_TEST_BASE_URL=http://localhost:4321 bun run check:browser browser-tests/atlas-search.browser.ts browser-tests/atlas-visual.browser.ts browser-tests/bookshelf-scroll.browser.ts
+BROWSER_TEST_BASE_URL=http://localhost:4321 bun run check:browser atlas-search atlas-visual bookshelf-scroll
 ```
 
 The visual checks assert a positive table height and styled icon controls before 3D loads, as

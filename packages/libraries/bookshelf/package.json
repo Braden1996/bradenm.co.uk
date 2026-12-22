@@ -1,0 +1,19 @@
+{
+  "name": "@bradenm/bookshelf",
+  "version": "0.0.0",
+  "private": true,
+  "description": "The book catalogue and everything about it that needs no browser: layout, camera, search and details.",
+  "type": "module",
+  "exports": {
+    "./data/*.json": "./src/data/*.json",
+    "./*": "./src/*.ts"
+  },
+  "dependencies": {
+    "@bradenm/maths": "workspace:*",
+    "@leeoniya/ufuzzy": "catalog:",
+    "valibot": "catalog:"
+  },
+  "devDependencies": {
+    "@types/bun": "catalog:"
+  }
+}

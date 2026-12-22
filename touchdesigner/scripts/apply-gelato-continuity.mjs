@@ -1,11 +1,9 @@
-// cspell:words faststart libvips libx264 vsync
-
 import { execFile } from "node:child_process";
 import { createHash } from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { promisify } from "node:util";
 import { fileURLToPath } from "node:url";
+import { promisify } from "node:util";
 
 import sharp from "sharp";
 
@@ -18,18 +16,7 @@ const HEIGHT = 800;
 const FRAME_COUNT = 48;
 const FPS = 12;
 
-const CAVITY_OPACITY = [
-  0.55,
-  0.72,
-  0.88,
-  ...Array.from({ length: 39 }, () => 1),
-  0.92,
-  0.82,
-  0.72,
-  0.63,
-  0.57,
-  0.55,
-];
+const CAVITY_OPACITY = [0.55, 0.72, 0.88, ...Array.from({ length: 39 }, () => 1), 0.92, 0.82, 0.72, 0.63, 0.57, 0.55];
 
 function argumentValue(name, fallback) {
   const index = process.argv.indexOf(name);
@@ -51,9 +38,7 @@ async function clearPngs(directory) {
   await fs.mkdir(directory, { recursive: true });
   const entries = await fs.readdir(directory);
   await Promise.all(
-    entries
-      .filter((entry) => entry.endsWith(".png"))
-      .map((entry) => fs.unlink(path.join(directory, entry))),
+    entries.flatMap((entry) => (entry.endsWith(".png") ? [fs.unlink(path.join(directory, entry))] : [])),
   );
 }
 
@@ -124,15 +109,10 @@ async function main() {
     throw new Error("The continuity build directory must be inside /private/tmp");
   }
   const baseVideo = path.resolve(
-    argumentValue(
-      "--base-video",
-      path.join(REPOSITORY, "touchdesigner/input/braden-gelato-clean-loop-v2-base.mp4"),
-    ),
+    argumentValue("--base-video", path.join(REPOSITORY, "touchdesigner/input/braden-gelato-clean-loop-v2-base.mp4")),
   );
   const suppliedBaseFrameDirectory = argumentValue("--base-frame-dir", "");
-  const baseFrameDirectory = suppliedBaseFrameDirectory
-    ? path.resolve(suppliedBaseFrameDirectory)
-    : undefined;
+  const baseFrameDirectory = suppliedBaseFrameDirectory ? path.resolve(suppliedBaseFrameDirectory) : undefined;
   const baseMatteVideo = path.resolve(
     argumentValue(
       "--base-matte-video",
@@ -140,15 +120,9 @@ async function main() {
     ),
   );
   const baseMotionManifest = path.resolve(
-    argumentValue(
-      "--base-manifest",
-      path.join(REPOSITORY, "touchdesigner/input/clean-motion-v2-base-manifest.json"),
-    ),
+    argumentValue("--base-manifest", path.join(REPOSITORY, "touchdesigner/input/clean-motion-v2-base-manifest.json")),
   );
-  const cavitySource = path.join(
-    REPOSITORY,
-    "images/source/about-motion/keyframes/v2/raw/cup-depleted.png",
-  );
+  const cavitySource = path.join(REPOSITORY, "images/source/about-motion/keyframes/v2/raw/cup-depleted.png");
   const baseFrames = path.join(output, "base-frames");
   const sourceFrames = path.join(output, "source-frames");
   const matteFrames = path.join(output, "matte-frames");
@@ -196,14 +170,12 @@ async function main() {
   const opacityPatches = new Map();
   for (const opacity of new Set(CAVITY_OPACITY)) {
     // Render sequentially to bound libvips memory while retaining each small reusable variant.
-    // eslint-disable-next-line no-await-in-loop
     opacityPatches.set(opacity, await patchWithOpacity(cavityPatch, opacity));
   }
 
   for (let index = 1; index <= FRAME_COUNT; index += 1) {
     const name = `frame-${String(index).padStart(3, "0")}.png`;
     // Keep 48 full-resolution composites sequential so the offline build has a stable memory ceiling.
-    // eslint-disable-next-line no-await-in-loop
     await sharp(path.join(baseFrameDirectory ?? baseFrames, name))
       .ensureAlpha()
       .composite([{ blend: "over", input: opacityPatches.get(CAVITY_OPACITY[index - 1]) }])
@@ -244,15 +216,11 @@ async function main() {
     (_, index) => `frame-${String(index + 1).padStart(3, "0")}.png`,
   );
   const sourceFrameHashes = Object.fromEntries(
-    await Promise.all(
-      frameNames.map(async (name) => [name, await sha256(path.join(sourceFrames, name))]),
-    ),
+    await Promise.all(frameNames.map(async (name) => [name, await sha256(path.join(sourceFrames, name))])),
   );
   const baseFrameHashes = baseFrameDirectory
     ? Object.fromEntries(
-        await Promise.all(
-          frameNames.map(async (name) => [name, await sha256(path.join(baseFrameDirectory, name))]),
-        ),
+        await Promise.all(frameNames.map(async (name) => [name, await sha256(path.join(baseFrameDirectory, name))])),
       )
     : undefined;
   const manifest = {};

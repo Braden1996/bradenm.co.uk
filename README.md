@@ -1,20 +1,41 @@
 # My personal website
 
-See [deployment](docs/deployment.md) for the build pipeline, Cloudflare Pages setup, and rollback
-instructions.
+A static [Astro](https://astro.build) site, built and checked by
+[Sergeant](https://github.com/Braden1996/sergeant-releases).
 
-See [rendering and performance](docs/performance.md) for the loading architecture, browser checks,
-measurement commands, and deployment validation.
+```sh
+sgt providers install --frozen
+sgt install
+bun run sync
+bun run dev
+bun run build
+bun run check
+```
 
-See [bookshelf metadata](docs/bookshelf-metadata.md) for catalogue enrichment, saved
-sources, curated overrides, and offline builds.
+`bun run sync` writes Astro's generated types, which `sgt check` reads. Run it once after cloning and
+whenever a content collection changes; `bun run check` does it for you.
 
-Shared helpers live in `src/utils/`: pure functions at its root, DOM and browser lifecycle
-utilities in `browser/`, and Node-only asset generation in `build/`. Shared component controllers
-live in `src/components/client/`; rendering helpers stay in `src/components/lib/`. Keep
-feature-specific code alongside its feature in `src/features/`, and use direct imports so browser
-code does not pull in build-only dependencies.
+| Package                                                     | What it holds                                                              |
+| ----------------------------------------------------------- | -------------------------------------------------------------------------- |
+| [`libraries/maths`](packages/libraries/maths)               | Small numeric helpers.                                                     |
+| [`libraries/paper`](packages/libraries/paper)               | The paper, pigment and wash generators.                                    |
+| [`libraries/paper-images`](packages/libraries/paper-images) | Encodes generated paper as images.                                         |
+| [`libraries/browser-kit`](packages/libraries/browser-kit)   | Browser behaviour shared by features: scrolling, motion, popovers, policy. |
+| [`libraries/bookshelf`](packages/libraries/bookshelf)       | The catalogue, its search and its layout.                                  |
+| [`libraries/book-atlas`](packages/libraries/book-atlas)     | The WebGL shelf.                                                           |
+| [`runtimes/website`](packages/runtimes/website)             | The site itself.                                                           |
+| [`runtimes/website-e2e`](packages/runtimes/website-e2e)     | Browser tests and performance budgets for the built site.                  |
 
-`bun run check` checks production source reachability independently of tests, so obsolete helpers
-cannot stay alive solely through test imports. After building, `bun run check:deployment` also
-verifies that inline scripts match the Content Security Policy hashes in `public/_headers`.
+Feature code stays in `packages/runtimes/website/src/features/`. Move something to a library only
+when it stands apart from the pages that use it.
+
+- [Deployment](docs/deployment.md): the build pipeline, Cloudflare Pages setup, and rollback.
+- [Rendering and performance](docs/performance.md): the loading architecture, browser checks and
+  measurement commands.
+- [Bookshelf metadata](docs/bookshelf-metadata.md): catalogue enrichment, saved sources, curated
+  overrides and offline builds.
+
+`bun run check` also reports unused files, exports and dependencies, and package versions that
+disagree with the catalog in `package.json`. After building,
+`bun run check:deployment` also verifies that inline scripts match the Content Security Policy
+hashes in `packages/runtimes/website/public/_headers`.

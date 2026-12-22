@@ -1,18 +1,16 @@
 # Signature lettering and landscape
 
-<!-- cspell:ignore checkerboard -->
-
 The original signature is `images/source/signature.webp` (2000 × 667). The handwriting spells
 **Braden Marshall**. It is preserved from that source image, including the original brush texture.
 
 The website layers share a 1000 × 334 transparent canvas:
 
-- `public/about/signature/lettering.webp`: original ink, separated with narrow stroke masks. The
+- `packages/runtimes/website/public/about/signature/lettering.webp`: original ink, separated with narrow stroke masks. The
   dark, nearly neutral ink is separated from the landscape where the capital B overlaps it.
-- `public/about/signature/landscape.webp`: the coastal illustration without lettering, occupying
+- `packages/runtimes/website/public/about/signature/landscape.webp`: the coastal illustration without lettering, occupying
   x = 7–282, y = 151–284. White connected to the outside of the generated source is removed
   mechanically; enclosed white details remain opaque.
-- `src/features/about/lib/signature-strokes.ts`: ordered pen movements in the same coordinates.
+- `packages/runtimes/website/src/features/about/lib/signature-strokes.ts`: ordered pen movements in the same coordinates.
   Each entry provides SVG path data, a reveal brush width, and a duration in milliseconds.
 
 The static drawing sits underneath a sequence of animated SVG mask paths, retaining the original

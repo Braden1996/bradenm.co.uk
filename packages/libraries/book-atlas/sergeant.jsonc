@@ -1,0 +1,7 @@
+{
+  "name": "@bradenm/book-atlas",
+  "kind": "ts:dom",
+  "dependencies": ["@bradenm/bookshelf", "@bradenm/browser-kit"],
+  // The website's atlas script bundles this file and runs it in a page.
+  "unused": { "entries": ["src/atlas-preview.effect.ts"] },
+}

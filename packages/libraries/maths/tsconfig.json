@@ -1,0 +1,3 @@
+{
+  "extends": "@sgt-build/tsconfig/neutral"
+}

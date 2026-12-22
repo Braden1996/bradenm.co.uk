@@ -1,0 +1,19 @@
+{
+  "name": "@bradenm/paper-images",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Encodes painted paper as the image files a build ships.",
+  "type": "module",
+  "exports": {
+    "./*": "./src/*.ts"
+  },
+  "dependencies": {
+    "@bradenm/paper": "workspace:*",
+    "helmlab": "catalog:",
+    "sharp": "catalog:"
+  },
+  "devDependencies": {
+    "@types/bun": "catalog:",
+    "@types/node": "catalog:"
+  }
+}

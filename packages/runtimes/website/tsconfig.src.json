@@ -1,0 +1,5 @@
+{
+  "extends": ["@sgt-build/tsconfig/astro", "@sgt-build/tsconfig/src"],
+  "compilerOptions": { "types": [] },
+  "include": [".astro/types.d.ts", "types", "src"]
+}

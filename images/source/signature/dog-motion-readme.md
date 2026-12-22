@@ -1,7 +1,5 @@
 # Dog motion measurements
 
-<!-- cspell:ignore venv numpy bunx -->
-
 `build-dog-motion.py` measures how features move between the existing painted dog drawings. It
 reads the three exported WebP atlases and produces numeric mesh offsets. It does not generate,
 retouch, or replace the artwork.
@@ -22,7 +20,7 @@ numeric measurements and artwork use exactly the same chest and jaw boundaries.
 python3 -m venv /tmp/braden-dog-motion
 /tmp/braden-dog-motion/bin/python -m pip install opencv-python-headless==5.0.0.93 numpy==2.3.5
 /tmp/braden-dog-motion/bin/python images/source/signature/build-dog-motion.py
-bunx prettier --write public/about/signature/dog-motion.json
+bunx prettier --write packages/runtimes/website/public/about/signature/dog-motion.json
 ```
 
 Run this after exporting the artwork with `export-dog.mjs`. The metadata records the input
@@ -31,7 +29,7 @@ detected. Rebuild after changing the ownership mask as well as after exporting n
 
 ## Output format
 
-`public/about/signature/dog-motion.png` is a lossless data container, not a visible illustration.
+`packages/runtimes/website/public/about/signature/dog-motion.png` is a lossless data container, not a visible illustration.
 Its red, green, and blue channels contain successive payload bytes. Alpha is fully opaque;
 the file has no colour profile. This allows a normal same-origin image decode under the site's
 existing content security policy. Read RGB channels in row order, skip alpha, and discard trailing

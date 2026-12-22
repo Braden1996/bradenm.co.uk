@@ -1,0 +1,1235 @@
+{
+  "version": 1,
+  "fingerprint": "f35d0ee74a4c619cbcdb89004496b509cad727712dda631e51b6272d867c9f88",
+  "books": [
+    {
+      "id": "book-194",
+      "src": "/bookshelf/atlas/book-194.46751cc0458c.webp",
+      "width": 640,
+      "height": 640
+    },
+    {
+      "id": "book-163",
+      "src": "/bookshelf/atlas/book-163.238159394604.webp",
+      "width": 640,
+      "height": 640
+    },
+    {
+      "id": "book-183",
+      "src": "/bookshelf/atlas/book-183.2dda0e947be7.webp",
+      "width": 640,
+      "height": 640
+    },
+    {
+      "id": "book-56",
+      "src": "/bookshelf/atlas/book-56.ca88c7c6c371.webp",
+      "width": 640,
+      "height": 640
+    },
+    {
+      "id": "book-179",
+      "src": "/bookshelf/atlas/book-179.2f7c5e5ec5da.webp",
+      "width": 640,
+      "height": 640
+    },
+    {
+      "id": "book-104",
+      "src": "/bookshelf/atlas/book-104.09286ab405ab.webp",
+      "width": 640,
+      "height": 640
+    },
+    {
+      "id": "book-78",
+      "src": "/bookshelf/atlas/book-78.29d68226c37d.webp",
+      "width": 640,
+      "height": 640
+    },
+    {
+      "id": "book-15",
+      "src": "/bookshelf/atlas/book-15.bb2c03e0ce93.webp",
+      "width": 640,
+      "height": 640
+    },
+    {
+      "id": "book-27",
+      "src": "/bookshelf/atlas/book-27.23c07c4c66a1.webp",
+      "width": 640,
+      "height": 640
+    },
+    {
+      "id": "book-28",
+      "src": "/bookshelf/atlas/book-28.db739996487a.webp",
+      "width": 640,
+      "height": 640
+    },
+    {
+      "id": "book-204",
+      "src": "/bookshelf/atlas/book-204.2b356f5f5e37.webp",
+      "width": 640,
+      "height": 640
+    },
+    {
+      "id": "book-170",
+      "src": "/bookshelf/atlas/book-170.bb915ffef104.webp",
+      "width": 640,
+      "height": 640
+    },
+    {
+      "id": "book-185",
+      "src": "/bookshelf/atlas/book-185.9985649b78b4.webp",
+      "width": 640,
+      "height": 640
+    },
+    {
+      "id": "book-105",
+      "src": "/bookshelf/atlas/book-105.6e26f1ddb0f7.webp",
+      "width": 640,
+      "height": 640
+    },
+    {
+      "id": "book-187",
+      "src": "/bookshelf/atlas/book-187.50219c0e5dd7.webp",
+      "width": 640,
+      "height": 640
+    },
+    {
+      "id": "book-201",
+      "src": "/bookshelf/atlas/book-201.5c9020d78e62.webp",
+      "width": 640,
+      "height": 640
+    },
+    {
+      "id": "book-14",
+      "src": "/bookshelf/atlas/book-14.773d89f56ca8.webp",
+      "width": 640,
+      "height": 640
+    },
+    {
+      "id": "book-137",
+      "src": "/bookshelf/atlas/book-137.34d4a8221bf8.webp",
+      "width": 640,
+      "height": 640
+    },
+    {
+      "id": "book-62",
+      "src": "/bookshelf/atlas/book-62.c8ed6e569bd3.webp",
+      "width": 640,
+      "height": 640
+    },
+    {
+      "id": "book-6",
+      "src": "/bookshelf/atlas/book-6.599ea2c71a44.webp",
+      "width": 640,
+      "height": 640
+    },
+    {
+      "id": "book-116",
+      "src": "/bookshelf/atlas/book-116.0203d1c1e997.webp",
+      "width": 640,
+      "height": 640
+    },
+    {
+      "id": "book-152",
+      "src": "/bookshelf/atlas/book-152.82fae003a9aa.webp",
+      "width": 640,
+      "height": 640
+    },
+    {
+      "id": "book-113",
+      "src": "/bookshelf/atlas/book-113.868a870f978c.webp",
+      "width": 640,
+      "height": 640
+    },
+    {
+      "id": "book-19",
+      "src": "/bookshelf/atlas/book-19.730870f21a34.webp",
+      "width": 640,
+      "height": 640
+    },
+    {
+      "id": "book-73",
+      "src": "/bookshelf/atlas/book-73.f040dc670d04.webp",
+      "width": 640,
+      "height": 640
+    },
+    {
+      "id": "book-138",
+      "src": "/bookshelf/atlas/book-138.02da217813c7.webp",
+      "width": 640,
+      "height": 640
+    },
+    {
+      "id": "book-85",
+      "src": "/bookshelf/atlas/book-85.67dae563ef55.webp",
+      "width": 640,
+      "height": 640
+    },
+    {
+      "id": "book-115",
+      "src": "/bookshelf/atlas/book-115.7cf70817d204.webp",
+      "width": 640,
+      "height": 640
+    },
+    {
+      "id": "book-72",
+      "src": "/bookshelf/atlas/book-72.3948f1332f93.webp",
+      "width": 640,
+      "height": 640
+    },
+    {
+      "id": "book-30",
+      "src": "/bookshelf/atlas/book-30.33c1636c51fd.webp",
+      "width": 640,
+      "height": 640
+    },
+    {
+      "id": "book-63",
+      "src": "/bookshelf/atlas/book-63.42d2f1b3e3da.webp",
+      "width": 640,
+      "height": 640
+    },
+    {
+      "id": "book-80",
+      "src": "/bookshelf/atlas/book-80.337457fd4324.webp",
+      "width": 640,
+      "height": 640
+    },
+    {
+      "id": "book-57",
+      "src": "/bookshelf/atlas/book-57.db22a4845cdb.webp",
+      "width": 640,
+      "height": 640
+    },
+    {
+      "id": "book-4",
+      "src": "/bookshelf/atlas/book-4.b3bb2d80bac1.webp",
+      "width": 640,
+      "height": 640
+    },
+    {
+      "id": "book-169",
+      "src": "/bookshelf/atlas/book-169.35397edd78a6.webp",
+      "width": 640,
+      "height": 640
+    },
+    {
+      "id": "book-167",
+      "src": "/bookshelf/atlas/book-167.9c15edaea641.webp",
+      "width": 640,
+      "height": 640
+    },
+    {
+      "id": "book-120",
+      "src": "/bookshelf/atlas/book-120.c957e5f1ec0a.webp",
+      "width": 640,
+      "height": 640
+    },
+    {
+      "id": "book-181",
+      "src": "/bookshelf/atlas/book-181.a0e318e64d66.webp",
+      "width": 640,
+      "height": 640
+    },
+    {
+      "id": "book-106",
+      "src": "/bookshelf/atlas/book-106.4f569865261b.webp",
+      "width": 640,
+      "height": 640
+    },
+    {
+      "id": "book-91",
+      "src": "/bookshelf/atlas/book-91.6801f3cb27ac.webp",
+      "width": 640,
+      "height": 640
+    },
+    {
+      "id": "book-45",
+      "src": "/bookshelf/atlas/book-45.4a0f0fe8d4f1.webp",
+      "width": 640,
+      "height": 640
+    },
+    {
+      "id": "book-13",
+      "src": "/bookshelf/atlas/book-13.7f2bc0020119.webp",
+      "width": 640,
+      "height": 640
+    },
+    {
+      "id": "book-12",
+      "src": "/bookshelf/atlas/book-12.588b504ca6ab.webp",
+      "width": 640,
+      "height": 640
+    },
+    {
+      "id": "book-11",
+      "src": "/bookshelf/atlas/book-11.a77b8c8b6e7b.webp",
+      "width": 640,
+      "height": 640
+    },
+    {
+      "id": "book-51",
+      "src": "/bookshelf/atlas/book-51.0ee49bc569d9.webp",
+      "width": 640,
+      "height": 640
+    },
+    {
+      "id": "book-50",
+      "src": "/bookshelf/atlas/book-50.e97a2f584b06.webp",
+      "width": 640,
+      "height": 640
+    },
+    {
+      "id": "book-144",
+      "src": "/bookshelf/atlas/book-144.92aba53fd11a.webp",
+      "width": 640,
+      "height": 640
+    },
+    {
+      "id": "book-129",
+      "src": "/bookshelf/atlas/book-129.58382abd996e.webp",
+      "width": 640,
+      "height": 640
+    },
+    {
+      "id": "book-61",
+      "src": "/bookshelf/atlas/book-61.d9024eaba716.webp",
+      "width": 640,
+      "height": 640
+    },
+    {
+      "id": "book-128",
+      "src": "/bookshelf/atlas/book-128.7a4151808e25.webp",
+      "width": 640,
+      "height": 640
+    },
+    {
+      "id": "book-197",
+      "src": "/bookshelf/atlas/book-197.53372406d63c.webp",
+      "width": 640,
+      "height": 640
+    },
+    {
+      "id": "book-182",
+      "src": "/bookshelf/atlas/book-182.50b8742289fa.webp",
+      "width": 640,
+      "height": 640
+    },
+    {
+      "id": "book-10",
+      "src": "/bookshelf/atlas/book-10.017ddd231e48.webp",
+      "width": 640,
+      "height": 640
+    },
+    {
+      "id": "book-149",
+      "src": "/bookshelf/atlas/book-149.2bf5fa13203a.webp",
+      "width": 640,
+      "height": 640
+    },
+    {
+      "id": "book-29",
+      "src": "/bookshelf/atlas/book-29.7a52d3864104.webp",
+      "width": 640,
+      "height": 640
+    },
+    {
+      "id": "book-109",
+      "src": "/bookshelf/atlas/book-109.3889bd96dd7b.webp",
+      "width": 640,
+      "height": 640
+    },
+    {
+      "id": "book-153",
+      "src": "/bookshelf/atlas/book-153.a4ff4693ac5c.webp",
+      "width": 640,
+      "height": 640
+    },
+    {
+      "id": "book-192",
+      "src": "/bookshelf/atlas/book-192.7e5757bb7e75.webp",
+      "width": 640,
+      "height": 640
+    },
+    {
+      "id": "book-83",
+      "src": "/bookshelf/atlas/book-83.f5337938542b.webp",
+      "width": 640,
+      "height": 640
+    },
+    {
+      "id": "book-101",
+      "src": "/bookshelf/atlas/book-101.f9907c96431e.webp",
+      "width": 640,
+      "height": 640
+    },
+    {
+      "id": "book-203",
+      "src": "/bookshelf/atlas/book-203.a4a0d016bb60.webp",
+      "width": 640,
+      "height": 640
+    },
+    {
+      "id": "book-70",
+      "src": "/bookshelf/atlas/book-70.6e6edbecf5a8.webp",
+      "width": 640,
+      "height": 640
+    },
+    {
+      "id": "book-164",
+      "src": "/bookshelf/atlas/book-164.c471a11277e4.webp",
+      "width": 640,
+      "height": 640
+    },
+    {
+      "id": "book-186",
+      "src": "/bookshelf/atlas/book-186.085fb22eacb5.webp",
+      "width": 640,
+      "height": 640
+    },
+    {
+      "id": "book-175",
+      "src": "/bookshelf/atlas/book-175.8bf681cb0205.webp",
+      "width": 640,
+      "height": 640
+    },
+    {
+      "id": "book-143",
+      "src": "/bookshelf/atlas/book-143.968c425eb907.webp",
+      "width": 640,
+      "height": 640
+    },
+    {
+      "id": "book-77",
+      "src": "/bookshelf/atlas/book-77.ebea40bbc0f4.webp",
+      "width": 640,
+      "height": 640
+    },
+    {
+      "id": "book-81",
+      "src": "/bookshelf/atlas/book-81.9b0637997b05.webp",
+      "width": 640,
+      "height": 640
+    },
+    {
+      "id": "book-200",
+      "src": "/bookshelf/atlas/book-200.ed88d1051175.webp",
+      "width": 640,
+      "height": 640
+    },
+    {
+      "id": "book-195",
+      "src": "/bookshelf/atlas/book-195.87e8121cb0b6.webp",
+      "width": 640,
+      "height": 640
+    },
+    {
+      "id": "book-132",
+      "src": "/bookshelf/atlas/book-132.9c1cf5bc721a.webp",
+      "width": 640,
+      "height": 640
+    },
+    {
+      "id": "book-124",
+      "src": "/bookshelf/atlas/book-124.3ad3a04e7660.webp",
+      "width": 640,
+      "height": 640
+    },
+    {
+      "id": "book-165",
+      "src": "/bookshelf/atlas/book-165.a563ec828f23.webp",
+      "width": 640,
+      "height": 640
+    },
+    {
+      "id": "book-145",
+      "src": "/bookshelf/atlas/book-145.8dd51c572a5d.webp",
+      "width": 640,
+      "height": 640
+    },
+    {
+      "id": "book-36",
+      "src": "/bookshelf/atlas/book-36.5e6cdf42ef29.webp",
+      "width": 640,
+      "height": 640
+    },
+    {
+      "id": "book-24",
+      "src": "/bookshelf/atlas/book-24.1b926911431c.webp",
+      "width": 640,
+      "height": 640
+    },
+    {
+      "id": "book-125",
+      "src": "/bookshelf/atlas/book-125.120b3466e290.webp",
+      "width": 640,
+      "height": 640
+    },
+    {
+      "id": "book-133",
+      "src": "/bookshelf/atlas/book-133.2e3d7450f152.webp",
+      "width": 640,
+      "height": 640
+    },
+    {
+      "id": "book-98",
+      "src": "/bookshelf/atlas/book-98.c7f2bc4fd574.webp",
+      "width": 640,
+      "height": 640
+    },
+    {
+      "id": "book-39",
+      "src": "/bookshelf/atlas/book-39.cda6bbf2c4c0.webp",
+      "width": 640,
+      "height": 640
+    },
+    {
+      "id": "book-114",
+      "src": "/bookshelf/atlas/book-114.4f74eca6e44d.webp",
+      "width": 640,
+      "height": 640
+    },
+    {
+      "id": "book-34",
+      "src": "/bookshelf/atlas/book-34.49391191ddb3.webp",
+      "width": 640,
+      "height": 640
+    },
+    {
+      "id": "book-117",
+      "src": "/bookshelf/atlas/book-117.fd692e673a20.webp",
+      "width": 640,
+      "height": 640
+    },
+    {
+      "id": "book-199",
+      "src": "/bookshelf/atlas/book-199.c61ee0efa379.webp",
+      "width": 640,
+      "height": 640
+    },
+    {
+      "id": "book-173",
+      "src": "/bookshelf/atlas/book-173.ddc0efda8997.webp",
+      "width": 640,
+      "height": 640
+    },
+    {
+      "id": "book-158",
+      "src": "/bookshelf/atlas/book-158.31775cefb0ac.webp",
+      "width": 640,
+      "height": 640
+    },
+    {
+      "id": "book-112",
+      "src": "/bookshelf/atlas/book-112.90fcc034eab8.webp",
+      "width": 640,
+      "height": 640
+    },
+    {
+      "id": "book-53",
+      "src": "/bookshelf/atlas/book-53.c2946b6383bd.webp",
+      "width": 640,
+      "height": 640
+    },
+    {
+      "id": "book-177",
+      "src": "/bookshelf/atlas/book-177.1abc83d04e22.webp",
+      "width": 640,
+      "height": 640
+    },
+    {
+      "id": "book-148",
+      "src": "/bookshelf/atlas/book-148.1198c4388b10.webp",
+      "width": 640,
+      "height": 640
+    },
+    {
+      "id": "book-134",
+      "src": "/bookshelf/atlas/book-134.eea69dfa0f4a.webp",
+      "width": 640,
+      "height": 640
+    },
+    {
+      "id": "book-69",
+      "src": "/bookshelf/atlas/book-69.52afe5e090b2.webp",
+      "width": 640,
+      "height": 640
+    },
+    {
+      "id": "book-66",
+      "src": "/bookshelf/atlas/book-66.a3a73ea01439.webp",
+      "width": 640,
+      "height": 640
+    },
+    {
+      "id": "book-67",
+      "src": "/bookshelf/atlas/book-67.c2e0c98b6e05.webp",
+      "width": 640,
+      "height": 640
+    },
+    {
+      "id": "book-118",
+      "src": "/bookshelf/atlas/book-118.f6c5e9376f99.webp",
+      "width": 640,
+      "height": 640
+    },
+    {
+      "id": "book-142",
+      "src": "/bookshelf/atlas/book-142.9b6ba55da3c6.webp",
+      "width": 640,
+      "height": 640
+    },
+    {
+      "id": "book-46",
+      "src": "/bookshelf/atlas/book-46.480012c0309a.webp",
+      "width": 640,
+      "height": 640
+    },
+    {
+      "id": "book-41",
+      "src": "/bookshelf/atlas/book-41.7b50bd09eea3.webp",
+      "width": 640,
+      "height": 640
+    },
+    {
+      "id": "book-174",
+      "src": "/bookshelf/atlas/book-174.10611deb9912.webp",
+      "width": 640,
+      "height": 640
+    },
+    {
+      "id": "book-97",
+      "src": "/bookshelf/atlas/book-97.6101043dbee7.webp",
+      "width": 640,
+      "height": 640
+    },
+    {
+      "id": "book-48",
+      "src": "/bookshelf/atlas/book-48.e6593dd75452.webp",
+      "width": 640,
+      "height": 640
+    },
+    {
+      "id": "book-172",
+      "src": "/bookshelf/atlas/book-172.73500730a981.webp",
+      "width": 640,
+      "height": 640
+    },
+    {
+      "id": "book-37",
+      "src": "/bookshelf/atlas/book-37.cf69058ff56e.webp",
+      "width": 640,
+      "height": 640
+    },
+    {
+      "id": "book-94",
+      "src": "/bookshelf/atlas/book-94.db0aabc9667b.webp",
+      "width": 640,
+      "height": 640
+    },
+    {
+      "id": "book-166",
+      "src": "/bookshelf/atlas/book-166.df4c6b35555e.webp",
+      "width": 640,
+      "height": 640
+    },
+    {
+      "id": "book-176",
+      "src": "/bookshelf/atlas/book-176.d179d1125087.webp",
+      "width": 640,
+      "height": 640
+    },
+    {
+      "id": "book-95",
+      "src": "/bookshelf/atlas/book-95.d6b09414beae.webp",
+      "width": 640,
+      "height": 640
+    },
+    {
+      "id": "book-16",
+      "src": "/bookshelf/atlas/book-16.318d266d73d3.webp",
+      "width": 640,
+      "height": 640
+    },
+    {
+      "id": "book-189",
+      "src": "/bookshelf/atlas/book-189.9e0ab7b068b7.webp",
+      "width": 640,
+      "height": 640
+    },
+    {
+      "id": "book-171",
+      "src": "/bookshelf/atlas/book-171.8f081e6b0f5f.webp",
+      "width": 640,
+      "height": 640
+    },
+    {
+      "id": "book-190",
+      "src": "/bookshelf/atlas/book-190.fc6a6ab76bc7.webp",
+      "width": 640,
+      "height": 640
+    },
+    {
+      "id": "book-8",
+      "src": "/bookshelf/atlas/book-8.937f94c3fe60.webp",
+      "width": 640,
+      "height": 640
+    },
+    {
+      "id": "book-47",
+      "src": "/bookshelf/atlas/book-47.0e61147b09a1.webp",
+      "width": 640,
+      "height": 640
+    },
+    {
+      "id": "book-68",
+      "src": "/bookshelf/atlas/book-68.34cfc27c33d8.webp",
+      "width": 640,
+      "height": 640
+    },
+    {
+      "id": "book-90",
+      "src": "/bookshelf/atlas/book-90.4b5863cb60c6.webp",
+      "width": 640,
+      "height": 640
+    },
+    {
+      "id": "book-26",
+      "src": "/bookshelf/atlas/book-26.bc36d8a8c8a0.webp",
+      "width": 640,
+      "height": 640
+    },
+    {
+      "id": "book-184",
+      "src": "/bookshelf/atlas/book-184.1ad5143f3962.webp",
+      "width": 640,
+      "height": 640
+    },
+    {
+      "id": "book-64",
+      "src": "/bookshelf/atlas/book-64.9eab344b2700.webp",
+      "width": 640,
+      "height": 640
+    },
+    {
+      "id": "book-42",
+      "src": "/bookshelf/atlas/book-42.220d50acf48e.webp",
+      "width": 640,
+      "height": 640
+    },
+    {
+      "id": "book-33",
+      "src": "/bookshelf/atlas/book-33.99932a15abd1.webp",
+      "width": 640,
+      "height": 640
+    },
+    {
+      "id": "book-93",
+      "src": "/bookshelf/atlas/book-93.cd185b7d62c9.webp",
+      "width": 640,
+      "height": 640
+    },
+    {
+      "id": "book-5",
+      "src": "/bookshelf/atlas/book-5.a46844b8089f.webp",
+      "width": 640,
+      "height": 640
+    },
+    {
+      "id": "book-38",
+      "src": "/bookshelf/atlas/book-38.c38ce35d862f.webp",
+      "width": 640,
+      "height": 640
+    },
+    {
+      "id": "book-35",
+      "src": "/bookshelf/atlas/book-35.d70d671dbf57.webp",
+      "width": 640,
+      "height": 640
+    },
+    {
+      "id": "book-162",
+      "src": "/bookshelf/atlas/book-162.4156a1e4dc6b.webp",
+      "width": 640,
+      "height": 640
+    },
+    {
+      "id": "book-140",
+      "src": "/bookshelf/atlas/book-140.680657178450.webp",
+      "width": 640,
+      "height": 640
+    },
+    {
+      "id": "book-17",
+      "src": "/bookshelf/atlas/book-17.69da216c2bc2.webp",
+      "width": 640,
+      "height": 640
+    },
+    {
+      "id": "book-123",
+      "src": "/bookshelf/atlas/book-123.2c9cbcfb4851.webp",
+      "width": 640,
+      "height": 640
+    },
+    {
+      "id": "book-180",
+      "src": "/bookshelf/atlas/book-180.f90edac3f194.webp",
+      "width": 640,
+      "height": 640
+    },
+    {
+      "id": "book-2",
+      "src": "/bookshelf/atlas/book-2.4e4612f732e3.webp",
+      "width": 640,
+      "height": 640
+    },
+    {
+      "id": "book-191",
+      "src": "/bookshelf/atlas/book-191.c1663744e73f.webp",
+      "width": 640,
+      "height": 640
+    },
+    {
+      "id": "book-99",
+      "src": "/bookshelf/atlas/book-99.abe55d687eec.webp",
+      "width": 640,
+      "height": 640
+    },
+    {
+      "id": "book-52",
+      "src": "/bookshelf/atlas/book-52.d385817246cf.webp",
+      "width": 640,
+      "height": 640
+    },
+    {
+      "id": "book-84",
+      "src": "/bookshelf/atlas/book-84.7e7d6f609f90.webp",
+      "width": 640,
+      "height": 640
+    },
+    {
+      "id": "book-150",
+      "src": "/bookshelf/atlas/book-150.544c16beb884.webp",
+      "width": 640,
+      "height": 640
+    },
+    {
+      "id": "book-131",
+      "src": "/bookshelf/atlas/book-131.b9c7fda60a84.webp",
+      "width": 640,
+      "height": 640
+    },
+    {
+      "id": "book-111",
+      "src": "/bookshelf/atlas/book-111.e9969aa58aff.webp",
+      "width": 640,
+      "height": 640
+    },
+    {
+      "id": "book-89",
+      "src": "/bookshelf/atlas/book-89.a37d3998ec70.webp",
+      "width": 640,
+      "height": 640
+    },
+    {
+      "id": "book-139",
+      "src": "/bookshelf/atlas/book-139.0d1c3fb745b2.webp",
+      "width": 640,
+      "height": 640
+    },
+    {
+      "id": "book-193",
+      "src": "/bookshelf/atlas/book-193.5378090fe454.webp",
+      "width": 640,
+      "height": 640
+    },
+    {
+      "id": "book-75",
+      "src": "/bookshelf/atlas/book-75.31db695a869e.webp",
+      "width": 640,
+      "height": 640
+    },
+    {
+      "id": "book-7",
+      "src": "/bookshelf/atlas/book-7.596e4e2c6977.webp",
+      "width": 640,
+      "height": 640
+    },
+    {
+      "id": "book-126",
+      "src": "/bookshelf/atlas/book-126.1653e5323851.webp",
+      "width": 640,
+      "height": 640
+    },
+    {
+      "id": "book-88",
+      "src": "/bookshelf/atlas/book-88.e66964c50c64.webp",
+      "width": 640,
+      "height": 640
+    },
+    {
+      "id": "book-96",
+      "src": "/bookshelf/atlas/book-96.1864556a36d8.webp",
+      "width": 640,
+      "height": 640
+    },
+    {
+      "id": "book-74",
+      "src": "/bookshelf/atlas/book-74.4bae77269342.webp",
+      "width": 640,
+      "height": 640
+    },
+    {
+      "id": "book-43",
+      "src": "/bookshelf/atlas/book-43.22f030d31533.webp",
+      "width": 640,
+      "height": 640
+    },
+    {
+      "id": "book-136",
+      "src": "/bookshelf/atlas/book-136.0dca2d79d4dc.webp",
+      "width": 640,
+      "height": 640
+    },
+    {
+      "id": "book-82",
+      "src": "/bookshelf/atlas/book-82.51bc69e95edb.webp",
+      "width": 640,
+      "height": 640
+    },
+    {
+      "id": "book-147",
+      "src": "/bookshelf/atlas/book-147.fa185967d1c4.webp",
+      "width": 640,
+      "height": 640
+    },
+    {
+      "id": "book-202",
+      "src": "/bookshelf/atlas/book-202.20ce272dab54.webp",
+      "width": 640,
+      "height": 640
+    },
+    {
+      "id": "book-23",
+      "src": "/bookshelf/atlas/book-23.31f15a69b1cd.webp",
+      "width": 640,
+      "height": 640
+    },
+    {
+      "id": "book-102",
+      "src": "/bookshelf/atlas/book-102.a783bb972384.webp",
+      "width": 640,
+      "height": 640
+    },
+    {
+      "id": "book-119",
+      "src": "/bookshelf/atlas/book-119.02800cd53b05.webp",
+      "width": 640,
+      "height": 640
+    },
+    {
+      "id": "book-154",
+      "src": "/bookshelf/atlas/book-154.c8d29ecf12f6.webp",
+      "width": 640,
+      "height": 640
+    },
+    {
+      "id": "book-100",
+      "src": "/bookshelf/atlas/book-100.33a6cbd5ebdb.webp",
+      "width": 640,
+      "height": 640
+    },
+    {
+      "id": "book-151",
+      "src": "/bookshelf/atlas/book-151.46b08dd4489a.webp",
+      "width": 640,
+      "height": 640
+    },
+    {
+      "id": "book-107",
+      "src": "/bookshelf/atlas/book-107.8772c36af974.webp",
+      "width": 640,
+      "height": 640
+    },
+    {
+      "id": "book-110",
+      "src": "/bookshelf/atlas/book-110.2e36b41c590f.webp",
+      "width": 640,
+      "height": 640
+    },
+    {
+      "id": "book-146",
+      "src": "/bookshelf/atlas/book-146.847501f7218f.webp",
+      "width": 640,
+      "height": 640
+    },
+    {
+      "id": "book-159",
+      "src": "/bookshelf/atlas/book-159.3da049b6141c.webp",
+      "width": 640,
+      "height": 640
+    },
+    {
+      "id": "book-155",
+      "src": "/bookshelf/atlas/book-155.35f643198406.webp",
+      "width": 640,
+      "height": 640
+    },
+    {
+      "id": "book-32",
+      "src": "/bookshelf/atlas/book-32.83af6f36f6f5.webp",
+      "width": 640,
+      "height": 640
+    },
+    {
+      "id": "book-25",
+      "src": "/bookshelf/atlas/book-25.9015ec443ba6.webp",
+      "width": 640,
+      "height": 640
+    },
+    {
+      "id": "book-103",
+      "src": "/bookshelf/atlas/book-103.a56d4aa873cd.webp",
+      "width": 640,
+      "height": 640
+    },
+    {
+      "id": "book-58",
+      "src": "/bookshelf/atlas/book-58.904c68d81bce.webp",
+      "width": 640,
+      "height": 640
+    },
+    {
+      "id": "book-168",
+      "src": "/bookshelf/atlas/book-168.b25dde74aec6.webp",
+      "width": 640,
+      "height": 640
+    },
+    {
+      "id": "book-188",
+      "src": "/bookshelf/atlas/book-188.ba5f0b60f7c2.webp",
+      "width": 640,
+      "height": 640
+    },
+    {
+      "id": "book-44",
+      "src": "/bookshelf/atlas/book-44.eabd50c342d8.webp",
+      "width": 640,
+      "height": 640
+    },
+    {
+      "id": "book-160",
+      "src": "/bookshelf/atlas/book-160.adc10588d643.webp",
+      "width": 640,
+      "height": 640
+    },
+    {
+      "id": "book-3",
+      "src": "/bookshelf/atlas/book-3.0201de92e10a.webp",
+      "width": 640,
+      "height": 640
+    },
+    {
+      "id": "book-65",
+      "src": "/bookshelf/atlas/book-65.9b2f59153b16.webp",
+      "width": 640,
+      "height": 640
+    },
+    {
+      "id": "book-54",
+      "src": "/bookshelf/atlas/book-54.737a192582bb.webp",
+      "width": 640,
+      "height": 640
+    },
+    {
+      "id": "book-178",
+      "src": "/bookshelf/atlas/book-178.67da9f23062f.webp",
+      "width": 640,
+      "height": 640
+    },
+    {
+      "id": "book-9",
+      "src": "/bookshelf/atlas/book-9.a817f50e8efa.webp",
+      "width": 640,
+      "height": 640
+    },
+    {
+      "id": "book-121",
+      "src": "/bookshelf/atlas/book-121.4e128b28a535.webp",
+      "width": 640,
+      "height": 640
+    },
+    {
+      "id": "book-79",
+      "src": "/bookshelf/atlas/book-79.49ea244b1523.webp",
+      "width": 640,
+      "height": 640
+    },
+    {
+      "id": "book-60",
+      "src": "/bookshelf/atlas/book-60.e016bb97b076.webp",
+      "width": 640,
+      "height": 640
+    },
+    {
+      "id": "book-122",
+      "src": "/bookshelf/atlas/book-122.958bc013d27e.webp",
+      "width": 640,
+      "height": 640
+    },
+    {
+      "id": "book-127",
+      "src": "/bookshelf/atlas/book-127.5c2b02850fb1.webp",
+      "width": 640,
+      "height": 640
+    },
+    {
+      "id": "book-40",
+      "src": "/bookshelf/atlas/book-40.c17ba4c24937.webp",
+      "width": 640,
+      "height": 640
+    },
+    {
+      "id": "book-92",
+      "src": "/bookshelf/atlas/book-92.67dda161d7c3.webp",
+      "width": 640,
+      "height": 640
+    },
+    {
+      "id": "book-156",
+      "src": "/bookshelf/atlas/book-156.90e6f63ceba4.webp",
+      "width": 640,
+      "height": 640
+    },
+    {
+      "id": "book-49",
+      "src": "/bookshelf/atlas/book-49.0bd3f3d7a87b.webp",
+      "width": 640,
+      "height": 640
+    },
+    {
+      "id": "book-59",
+      "src": "/bookshelf/atlas/book-59.2af4d6b73825.webp",
+      "width": 640,
+      "height": 640
+    },
+    {
+      "id": "book-141",
+      "src": "/bookshelf/atlas/book-141.714082aaacd6.webp",
+      "width": 640,
+      "height": 640
+    },
+    {
+      "id": "book-135",
+      "src": "/bookshelf/atlas/book-135.fa1bfc1d2a9b.webp",
+      "width": 640,
+      "height": 640
+    },
+    {
+      "id": "book-31",
+      "src": "/bookshelf/atlas/book-31.d42ad819801a.webp",
+      "width": 640,
+      "height": 640
+    },
+    {
+      "id": "book-76",
+      "src": "/bookshelf/atlas/book-76.4e85538e59d7.webp",
+      "width": 640,
+      "height": 640
+    },
+    {
+      "id": "book-86",
+      "src": "/bookshelf/atlas/book-86.6fa9746c4715.webp",
+      "width": 640,
+      "height": 640
+    },
+    {
+      "id": "book-1",
+      "src": "/bookshelf/atlas/book-1.857bba5b9066.webp",
+      "width": 640,
+      "height": 640
+    },
+    {
+      "id": "book-130",
+      "src": "/bookshelf/atlas/book-130.6ee86b524e82.webp",
+      "width": 640,
+      "height": 640
+    },
+    {
+      "id": "book-21",
+      "src": "/bookshelf/atlas/book-21.5a51475e4017.webp",
+      "width": 640,
+      "height": 640
+    },
+    {
+      "id": "book-55",
+      "src": "/bookshelf/atlas/book-55.01cef067eb59.webp",
+      "width": 640,
+      "height": 640
+    },
+    {
+      "id": "book-198",
+      "src": "/bookshelf/atlas/book-198.73ac6e169624.webp",
+      "width": 640,
+      "height": 640
+    },
+    {
+      "id": "book-18",
+      "src": "/bookshelf/atlas/book-18.6a22ea5841b7.webp",
+      "width": 640,
+      "height": 640
+    },
+    {
+      "id": "book-108",
+      "src": "/bookshelf/atlas/book-108.dc86b7bca980.webp",
+      "width": 640,
+      "height": 640
+    },
+    {
+      "id": "book-20",
+      "src": "/bookshelf/atlas/book-20.71c8b4bec79e.webp",
+      "width": 640,
+      "height": 640
+    },
+    {
+      "id": "book-157",
+      "src": "/bookshelf/atlas/book-157.5fbd42e1f7df.webp",
+      "width": 640,
+      "height": 640
+    },
+    {
+      "id": "book-71",
+      "src": "/bookshelf/atlas/book-71.0e32b858e969.webp",
+      "width": 640,
+      "height": 640
+    },
+    {
+      "id": "book-22",
+      "src": "/bookshelf/atlas/book-22.7567e75456ae.webp",
+      "width": 640,
+      "height": 640
+    },
+    {
+      "id": "book-87",
+      "src": "/bookshelf/atlas/book-87.f0f99368e4ba.webp",
+      "width": 640,
+      "height": 640
+    },
+    {
+      "id": "book-161",
+      "src": "/bookshelf/atlas/book-161.f9543f122e75.webp",
+      "width": 640,
+      "height": 640
+    },
+    {
+      "id": "book-196",
+      "src": "/bookshelf/atlas/book-196.1be01a9394cb.webp",
+      "width": 640,
+      "height": 640
+    }
+  ],
+  "sheets": {
+    "covers": "/bookshelf/atlas/covers.b0c7d69a5cbe.webp",
+    "previews": "/bookshelf/atlas/previews.29b4ba7b8c40.webp",
+    "count": 204
+  }
+}

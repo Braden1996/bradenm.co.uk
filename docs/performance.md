@@ -1,11 +1,38 @@
-<!-- cspell:ignore bunx overscroll devtoolslog contentful worktree dialogs fonttools -->
-
 # Rendering and performance
 
 The site remains a static Astro build. `/` renders the letter; `/bookshelf` renders the bookshelf.
 The menu fetches and caches the destination document on pointer or keyboard intent, loads its
 styles, mounts its known feature modules, and then transitions between the rooms. Failed fetches
 fall back to ordinary navigation. Both routes also work without JavaScript.
+
+## Interaction update — 22 December 2026
+
+This pass targets the moments a visitor feels: opening and closing a book, searching, and moving
+around the shelf. The repository also moved to Sergeant and `packages/`; dated sections below name
+paths and commands as they were at the time. Paths under `artifacts/` are now relative to
+`packages/runtimes/website-e2e/`.
+
+- **The shelf draws in the frame that asked for it.** The camera glides toward each zoom or key step
+  and renders with the input that moved it. Wheel and drag no longer restyle the printed page.
+- **A lighter mobile grid.** Three covers to a row halves the page's height, and cover shadows are
+  plain box shadows rather than a filter repainted while scrolling.
+- **A book is always seen whole.** The note takes the room its words need and the book is held in what
+  is left, so the inspector never scrolls. Its shadow is one small layer instead of a filter over the
+  window on every frame the book turns.
+- **An even sheet of paper.** Large clouds and specks read as dirt on a screen and gave away the
+  repeat. The ground is now a fine lit tooth and a few long fibres, baked at two pixels per CSS pixel.
+
+Local Chrome medians; mobile uses 6× CPU slowdown.
+
+| Interaction                        | Before             | After       |
+| ---------------------------------- | ------------------ | ----------- |
+| Mobile, open a book: longest task  | 164–230 ms         | 105 ms      |
+| Mobile, search: longest task       | 116–173 ms         | 91 ms       |
+| Desktop, open a book: longest task | 289 ms             | none        |
+| Desktop, close a book              | 16 fps over 459 ms | 60 fps      |
+| Wheel zoom, style recalculation    | 424 ms             | 11 ms       |
+| Drag, style recalculation          | 463 ms             | 10 ms       |
+| Shelf page, DOM nodes              | 3,425              | about 1,995 |
 
 ## First-interaction update — 1 November 2026
 
@@ -56,13 +83,13 @@ The cleanup removes roughly 1,000 net implementation lines: unused shelf materia
 patchwork paint, obsolete JavaScript portrait builders, duplicate book models and sorting APIs,
 and redundant initialization and style parsing. Native keyboard listeners replace TanStack
 Hotkeys and its Store dependency. Pure, browser and build utilities now have separate directories
-under `src/utils/`; component controllers stay under `src/components/client/`.
+under `src/utils/`; component controllers stay under `packages/runtimes/website/src/components/client/`.
 
 The bookshelf shares one `AtlasBook` model between SSR and the browser and reuses its full-table
 layout and search text. All 165 books retain their ordering, geometry, covers and metadata.
 Removing unused inline geometry saves 15,785 raw HTML bytes; compressed bookshelf HTML drops
-from 71,134 to 67,433 bytes. The production Knip check now catches source files that only tests
-reference. Deployment validation checks every built inline script against the CSP hash list.
+from 71,134 to 67,433 bytes. `sgt check` now catches source files, exports and dependencies that nothing
+uses. Deployment validation checks every built inline script against the CSP hash list.
 
 Mobile first paint uses responsive foreground paint and lossless dog poses, and the signature
 includes a 400px candidate. Portrait AVIF candidates up to 640px use quality 50 at their existing
@@ -269,7 +296,8 @@ download failure only disables that artwork.
 ## Reproduce the checks
 
 ```sh
-bun ci
+sgt providers install --frozen
+sgt install
 bunx playwright install chromium
 bun run check
 bun run build
@@ -280,7 +308,7 @@ bun run measure:render
 
 On Linux, install browser system dependencies with `bunx playwright install --with-deps chromium`.
 An existing Chrome binary can be selected with `CHROME_PATH`. Both browser commands start a local
-server for `dist/`, applying the repository's response headers and gzip compression. Stop any
+server for `.sergeant/out/bradenm/website/`, applying the repository's response headers and gzip compression. Stop any
 other server on port 4175 first. `bun run preview:performance` starts the same server manually.
 
 The Lighthouse script runs three cold mobile samples and one cold desktop sample per route,

@@ -16,6 +16,7 @@ permissions:
 
 env:
   BOOKSHELF_METADATA_OFFLINE: "1"
+  SGT_VERSION: v0.29.2
 
 jobs:
   check:
@@ -37,8 +38,15 @@ jobs:
         with:
           bun-version-file: package.json
 
+      - name: Install Sergeant
+        run: |
+          curl -fsSL "https://github.com/Braden1996/sergeant-releases/releases/download/$SGT_VERSION/install.sh" | sh
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+
       - name: Install dependencies
-        run: bun ci
+        run: |
+          sgt providers install --frozen
+          sgt install
 
       - name: Check
         run: bun run check
@@ -62,8 +70,15 @@ jobs:
         with:
           bun-version-file: package.json
 
+      - name: Install Sergeant
+        run: |
+          curl -fsSL "https://github.com/Braden1996/sergeant-releases/releases/download/$SGT_VERSION/install.sh" | sh
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+
       - name: Install dependencies
-        run: bun ci
+        run: |
+          sgt providers install --frozen
+          sgt install
 
       - name: Verify Rulesync outputs
         run: bun run check:rulesync
@@ -78,7 +93,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: site-dist-${{ github.sha }}
-          path: dist/
+          path: .sergeant/out/bradenm/website/
           include-hidden-files: true
           if-no-files-found: error
           retention-days: 14
@@ -104,8 +119,15 @@ jobs:
         with:
           bun-version-file: package.json
 
+      - name: Install Sergeant
+        run: |
+          curl -fsSL "https://github.com/Braden1996/sergeant-releases/releases/download/$SGT_VERSION/install.sh" | sh
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+
       - name: Install dependencies
-        run: bun ci
+        run: |
+          sgt providers install --frozen
+          sgt install
 
       - name: Install Chromium
         run: bunx playwright install --with-deps chromium
@@ -114,7 +136,7 @@ jobs:
         uses: actions/download-artifact@v4
         with:
           name: site-dist-${{ github.sha }}
-          path: dist/
+          path: .sergeant/out/bradenm/website/
 
       - name: Performance budgets
         run: bun run check:performance
@@ -124,7 +146,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: lighthouse
-          path: artifacts/
+          path: packages/runtimes/website-e2e/artifacts/
           retention-days: 14
           overwrite: true
 
@@ -152,8 +174,15 @@ jobs:
         with:
           bun-version-file: package.json
 
+      - name: Install Sergeant
+        run: |
+          curl -fsSL "https://github.com/Braden1996/sergeant-releases/releases/download/$SGT_VERSION/install.sh" | sh
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+
       - name: Install dependencies
-        run: bun ci
+        run: |
+          sgt providers install --frozen
+          sgt install
 
       - name: Install Chromium
         run: bunx playwright install --with-deps chromium
@@ -162,7 +191,7 @@ jobs:
         uses: actions/download-artifact@v4
         with:
           name: site-dist-${{ github.sha }}
-          path: dist/
+          path: .sergeant/out/bradenm/website/
 
       - name: Browser behavior
         run: bun run check:browser --shard=${{ matrix.shard }}/3
@@ -172,6 +201,6 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: browser-${{ matrix.shard }}
-          path: artifacts/
+          path: packages/runtimes/website-e2e/artifacts/
           retention-days: 14
           overwrite: true

@@ -1,0 +1,4 @@
+{
+  "extends": "@sgt-build/tsconfig/node",
+  "include": ["playwright.config.ts", "scripts"]
+}

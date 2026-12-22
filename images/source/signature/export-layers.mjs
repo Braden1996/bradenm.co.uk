@@ -1,5 +1,6 @@
 import sharp from "sharp";
-import { SIGNATURE_STROKES } from "../../../src/features/about/lib/signature-strokes.ts";
+
+import { SIGNATURE_STROKES } from "../../../packages/runtimes/website/src/features/about/lib/signature-strokes.ts";
 
 const root = new URL("../../../", import.meta.url);
 const localPath = (path) => new URL(path, root).pathname;
@@ -17,10 +18,7 @@ const mask = await sharp(
   .ensureAlpha()
   .raw()
   .toBuffer();
-const original = await sharp(localPath("images/source/signature.webp"))
-  .ensureAlpha()
-  .raw()
-  .toBuffer();
+const original = await sharp(localPath("images/source/signature.webp")).ensureAlpha().raw().toBuffer();
 const lettering = Buffer.from(original);
 const misses = Buffer.alloc(original.length);
 let inkPixels = 0;
@@ -53,7 +51,7 @@ for (let y = 0; y < height; y++) {
 await sharp(lettering, { raw: { width, height, channels: 4 } })
   .resize(1000, 334)
   .webp({ lossless: true })
-  .toFile(localPath("public/about/signature/lettering.webp"));
+  .toFile(localPath("packages/runtimes/website/public/about/signature/lettering.webp"));
 await sharp(misses, { raw: { width, height, channels: 4 } })
   .resize(1000, 334)
   .png()
@@ -74,11 +72,7 @@ const visit = (x, y) => {
   const index = y * sourceWidth + x;
   if (visited[index]) return;
   const offset = index * 4;
-  const minimum = Math.min(
-    landscape.data[offset],
-    landscape.data[offset + 1],
-    landscape.data[offset + 2],
-  );
+  const minimum = Math.min(landscape.data[offset], landscape.data[offset + 1], landscape.data[offset + 2]);
   if (minimum < 236) return;
   visited[index] = 1;
   queue[tail++] = index;
@@ -115,10 +109,10 @@ await sharp({
 })
   .composite([{ input: cutout, left: 7, top: 151 }])
   .webp({ lossless: true })
-  .toFile(localPath("public/about/signature/landscape.webp"));
+  .toFile(localPath("packages/runtimes/website/public/about/signature/landscape.webp"));
 
-await sharp(localPath("public/about/signature/landscape.webp"))
-  .composite([{ input: localPath("public/about/signature/lettering.webp") }])
+await sharp(localPath("packages/runtimes/website/public/about/signature/landscape.webp"))
+  .composite([{ input: localPath("packages/runtimes/website/public/about/signature/lettering.webp") }])
   .flatten({ background: "#fff" })
   .png()
   .toFile("/tmp/signature-layers.png");

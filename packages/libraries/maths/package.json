@@ -1,0 +1,13 @@
+{
+  "name": "@bradenm/maths",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Small numeric helpers.",
+  "type": "module",
+  "exports": {
+    "./*": "./src/*.ts"
+  },
+  "devDependencies": {
+    "@types/bun": "catalog:"
+  }
+}

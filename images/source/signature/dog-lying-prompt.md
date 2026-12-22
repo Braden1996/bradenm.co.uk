@@ -1,9 +1,7 @@
-<!-- cspell:words checkerboard -->
-
 # Lying dog angle atlas
 
 Generated with the built-in ChatGPT image generation tool. Final image:
-`dog-lying-generated.png`. Exported to `public/about/signature/dog-lying.webp`.
+`dog-lying-generated.png`. Exported to `packages/runtimes/website/public/about/signature/dog-lying.webp`.
 
 Use case: illustration-story.
 Asset type: dense head-angle sprite atlas for an interactive illustrated dog on a website.
