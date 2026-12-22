@@ -22,8 +22,9 @@ describe("atlas collection", () => {
   test("profiles stay stable and preserve portrait cover proportions", () => {
     for (const book of payload.atlas) {
       expect(book.profile).toEqual(atlasProfile(book.title, book.author, book.cover.width, book.cover.height));
+      // Widths are printed to four decimals, which moves the proportion by under 2e-5.
       if (book.cover.height / book.cover.width >= 1.15)
-        expect(book.profile.width / book.profile.height).toBeCloseTo(book.cover.width / book.cover.height, 6);
+        expect(book.profile.width / book.profile.height).toBeCloseTo(book.cover.width / book.cover.height, 4);
     }
   });
   test("the whole spread fills every desktop shape without clipped or colliding books", () => {

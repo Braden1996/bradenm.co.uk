@@ -1,5 +1,5 @@
 ---
-import { atlasCoverSource, type AtlasBook } from "@bradenm/bookshelf/atlas-layout";
+import { atlasCoverSource, atlasFixed, type AtlasBook } from "@bradenm/bookshelf/atlas-layout";
 import { atlasSheets } from "@bradenm/bookshelf/atlas-previews";
 import { ATLAS_SHEET } from "@bradenm/bookshelf/atlas-sheet";
 import PopoverKit from "../../../components/popover-kit/popover-kit.astro";
@@ -27,7 +27,7 @@ const blank = "data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=";
   class="book atlas-book"
   data-book-card
   data-book-id={book.id}
-  style={`--sprite-x:${((index % columns) / (columns - 1)) * 100}%;--sprite-y:${(Math.floor(index / columns) / (rows - 1)) * 100}%;${placement}`}
+  style={`--sprite-x:${atlasFixed(((index % columns) / (columns - 1)) * 100)}%;--sprite-y:${atlasFixed((Math.floor(index / columns) / (rows - 1)) * 100)}%;${placement}`}
 >
   <button
     class="book__volume atlas-book__button"
