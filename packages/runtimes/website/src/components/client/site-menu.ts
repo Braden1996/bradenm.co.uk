@@ -120,12 +120,28 @@ function bindDismiss() {
       if (item) close(item);
     }
   });
-  // A tapped list closes when the reader presses anywhere else.
+  // A tapped list closes when the reader presses anywhere else, and that tap does only
+  // that: whatever lay under the finger on the page is not pressed as well.
+  let dismissing = false;
   document.addEventListener("pointerdown", (event) => {
+    dismissing = false;
+    const target = event.target instanceof Element ? event.target : undefined;
     for (const item of document.querySelectorAll<HTMLElement>(`${CONNECT}[data-open]`)) {
-      if (!(event.target instanceof Node) || !item.contains(event.target)) close(item);
+      if (target && item.contains(target)) continue;
+      close(item);
+      dismissing = event.pointerType === "touch" && !target?.closest(".site-menu");
     }
   });
+  document.addEventListener(
+    "click",
+    (event) => {
+      if (!dismissing) return;
+      dismissing = false;
+      event.preventDefault();
+      event.stopPropagation();
+    },
+    { capture: true },
+  );
 }
 
 export function bindSiteMenu() {

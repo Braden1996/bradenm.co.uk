@@ -391,7 +391,10 @@ body .page-wrap.page-wrap--about {
     bottom: 0;
   }
 
+  /* A plain wash of the paper's colour: its grain cannot be seen through the glass,
+     and as an image it was the last large thing the page waited to paint. */
   .about-template__veil::after {
+    background: var(--color-bg-canvas);
     mask-image: linear-gradient(to bottom, #000, rgb(0 0 0 / 0.7) 40%, transparent);
   }
 

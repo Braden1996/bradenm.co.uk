@@ -226,3 +226,30 @@ test("a tap opens Connect in a browser whose clicks do not say they were taps", 
   await expect(connect).toHaveAttribute("aria-expanded", "false");
   await expect(place).toBeHidden();
 });
+
+test.describe("on a touch screen", () => {
+  test.use({ viewport: { width: 390, height: 844 }, hasTouch: true });
+
+  test("the tap that closes Connect presses nothing beneath it", async ({ page }) => {
+    await page.goto("/");
+    await page.evaluate(() => document.fonts.ready);
+    const connect = page.getByRole("button", { name: "Connect", exact: true });
+    const link = page.locator("[data-career-trigger], .inline-entity").last();
+    await link.scrollIntoViewIfNeeded();
+    await connect.tap();
+    await expect(connect).toHaveAttribute("aria-expanded", "true");
+    await page.evaluate(() => {
+      document.addEventListener("click", () => {
+        document.documentElement.dataset["pressed"] = "yes";
+      });
+    });
+    await link.tap();
+    await expect(connect).toHaveAttribute("aria-expanded", "false");
+    await expect(page.locator("html")).not.toHaveAttribute("data-pressed", "yes");
+    // Only the one tap is spent.
+    await page.evaluate(() => {
+      document.body.click();
+    });
+    await expect(page.locator("html")).toHaveAttribute("data-pressed", "yes");
+  });
+});
