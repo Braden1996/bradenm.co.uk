@@ -1,5 +1,5 @@
 import sharp from "sharp";
-import { generatedAsset } from "./generated-asset";
+import { generatedAsset } from "../../utils/build/generated-asset";
 import { createPaperWashImage } from "./paper-gradient";
 
 async function buildAssets() {

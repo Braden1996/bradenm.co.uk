@@ -226,4 +226,4 @@ export function createSignatureDogMesh(images: readonly HTMLImageElement[]) {
 
   return { canvas, draw, destroy };
 }
-import { reportWebGLFailure } from "../../../components/lib/enhancement-policy";
+import { reportWebGLFailure } from "../../../utils/browser/enhancement-policy";

@@ -1,6 +1,5 @@
 ---
-import type { BookViewModel } from "../lib/bookshelf-data";
-import { ATLAS } from "../lib/atlas-layout";
+import { ATLAS, type AtlasBook } from "../lib/atlas-layout";
 import { atlasSheets } from "../lib/atlas-previews";
 import { ATLAS_SHEET } from "../lib/atlas-sheet";
 import BookshelfResultsCount from "../molecules/bookshelf-results-count.astro";
@@ -10,7 +9,7 @@ import PopoverKit from "../../../components/popover-kit/popover-kit.astro";
 import InkArrow from "../../../components/atoms/ink-arrow.astro";
 import { paperWashAccents, paperWashTints } from "../../../components/lib/paper-accents";
 interface Props {
-  books: BookViewModel[];
+  books: AtlasBook[];
   eagerCoverCount?: number;
   instanceId?: string;
 }
@@ -19,15 +18,16 @@ const worldStyle = `--atlas-sprite:${ATLAS.sprite};--atlas-preview-sheet:url(${a
 ---
 
 <div
-  class="case-wrap book-atlas"
+  class="book-atlas"
   style={worldStyle}
   data-atlas
+  data-atlas-preview-sheet={atlasSheets.previews}
   data-atlas-sheet={atlasSheets.covers}
   data-atlas-sheet-count={atlasSheets.count}
 >
   <div class="atlas-stage" data-atlas-stage>
     <div
-      class="case-content atlas-scroll"
+      class="atlas-scroll"
       role="region"
       aria-label="Bookshelf, scroll to zoom and drag to move"
       tabindex="0"

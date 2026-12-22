@@ -1,4 +1,4 @@
-import { clamp } from "../../../components/lib/math";
+import { clamp } from "../../../utils/math";
 
 export type CareerPopoverPlacement = {
   /** Trigger line centre from a gutter note's top; unused for a modal. */

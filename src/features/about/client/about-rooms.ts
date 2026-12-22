@@ -1,10 +1,11 @@
-import { bindSiteMenu, markMenuPath } from "../../../components/lib/site-menu";
+import { markMenuPath } from "../../../components/client/site-menu";
 import {
+  readAllowsWarmup,
   readEnhancementTier,
   watchEnhancementPolicy,
-} from "../../../components/lib/enhancement-policy";
-import { initOverlayScrollbars } from "../../../components/lib/overlay-scrollbar";
-import { scrollPageToTop } from "../../../components/lib/scroll-content";
+} from "../../../utils/browser/enhancement-policy";
+import { initOverlayScrollbars } from "../../../components/client/overlay-scrollbar";
+import { scrollPageToTop } from "../../../utils/browser/scroll-content";
 import { initScrollFades } from "../../../scripts/scroll-fade";
 import {
   aboutRoomForPath,
@@ -19,6 +20,20 @@ const MENU_LINK = "[data-site-menu-path]";
 const DRAIN_MS = 620;
 const FILL_MS = 460;
 const LOAD_TIMEOUT_MS = 10000;
+// A destination's first-paint artwork may hold the reveal this long at most;
+// past it the room comes up and its pictures finish arriving in place.
+const PAINT_WAIT_MS = 2500;
+// While the destination is still arriving, the room being left starts to give
+// way at once and soaks toward a held point it never passes, so a slow load
+// reads as the page beginning to turn rather than as a spinner. The scrub then
+// carries on from wherever the wait left it. Leaving the letter, the ink lifts
+// from the top of the sheet; leaving the shelf for a letter not yet on the
+// page, the books only pale, because the letter cannot be scrubbed until it is
+// there — its hold keeps it fully drained (the deepest band clears the sheet
+// at 0.93), so it arrives as bare paper and is written back on from there.
+const SOAK_MS = 240;
+const SOAK_HOLD = { bookshelf: 0.3, letter: 0.94 } satisfies Record<AboutRoom, number>;
+const LIGHT_SOAK_HOLD = { bookshelf: 0.3, letter: 0.9 } satisfies Record<AboutRoom, number>;
 const drainEase = (t: number) => Math.pow(t, 0.62);
 const fillEase = (t: number) => 1 - Math.pow(1 - t, 1.45);
 const metadataSelectors = [
@@ -43,8 +58,10 @@ type RoomElements = { letter: HTMLElement | null; shelf: HTMLElement | null };
 const rooms = new Map<AboutRoom, RoomDocument>();
 const pendingRooms = new Map<AboutRoom, PendingRoom>();
 const stylesheetLoads = new Map<string, Promise<void>>();
-const transitionImages = new Map<string, Promise<void>>();
+const decodedImages = new Map<string, Promise<void>>();
 let frame = 0;
+// Whether `frame` is a soak, which a newer request may take over, rather than a scrub.
+let soaking = false;
 let drain = 0;
 let heading: AboutRoom = "letter";
 let requestRevision = 0;
@@ -55,42 +72,74 @@ function stageElement() {
   return document.querySelector<HTMLElement>(STAGE);
 }
 
+/**
+ * Decode an image the way the CSS that paints it will fetch it. Mask images
+ * are CORS requests while backgrounds and `<img>` are not, and the memory
+ * cache keeps the two apart: warming a mask with a plain image fetched every
+ * tile twice and left the letter without its mask — invisible — for the first
+ * frames of the scrub.
+ */
+function decodeImage(source: string, cors = false) {
+  const key = `${cors ? "cors " : ""}${source}`;
+  const existing = decodedImages.get(key);
+  if (existing) return existing;
+  const image = new Image();
+  if (cors) image.crossOrigin = "anonymous";
+  image.src = source;
+  const decoded = new Promise<void>((resolve, reject) => {
+    const timer = window.setTimeout(() => {
+      image.removeAttribute("src");
+      reject(new Error("The room artwork could not load."));
+    }, LOAD_TIMEOUT_MS);
+    image.decode().then(
+      () => {
+        window.clearTimeout(timer);
+        return resolve();
+      },
+      (error: Error) => {
+        window.clearTimeout(timer);
+        return reject(error);
+      },
+    );
+  });
+  const loading = decoded.catch((error) => {
+    decodedImages.delete(key);
+    throw error;
+  });
+  decodedImages.set(key, loading);
+  return loading;
+}
+
 async function prepareTransition(scope: HTMLElement) {
   if (readEnhancementTier() !== "full" || !CSS.supports("mask-composite", "intersect")) return;
   const letter = scope.matches("[data-room-transition-assets]")
     ? scope
     : scope.querySelector<HTMLElement>("[data-room-transition-assets]");
   const sources = letter?.dataset.roomTransitionAssets?.split(" ") ?? [];
-  await Promise.all(
-    sources.map((source) => {
-      const existing = transitionImages.get(source);
-      if (existing) return existing;
-      const image = new Image();
-      image.src = source;
-      const decoded = new Promise<void>((resolve, reject) => {
-        const timer = window.setTimeout(() => {
-          image.removeAttribute("src");
-          reject(new Error("The room transition artwork could not load."));
-        }, LOAD_TIMEOUT_MS);
-        image.decode().then(
-          () => {
-            window.clearTimeout(timer);
-            return resolve();
-          },
-          (error: Error) => {
-            window.clearTimeout(timer);
-            return reject(error);
-          },
-        );
-      });
-      const loading = decoded.catch((error) => {
-        transitionImages.delete(source);
-        throw error;
-      });
-      transitionImages.set(source, loading);
-      return loading;
-    }),
-  );
+  await Promise.all(sources.map((source) => decodeImage(source, true)));
+}
+
+/**
+ * The pictures a room shows the moment it comes up: the desktop shelf's
+ * shared preview sheet (one image paints every book) and each eager image
+ * once the room is on the page. Revealing a room before these decode lays
+ * bare paper or empty frames under the reader and then pops them in.
+ */
+function preparePaint(room: HTMLElement) {
+  const pending: Promise<unknown>[] = [];
+  const sheet = room.querySelector<HTMLElement>("[data-atlas-preview-sheet]")?.dataset
+    .atlasPreviewSheet;
+  if (sheet && window.matchMedia("(min-width: 761px)").matches) pending.push(decodeImage(sheet));
+  if (room.isConnected) {
+    for (const image of room.querySelectorAll<HTMLImageElement>('img[loading="eager"]')) {
+      pending.push(image.decode());
+    }
+  }
+  if (pending.length === 0) return Promise.resolve();
+  return Promise.race([
+    Promise.allSettled(pending),
+    new Promise<void>((resolve) => window.setTimeout(resolve, PAINT_WAIT_MS)),
+  ]);
 }
 
 function roomElements(stage: HTMLElement): RoomElements {
@@ -125,6 +174,7 @@ function settle(stage: HTMLElement, room: AboutRoom, elements = roomElements(sta
   heading = room;
   delete stage.dataset.scrub;
   delete stage.dataset.roomTransition;
+  delete stage.dataset.roomPending;
   elements.letter?.style.removeProperty("--drain");
   elements.letter?.style.removeProperty("opacity");
   elements.shelf?.style.removeProperty("opacity");
@@ -150,13 +200,65 @@ function write(elements: RoomElements, value: number, light: boolean) {
   }
 }
 
+/**
+ * Start turning the page the moment it is asked for, before the destination
+ * has arrived. The clock only ever moves the outgoing room toward its hold, so
+ * `showAboutRoom` picks up from the same drain value with nothing to snap.
+ */
+function soakAboutRoom(stage: HTMLElement, room: AboutRoom, revision: number) {
+  markMenuPath(aboutRoomPaths[room]);
+  const tier = readEnhancementTier();
+  if (tier === "static") {
+    stage.dataset.roomPending = "";
+    return;
+  }
+  const light = tier === "light" || !CSS.supports("mask-composite", "intersect");
+  const begin = () => {
+    // A running scrub (a reversal) keeps its own clock until it is replaced.
+    if (revision !== requestRevision || (frame && !soaking) || room === heading) return;
+    cancelAnimationFrame(frame);
+    const elements = roomElements(stage);
+    // Leaving the shelf for a letter that may not be on the page yet: the
+    // letter cannot own the sheet's flow, so only the books pale, in place.
+    const scrubs = room === "bookshelf";
+    const from = drain;
+    const hold = (light ? LIGHT_SOAK_HOLD : SOAK_HOLD)[room];
+    const started = performance.now();
+    if (scrubs) {
+      stage.dataset.scrub = "out";
+      stage.dataset.roomTransition = light ? "fade" : "scrub";
+      if (elements.letter) elements.letter.inert = true;
+    }
+    const step = (now: number) => {
+      if (revision !== requestRevision) {
+        frame = 0;
+        soaking = false;
+        return;
+      }
+      const value = hold + (from - hold) * Math.exp(-Math.max(0, now - started) / SOAK_MS);
+      // The shelf the soak paints into can arrive mid-wait; look it up each frame.
+      write(roomElements(stage), value, light);
+      frame = requestAnimationFrame(step);
+    };
+    soaking = true;
+    frame = requestAnimationFrame(step);
+  };
+  // The scrub needs its masks decoded; until then the letter stays as it is.
+  if (light || room === "letter") begin();
+  else
+    void prepareTransition(stage)
+      .then(begin)
+      .catch(() => undefined);
+}
+
 function showAboutRoom(stage: HTMLElement, room: AboutRoom, animate: boolean) {
-  if (heading === room && !frame) {
+  if (heading === room && !frame && drain === (room === "bookshelf" ? 1 : 0)) {
     settle(stage, room);
     return;
   }
   cancelAnimationFrame(frame);
   frame = 0;
+  soaking = false;
   announceRoom(room, "start");
   // Reset before the long bookshelf gives way to the shorter letter; native
   // clamping after that resize would otherwise land inside the stretch tail.
@@ -316,7 +418,8 @@ function clearStatus(stage: HTMLElement) {
   const status = document.querySelector<HTMLElement>("[data-room-status]");
   if (status) {
     status.hidden = true;
-    status.replaceChildren();
+    const label = status.querySelector<HTMLElement>("[data-room-status-label]");
+    if (label) label.textContent = "";
   }
 }
 
@@ -335,10 +438,12 @@ async function requestRoom(room: AboutRoom, animate: boolean, replaceAddress = t
   statusTimer = window.setTimeout(() => {
     const status = document.querySelector<HTMLElement>("[data-room-status]");
     if (status && revision === requestRevision) {
-      status.textContent = room === "bookshelf" ? "Loading bookshelf…" : "Loading about…";
+      const label = status.querySelector<HTMLElement>("[data-room-status-label]");
+      if (label) label.textContent = "Loading…";
       status.hidden = false;
     }
   }, 150);
+  if (animate) soakAboutRoom(stage, room, revision);
   try {
     const page = await fetchRoom(room);
     if (revision !== requestRevision) return;
@@ -358,6 +463,7 @@ async function requestRoom(room: AboutRoom, animate: boolean, replaceAddress = t
     await Promise.all([
       mountRoomRuntime(room, page.element, () => revision === requestRevision),
       animate ? prepareTransition(stage) : Promise.resolve(),
+      preparePaint(page.element),
     ]);
     if (revision !== requestRevision) return;
     clearStatus(stage);
@@ -396,7 +502,6 @@ export function bindAboutRooms() {
   drain = heading === "bookshelf" ? 1 : 0;
   const initial = readRoom(document, heading);
   rooms.set(heading, initial);
-  bindSiteMenu();
   const initialRoom = heading;
   const initialRevision = requestRevision;
   // The server-rendered room is already complete. Give it a paint opportunity
@@ -407,16 +512,15 @@ export function bindAboutRooms() {
       if (requestRevision !== initialRevision) return;
       void mountRoomRuntime(initialRoom, initial.element, () => requestRevision === initialRevision)
         .then(() => {
-          if (requestRevision === initialRevision) {
-            initScrollFades();
-            initOverlayScrollbars();
-          }
+          if (requestRevision === initialRevision) initScrollFades();
           return undefined;
         })
         .catch((error) => console.warn("Keeping the static room", error));
     }, 0);
   });
 
+  // Hovering or focusing a tab is intent: fetch that room and decode what it
+  // will show first, so the click usually starts a scrub with nothing to wait on.
   const preload = (event: Event) => {
     if (event instanceof PointerEvent && event.pointerType !== "mouse") return;
     if (readEnhancementTier() === "static") return;
@@ -424,12 +528,38 @@ export function bindAboutRooms() {
     if (room && room !== heading) {
       void Promise.all([
         prepareTransition(stage),
-        fetchRoom(room).then((page) => prepareTransition(page.element)),
+        fetchRoom(room).then((page) =>
+          Promise.all([prepareTransition(page.element), preparePaint(page.element)]),
+        ),
       ]).catch(() => undefined);
     }
   };
   document.addEventListener("pointerover", preload, { passive: true });
   document.addEventListener("focusin", preload);
+  // The first sign of a person — a mouse moving or a touch — fetches the other
+  // room's document and the scrub's three small masks while the reader is
+  // still reading. Pictures wait for intent; touch devices have no hover, so
+  // without this every tap began with a network round trip. Keyboard readers
+  // reach the tabs by focus, which already preloads.
+  const presence = new AbortController();
+  const warm = (event: PointerEvent) => {
+    if (event.type === "pointermove" && event.pointerType === "touch") return;
+    presence.abort();
+    const idle =
+      window.requestIdleCallback ?? ((callback: () => void) => setTimeout(callback, 200));
+    idle(() => {
+      // The policy can change before the browser is idle (a failed context).
+      if (!readAllowsWarmup()) return;
+      const room = heading === "letter" ? "bookshelf" : "letter";
+      void Promise.all([
+        prepareTransition(stage),
+        fetchRoom(room).then((page) => prepareTransition(page.element)),
+      ]).catch(() => undefined);
+    });
+  };
+  for (const type of ["pointermove", "pointerdown"] as const) {
+    document.addEventListener(type, warm, { passive: true, signal: presence.signal });
+  }
   document.addEventListener("click", (event) => {
     if (
       event.defaultPrevented ||
@@ -452,6 +582,7 @@ export function bindAboutRooms() {
     if (!frame) return;
     cancelAnimationFrame(frame);
     frame = 0;
+    soaking = false;
     settle(stage, heading);
   };
   document.addEventListener("visibilitychange", () => {

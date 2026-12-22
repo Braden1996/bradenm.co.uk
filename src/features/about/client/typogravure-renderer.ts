@@ -5,7 +5,7 @@
 // Per displayed frame: the cached carrier is composited, premultiplied, over
 // a persistent smear layer. A small physics pass advances per-dot spring
 // state so the brush parts the dark dots and lets them spring back into place.
-import type { EnhancementTier } from "../../../components/lib/enhancement-policy";
+import type { EnhancementTier } from "../../../utils/browser/enhancement-policy";
 import { MAX_BRUSH_SEGMENTS, type BrushSegment } from "../lib/about-brush-path";
 import {
   BLOCK_FRAGMENT_SHADER,
@@ -62,6 +62,8 @@ export type TypogravureRenderer = {
   /** Upload a changed 1440x800, top-left-origin background smear canvas. */
   uploadSmear: (source: TexImageSource) => void;
   uploadSource: (source: TexImageSource) => void;
+  /** Supply the adjacent-frame atlas after the first print; pairs need it, stills do not. */
+  uploadCorrespondence: (source: TexImageSource) => void;
   uploadPair: (sourceA: TexImageSource, sourceB: TexImageSource, pairIndex: number) => void;
   setInterpolation: (phase: number) => void;
 };
@@ -366,6 +368,7 @@ async function buildRenderer(
   gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, lumaTextureB, 0);
   gl.bindFramebuffer(gl.FRAMEBUFFER, null);
   const correspondenceTexture = createTexture(gl, 11, gl.NEAREST, gl.NEAREST);
+  let hasCorrespondence = Boolean(textures.correspondence);
   gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
   gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
   gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE);
@@ -820,10 +823,21 @@ async function buildRenderer(
     portraitDirty = true;
   }
 
+  function uploadCorrespondence(source: TexImageSource) {
+    if (destroyed || gl.isContextLost()) return;
+    gl.activeTexture(gl.TEXTURE11);
+    gl.bindTexture(gl.TEXTURE_2D, correspondenceTexture);
+    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+    gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, source);
+    gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.BROWSER_DEFAULT_WEBGL);
+    hasCorrespondence = true;
+  }
+
   function uploadPair(sourceA: TexImageSource, sourceB: TexImageSource, index: number) {
     if (destroyed || gl.isContextLost()) return;
-    if (!textures.correspondence)
-      throw new Error("Adjacent frames require the correspondence atlas");
+    if (!hasCorrespondence) throw new Error("Adjacent frames require the correspondence atlas");
     if (!Number.isInteger(index) || index < 0 || index >= 48)
       throw new RangeError("Invalid portrait pair index");
     fallbackDirty = true;
@@ -1018,6 +1032,7 @@ async function buildRenderer(
     updatePhysics,
     uploadSmear,
     uploadSource,
+    uploadCorrespondence,
     uploadPair,
     setInterpolation,
   };

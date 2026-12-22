@@ -1,5 +1,5 @@
-import { initOverlayScrollbars } from "../components/lib/overlay-scrollbar";
-import { bindSiteMenu } from "../components/lib/site-menu";
+import { initOverlayScrollbars } from "../components/client/overlay-scrollbar";
+import { bindSiteMenu } from "../components/client/site-menu";
 import { bindAboutRooms } from "../features/about/client/about-rooms";
 import { initPaperOverscroll } from "./paper-overscroll";
 

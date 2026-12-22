@@ -1,4 +1,4 @@
-import { observeScrollContent } from "./scroll-content";
+import { observeScrollContent } from "../../utils/browser/scroll-content";
 
 /*
  * Overlay scrollbars: a thumb drawn ON the page rather than a gutter cut out

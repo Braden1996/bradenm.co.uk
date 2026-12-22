@@ -1,4 +1,4 @@
-// cspell:ignore networkidle domcontentloaded
+// cspell:ignore networkidle domcontentloaded fulfill
 import { expect, test } from "@playwright/test";
 
 test("search preserves input entered before its initial controller finishes loading", async ({
@@ -51,7 +51,7 @@ test("prefetch and click share a request while the current room stays readable",
     const link = page.getByRole("link", { name: "Bookshelf", exact: true });
     await link.hover();
     await link.click();
-    await expect(page.locator("[data-room-status]")).toHaveText("Loading bookshelf…");
+    await expect(page.locator("[data-room-status]")).toHaveText("Loading…");
     await expect(page.locator('[data-about-room="letter"]')).toBeVisible();
     await expect(page).toHaveURL(/\/$/);
     release();
@@ -63,12 +63,55 @@ test("prefetch and click share a request while the current room stays readable",
   }
 });
 
-test("a room is not revealed before its bookshelf stylesheet has loaded", async ({ page }) => {
+test("a slow room turns the page without a spinner and navigation can cancel it", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 430, height: 932 });
+  await page.goto("/");
+  const stage = page.locator("[data-about-rooms]");
+  const { promise: released, resolve: release } = Promise.withResolvers<void>();
+  await page.route("**/bookshelf", async (route) => {
+    if (route.request().resourceType() === "fetch") await released;
+    await route.continue();
+  });
+  try {
+    await page.getByRole("link", { name: "Bookshelf", exact: true }).click();
+    await expect(stage).toHaveAttribute("aria-busy", "true");
+    // Spoken, never drawn: the status is a one-pixel live region.
+    const status = page.locator("[data-room-status]");
+    await expect(status).toHaveText("Loading…");
+    await expect(status).toHaveCSS("pointer-events", "none");
+    expect((await status.boundingBox())?.width ?? 0).toBeLessThanOrEqual(1);
+    await expect(page.locator('[data-about-room="letter"]')).toBeVisible();
+    await page.getByRole("link", { name: "About", exact: true }).click();
+    await expect(stage).not.toHaveAttribute("aria-busy");
+    await expect(stage).toHaveAttribute("data-room", "letter");
+    await expect(stage).not.toHaveAttribute("data-scrub");
+    await expect(page.locator('[data-about-room="letter"]')).toHaveCSS("opacity", "1");
+  } finally {
+    release();
+  }
+});
+
+test("a room is not revealed before an additional stylesheet has loaded", async ({ page }) => {
   await page.goto("/");
   const { promise: released, resolve: release } = Promise.withResolvers<void>();
-  await page.route("**/_astro/bookshelf.*.css", async (route) => {
+  // Production route styles travel inside the HTML. Keep exercising the loader
+  // for future external material styles by adding one to the fetched document.
+  await page.route("**/bookshelf", async (route) => {
+    const response = await route.fetch();
+    const html = await response.text();
+    await route.fulfill({
+      response,
+      body: html.replace("</head>", '<link rel="stylesheet" href="/room-test.css"></head>'),
+    });
+  });
+  await page.route("**/room-test.css", async (route) => {
     await released;
-    await route.continue();
+    await route.fulfill({
+      contentType: "text/css",
+      body: '[data-about-room="bookshelf"] { --room-test-ready: loaded; }',
+    });
   });
   try {
     await page.getByRole("link", { name: "Bookshelf", exact: true }).click();
@@ -78,9 +121,28 @@ test("a room is not revealed before its bookshelf stylesheet has loaded", async 
     release();
     await expect(page.locator("[data-about-rooms]")).toHaveAttribute("data-room", "bookshelf");
     await expect(page.locator('[data-about-room="bookshelf"]')).toBeVisible();
+    await expect(page.locator('[data-about-room="bookshelf"]')).toHaveCSS(
+      "--room-test-ready",
+      "loaded",
+    );
   } finally {
     release();
   }
+});
+
+test("both routes deliver their render styles with the document", async ({ page }) => {
+  const stylesheets: string[] = [];
+  page.on("request", (request) => {
+    if (request.resourceType() === "stylesheet") stylesheets.push(request.url());
+  });
+  // Direct visits exercise the cold render path for each standalone document.
+  /* eslint-disable no-await-in-loop */
+  for (const path of ["/", "/bookshelf"]) {
+    await page.goto(path);
+    await expect(page.locator("[data-about-rooms]")).toBeVisible();
+    expect(stylesheets).toEqual([]);
+  }
+  /* eslint-enable no-await-in-loop */
 });
 
 test("cancelled feature imports do not initialize the inactive room", async ({ page }) => {

@@ -67,7 +67,6 @@ export class AtlasRenderer {
   private view: AtlasView;
   private lightTier: boolean;
   private failed: () => void;
-  private inspectionOnly: boolean;
 
   constructor(
     elements: AtlasElements,
@@ -75,14 +74,12 @@ export class AtlasRenderer {
     view: AtlasView,
     lightTier: boolean,
     failed: () => void,
-    inspectionOnly = false,
   ) {
     this.elements = elements;
     this.books = books;
     this.view = view;
     this.lightTier = lightTier;
     this.failed = failed;
-    this.inspectionOnly = inspectionOnly;
     for (const card of elements.atlas.querySelectorAll<HTMLElement>("[data-book-card]"))
       this.cards.set(card.dataset.bookId ?? "", card);
     this.scene = new AtlasScene(elements.canvas, lightTier);
@@ -94,10 +91,7 @@ export class AtlasRenderer {
       this.sheet = sheet;
       return;
     });
-    if (inspectionOnly) {
-      this.unit = view.unit;
-      this.scene.resize(view.width, view.height, this.unit, 1, true);
-    } else this.resize();
+    this.resize();
   }
 
   private baseTexture(book: AtlasBook): AtlasTexture | null {
@@ -211,7 +205,7 @@ export class AtlasRenderer {
       const book = this.books[index];
       return book ? `${index}:${this.source(book)}` : "";
     });
-    const key = `${indexes.join(",")}:${Math.round(this.unit)}:${sources.join(",")}:${this.books.map((book) => book.id).join(",")}`;
+    const key = `${indexes.join(",")}:${Math.round(this.unit)}:${sources.join(",")}`;
     if (key === this.rangeKey) return;
     this.rangeKey = key;
     const request = ++this.requests;
@@ -323,11 +317,6 @@ export class AtlasRenderer {
       if (origin) {
         this.inspection.table.x = origin.x + origin.width / 2;
         this.inspection.table.y = origin.y + origin.height / 2;
-        if (this.inspectionOnly) {
-          const { width, height } = this.inspection.volume.book.profile;
-          this.inspection.table.scale =
-            Math.min(origin.width / width, origin.height / height) / this.unit;
-        }
       }
       this.scene.resize(window.innerWidth, window.innerHeight, this.unit, dpr, true);
       this.invalidate();
@@ -391,35 +380,23 @@ export class AtlasRenderer {
     this.volumes.set(id, volume);
     const bounds = this.elements.stage.getBoundingClientRect();
     const projected = volume.group.position.clone().project(this.scene.camera);
-    const pose: Pose = this.inspectionOnly
-      ? {
-          x: origin.x + origin.width / 2,
-          y: origin.y + origin.height / 2,
-          centered: 0,
-          scale:
-            Math.min(origin.width / book.profile.width, origin.height / book.profile.height) /
-            this.unit,
-          rotation: new Quaternion().setFromEuler(new Euler(Math.PI / 2 - ATLAS.pitch, 0, 0)),
-        }
-      : {
-          x: bounds.left + ((projected.x + 1) * bounds.width) / 2,
-          y: bounds.top + ((1 - projected.y) * bounds.height) / 2,
-          centered: 0,
-          scale: volume.group.scale.x,
-          rotation: volume.group.quaternion.clone(),
-        };
+    const pose: Pose = {
+      x: bounds.left + ((projected.x + 1) * bounds.width) / 2,
+      y: bounds.top + ((1 - projected.y) * bounds.height) / 2,
+      centered: 0,
+      scale: volume.group.scale.x,
+      rotation: volume.group.quaternion.clone(),
+    };
     const placement = this.view.layout.positions[this.books.indexOf(book)];
-    const table: Pose = this.inspectionOnly
-      ? { ...pose, rotation: pose.rotation.clone() }
-      : {
-          x: origin.x + origin.width / 2,
-          y: origin.y + origin.height / 2,
-          centered: 0,
-          scale: placement?.scale ?? 1,
-          rotation: new Quaternion().setFromEuler(
-            new Euler(0, placement?.rotation ?? book.profile.rotation, 0),
-          ),
-        };
+    const table: Pose = {
+      x: origin.x + origin.width / 2,
+      y: origin.y + origin.height / 2,
+      centered: 0,
+      scale: placement?.scale ?? 1,
+      rotation: new Quaternion().setFromEuler(
+        new Euler(0, placement?.rotation ?? book.profile.rotation, 0),
+      ),
+    };
     const { canvas, frozen, inspectorCanvas, dialog } = this.elements;
     volume.group.visible = false;
     this.scene.render();
@@ -555,13 +532,6 @@ export class AtlasRenderer {
     stage.append(canvas);
     delete dialog.dataset.inspectorReady;
     // Inspection geometry is temporary; repeated pickup must not make the fitted table heavier.
-    if (this.inspectionOnly) {
-      state.volume.dispose();
-      this.volumes.delete(state.volume.book.id);
-      frozen.hidden = true;
-      state.resolve?.();
-      return;
-    }
     if (!this.disposed) {
       const restored = this.scene.createVolume(state.volume.book, state.browsingTexture, true);
       this.volumes.set(state.volume.book.id, restored);

@@ -17,6 +17,7 @@ type EnhancementNavigator = Navigator & {
 };
 
 const POLICY_CHANGE_EVENT = "site:enhancement-change";
+const SLOW_CONNECTIONS = new Set(["slow-2g", "2g", "3g"]);
 let webglFailed = false;
 
 /** Optional capacity hints only lower quality; their absence keeps the full artwork. */
@@ -25,7 +26,7 @@ export function enhancementTier(signals: EnhancementSignals): EnhancementTier {
     return "static";
   if (
     signals.coarsePointer ||
-    ["slow-2g", "2g", "3g"].includes(signals.connectionType ?? "") ||
+    SLOW_CONNECTIONS.has(signals.connectionType ?? "") ||
     (signals.memory !== undefined && signals.memory <= 4) ||
     (signals.cores !== undefined && signals.cores <= 4)
   ) {
@@ -51,6 +52,16 @@ export function readEnhancementTier(): EnhancementTier {
     memory,
     cores: navigator.hardwareConcurrency,
   });
+}
+
+/**
+ * Whether a visitor's first sign of presence may fetch enhancements ahead of
+ * their intent. A reported slow link keeps every download behind intent.
+ */
+export function readAllowsWarmup() {
+  return (
+    readEnhancementTier() !== "static" && !SLOW_CONNECTIONS.has(connection()?.effectiveType ?? "")
+  );
 }
 
 /** Share a failure discovered by an intended effect; never probe during first paint. */

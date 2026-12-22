@@ -1,5 +1,5 @@
 import { readFile } from "node:fs/promises";
-import { generatedAsset } from "./generated-asset";
+import { generatedAsset } from "../../utils/build/generated-asset";
 
 async function buildAssets() {
   const names = [

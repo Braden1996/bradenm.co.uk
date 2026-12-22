@@ -1,5 +1,5 @@
-import { generatedAsset } from "../../../components/lib/generated-asset";
-import { clamp } from "../../../components/lib/math";
+import { generatedAsset } from "../../../utils/build/generated-asset";
+import { clamp } from "../../../utils/math";
 import { periodicFbm2 } from "../../../components/lib/paper-noise";
 import { encodeRgbaPng } from "../../../components/lib/paper-png";
 import { bakeStrokeImage } from "../../../components/lib/paper-stroke-image";

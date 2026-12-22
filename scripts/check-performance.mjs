@@ -7,7 +7,7 @@ import path from "node:path";
 import { gzipSync } from "node:zlib";
 import { startPerformanceServer } from "./performance-server.mjs";
 
-const output = path.resolve("artifacts/performance");
+const output = path.resolve(process.env.PERFORMANCE_OUTPUT ?? "artifacts/performance");
 const routes = ["/", "/bookshelf"];
 const budgets = {
   fcp: 1800,
@@ -89,6 +89,7 @@ async function auditRoute(route, formFactor, index) {
     route,
     formFactor,
     index,
+    score: Math.round((result.lhr.categories.performance?.score ?? 0) * 100),
     ...metrics,
     htmlGzip: gzipSync(html).length,
     javascriptGzip: scriptSizes.reduce((sum, size) => sum + size, 0),
@@ -125,12 +126,13 @@ try {
       const metrics = Object.fromEntries(
         Object.keys(limits).map((key) => [key, median(selected.map((run) => run[key]))]),
       );
+      const score = median(selected.map((run) => run.score));
       for (const [key, limit] of Object.entries(limits)) {
         const value = metrics[key];
         if (!Number.isFinite(value) || value > limit)
           failures.push({ route, formFactor, metric: key, value, limit });
       }
-      return { route, formFactor, samples: selected.length, metrics, limits };
+      return { route, formFactor, samples: selected.length, score, metrics, limits };
     }),
   );
   await writeFile(
@@ -162,7 +164,7 @@ try {
     ),
   );
   throw new Error(
-    "Performance audit could not complete; inspect artifacts/performance/budgets.json",
+    `Performance audit could not complete; inspect ${path.join(output, "budgets.json")}`,
     { cause: error },
   );
 } finally {

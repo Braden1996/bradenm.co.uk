@@ -1,13 +1,22 @@
 import { parseBookDetails, type BookDetails } from "../lib/book-details";
 
-let records: Promise<BookDetails[]> | undefined;
-
-export function loadBookDetails() {
-  records ??= fetch("/bookshelf/details.json")
-    .then(async (response) => (response.ok ? parseBookDetails(await response.text()) : []))
-    .catch(() => []);
-  return records;
+export function createBookDetailsLoader(url = "/bookshelf/details.json") {
+  let records: Promise<BookDetails[]> | undefined;
+  return () => {
+    records ??= fetch(url)
+      .then(async (response) => {
+        if (!response.ok) throw new Error("The book details could not load.");
+        return parseBookDetails(await response.text());
+      })
+      .catch(() => {
+        records = undefined;
+        return [];
+      });
+    return records;
+  };
 }
+
+export const loadBookDetails = createBookDetailsLoader();
 
 export function paintBookDetails(dialog: HTMLElement, details?: BookDetails) {
   const body = dialog.querySelector<HTMLElement>("[data-inspect-extra]");

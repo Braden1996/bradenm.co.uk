@@ -6,11 +6,11 @@ import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import aboutPortraitPoster from "../../../../images/source/about-motion/rendered/poster.png";
 import aboutGlyphAtlas from "../../../../images/source/about-motion/packed/glyph-atlas.webp?url";
-import aboutCorrespondence from "../../../../images/source/about-motion/packed/portrait-correspondence.png?url";
 import aboutPackedStill from "../../../../images/source/about-motion/packed/portrait-packed-still.webp?url";
 import aboutPackedVideo from "../../../../images/source/about-motion/packed/portrait-packed.mp4?url";
 import aboutPropSupport from "../../../../images/source/about-motion/packed/prop-support.png?url";
 import type { AboutPortraitAssets } from "./about-portrait-data";
+import { frontAboutStrokes } from "./about-blocks";
 import { getPortraitGeneratedAssets } from "./portrait-generated-assets";
 
 export const aboutPageDescription =
@@ -30,9 +30,9 @@ async function posterAtWidth(width: number, format: "avif" | "webp") {
     src: aboutPortraitPoster,
     width,
     format,
-    // Fine ink and partially transparent mark edges need more precision than
-    // a photograph. Keep the native source available for dense displays, too.
-    quality: format === "avif" ? 60 : 90,
+    // Small prints use a lighter encode at the same resolution. Keep extra
+    // precision for the fine ink on dense displays and the native-size source.
+    quality: format === "avif" ? (width <= 640 ? 50 : 60) : 90,
   });
 
   const src = posterRevision
@@ -52,10 +52,22 @@ const posterAvifSrcSet = avifPosters.map((image) => `${image.src} ${image.width}
 // Source-size font units use the initial font size, so the site's 1.2 root
 // scale is included here. Narrow screens follow the exact composition width;
 // wide screens use a conservative height bound without measuring after paint.
-const posterSizes = [
-  "(max-width: 760px) calc((100vw - 2.4rem) / 1.075)",
-  "(max-width: 999px) calc((100vw - 3.6rem) / 1.075)",
-  "min(calc(min(100vw, 105.6rem) - 3.6rem), max(calc(27rem / 1.075), 80vh))",
+function portraitSizes(scale = 1) {
+  const sourceSize = (size: string) => (scale === 1 ? size : `calc(${size} * ${scale})`);
+  return [
+    `(max-width: 760px) ${sourceSize("calc((100vw - 2.4rem) / 1.075)")}`,
+    `(max-width: 999px) ${sourceSize("calc((100vw - 3.6rem) / 1.075)")}`,
+    sourceSize("min(calc(min(100vw, 105.6rem) - 3.6rem), max(calc(27rem / 1.075), 80vh))"),
+  ].join(", ");
+}
+const posterSizes = portraitSizes();
+// Paint rects use the 1200-wide media band, independent of the poster's resolution.
+const footWidth = frontAboutStrokes.foot.rect.width;
+const footSizes = portraitSizes(footWidth / 1200);
+const footSrcSet = [
+  `${paint.foot400.url} 400w`,
+  `${paint.foot800.url} 800w`,
+  `${paint.foot.url} ${footWidth}w`,
 ].join(", ");
 const optimizedPoster = webpPosters.at(-1);
 const optimizedAvif = avifPosters.at(-1);
@@ -71,9 +83,11 @@ export const aboutPortraitAssets: AboutPortraitAssets = {
   posterSrcSet,
   posterAvifSrcSet,
   posterSizes,
+  footSrcSet,
+  footSizes,
   paint: { green: paint.green.url, blue: paint.blue.url, foot: paint.foot.url },
   glyphAtlas: aboutGlyphAtlas,
-  correspondence: aboutCorrespondence,
+  correspondence: paint.correspondence.url,
   packedStill: aboutPackedStill,
   packedVideo: aboutPackedVideo,
   propSupport: aboutPropSupport,
@@ -95,6 +109,8 @@ export const aboutPreloads = [
   {
     as: "image",
     href: paint.foot.url,
+    imagesrcset: footSrcSet,
+    imagesizes: footSizes,
     fetchpriority: "low",
   },
 ] as const;

@@ -47,10 +47,10 @@ const toGamma = (channel: number) =>
   channel <= 0.003_130_8 ? channel * 12.92 : 1.055 * channel ** (1 / 2.4) - 0.055;
 
 /** OKLab: perceptual lightness plus the two opponent axes. */
-export type Lab = readonly [number, number, number];
+type Lab = readonly [number, number, number];
 
 /** sRGB → OKLab (Ottosson 2020: linear → LMS → cube root → Lab). */
-export function toOklab([red, green, blue]: Rgb): Lab {
+function toOklab([red, green, blue]: Rgb): Lab {
   const r = toLinear(red);
   const g = toLinear(green);
   const b = toLinear(blue);
@@ -66,7 +66,7 @@ export function toOklab([red, green, blue]: Rgb): Lab {
 }
 
 /** OKLab → sRGB, clamped to the gamut (a mix of two in-gamut pigments barely leaves it). */
-export function fromOklab([lightness, a, b]: Lab): Rgb {
+function fromOklab([lightness, a, b]: Lab): Rgb {
   const l = (lightness + 0.396_337_777_4 * a + 0.215_803_757_3 * b) ** 3;
   const m = (lightness - 0.105_561_345_8 * a - 0.063_854_172_8 * b) ** 3;
   const s = (lightness - 0.089_484_177_5 * a - 1.291_485_548 * b) ** 3;

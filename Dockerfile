@@ -37,21 +37,30 @@ RUN pyftsubset recoleta-semibold.woff2 \
 COPY fonts/source/newsreader-variable.woff2 ./newsreader-variable.woff2
 COPY fonts/source/newsreader-italic-variable.woff2 ./newsreader-italic-variable.woff2
 RUN fonttools varLib.instancer newsreader-variable.woff2 wght=400 opsz=18 \
-  -o newsreader-regular.instance.ttf && \
+  --no-recalc-timestamp -o newsreader-regular.instance.ttf && \
   pyftsubset newsreader-regular.instance.ttf \
   --output-file=newsreader-regular.subset.woff2 \
   --flavor=woff2 \
   --unicodes="U+0020-007F,U+00A0-00FF,U+2013-2014,U+2018-201D,U+2026" \
   --layout-features="kern,liga,calt" \
+  --notdef-outline --name-IDs+=14 \
   --no-hinting --desubroutinize && \
   fonttools varLib.instancer newsreader-italic-variable.woff2 wght=400 opsz=18 \
-  -o newsreader-italic.instance.ttf && \
+  --no-recalc-timestamp -o newsreader-italic.instance.ttf && \
   pyftsubset newsreader-italic.instance.ttf \
   --output-file=newsreader-italic.subset.woff2 \
   --flavor=woff2 \
   --unicodes="U+0020-007F,U+00A0-00FF,U+2013-2014,U+2018-201D,U+2026" \
   --layout-features="kern,liga,calt" \
+  --notdef-outline --name-IDs+=14 \
   --no-hinting --desubroutinize
+
+# WOFF2's optional horizontal-metrics transform removes duplicate bearings
+# without changing any decoded font table. Caveat is already a static subset;
+# preserve its complete glyph set, hints, contextual alternates and kerning.
+COPY public/fonts/caveat-medium.latin.woff2 ./caveat-medium.latin.woff2
+COPY fonts/optimize.py ./optimize.py
+RUN python optimize.py *.subset.woff2 caveat-medium.latin.woff2
 
 # Target: extract subset fonts only (docker build --target fonts-out --output public/fonts .)
 FROM scratch AS fonts-out
@@ -59,6 +68,7 @@ COPY --from=fonts /fonts/source-sans-3-variable.subset.woff2 /source-sans-3-vari
 COPY --from=fonts /fonts/recoleta-semibold.subset.woff2 /recoleta-semibold.subset.woff2
 COPY --from=fonts /fonts/newsreader-regular.subset.woff2 /newsreader-regular.subset.woff2
 COPY --from=fonts /fonts/newsreader-italic.subset.woff2 /newsreader-italic.subset.woff2
+COPY --from=fonts /fonts/caveat-medium.latin.woff2 /caveat-medium.latin.woff2
 
 # Stage 2: Build site
 FROM oven/bun:1.3.14 AS build
@@ -70,6 +80,7 @@ COPY --from=fonts /fonts/source-sans-3-variable.subset.woff2 public/fonts/source
 COPY --from=fonts /fonts/recoleta-semibold.subset.woff2 public/fonts/recoleta-semibold.subset.woff2
 COPY --from=fonts /fonts/newsreader-regular.subset.woff2 public/fonts/newsreader-regular.subset.woff2
 COPY --from=fonts /fonts/newsreader-italic.subset.woff2 public/fonts/newsreader-italic.subset.woff2
+COPY --from=fonts /fonts/caveat-medium.latin.woff2 public/fonts/caveat-medium.latin.woff2
 RUN bun run build
 
 # Stage 3: Output

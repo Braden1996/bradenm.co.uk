@@ -1,4 +1,4 @@
-<!-- cspell:ignore bunx overscroll devtoolslog -->
+<!-- cspell:ignore bunx overscroll devtoolslog contentful worktree dialogs fonttools -->
 
 # Rendering and performance
 
@@ -6,6 +6,172 @@ The site remains a static Astro build. `/` renders the letter; `/bookshelf` rend
 The menu fetches and caches the destination document on pointer or keyboard intent, loads its
 styles, mounts its known feature modules, and then transitions between the rooms. Failed fetches
 fall back to ordinary navigation. Both routes also work without JavaScript.
+
+## First-interaction update — 1 November 2026
+
+This pass targets what a visitor feels after first paint rather than the lab metrics, which were
+already at their ceiling. Requests before the first interaction and the printed first frame are
+unchanged, and every Lighthouse budget still passes: home mobile LCP 2.25 s, CLS 0, blocking time 0.
+
+- **Portrait warm-up.** The live print used to start downloading on the first hover, so a visitor
+  reaching for the drawing met a static print for roughly a second. The first mouse or pen movement
+  anywhere on the page now starts it behind the identical poster. Touch input, reduced motion,
+  Save-Data and slow connections never trigger the warm-up; Lighthouse never moves a pointer, so its
+  measured transfer is unaffected.
+- **No queued strokes.** Pointer movement before the canvas was live used to be queued, and the first
+  live frame then swept the whole approach through the dots — the visible "jolt". Until the canvas is
+  live, only the latest pointer position is kept.
+- **Smaller critical path.** Only frame-pair playback needs the correspondence atlas, so the first
+  live print no longer waits for it. It is requested after the other textures and ships as lossless
+  WebP built from the authored PNG: 285,881 → 182,654 bytes, and identical texels when read back from
+  WebGL.
+- **Room changes without a spinner.** Clicking a tab starts the transition immediately: the letter's
+  ink begins to lift and eases toward a held point while the destination loads, then the scrub
+  continues from there. Without motion the current room only pales after a short delay. The loading
+  status is still announced to screen readers. The first pointer movement or touch prefetches the
+  other room's document and the three scrub masks; hovering a tab also decodes the shelf's preview
+  sheet. A room is revealed only once its first-paint images have decoded, for at most 2.5 seconds.
+- **Scrub mask fix.** CSS fetches mask images in CORS mode, so the old no-CORS warm-up fetched each
+  tile twice. The letter could then show no mask, and therefore be invisible, for the first frames of a
+  scrub on a real network. Mask tiles are now decoded with `crossOrigin = "anonymous"`, matching the
+  CSS fetch: three requests instead of six, with no blank frame.
+
+Measured on the production build with Chrome's network emulation and the cache disabled: three runs
+each, starting with a mouse movement in the page corner and gliding onto the drawing over half a
+second. Times are from that first movement.
+
+| Network        | Live print before → after | Static while hovered before → after |
+| -------------- | ------------------------- | ----------------------------------- |
+| 30 Mbps, 40 ms | 1.05–1.37 s → 0.49–0.50 s | 0.55–0.62 s → 0                     |
+| 10 Mbps, 80 ms | 1.87 s → 1.19–1.22 s      | 1.36–1.38 s → 0.66–0.70 s           |
+
+Startup JavaScript grows by about 0.5 KiB gzip. Both documents' gzip sizes are slightly smaller. With
+the shelf's fetch held for 1.2 seconds, the old build showed a static letter, then a frame with no
+letter at all, then the scrub. The new build begins lifting the ink on the click and shows no blank
+frame.
+
+## Cleanup update — 3 October 2026
+
+The cleanup removes roughly 1,000 net implementation lines: unused shelf materials and styles,
+patchwork paint, obsolete JavaScript portrait builders, duplicate book models and sorting APIs,
+and redundant initialization and style parsing. Native keyboard listeners replace TanStack
+Hotkeys and its Store dependency. Pure, browser and build utilities now have separate directories
+under `src/utils/`; component controllers stay under `src/components/client/`.
+
+The bookshelf shares one `AtlasBook` model between SSR and the browser and reuses its full-table
+layout and search text. All 165 books retain their ordering, geometry, covers and metadata.
+Removing unused inline geometry saves 15,785 raw HTML bytes; compressed bookshelf HTML drops
+from 71,134 to 67,433 bytes. The production Knip check now catches source files that only tests
+reference. Deployment validation checks every built inline script against the CSP hash list.
+
+Mobile first paint uses responsive foreground paint and lossless dog poses, and the signature
+includes a 400px candidate. Portrait AVIF candidates up to 640px use quality 50 at their existing
+resolution; larger candidates retain quality 60 and WebP retains quality 90. The native source
+and full paint remain available for dense displays and interactive rendering. Dog mesh and morph
+modules load with motion data on activation. Build-only paint simplification preserves the
+original rendered pixels and generated PNG bytes.
+
+The following comparison uses the same Lighthouse 13.4.1 profiles and Chrome 153.0.8010.12 as
+the saved cleanup baseline. Mobile results are medians of three cold runs. Both desktop scores
+remain 100. All final CLS and blocking-time values are zero, and every existing budget passes.
+
+| Mobile route | Score before → after | LCP before → after | JavaScript gzip before → after | Initial transfer before → after |
+| ------------ | -------------------- | ------------------ | ------------------------------ | ------------------------------- |
+| Home         | 98 → 99              | 2.48 s → 2.25 s    | 20.5 KiB → 18.8 KiB            | 293.6 KiB → 239.9 KiB           |
+| Bookshelf    | 99 → 99              | 1.99 s → 1.98 s    | 30.2 KiB → 25.8 KiB            | 444.5 KiB → 436.5 KiB           |
+
+Homepage mobile transfer falls by 18.3% and its LCP improves by 9.1%. Bookshelf startup
+JavaScript falls by 14.5%. First contentful paint remains approximately 1.06 seconds on home
+and 1.23 seconds on the bookshelf. The raw reports are in `artifacts/cleanup-baseline/` and
+`artifacts/cleanup-after/`; `PERFORMANCE_OUTPUT` selects a separate report directory without
+changing the audit profiles or budgets.
+
+Validation passes: `bun run check` (232 unit tests and all repository checks), `bun run build`,
+`bun run check:deployment`, all 180 browser tests, and the eight-run performance check.
+The browser suite covers native shortcuts, retrying failed metadata, lazy motion modules,
+fallback rendering, and restoring visible focus after an inspection crosses the desktop/mobile
+breakpoint. Normal mobile closes preserve scroll position.
+
+All six mobile, desktop and retina page comparisons retain exactly the same room and portrait
+geometry. Bookshelf screenshots are pixel-identical in all three profiles. Homepage image
+pixels change through responsive resampling and the smaller AVIF encode; visual inspection
+confirms comparable artwork at the displayed size. The screenshots, geometry and pixel
+comparison are retained in `artifacts/cleanup-visual/`.
+
+## Render-path update — 9 September 2026
+
+Both routes now include all render styles in their HTML, removing one blocking request. The
+bookshelf's embedded data shrank from 191,613 to 64,938 bytes (33,086 to 16,538 bytes gzip). It
+reconstructs the exact previous browser model, including all 165 books' search text, ordering,
+geometry, cover candidates and metadata. The browser bundle grows by about 356 bytes gzip;
+the smaller document more than offsets that cost. Server-only serialization code is removed
+from the browser bundle.
+
+The font pipeline saves another 1,072 bytes across the five shipped fonts. Every decoded table
+matches the previous fonts except checksums and Newsreader modification timestamps. The
+generation stage now preserves the existing missing-glyph outline and license metadata, and
+uses source timestamps for reproducibility. More aggressive candidates that changed kerning,
+ligatures or glyph support were rejected. See [font generation](../fonts/readme.md).
+
+Inlining styles trades about 4.8 KiB of additional homepage HTML for eliminating a cold render
+dependency; the bookshelf HTML still shrinks overall. Previously cached route CSS can be reused
+across hard navigations, so this is primarily a cold-load improvement. Media and script cache
+behaviour is unchanged, and cached in-page room navigation already retains its styles.
+
+Five fresh browser-context samples per route/profile on Chrome 153.0.8010.12, macOS arm64,
+with no network or CPU throttling, produced these local medians. LCP equalled FCP in these
+samples; all observed layout-shift scores were zero.
+
+| Route and emulation | Before FCP | After FCP | After FCP p75 | After window load |
+| ------------------- | ---------- | --------- | ------------- | ----------------- |
+| Home, desktop       | 52 ms      | 48 ms     | 52 ms         | 16.2 ms           |
+| Home, mobile        | 48 ms      | 44 ms     | 44 ms         | 16.5 ms           |
+| Bookshelf, desktop  | 72 ms      | 64 ms     | 68 ms         | 23.3 ms           |
+| Bookshelf, mobile   | 44 ms      | 40 ms     | 40 ms         | 24.7 ms           |
+
+These single-machine differences are small and subject to run-to-run variation. The raw
+records are in `artifacts/render/baseline/` and `artifacts/render/final/`; they include the
+document hashes and timing boundaries. They are distinct from the simulated network audit.
+
+The final eight-run Lighthouse audit also passed every existing budget. Under the network
+profiles described below, mobile median first paint improved by 13% on home and 20% on the
+bookshelf. Desktop values are single samples, not population estimates. Times below are ms.
+
+| Route and profile  | Before FCP | After FCP | Before LCP | After LCP |
+| ------------------ | ---------- | --------- | ---------- | --------- |
+| Home, mobile       | 1,210      | 1,056     | 2,478      | 2,478     |
+| Bookshelf, mobile  | 1,520      | 1,220     | 2,291      | 1,990     |
+| Home, desktop      | 325        | 283       | 582        | 582       |
+| Bookshelf, desktop | 344        | 324       | 782        | 782       |
+
+All CLS values were zero. Median blocking time was zero on home and 2 ms on the mobile
+bookshelf, matching the baseline. The final compressed HTML is 42,401 bytes for home and
+70,420 bytes for the bookshelf; initial transfer is 299,358/340,024 bytes on home
+(mobile/desktop) and 452,864/542,099 bytes on the bookshelf. Raw reports are retained in
+`artifacts/performance-baseline/` and `artifacts/performance/`.
+
+Validation passed: `bun run build`, `bun run check` (230 unit tests and every repository
+check), `bun run check:deployment`, and all 168 browser tests. Initial screenshots of both
+routes at 1350 × 940 and 390 × 844 were pixel-identical to the baseline, using reduced motion
+to freeze the artwork. `artifacts/render/visual-comparison.json`, `payload.json`, and
+`fonts.json` retain the visual, data and font evidence. Docker was unavailable; the font
+stage commands were replayed with the pinned fonttools and Brotli packages and reproduced
+the committed files exactly.
+
+### The 100 ms stopping point
+
+Sub-100 ms rendering is feasible on this machine over loopback. It is not a general cold-load
+guarantee for visitors: the mobile network profile alone has a 150 ms round trip, already longer
+than the entire target before document transfer or rendering. A separate public-site sample
+also measured 119–378 ms to the first response byte over ten fresh connections (five per
+canonical route). That sample describes the existing deployment, not these local changes,
+and is stored in `artifacts/render/network.json`.
+
+Achieving a portable cold load below 100 ms cannot be established by further font or JavaScript
+compression. The retained changes remove avoidable dependencies and redundant data while
+preserving the artwork, typography, native fallbacks and interactions. The existing mobile
+budgets remain enforced; the additional render sampler reports the separate local milestones
+without presenting them as network performance or optional GPU readiness.
 
 ## Atlas update — 8 September 2026
 
@@ -65,14 +231,21 @@ The generated reports are intentionally ignored by Git and uploaded by CI.
   viewport; inspection originals are capped at 1536px without upscaling. Mobile uses ordinary
   cover images in a grid, with the first six eager and the remainder lazy loaded.
 - Generated textures, fonts, and signature assets carry content hashes and immutable caching.
+  The [font build](../fonts/readme.md) also applies a verified lossless WOFF2 transform and
+  reproduces the committed font files without changing their glyphs or typography.
   Existing geometry, the small portrait occlusion mask, and the tiny paper grain remain in the
   server-rendered page. The letter's tiny underlines also stay inline to avoid nine separate
   requests. Hidden career decoration and overscroll artwork load when used.
 - Scrub masks load and decode on navigation intent. The current room stays readable until the
   destination and its transition assets are ready; static and light modes never request the masks.
-- One shared startup module coordinates the menu, rooms, and scrolling. Shared layout styles up to
-  32 KiB and other shell styles up to 6 KiB stay inline; route presentation styles use Astro's
-  automatic stylesheet policy.
+- One shared startup module coordinates the menu, rooms, and scrolling. All render styles travel
+  in the document, removing the remaining blocking stylesheet request on each route. Fetched
+  rooms adopt and deduplicate those same styles before they become visible. Small media assets
+  keep their separate cache identities.
+- The bookshelf serializes one compact record per book. Shared cover URL prefixes are stored
+  once; the browser reconstructs search text and geometry with the existing functions. All
+  image dimensions, URLs, ordering, metadata and geometry remain exact. An actual-collection
+  round-trip test covers every field, and native book dialogs remain server rendered.
 - Initial feature setup follows the first paint. Search retains input entered before its module
   finishes loading. Cached rooms retain their controllers, with activity scoped to the visible
   room and tab.
@@ -102,6 +275,7 @@ bun run check
 bun run build
 bun run check:browser
 bun run check:performance
+bun run measure:render
 ```
 
 On Linux, install browser system dependencies with `bunx playwright install --with-deps chromium`.
@@ -114,6 +288,23 @@ serially to avoid measurement contention. Mobile uses 412 × 823 at DPR 1.75, si
 1638.4 Kbps throughput, and 4× CPU slowdown. Desktop uses 1350 × 940 at DPR 1, 40 ms RTT,
 10240 Kbps throughput, and no CPU slowdown. Reports record the browser version. These are local
 lab measurements, not production field data or a simulation of Cloudflare's entire network.
+
+`measure:render` separately records five fresh browser-context samples per route and profile
+without network or CPU throttling. It starts its own server on an available port and writes
+raw samples, document hashes, environment details, medians and p75 values to `artifacts/render/`.
+It records first paint, largest paint, response start, DOM readiness, window load, font completion
+and layout shift without screenshots or induced interaction during the measurement. LCP is the
+last candidate observed through three seconds after window load. Mobile is emulation on the
+same desktop hardware; browser process, operating-system and GPU caches may be warm.
+
+Use `RENDER_OUTPUT=artifacts/render/baseline bun run measure:render` to retain a comparison,
+or `BASE_URL=https://bradenm.co.uk bun run measure:render` to sample a deployment. An external
+sample does not establish that the deployed source matches this worktree. `RENDER_SAMPLES`
+changes the sample count. The command fails on missing metrics or page/request errors; its
+per-metric 100 ms comparisons are informational, not a new network budget. First contentful
+paint is a [visual milestone](https://web.dev/articles/fcp); the
+[window load event](https://developer.mozilla.org/en-US/docs/Web/API/PerformanceNavigationTiming/loadEventEnd)
+and optional interaction-triggered GPU readiness are separate measurements.
 
 The enforced limits are mobile median FCP ≤1.8 s, LCP ≤2.5 s, blocking time ≤200 ms, and CLS ≤0.02;
 HTML ≤100 KiB gzip; homepage JavaScript ≤35 KiB gzip and transfer ≤500 KiB mobile or

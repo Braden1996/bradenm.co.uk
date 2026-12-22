@@ -11,5 +11,11 @@ import SiteMenu from "../../../components/molecules/site-menu.astro";
   <div class="about-template__search" data-room-toolbar>
     <slot />
   </div>
-  <p class="about-template__status" data-room-status role="status" aria-live="polite" hidden></p>
+  {
+    /* Spoken only. What a sighted reader sees of a slow room is the page
+      itself beginning to turn (about-rooms' soak), never a spinner. */
+  }
+  <p class="about-template__status" data-room-status role="status" aria-live="polite" hidden>
+    <span data-room-status-label></span>
+  </p>
 </header>

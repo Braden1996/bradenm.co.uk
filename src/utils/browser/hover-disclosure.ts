@@ -72,6 +72,7 @@ export function bindHoverDisclosure(options: HoverDisclosureOptions): HoverDiscl
   const { signal } = controller;
 
   let openTrigger: HTMLElement | undefined;
+  let pendingTrigger: HTMLElement | undefined;
   let openTimer = 0;
   let closeTimer = 0;
   // After Escape, hover must not instantly reopen until the pointer/focus
@@ -91,6 +92,7 @@ export function bindHoverDisclosure(options: HoverDisclosureOptions): HoverDiscl
     window.clearTimeout(closeTimer);
     openTimer = 0;
     closeTimer = 0;
+    pendingTrigger = undefined;
   };
 
   const close = () => {
@@ -126,7 +128,15 @@ export function bindHoverDisclosure(options: HoverDisclosureOptions): HoverDiscl
       return;
     }
     clearTimers();
-    openTimer = window.setTimeout(() => openFor(trigger), openTrigger ? retargetDelay : openDelay);
+    pendingTrigger = trigger;
+    openTimer = window.setTimeout(
+      () => {
+        openTimer = 0;
+        pendingTrigger = undefined;
+        openFor(trigger);
+      },
+      openTrigger ? retargetDelay : openDelay,
+    );
   };
 
   const scheduleClose = () => {
@@ -196,7 +206,7 @@ export function bindHoverDisclosure(options: HoverDisclosureOptions): HoverDiscl
       const trigger = findTrigger(event.target);
 
       if (!trigger) {
-        if (openTrigger && !withinSurface(event.target)) {
+        if ((openTrigger || pendingTrigger) && !withinSurface(event.target)) {
           close();
         }
         return;
@@ -216,14 +226,14 @@ export function bindHoverDisclosure(options: HoverDisclosureOptions): HoverDiscl
   document.addEventListener(
     "keydown",
     (event) => {
-      if (event.key === "Escape" && openTrigger) {
+      if (event.key === "Escape" && (openTrigger || pendingTrigger)) {
         // Return focus only when dismissal would hide the focused control.
-        const trigger = openTrigger;
+        const trigger = openTrigger ?? pendingTrigger;
         const restoreFocus = withinSurface(document.activeElement);
 
-        suppressedTrigger = openTrigger;
+        suppressedTrigger = trigger;
         close();
-        if (restoreFocus) {
+        if (restoreFocus && trigger) {
           trigger.focus({ preventScroll: true });
         }
         return;
@@ -288,7 +298,7 @@ export function bindHoverDisclosure(options: HoverDisclosureOptions): HoverDiscl
   );
 
   const dismissOnScroll = (event: Event) => {
-    if (!openTrigger) {
+    if (!openTrigger && !pendingTrigger) {
       return;
     }
     if (withinSurface(event.target)) {

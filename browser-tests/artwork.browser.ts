@@ -2,6 +2,8 @@
 import { expect, test } from "@playwright/test";
 import sharp from "sharp";
 
+const dogEnhancementModule = /signature-dog-(?:mesh|morph)\.[^/]+\.js(?:\?|$)/;
+
 for (const tier of ["full", "light"] as const) {
   test(`activating the ${tier} portrait preserves its printed tone and geometry`, async ({
     page,
@@ -84,6 +86,10 @@ test("portrait semantics follow motion preferences without hiding its print", as
 });
 
 test("keyboard approach loads only the dog's current pose before activation", async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, "hardwareConcurrency", { get: () => 8 });
+    Object.defineProperty(navigator, "deviceMemory", { get: () => 8 });
+  });
   const requests: string[] = [];
   page.on("request", (request) => requests.push(request.url()));
   await page.goto("/");
@@ -103,11 +109,33 @@ test("keyboard approach loads only the dog's current pose before activation", as
   for (const asset of [assets.lying, assets.transition, assets.motion]) {
     expect(requests).not.toContain(asset);
   }
+  expect(requests.filter((url) => dogEnhancementModule.test(url))).toEqual([]);
   await page.keyboard.press("Enter");
   await expect(dog).toHaveAttribute("aria-pressed", "true");
   await expect(dog).toHaveAttribute("data-dog-state", "lying");
+  await expect(dog).toHaveAttribute("data-dog-render", "mesh");
   expect(requests).toContain(assets.lying);
   expect(requests).toContain(assets.transition);
+  expect(requests.filter((url) => dogEnhancementModule.test(url))).toHaveLength(2);
+});
+
+test("failed dog mesh imports leave keyboard pose changes available through sprites", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, "hardwareConcurrency", { get: () => 8 });
+    Object.defineProperty(navigator, "deviceMemory", { get: () => 8 });
+  });
+  await page.route("**/signature-dog-mesh.*.js", (route) => route.abort());
+  await page.goto("/");
+  const dog = page.locator("[data-signature-dog]");
+  await dog.focus();
+  await expect(dog).toHaveAttribute("data-dog-canvas", "ready");
+  await page.keyboard.press("Enter");
+  await expect(dog).toHaveAttribute("data-dog-state", "lying");
+  await expect(dog).toHaveAttribute("data-dog-render", "sprites");
+  await page.keyboard.press("Enter");
+  await expect(dog).toHaveAttribute("data-dog-state", "seated");
 });
 
 test("the reduced-motion dog changes pose without motion assets", async ({ page }) => {
@@ -129,6 +157,7 @@ test("the reduced-motion dog changes pose without motion assets", async ({ page 
   await expect(dog).toHaveAttribute("data-dog-static-pose", "seated");
   await page.waitForLoadState("networkidle");
   for (const asset of motionAssets) expect(requests).not.toContain(asset);
+  expect(requests.filter((url) => dogEnhancementModule.test(url))).toEqual([]);
 });
 
 test("the portrait draws its pending first frame after a tab pause", async ({ page }) => {

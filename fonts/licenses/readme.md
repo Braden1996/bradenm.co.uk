@@ -13,5 +13,6 @@ in `caveat-ofl.txt`.
 - [Upstream source and license](https://github.com/googlefonts/caveat)
 - [Pinned Latin WOFF2](https://fonts.gstatic.com/s/caveat/v23/WnznHAc5bAfYB2QRah7pcpNvOx-pjcB9eIWpYQ.woff2)
 
-The supplied subset is committed and copied by the normal Docker build; it does
-not need a network request or font-generation step during deployment.
+The supplied subset is committed; deployment does not download it. The Docker
+font stage also applies the lossless table transform described in
+[font generation](../readme.md), preserving its complete decoded contents.

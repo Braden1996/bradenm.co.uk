@@ -1,19 +1,15 @@
 import {
   readEnhancementTier,
   watchEnhancementPolicy,
-} from "../../../components/lib/enhancement-policy";
+} from "../../../utils/browser/enhancement-policy";
 import {
   advanceSignatureDogMotion,
   signatureDogGaze,
   signatureDogFrame,
   type DogGaze,
 } from "../lib/signature-dog";
-import {
-  createSignatureDogVertices,
-  decodeSignatureDogMotion,
-  signatureDogVertices,
-} from "../lib/signature-dog-morph";
-import { createSignatureDogMesh } from "./signature-dog-mesh";
+import type * as DogMorph from "../lib/signature-dog-morph";
+import type { createSignatureDogMesh } from "./signature-dog-mesh";
 
 const BUTTON = "[data-signature-dog]";
 const LYING_POSE = 6;
@@ -43,13 +39,16 @@ function bindDog(button: HTMLButtonElement) {
   };
   const images = { seated: new Image(), lying: new Image(), transition: new Image() };
   const ready = new Set<DogPose>();
-  const vertices = createSignatureDogVertices();
+  let vertices: Float32Array | undefined;
+  let morph: typeof DogMorph | undefined;
+  let meshFactory: typeof createSignatureDogMesh | undefined;
   let motion: Int16Array | undefined;
   let mesh: ReturnType<typeof createSignatureDogMesh>;
   let meshAttempted = false;
   let visible = false;
   const started = new Set<DogPose>();
   let motionStarted = false;
+  let motionRevision = 0;
   let assetsFailed = false;
   let pose = button.getAttribute("aria-pressed") === "true" ? LYING_POSE : 0;
   let targetPose = pose;
@@ -116,8 +115,8 @@ function bindDog(button: HTMLButtonElement) {
   }
 
   function drawPose(index: number) {
-    if (mesh && motion) {
-      signatureDogVertices(vertices, motion, pose, index, gaze, drawnGaze);
+    if (mesh && motion && vertices && morph) {
+      morph.signatureDogVertices(vertices, motion, pose, index, gaze, drawnGaze);
       const transitioning = index > 0 && index < LYING_POSE;
       const drawn = mesh.draw(
         transitioning ? 2 : index === 0 ? 0 : 1,
@@ -308,9 +307,17 @@ function bindDog(button: HTMLButtonElement) {
   }
 
   function prepareMesh() {
-    if (tier !== "full" || !canMove() || meshAttempted || ready.size !== 3 || !motion) return;
+    if (
+      tier !== "full" ||
+      !canMove() ||
+      meshAttempted ||
+      ready.size !== 3 ||
+      !motion ||
+      !meshFactory
+    )
+      return;
     meshAttempted = true;
-    mesh = createSignatureDogMesh([images.seated, images.lying, images.transition]);
+    mesh = meshFactory([images.seated, images.lying, images.transition]);
     if (mesh) {
       drawnPose = -1;
       paint();
@@ -321,14 +328,21 @@ function bindDog(button: HTMLButtonElement) {
     const url = button.dataset.dogMotion;
     if (!url || tier !== "full" || motionStarted) return;
     motionStarted = true;
+    const revision = ++motionRevision;
     const image = new Image();
     image.decoding = "async";
     image.src = url;
-    void image
-      .decode()
-      .then(() => {
+    // The sprite controller stays available immediately. Mesh code arrives
+    // alongside motion data only after a full-tier pose was requested.
+    void Promise.all([
+      image.decode(),
+      import("../lib/signature-dog-morph"),
+      import("./signature-dog-mesh"),
+    ])
+      .then(([, morphModule, meshModule]) => {
         if (
           events.signal.aborted ||
+          revision !== motionRevision ||
           tier !== "full" ||
           image.naturalWidth !== 512 ||
           image.naturalHeight !== 455
@@ -340,14 +354,18 @@ function bindDog(button: HTMLButtonElement) {
         const reader = surface.getContext("2d", { willReadFrequently: true });
         if (!reader) return undefined;
         reader.drawImage(image, 0, 0);
-        motion = decodeSignatureDogMotion(
+        motion = morphModule.decodeSignatureDogMotion(
           reader.getImageData(0, 0, surface.width, surface.height).data,
         );
+        if (!motion) return undefined;
+        morph = morphModule;
+        meshFactory = meshModule.createSignatureDogMesh;
+        vertices = morphModule.createSignatureDogVertices();
         prepareMesh();
         return undefined;
       })
       .catch(() => {
-        // Missing motion data keeps the decoded sharp-sprite fallback usable.
+        // Missing motion data or enhancement code leaves the sprite fallback usable.
       });
   }
 
@@ -453,6 +471,10 @@ function bindDog(button: HTMLButtonElement) {
       meshAttempted = false;
       motion = undefined;
       motionStarted = false;
+      motionRevision++;
+      vertices = undefined;
+      morph = undefined;
+      meshFactory = undefined;
     }
     suspend();
   }, events.signal);

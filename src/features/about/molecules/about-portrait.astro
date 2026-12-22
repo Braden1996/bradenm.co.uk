@@ -51,20 +51,14 @@ const mediaSize = { height: 800, width: 1200 };
 const pct = (value: number) => `${Number(value.toFixed(4))}%`;
 
 // The painted bake carries each layer's colour, alpha and edges itself.
-function paintBaseStyle(rect: AboutBlock["rect"], image: string) {
+function paintStyle(rect: AboutBlock["rect"]) {
   return [
     `top:${pct((rect.top / mediaSize.height) * 100)}`,
     `left:${pct((rect.left / mediaSize.width) * 100)}`,
     `width:${pct((rect.width / mediaSize.width) * 100)}`,
     `height:${pct((rect.height / mediaSize.height) * 100)}`,
-    `background-image:url("${image}")`,
-    "background-size:100% 100%",
-  ];
+  ].join(";");
 }
-
-// Front paint is never cut by the matte: it lies over the print.
-const frontPaintStyle = (rect: AboutBlock["rect"], image: string) =>
-  paintBaseStyle(rect, image).join(";");
 ---
 
 <figure
@@ -125,10 +119,19 @@ const frontPaintStyle = (rect: AboutBlock["rect"], image: string) =>
     }
     <div class="about-portrait__foot-clip" aria-hidden="true">
       <div class="about-portrait__blocks about-portrait__blocks--front">
-        <span
+        <img
           class="about-portrait__block about-portrait__block--foot"
           data-paint-src={blockImages.foot}
-          style={frontPaintStyle(frontAboutStrokes.foot.rect, blockImages.foot)}></span>
+          src={blockImages.foot}
+          srcset={assets.footSrcSet}
+          sizes={assets.footSizes}
+          width={frontAboutStrokes.foot.rect.width}
+          height={frontAboutStrokes.foot.rect.height}
+          alt=""
+          loading={initiallyVisible ? "eager" : "lazy"}
+          fetchpriority="low"
+          style={paintStyle(frontAboutStrokes.foot.rect)}
+        />
       </div>
     </div>
   </div>

@@ -27,6 +27,7 @@ const markStyle = await siteMarkStrokeStyle();
       aria-label={label}
       aria-keyshortcuts="/ Meta+k Control+k"
       autocomplete="off"
+      enterkeyhint="search"
       spellcheck="false"
       placeholder={placeholder}
       data-search-input
@@ -50,7 +51,17 @@ const markStyle = await siteMarkStrokeStyle();
         type="button"
         aria-controls={id}
         data-clear-search
-      />
+      >
+        <svg slot="action" viewBox="0 0 20 20" width="20" height="20" aria-hidden="true">
+          <circle cx="10" cy="10" r="8" fill="currentColor" opacity="0.12"></circle>
+          <path
+            d="m7.5 7.5 5 5 m0-5-5 5"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.5"
+            stroke-linecap="round"></path>
+        </svg>
+      </ShortcutHint>
     </div>
   </div>
 </div>
@@ -113,6 +124,10 @@ const markStyle = await siteMarkStrokeStyle();
     visibility: visible;
   }
 
+  .overlay-search-clear :global(.shortcut-hint__action) {
+    display: none;
+  }
+
   .overlay-search-shell:focus-within::after {
     opacity: 1;
   }
@@ -147,6 +162,7 @@ const markStyle = await siteMarkStrokeStyle();
   }
 
   .overlay-search-bar :global(.shortcut-hint) {
+    --shortcut-hint-padding-inline-end: var(--space-6);
     background: transparent;
     box-shadow: none;
   }
@@ -155,6 +171,39 @@ const markStyle = await siteMarkStrokeStyle();
     .overlay-search-shell input {
       /* Keep iOS from zooming the sheet on focus. */
       font-size: max(16px, var(--text-ui));
+    }
+
+    .overlay-search-shortcuts {
+      display: block;
+    }
+
+    .overlay-search-bar :global(.overlay-search-focus),
+    .overlay-search-clear :global(.shortcut-hint__keys) {
+      display: none;
+    }
+
+    .overlay-search-bar :global(.overlay-search-clear) {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 44px;
+      height: 44px;
+      padding: 0;
+      border: 0;
+      border-radius: 50%;
+    }
+
+    .overlay-search-bar[data-search-filled] .overlay-search-clear {
+      visibility: visible;
+    }
+
+    .overlay-search-clear :global(.shortcut-hint__action) {
+      display: flex;
+      padding: 0;
+    }
+
+    .overlay-search-clear :global(.shortcut-hint__action::before) {
+      content: none;
     }
   }
 

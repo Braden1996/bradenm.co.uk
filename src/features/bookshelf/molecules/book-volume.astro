@@ -1,6 +1,5 @@
 ---
-import type { BookViewModel } from "../lib/bookshelf-data";
-import { atlasProfile, atlasCoverSource } from "../lib/atlas-layout";
+import { atlasCoverSource, type AtlasBook } from "../lib/atlas-layout";
 import { atlasSheets } from "../lib/atlas-previews";
 import { ATLAS_SHEET } from "../lib/atlas-sheet";
 import PopoverKit from "../../../components/popover-kit/popover-kit.astro";
@@ -8,26 +7,17 @@ import PopoverHeader from "../../../components/popover-kit/popover-header.astro"
 import PopoverBody from "../../../components/popover-kit/popover-body.astro";
 import PopoverFooter from "../../../components/popover-kit/popover-footer.astro";
 interface Props {
-  book: BookViewModel;
+  book: AtlasBook;
   index: number;
   placement: string;
   eager?: boolean;
   priority?: boolean;
 }
 const { book, index, placement, eager = false, priority = false } = Astro.props;
-const profile = atlasProfile(book.title, book.author, book.coverWidth, book.coverHeight);
 const label = `${book.title} — ${book.author}`;
 const columns = ATLAS_SHEET.columns;
 const rows = Math.ceil(atlasSheets.count / columns);
-const cover = atlasCoverSource(
-  {
-    src: book.coverSrc,
-    width: book.coverWidth,
-    height: book.coverHeight,
-    candidates: book.coverCandidates,
-  },
-  256,
-);
+const cover = atlasCoverSource(book.cover, 256);
 const blank = "data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=";
 ---
 
@@ -35,7 +25,7 @@ const blank = "data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=";
   class="book atlas-book"
   data-book-card
   data-book-id={book.id}
-  style={`--book-width:${profile.width};--book-height:${profile.height};--book-angle:${profile.rotation}rad;--sprite-x:${((index % columns) / (columns - 1)) * 100}%;--sprite-y:${(Math.floor(index / columns) / (rows - 1)) * 100}%;${placement}`}
+  style={`--sprite-x:${((index % columns) / (columns - 1)) * 100}%;--sprite-y:${(Math.floor(index / columns) / (rows - 1)) * 100}%;${placement}`}
 >
   <button
     class="book__volume atlas-book__button"
@@ -49,8 +39,8 @@ const blank = "data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=";
       <source media="(min-width: 761px)" srcset={blank} />
       <img
         src={cover}
-        width={book.coverWidth}
-        height={book.coverHeight}
+        width={book.cover.width}
+        height={book.cover.height}
         alt=""
         loading={eager ? "eager" : "lazy"}
         fetchpriority={priority ? "high" : "low"}
@@ -72,7 +62,7 @@ const blank = "data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=";
       ><h2 id={`${book.id}-fallback-title`}>{book.title}</h2><p>{book.author}</p></PopoverHeader
     >
     <PopoverBody>
-      {book.mediumTags.map((tag) => tag.label).join(" · ")}
+      {book.formats.join(" · ")}
     </PopoverBody>
     <PopoverFooter
       ><button

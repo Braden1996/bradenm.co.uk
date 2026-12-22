@@ -9,15 +9,18 @@ import {
   atlasZoomAt,
   atlasClampCamera,
 } from "../src/features/bookshelf/lib/atlas-camera";
-import { parseAtlasPayload } from "../src/features/bookshelf/lib/atlas-payload";
+import {
+  parseAtlasPayload,
+  serializeAtlasPayload,
+} from "../src/features/bookshelf/lib/atlas-payload";
 const { books, payload } = buildBookshelfViewModel(data, covers.covers);
 describe("atlas collection", () => {
   test("every title, cover index and owned format survives the browser payload", () => {
-    const parsed = parseAtlasPayload(JSON.stringify(payload));
+    const parsed = parseAtlasPayload(serializeAtlasPayload(payload));
     expect(parsed?.atlas).toHaveLength(books.length);
     for (const [index, book] of books.entries()) {
-      expect(parsed?.atlas[index]?.formats).toEqual(book.mediumTags.map((tag) => tag.label));
-      expect(parsed?.atlas[index]?.cover.src).toBe(book.coverSrc);
+      expect(parsed?.atlas[index]?.formats).toEqual(book.formats);
+      expect(parsed?.atlas[index]?.cover.src).toBe(book.cover.src);
       expect(parsed?.atlas[index]?.atlasIndex).toBe(index);
     }
     expect(parseAtlasPayload('{"books":[],"atlas":[{}]}')).toBeNull();

@@ -4,9 +4,7 @@ import bookshelfData from "../data/bookshelf.json";
 import {
   buildBookshelfViewModel,
   buildHaystackValue,
-  compareBooks,
   formatBookshelfResultsCount,
-  getNextBookshelfSortState,
 } from "../src/features/bookshelf/lib/bookshelf-data";
 import { findBookshelfMatchIndexes } from "../src/features/bookshelf/lib/bookshelf-search";
 
@@ -82,41 +80,41 @@ describe("bookshelf result status", () => {
 });
 
 describe("bookshelf sorting", () => {
-  const alpha = {
-    firstIndex: 0,
-    sortAuthor: "Zulu",
-    sortTitle: "Alpha",
-  };
-  const beta = {
-    firstIndex: 1,
-    sortAuthor: "Beta",
-    sortTitle: "Beta",
-  };
-
-  test("sorts in both directions for title and author", () => {
-    expect(compareBooks(alpha, beta, "title", "asc")).toBeLessThan(0);
-    expect(compareBooks(alpha, beta, "title", "desc")).toBeGreaterThan(0);
-    expect(compareBooks(alpha, beta, "author", "asc")).toBeGreaterThan(0);
-    expect(compareBooks(alpha, beta, "author", "desc")).toBeLessThan(0);
+  test("ignores leading articles, uses numeric title order and preserves source order for ties", () => {
+    const { books } = buildBookshelfViewModel(
+      [
+        { title: "The Zebra", author: "An Author", medium: "Physical" },
+        { title: "An Alpha", author: "Zulu", medium: "Physical" },
+        { title: "A Alpha", author: "Beta", medium: "Physical" },
+        { title: "Alpha", author: "Beta", medium: "Physical" },
+        { title: "Book 10", author: "An Author", medium: "Physical" },
+        { title: "The Book 2", author: "An Author", medium: "Physical" },
+      ],
+      {},
+    );
+    expect(books.map((book) => book.title)).toEqual([
+      "A Alpha",
+      "Alpha",
+      "An Alpha",
+      "The Book 2",
+      "Book 10",
+      "The Zebra",
+    ]);
   });
 
-  test("toggles direction on the active key and resets a new key to ascending", () => {
-    expect(getNextBookshelfSortState("title", "asc", "title")).toEqual({
-      direction: "desc",
-      key: "title",
-    });
-    expect(getNextBookshelfSortState("title", "desc", "title")).toEqual({
-      direction: "asc",
-      key: "title",
-    });
-    expect(getNextBookshelfSortState("title", "desc", "author")).toEqual({
-      direction: "asc",
-      key: "author",
-    });
-    expect(getNextBookshelfSortState("author", "desc", "title")).toEqual({
-      direction: "asc",
-      key: "title",
-    });
+  test("groups duplicate titles and preserves known formats before alphabetized extras", () => {
+    const { books, payload } = buildBookshelfViewModel(
+      ["Video", "Kindle", "Physical", "Digital", "Audiobook", "Physical"].map((medium) => ({
+        title: "A Book",
+        author: "An Author",
+        medium,
+      })),
+      {},
+    );
+    const formats = ["Physical", "Audiobook", "Kindle", "Digital", "Video"];
+    expect(books).toHaveLength(1);
+    expect(books[0]?.formats).toEqual(formats);
+    expect(payload.atlas[0]?.formats).toEqual(formats);
   });
 });
 

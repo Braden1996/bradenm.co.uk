@@ -2,6 +2,9 @@ export type AboutPortraitAssets = {
   /** Responsive static poster candidates, shared with the first-paint preload. */
   posterSrcSet: string;
   posterAvifSrcSet: string;
+  /** Foreground paint candidates; the full bake remains available for live smearing. */
+  footSrcSet: string;
+  footSizes: string;
   paint: { green: string; blue: string; foot: string };
   posterSizes: string;
   /** 32x32 grid of 936 glyph coverage cells, sampled by the WebGL carrier. */

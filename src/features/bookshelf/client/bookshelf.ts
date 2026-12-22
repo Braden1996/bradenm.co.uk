@@ -8,8 +8,6 @@ import {
   atlasTableLayout,
   atlasSearchLayout,
   atlasFittedView,
-  atlasTableStyle,
-  atlasBookStyle,
   atlasClampCamera,
   atlasZoomAt,
   ATLAS_PADDING,
@@ -23,7 +21,7 @@ import {
   readEnhancementTier,
   reportWebGLFailure,
   watchEnhancementPolicy,
-} from "../../../components/lib/enhancement-policy";
+} from "../../../utils/browser/enhancement-policy";
 import type { AtlasElements, AtlasRenderer } from "./atlas-renderer";
 import { parseAtlasPayload } from "../lib/atlas-payload";
 import { loadBookDetails, paintBookDetails } from "./book-details";
@@ -110,8 +108,7 @@ export function mountBookshelf(root: HTMLElement) {
   );
   const cards: BookCard[] = [];
   const bookById = new Map(payload.atlas.map((book) => [book.id, book]));
-  const textById = new Map(payload.books.map((book) => [book.id, book.text]));
-  const detailsById = new Map(payload.books.map((book) => [book.id, book.details]));
+  const recordById = new Map(payload.books.map((book) => [book.id, book]));
   for (const card of root.querySelectorAll<HTMLElement>("[data-book-card]")) {
     const book = bookById.get(card.dataset.bookId ?? "");
     const button = card.querySelector<HTMLButtonElement>("[data-book-open]");
@@ -120,16 +117,19 @@ export function mountBookshelf(root: HTMLElement) {
         card,
         button,
         book,
-        text: textById.get(book.id) ?? "",
-        details: detailsById.get(book.id),
+        text: recordById.get(book.id)?.text ?? "",
+        details: recordById.get(book.id)?.details,
       });
   }
+  const haystack = cards.map((entry) => entry.text);
+  const tableLayout = atlasTableLayout(cards.map((entry) => entry.book));
   let visible = cards;
   let renderer: AtlasRenderer | null = null;
   let rendererRequested = false;
   let loading: Promise<void> | null = null;
   let generation = 0;
   let selected: BookCard | null = null;
+  let inspectionChangedLayout = false;
   let closing = false;
   let crumple: ReturnType<typeof crumpleNote> | null = null;
   let searchFrame = 0;
@@ -144,7 +144,7 @@ export function mountBookshelf(root: HTMLElement) {
   let rotatePointer: { x: number; y: number; id: number } | null = null;
   let camera: AtlasCamera = { zoom: 1, x: 0, y: 0 };
   let cameraFrame = 0;
-  let layout = atlasTableLayout(payload.atlas);
+  let layout = tableLayout;
   let view = atlasFittedView(layout, stage.clientWidth, Math.max(1, stage.clientHeight), camera);
   const desktop = matchMedia("(min-width: 761px)");
   const forcedColors = matchMedia("(forced-colors: active)");
@@ -271,16 +271,6 @@ export function mountBookshelf(root: HTMLElement) {
   function applyLayout() {
     stopArrangement(false);
     const before = view;
-    for (const declaration of atlasTableStyle(layout).split(";")) {
-      const [name, value] = declaration.split(":");
-      if (name && value) track?.style.setProperty(name, value);
-    }
-    for (const [index, entry] of visible.entries()) {
-      for (const declaration of atlasBookStyle(layout, index).split(";")) {
-        const [name, value] = declaration.split(":");
-        if (name && value) entry.card.style.setProperty(name, value);
-      }
-    }
     if (desktop.matches) {
       const bounds = elements.stage.getBoundingClientRect();
       view = atlasFittedView(layout, bounds.width, bounds.height, camera);
@@ -450,7 +440,7 @@ export function mountBookshelf(root: HTMLElement) {
       failed ||
       !active() ||
       (!rendererRequested && !selected) ||
-      (!desktop.matches && !selected) ||
+      !desktop.matches ||
       !motion() ||
       forcedColors.matches
     )
@@ -459,17 +449,13 @@ export function mountBookshelf(root: HTMLElement) {
     loading = (async () => {
       try {
         const { AtlasRenderer: Renderer } = await import("./atlas-renderer");
-        if (request !== generation || !active() || (!desktop.matches && !selected) || !motion())
-          return;
+        if (request !== generation || !active() || !desktop.matches || !motion()) return;
         renderer = new Renderer(
           elements,
           visible.map((entry) => entry.book),
-          desktop.matches
-            ? view
-            : atlasFittedView(layout, innerWidth, innerHeight, { zoom: 1, x: 0, y: 0 }),
-          !desktop.matches || readEnhancementTier() === "light",
+          view,
+          readEnhancementTier() === "light",
           rendererFailed,
-          !desktop.matches,
         );
         paintCategory();
         if (selected && elements.dialog.open)
@@ -493,15 +479,19 @@ export function mountBookshelf(root: HTMLElement) {
     stopArrangement(false);
     hideTooltip();
     selected = entry;
-    paintBookDetails(elements.dialog);
+    inspectionChangedLayout = false;
+    paintBookDetails(elements.dialog, {
+      title: entry.book.title,
+      author: entry.book.author,
+      sources: [],
+      ...entry.details,
+    });
     void loadBookDetails().then((records) => {
       if (selected !== entry || closing || disposed) return undefined;
-      paintBookDetails(
-        elements.dialog,
-        records.find(
-          (record) => record.title === entry.book.title && record.author === entry.book.author,
-        ),
+      const details = records.find(
+        (record) => record.title === entry.book.title && record.author === entry.book.author,
       );
+      if (details) paintBookDetails(elements.dialog, details);
       renderer?.refreshInspection();
       return undefined;
     });
@@ -510,8 +500,22 @@ export function mountBookshelf(root: HTMLElement) {
     if (title) title.textContent = entry.book.title;
     if (author) author.textContent = entry.book.author;
     if (cover) {
-      cover.src = entry.book.cover.src;
+      const preview = entry.button.querySelector<HTMLImageElement>(".atlas-book__mobile img");
+      const cachedCover = !desktop.matches && preview?.complete && preview.naturalWidth > 0;
+      cover.src = cachedCover ? preview.currentSrc : entry.book.cover.src;
       cover.alt = entry.book.title;
+      // Keep the decoded grid cover visible while a sharper image loads, without a second entrance.
+      if (cachedCover) {
+        const image = new Image();
+        image.src = entry.book.cover.src;
+        void image.decode().then(
+          () => {
+            if (selected === entry && !closing && !disposed) cover.src = image.src;
+            return undefined;
+          },
+          () => undefined,
+        );
+      }
     }
     if (audiobook) audiobook.hidden = !entry.book.formats.includes("Audiobook");
     elements.dialog.showModal();
@@ -525,7 +529,7 @@ export function mountBookshelf(root: HTMLElement) {
     closing = true;
     rotatePointer = null;
     crumple?.cancel();
-    const effect = animate && motion() && note ? crumpleNote(note) : null;
+    const effect = animate && motion() && note ? crumpleNote(note, !desktop.matches) : null;
     crumple = effect;
     elements.dialog.dataset.closing = "true";
     const entry = selected;
@@ -541,7 +545,8 @@ export function mountBookshelf(root: HTMLElement) {
     if (active()) {
       restoringFocus = true;
       entry.button.focus({ preventScroll: true });
-      keepVisible(entry);
+      // A fitted desktop book can move below the viewport when it becomes a mobile grid item.
+      if (desktop.matches || inspectionChangedLayout) keepVisible(entry);
       restoringFocus = false;
     }
     if (resumeArrangement) {
@@ -576,10 +581,7 @@ export function mountBookshelf(root: HTMLElement) {
     stopArrangement(false);
     cancelAnimationFrame(cameraFrame);
     cameraFrame = 0;
-    const indexes = findBookshelfMatchIndexes(
-      cards.map((entry) => entry.text),
-      query,
-    );
+    const indexes = findBookshelfMatchIndexes(haystack, query);
     const matches = new Set(indexes);
     visible = indexes.flatMap((index) => cards[index] ?? []);
     for (const [index, entry] of cards.entries()) entry.card.hidden = !matches.has(index);
@@ -589,7 +591,7 @@ export function mountBookshelf(root: HTMLElement) {
       track?.append(...ordered.map((entry) => entry.card));
     const books = visible.map((entry) => entry.book);
     hideTooltip();
-    layout = arranged ? atlasSearchLayout(books) : atlasTableLayout(books);
+    layout = arranged ? atlasSearchLayout(books) : tableLayout;
     elements.atlas.dataset.atlasArrangement = arranged ? "rows" : "scattered";
     camera = { zoom: 1, x: 0, y: 0 };
     if (empty) empty.hidden = visible.length !== 0;
@@ -987,6 +989,7 @@ export function mountBookshelf(root: HTMLElement) {
   const resize = new ResizeObserver(() => {
     if (closing) crumple?.cancel();
     if (desktop.matches !== wasDesktop) {
+      if (selected) inspectionChangedLayout = true;
       hideTooltip();
       camera = { zoom: 1, x: 0, y: 0 };
       stopRenderer();
@@ -1028,7 +1031,4 @@ export function mountBookshelf(root: HTMLElement) {
   window.addEventListener("pageshow", activity, { signal });
   root.dataset.bookshelfInitialized = "true";
   applySearch();
-  requestAnimationFrame(() => {
-    void ensureRenderer();
-  });
 }

@@ -10,7 +10,12 @@ async function inspectFirst(page: Page) {
   );
   await bookButton(page, "12 Rules for Life").click();
   const dialog = page.locator("[data-book-inspector]");
-  await expect(dialog).toHaveAttribute("data-inspector-ready", "true");
+  if ((page.viewportSize()?.width ?? 1350) > 760)
+    await expect(dialog).toHaveAttribute("data-inspector-ready", "true");
+  else {
+    await expect(dialog.locator("[data-inspect-cover]")).toBeVisible();
+    await expect(dialog).not.toHaveAttribute("data-inspector-ready");
+  }
   await expect(dialog.locator("[data-inspect-description]")).not.toBeEmpty();
   await page.waitForTimeout(700);
   return dialog;
@@ -95,7 +100,7 @@ test("the note folds into a ball on closing, cleans up, and skips motion when re
 });
 
 for (const mobile of [false, true]) {
-  test(`${mobile ? "mobile" : "desktop"} book turns alongside a steady notebook note and returns to its place`, async ({
+  test(`${mobile ? "mobile" : "desktop"} book appears alongside a steady notebook note and returns to its place`, async ({
     page,
   }) => {
     await page.setViewportSize(mobile ? { width: 390, height: 844 } : { width: 1350, height: 940 });
@@ -105,8 +110,11 @@ for (const mobile of [false, true]) {
     const note = dialog.locator("[data-inspect-details]");
     const rotation = dialog.locator("[data-inspect-rotation]");
     const canvas = dialog.locator("canvas");
-    await expect(canvas).toBeVisible();
-    await expect(canvas).toHaveCSS("display", "block");
+    if (mobile) await expect(canvas).toHaveCount(0);
+    else {
+      await expect(canvas).toBeVisible();
+      await expect(canvas).toHaveCSS("display", "block");
+    }
     await expect(dialog).not.toContainText("Drag the book to turn it");
     await expect(dialog.locator("[data-inspect-reset]")).toHaveCount(0);
     const box = await note.boundingBox();
@@ -115,7 +123,7 @@ for (const mobile of [false, true]) {
     expect(box.width).toBeGreaterThan(mobile ? 260 : 400);
     await expect(note).toHaveAttribute("data-surface", "notebook");
     await expect(note).toHaveCSS("transform", "none");
-    const bookBox = await rotation.boundingBox();
+    const bookBox = await dialog.locator("[data-inspect-anchor]").boundingBox();
     if (!bookBox) throw new Error("The book needs its own viewing area");
     expect(Math.abs(box.x + box.width / 2 - viewportWidth / 2)).toBeLessThan(1);
     expect(Math.abs(bookBox.x + bookBox.width / 2 - viewportWidth / 2)).toBeLessThan(0.1);
@@ -189,7 +197,7 @@ for (const mobile of [false, true]) {
     });
     const [start, middle, end] = slide;
     if (!start || !middle || !end) throw new Error("The entrance needs three sampled positions");
-    expect(start.y - end.y).toBeGreaterThan(50);
+    expect(start.y - end.y).toBeGreaterThan(mobile ? 10 : 50);
     expect(middle.y).toBeLessThan(start.y);
     expect(middle.y).toBeGreaterThan(end.y);
     for (const position of slide) {
@@ -197,39 +205,47 @@ for (const mobile of [false, true]) {
       expect(position.width).toBe(end.width);
       expect(position.height).toBe(end.height);
     }
-    const before = await canvas.screenshot();
-    // Only the object rotates; its caption remains upright in the CSS composition.
-    await page.mouse.move(bookBox.x + bookBox.width / 2, bookBox.y + bookBox.height / 2);
-    await page.mouse.down();
-    await page.mouse.move(bookBox.x + bookBox.width / 2 + 65, bookBox.y + bookBox.height / 2 + 12, {
-      steps: 10,
-    });
-    await page.mouse.up();
-    await expect(dialog).toBeVisible();
-    expect((await canvas.screenshot()).equals(before)).toBe(false);
+    if (!mobile) {
+      const before = await canvas.screenshot();
+      // Only the object rotates; its caption remains upright in the CSS composition.
+      await page.mouse.move(bookBox.x + bookBox.width / 2, bookBox.y + bookBox.height / 2);
+      await page.mouse.down();
+      await page.mouse.move(
+        bookBox.x + bookBox.width / 2 + 65,
+        bookBox.y + bookBox.height / 2 + 12,
+        {
+          steps: 10,
+        },
+      );
+      await page.mouse.up();
+      await expect(dialog).toBeVisible();
+      expect((await canvas.screenshot()).equals(before)).toBe(false);
+    } else await expect(rotation).not.toBeVisible();
     expect(await note.boundingBox()).toEqual(box);
     await page.screenshot({
       path: `artifacts/atlas/notebook-${mobile ? "mobile" : "desktop"}.png`,
     });
-    await rotation.focus();
-    for (let i = 0; i < 29; i++) {
-      // Key presses must reach the focused book in sequence.
-      // oxlint-disable-next-line no-await-in-loop
-      await page.keyboard.press("ArrowRight");
+    if (!mobile) {
+      await rotation.focus();
+      for (let i = 0; i < 29; i++) {
+        // Key presses must reach the focused book in sequence.
+        // oxlint-disable-next-line no-await-in-loop
+        await page.keyboard.press("ArrowRight");
+      }
+      await page.keyboard.press("Home");
     }
     await expect(note).toHaveCSS("opacity", "1");
     expect(await note.boundingBox()).toEqual(box);
-    await page.keyboard.press("Home");
-    await expect(note).toHaveCSS("opacity", "1");
     await page.keyboard.press("Escape");
     await expect(dialog).not.toBeVisible();
     await expect(page.locator(".book-note-crumple")).toHaveCount(0);
     await expect(bookButton(page, "12 Rules for Life")).toBeFocused();
     await expect(page.locator("[data-book-card][data-picked]")).toHaveCount(0);
     expect(errors).toEqual([]);
-    // A mobile inspection disposes its renderer; reopening must still work.
     await page.keyboard.press("Enter");
-    await expect(dialog).toHaveAttribute("data-inspector-ready", "true");
+    await expect(dialog).toBeVisible();
+    if (!mobile) await expect(dialog).toHaveAttribute("data-inspector-ready", "true");
+    else await expect(canvas).toHaveCount(0);
     await page.mouse.click(4, 4);
     await expect(dialog).not.toBeVisible();
   });
@@ -262,7 +278,8 @@ test("a full desktop inspection adapts to mobile and back without losing the boo
   await page.screenshot({ path: "artifacts/atlas/inspection-centered-curry.png" });
 
   await page.setViewportSize({ width: 390, height: 844 });
-  await expect(dialog).toHaveAttribute("data-inspector-ready", "true");
+  await expect(dialog).not.toHaveAttribute("data-inspector-ready");
+  await expect(dialog.locator("[data-inspect-cover]")).toBeVisible();
   await expect
     .poll(async () => {
       const above = await book.boundingBox();
@@ -388,7 +405,7 @@ test("failed metadata preserves usable details, and short inspections stay reada
   await page.goto("/bookshelf");
   await bookButton(page, "12 Rules for Life").click();
   const dialog = page.locator("[data-book-inspector]");
-  await expect(dialog).toHaveAttribute("data-inspector-ready", "true");
+  await expect(dialog).toBeVisible();
   await expect(page.locator("[data-inspect-extra]")).toBeHidden();
   await dialog.evaluate((element) => element.scrollTo(0, 300));
   await expect(page.locator("[data-inspect-title]")).toBeInViewport();
@@ -464,7 +481,7 @@ for (const largeText of [false, true]) {
     const dialog = page.locator("[data-book-inspector]");
     const note = dialog.locator("[data-inspect-details]");
     await expect(note.locator("[data-inspect-description]")).toContainText("A practical guide");
-    if (!largeText) await expect(dialog).toHaveAttribute("data-inspector-ready", "true");
+    await expect(dialog).not.toHaveAttribute("data-inspector-ready");
     await dialog.locator(".book-inspector__details-home").evaluate(async (element) => {
       await Promise.all(element.getAnimations().map((animation) => animation.finished));
     });

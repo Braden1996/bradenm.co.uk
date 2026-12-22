@@ -115,59 +115,121 @@ test("tooltip metadata sits alongside the author without fetching the inspection
   await page.screenshot({ path: "artifacts/atlas/tooltip-metadata.png" });
 });
 
-for (const width of [1100, 1350]) {
-  test(`the ${width}px shelf keeps its geometry throughout navigation from About`, async ({
-    page,
-  }) => {
-    await page.setViewportSize({ width, height: 940 });
-    await page.goto("/");
-    await page.locator('[data-site-menu-path="/bookshelf"]').hover();
-    const frames = await page.evaluate(async () => {
-      const samples: {
-        x: number;
-        y: number;
-        height: number;
-        bookY: number;
-        bookHeight: number;
-        phase: string;
-      }[] = [];
-      document.querySelector<HTMLAnchorElement>('[data-site-menu-path="/bookshelf"]')?.click();
-      const start = performance.now();
-      await new Promise<void>((resolve) => {
+for (const width of [1100, 1350, 1600]) {
+  for (const direction of ["to Bookshelf", "to About"] as const) {
+    test(`the ${width}px shelf keeps its geometry throughout navigation ${direction}`, async ({
+      page,
+    }) => {
+      const target = direction === "to Bookshelf" ? "/bookshelf" : "/";
+      await page.setViewportSize({ width, height: 940 });
+      await page.goto(direction === "to Bookshelf" ? "/" : "/bookshelf");
+      await page.locator(`[data-site-menu-path="${target}"]`).hover();
+      const frames = await page.evaluate(async (path) => {
+        const samples: {
+          x: number;
+          y: number;
+          width: number;
+          height: number;
+          visibleLeft: number;
+          visibleRight: number;
+          visibleBottom: number;
+          bookY: number;
+          bookHeight: number;
+          phase: string;
+        }[] = [];
         const sample = () => {
           const stage = document.querySelector<HTMLElement>("[data-about-rooms]");
           const shelf = document.querySelector<HTMLElement>('[data-about-room="bookshelf"]');
-          const atlas = document.querySelector("[data-atlas-stage]")?.getBoundingClientRect();
+          const atlasElement = document.querySelector<HTMLElement>("[data-atlas-stage]");
+          const atlas = atlasElement?.getBoundingClientRect();
           const book = document.querySelector("[data-book-open]")?.getBoundingClientRect();
           if (
-            atlas?.height &&
-            book?.height &&
-            shelf &&
-            (stage?.dataset.room === "bookshelf" ||
-              (stage?.dataset.scrub && Number(getComputedStyle(shelf).opacity) > 0.1))
+            !atlasElement ||
+            !atlas?.height ||
+            !book?.height ||
+            !shelf ||
+            !(
+              stage?.dataset.room === "bookshelf" ||
+              (stage?.dataset.scrub && Number(getComputedStyle(shelf).opacity) > 0.1)
+            )
           ) {
-            samples.push({
-              x: atlas.x,
-              y: atlas.y,
-              height: atlas.height,
-              bookY: book.y,
-              bookHeight: book.height,
-              phase: stage?.dataset.scrub ?? "settled",
-            });
+            return;
           }
-          if (performance.now() - start < 2400) requestAnimationFrame(sample);
-          else resolve();
+          // A stable bounding box can still jump visibly when an ancestor stops
+          // clipping the atlas's bleed. Intersect each clipping ancestor's padding
+          // box with the viewport to track the actual exposed paper edges.
+          let visibleLeft = Math.max(0, atlas.left);
+          let visibleRight = Math.min(innerWidth, atlas.right);
+          let visibleBottom = Math.min(innerHeight, atlas.bottom);
+          for (
+            let ancestor = atlasElement.parentElement;
+            ancestor;
+            ancestor = ancestor.parentElement
+          ) {
+            const style = getComputedStyle(ancestor);
+            const box = ancestor.getBoundingClientRect();
+            if (style.overflowX !== "visible") {
+              visibleLeft = Math.max(visibleLeft, box.left + ancestor.clientLeft);
+              visibleRight = Math.min(
+                visibleRight,
+                box.left + ancestor.clientLeft + ancestor.clientWidth,
+              );
+            }
+            if (style.overflowY !== "visible") {
+              visibleBottom = Math.min(
+                visibleBottom,
+                box.top + ancestor.clientTop + ancestor.clientHeight,
+              );
+            }
+          }
+          samples.push({
+            x: atlas.x,
+            y: atlas.y,
+            width: atlas.width,
+            height: atlas.height,
+            visibleLeft,
+            visibleRight,
+            visibleBottom,
+            bookY: book.y,
+            bookHeight: book.height,
+            phase: stage?.dataset.scrub ?? "settled",
+          });
         };
-        requestAnimationFrame(sample);
-      });
-      return samples;
+        sample();
+        document.querySelector<HTMLAnchorElement>(`[data-site-menu-path="${path}"]`)?.click();
+        const start = performance.now();
+        await new Promise<void>((resolve) => {
+          const frame = () => {
+            sample();
+            if (performance.now() - start < 2400) requestAnimationFrame(frame);
+            else resolve();
+          };
+          requestAnimationFrame(frame);
+        });
+        return samples;
+      }, target);
+      expect(
+        frames.some((sample) => sample.phase === (target === "/bookshelf" ? "out" : "in")),
+      ).toBe(true);
+      expect(frames.some((sample) => sample.phase === "settled")).toBe(true);
+      for (const key of [
+        "x",
+        "y",
+        "width",
+        "height",
+        "visibleLeft",
+        "visibleRight",
+        "visibleBottom",
+        "bookY",
+        "bookHeight",
+      ] as const) {
+        const values = frames.map((sample) => sample[key]);
+        expect(Math.max(...values) - Math.min(...values), key).toBeLessThanOrEqual(1);
+      }
+      await expect(page.locator("[data-about-rooms]")).toHaveAttribute(
+        "data-room",
+        target === "/bookshelf" ? "bookshelf" : "letter",
+      );
     });
-    expect(frames.some((sample) => sample.phase === "out")).toBe(true);
-    expect(frames.some((sample) => sample.phase === "settled")).toBe(true);
-    for (const key of ["x", "y", "height", "bookY", "bookHeight"] as const) {
-      const values = frames.map((sample) => sample[key]);
-      expect(Math.max(...values) - Math.min(...values), key).toBeLessThanOrEqual(1);
-    }
-    await expect(page.locator("[data-about-rooms]")).toHaveAttribute("data-room", "bookshelf");
-  });
+  }
 }

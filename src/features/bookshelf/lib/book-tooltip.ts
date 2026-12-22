@@ -1,3 +1,5 @@
+import { clamp } from "../../../utils/math";
+
 type Rect = { x: number; y: number; width: number; height: number };
 type Size = { width: number; height: number };
 type Point = { x: number; y: number };
@@ -5,7 +7,6 @@ type Placement = { x: number; y: number; side: "left" | "right" | "top" | "botto
 
 const INSET = 10;
 const GAP = 42;
-const clamp = (value: number, min: number, max: number) => Math.max(min, Math.min(max, value));
 const point = (value: Point) => `${value.x.toFixed(2)} ${value.y.toFixed(2)}`;
 
 /** Place the small paper in the nearest clear gutter, keeping its arrow off the cover. */

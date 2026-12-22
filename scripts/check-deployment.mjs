@@ -1,4 +1,5 @@
-import { readdir, stat } from "node:fs/promises";
+import { createHash } from "node:crypto";
+import { readFile, readdir, stat } from "node:fs/promises";
 import path from "node:path";
 
 const output = path.resolve(process.argv[2] ?? "dist");
@@ -17,6 +18,25 @@ await Promise.all(
   }),
 );
 
+const headers = await readFile(path.join(output, "_headers"), "utf8");
+const scriptPolicy = headers.match(/Content-Security-Policy:.*?\bscript-src\s+([^;]+)/)?.[1];
+if (!scriptPolicy) throw new Error("Missing deployment script policy");
+
+async function inspectInlineScripts(filename) {
+  const html = await readFile(filename, "utf8");
+  for (const [, attributes, source] of html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/g)) {
+    if (
+      /\bsrc\s*=|\btype=["']application\/(?:json|ld\+json)["']/.test(attributes) ||
+      !source.trim()
+    )
+      continue;
+    const hash = createHash("sha256").update(source).digest("base64");
+    if (!scriptPolicy.includes(`'sha256-${hash}'`)) {
+      throw new Error(`Inline script in ${filename} is missing its deployment CSP hash`);
+    }
+  }
+}
+
 async function inspectDirectory(directory) {
   const entries = await readdir(directory, { withFileTypes: true });
   const sizes = await Promise.all(
@@ -27,6 +47,7 @@ async function inspectDirectory(directory) {
         throw new Error(`Deployment output must contain regular files: ${filename}`);
       }
       const { size } = await stat(filename);
+      if (filename.endsWith(".html")) await inspectInlineScripts(filename);
       if (size > 25 * 1024 * 1024) {
         throw new Error(`File exceeds the Cloudflare Pages 25 MiB limit: ${filename}`);
       }

@@ -6,7 +6,7 @@ import {
   readEnhancementTier,
   reportWebGLFailure,
   watchEnhancementPolicy,
-} from "../../../components/lib/enhancement-policy";
+} from "../../../utils/browser/enhancement-policy";
 import { MEDIA_TO_STAGE_X, rearAboutBlocks } from "../lib/about-blocks";
 import { advanceBrushPath, type BrushPoint } from "../lib/about-brush-path";
 import { createPortraitPaintSmear } from "../lib/about-paint-smear";
@@ -175,6 +175,9 @@ function createPortraitController(root: HTMLElement): AboutPortraitController | 
   let canvasRevealed = false;
   let resizeSettleTimer = 0;
   let sourcePending: HTMLImageElement | undefined;
+  // Playback interpolates between frame pairs and needs the correspondence
+  // atlas; the first still print does not, so it never waits for it.
+  let correspondenceRenderer: TypogravureRenderer | undefined;
 
   function prefersStatic() {
     return tier === "static" || unavailable;
@@ -240,9 +243,8 @@ function createPortraitController(root: HTMLElement): AboutPortraitController | 
     });
     rendererPending = (async () => {
       try {
-        const [atlas, correspondence, propSupport, green, blue, foot, still] = await Promise.all([
+        const [atlas, propSupport, green, blue, foot, still] = await Promise.all([
           loadImage(atlasUrl, resources.signal),
-          loadImage(correspondenceUrl, resources.signal),
           loadImage(propUrl, resources.signal),
           loadImage(greenUrl, resources.signal),
           loadImage(blueUrl, resources.signal),
@@ -256,6 +258,12 @@ function createPortraitController(root: HTMLElement): AboutPortraitController | 
           generation !== rendererGeneration
         )
           return;
+        // Only frame-pair playback needs this atlas. Requesting it after the
+        // first print's images keeps it from sharing their bandwidth, and it
+        // still arrives while the shaders compile.
+        const correspondence = loadImage(correspondenceUrl, resources.signal);
+        // Observed below once a renderer exists; never an unhandled rejection.
+        correspondence.catch(() => undefined);
         const blocks: TypogravureBlock[] = Object.entries(rearAboutBlocks).map(([name, block]) => ({
           paint: name === "green" ? green : blue,
           rect: [
@@ -267,7 +275,6 @@ function createPortraitController(root: HTMLElement): AboutPortraitController | 
         }));
         const rendererTextures: TypogravureTextures = {
           atlas,
-          correspondence,
           propSupport,
         };
         const created = await createTypogravureRenderer(
@@ -302,7 +309,19 @@ function createPortraitController(root: HTMLElement): AboutPortraitController | 
         sourcePending = still;
         // Source upload, physics and reveal share one frame; the poster stays until it is drawn.
         if (sourcePending) ensureLoop();
-        ensurePlayback();
+        correspondence
+          .then((image) => {
+            if (destroyed || renderer !== created) return undefined;
+            created.uploadCorrespondence(image);
+            correspondenceRenderer = created;
+            ensurePlayback();
+            return undefined;
+          })
+          .catch((error) => {
+            if (destroyed || renderer !== created || resources.signal.aborted) return;
+            playbackFailed = true;
+            console.warn("about-portrait: retaining the still print", error);
+          });
       } catch (error) {
         if (
           destroyed ||
@@ -334,6 +353,7 @@ function createPortraitController(root: HTMLElement): AboutPortraitController | 
     if (
       playback ||
       !renderer ||
+      correspondenceRenderer !== renderer ||
       !stillShown ||
       unavailable ||
       playbackFailed ||
@@ -637,6 +657,16 @@ function createPortraitController(root: HTMLElement): AboutPortraitController | 
         lastPointer = pressOrigin;
         pendingPoints.push(hoverStage);
       }
+      if (!canvasRevealed) {
+        // The poster is still the print, so there is nothing to part yet. Keep
+        // only where the pointer is: queuing the approach would sweep the whole
+        // path through the dots in the first live frame.
+        pendingPoints = [];
+        hoverStage = undefined;
+        lastBrushStage = undefined;
+        lastPointer = [event.clientX, event.clientY];
+        return;
+      }
       rect ??= portraitCanvas.getBoundingClientRect();
       const samples = event.getCoalescedEvents?.() ?? [];
       for (const sample of samples.length > 0 ? samples : [event]) {
@@ -692,6 +722,7 @@ function createPortraitController(root: HTMLElement): AboutPortraitController | 
       // Mouse and pen presses compress and plant the block immediately.
       touchIntent = undefined;
       pressTarget = 0.78;
+      if (!canvasRevealed) return;
       hoverStage = clientToStage(
         event.clientX,
         event.clientY,

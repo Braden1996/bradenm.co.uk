@@ -1,9 +1,11 @@
 import {
+  readAllowsWarmup,
   readEnhancementTier,
   watchEnhancementPolicy,
-} from "../../../components/lib/enhancement-policy";
+} from "../../../utils/browser/enhancement-policy";
 
 let bound = false;
+let warmed = false;
 let pending: Promise<void> | undefined;
 let initializePortrait: (() => void) | undefined;
 let requestedTouch: HTMLElement | undefined;
@@ -36,12 +38,12 @@ function requestPortrait(root: HTMLElement) {
     root.hasAttribute("data-enhancement-unavailable") ||
     readEnhancementTier() === "static"
   )
-    return;
+    return false;
   root.dataset.enhancementRequested = "";
   if (initializePortrait) {
     initializePortrait();
     root.dispatchEvent(new Event("site:portrait-intent"));
-    return;
+    return true;
   }
   pending ??= import("./about-portrait")
     .then(({ bindAboutPortraitLifecycle }) => {
@@ -58,14 +60,30 @@ function requestPortrait(root: HTMLElement) {
     .finally(() => {
       pending = undefined;
     });
+  return true;
 }
 
-/** The complete SSR print needs no import, network request, or GPU until intent. */
+/**
+ * The complete SSR print needs no import, network request, or GPU until a
+ * person is present. A mouse moving anywhere on the sheet warms the live print
+ * behind the identical poster, so the dots answer the cursor when it arrives
+ * instead of waiting for their first hover to start downloading.
+ */
 export function bindVisiblePortraitLifecycle() {
   syncAccessibility();
   if (bound) return;
   bound = true;
   watchEnhancementPolicy(syncAccessibility, new AbortController().signal);
+  document.addEventListener(
+    "pointermove",
+    (event) => {
+      if (warmed || event.pointerType === "touch" || !readAllowsWarmup()) return;
+      for (const root of document.querySelectorAll<HTMLElement>(".about-portrait")) {
+        if (requestPortrait(root)) warmed = true;
+      }
+    },
+    { passive: true },
+  );
   document.addEventListener("pointerover", (event) => {
     const root = portraitFor(event.target);
     if (root && event.pointerType !== "touch") requestPortrait(root);

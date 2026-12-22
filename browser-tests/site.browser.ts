@@ -2,7 +2,7 @@
 import { expect, test, type Page } from "@playwright/test";
 
 const enhancementAsset =
-  /portrait-packed|portrait-correspondence|glyph-atlas|prop-support|about-portrait\.[^/]+\.js|signature-dog-mesh|signature-dog-(?:seated|lying|transition|motion)\.[a-f0-9]+\.(?:webp|png)|\/generated\/(?:room-drain-|paper-overscroll)/;
+  /portrait-packed|portrait-correspondence|glyph-atlas|prop-support|about-portrait\.[^/]+\.js|signature-dog-(?:mesh|morph)|signature-dog-(?:seated|lying|transition|motion)\.[a-f0-9]+\.(?:webp|png)|\/generated\/(?:room-drain-|paper-overscroll)/;
 
 async function room(page: Page, name: "letter" | "bookshelf") {
   await expect(page.locator("[data-about-rooms]")).toHaveAttribute("data-room", name);

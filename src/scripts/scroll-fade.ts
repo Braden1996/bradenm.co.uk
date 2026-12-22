@@ -1,4 +1,4 @@
-import { observeScrollContent } from "../components/lib/scroll-content";
+import { observeScrollContent } from "../utils/browser/scroll-content";
 
 type ScrollFadeController = {
   destroy: () => void;

@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import sharp from "sharp";
 import motionMetadata from "../../../../public/about/signature/dog-motion.json";
-import { generatedAsset } from "../../../components/lib/generated-asset";
+import { generatedAsset } from "../../../utils/build/generated-asset";
 import { SIGNATURE_STROKES } from "./signature-strokes";
 
 async function drawnSignature(landscape: Buffer, lettering: Buffer, width: number) {
@@ -63,6 +63,14 @@ async function fallback(source: Buffer) {
     .toBuffer();
 }
 
+async function sizedFallback(pose: "seated" | "lying", source: Buffer, width: number) {
+  return generatedAsset(
+    `signature-dog-${pose}-fallback-${width}.webp`,
+    await sharp(source).resize({ width }).webp({ lossless: true, exact: true }).toBuffer(),
+    "image/webp",
+  );
+}
+
 async function buildSignatureAssets() {
   const [seated, lying, transition, motion, landscape, lettering] = await Promise.all([
     loadAtlas("dog-seated"),
@@ -73,13 +81,19 @@ async function buildSignatureAssets() {
     readFile("public/about/signature/lettering.webp"),
   ]);
   const [seatedFallback, lyingFallback] = await Promise.all([fallback(seated), fallback(lying)]);
+  const [seated80, seated120, lying80, lying120] = await Promise.all([
+    sizedFallback("seated", seatedFallback, 80),
+    sizedFallback("seated", seatedFallback, 120),
+    sizedFallback("lying", lyingFallback, 80),
+    sizedFallback("lying", lyingFallback, 120),
+  ]);
   // Keep a complete, compact print for reduced motion and paper output.
   const still = await sharp(landscape)
     .composite([{ input: lettering }])
     .webp({ lossless: true, exact: true })
     .toBuffer();
   const stills = await Promise.all(
-    [480, 640, 800, 1000].map(async (width) =>
+    [400, 480, 640, 800, 1000].map(async (width) =>
       generatedAsset(
         `signature-still-${width}.webp`,
         await sharp(still)
@@ -90,17 +104,21 @@ async function buildSignatureAssets() {
       ),
     ),
   );
-  const [still480, still640, still800, still1000] = stills;
-  if (!still480 || !still640 || !still800 || !still1000) throw new Error("Missing signature size");
-  const [drawn480, drawn640, drawn800, drawn1000] = await Promise.all(
-    [480, 640, 800, 1000].map((width) => drawnSignature(landscape, lettering, width)),
+  const [still400, still480, still640, still800, still1000] = stills;
+  if (!still400 || !still480 || !still640 || !still800 || !still1000)
+    throw new Error("Missing signature size");
+  const [drawn400, drawn480, drawn640, drawn800, drawn1000] = await Promise.all(
+    [400, 480, 640, 800, 1000].map((width) => drawnSignature(landscape, lettering, width)),
   );
-  if (!drawn480 || !drawn640 || !drawn800 || !drawn1000) throw new Error("Missing signature size");
+  if (!drawn400 || !drawn480 || !drawn640 || !drawn800 || !drawn1000)
+    throw new Error("Missing signature size");
   return {
+    still400,
     still480,
     still640,
     still800,
     still1000,
+    drawn400,
     drawn480,
     drawn640,
     drawn800,
@@ -115,6 +133,10 @@ async function buildSignatureAssets() {
       "image/webp",
     ),
     lyingFallback: generatedAsset("signature-dog-lying-fallback.webp", lyingFallback, "image/webp"),
+    seated80,
+    seated120,
+    lying80,
+    lying120,
   };
 }
 

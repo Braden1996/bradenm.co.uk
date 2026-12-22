@@ -272,18 +272,25 @@
 
 .about-template__status {
   position: absolute;
-  z-index: 6;
-  top: calc(100% + var(--space-8));
-  left: var(--panel-gutter);
-  max-width: calc(100% - 2 * var(--panel-gutter));
-  padding: var(--space-4) var(--space-8);
-  background: var(--color-bg-canvas);
-  color: var(--color-text-muted);
-  font-size: var(--text-ui);
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  pointer-events: none;
 }
 
 .about-template__status[hidden] {
   display: none;
+}
+
+/* Without motion the rooms swap outright, so a slow one only pales the room
+   being left — and only once the wait is long enough to notice. */
+.about-template__stage[data-room-pending] > * {
+  opacity: 0.55;
+  transition: opacity 200ms ease 160ms;
 }
 
 .about-template__search {
@@ -394,8 +401,17 @@ body .page-wrap.page-wrap--about {
     --about-letterhead-clearance: var(--about-header-fade-depth);
   }
 
-  .about-template__search {
-    margin-inline-start: auto;
+  .about-template__letterhead > .about-template__search {
+    position: fixed;
+    inset: auto 16px max(16px, env(safe-area-inset-bottom));
+    bottom: calc(max(16px, env(safe-area-inset-bottom)) + var(--search-keyboard-inset, 0px));
+    width: min(360px, calc(100% - 32px));
+    margin-inline: auto;
+  }
+
+  .about-template__stage[data-room="bookshelf"] {
+    /* The last row can scroll clear of the floating search and category chip. */
+    --about-stage-padding-bottom: calc(132px + env(safe-area-inset-bottom));
   }
 
   /* In flow up there, the letterhead has already taken its own room. */

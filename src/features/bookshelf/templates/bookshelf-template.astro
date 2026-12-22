@@ -1,11 +1,11 @@
 ---
-import type { BookViewModel } from "../lib/bookshelf-data";
+import type { AtlasBook } from "../lib/atlas-layout";
 import BookshelfCase from "../organisms/bookshelf-case.astro";
 import BookshelfEmptyState from "../organisms/bookshelf-empty-state.astro";
 import "../styles/book-atlas.css";
 
 interface Props {
-  books: BookViewModel[];
+  books: AtlasBook[];
   eagerCoverCount?: number;
   instanceId?: string;
   payloadJson?: string;
@@ -32,7 +32,6 @@ const { books, eagerCoverCount = 6, instanceId = "bookshelf", payloadJson } = As
 <style>
   .bookshelf-page {
     --bookshelf-text-muted: var(--color-text-muted);
-    --bookshelf-text-faint: var(--color-text-faint);
     --bookshelf-stroke: var(--color-border-soft);
     --bookshelf-inline-padding: var(--panel-gutter);
     flex: 1 0 auto;

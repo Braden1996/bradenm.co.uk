@@ -1,7 +1,7 @@
 import { Helmlab } from "helmlab";
 import { paperWashAccents, paperWashTints } from "./paper-accents";
 import { encodeRgbaPng } from "./paper-png";
-import { createPaperWashRenderer } from "./paper-wash";
+import { renderPaperWashPixels } from "./paper-wash";
 
 type GradientStop = {
   hex: string;
@@ -114,39 +114,20 @@ function getRamp() {
 }
 
 /*
- * The baked frame's own resolution. The wash is a deliberately low-frequency
- * field that gets scaled up either way — the live canvas is capped at 340 across
- * — so this samples it well above anything it actually contains, and the cost
- * of going finer is paid in bytes for detail that is not there.
+ * The wash is a deliberately low-frequency field, scaled across the sheet.
+ * This samples it well above anything it contains; going finer adds bytes
+ * for detail that is not there.
  */
 const washImageWidth = 240;
 const washImageHeight = 135;
 
-function renderPaperWashPixels() {
-  const renderer = createPaperWashRenderer(washImageWidth, washImageHeight, getRamp(), {
-    dither: false,
-  });
-  const pixels = new Uint8ClampedArray(washImageWidth * washImageHeight * 4);
-
-  renderer.render({ data: pixels }, { time: 0 });
-
-  return pixels;
-}
-
 /**
- * The wash's opening frame, rendered through the same code the canvas runs and
- * baked into the markup so it is on screen with the first paint. Because the
- * renderer works entirely in normalized space, this one image is the field at
- * any viewport size, and the canvas taking over on top of it lands on the frame
- * already showing rather than cutting to a different one.
- *
- * Alpha is kept rather than folded into an opaque colour, so it composites over
- * the sheet exactly as the canvas does. `opacity` scales that alpha at bake
- * time: the wash is painted as a CSS background layer, which has no opacity
- * of its own, so the strength has to live in the pixels.
+ * Bake the wash for the sheet's first paint and the overscroll effect's
+ * source image. Keep alpha so it composites over the paper; `opacity`
+ * scales that coverage because a CSS background layer has no opacity of its own.
  */
 export function createPaperWashImage({ opacity = 1 }: { opacity?: number } = {}) {
-  const pixels = renderPaperWashPixels();
+  const pixels = renderPaperWashPixels(washImageWidth, washImageHeight, getRamp());
 
   if (opacity < 1) {
     for (let offset = 3; offset < pixels.length; offset += 4) {

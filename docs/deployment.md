@@ -54,8 +54,8 @@ and the tested `--commit-hash` to Wrangler. Pull requests, failed CI, and supers
 deploy. There is no separate unchecked manual deployment trigger.
 
 The normal build uses committed assets in `public/`, including every font referenced by the site.
-Astro includes the shared layout stylesheet in the HTML (up to 32 KiB) to avoid an extra request
-before first paint; route styles remain separately cached.
+Astro includes the shared layout and route styles in the HTML so direct visits and fetched rooms
+can paint without another stylesheet request.
 Docker is optional: `bun run build:docker` packages a static build, and `bun run build:fonts`
 regenerates font subsets from `fonts/source/`. Review and commit regenerated `public/fonts/` files
 when changing fonts; CI does not regenerate them during deployment.

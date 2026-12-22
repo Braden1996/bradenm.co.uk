@@ -125,33 +125,73 @@ for (const mobile of [false, true]) {
       isMobile: mobile,
       hasTouch: mobile,
     });
-    test("a direct selection opens immediately and upgrades when 3D arrives", async ({ page }) => {
-      const requests = rendererRequests(page);
-      const pending = Promise.withResolvers<void>();
-      await page.route(/atlas-renderer[^?]*\.(?:js|ts)(?:\?|$)/, async (route) => {
-        await pending.promise;
-        await route.continue();
-      });
-      try {
+    test(
+      mobile
+        ? "a tap opens immediately without loading 3D"
+        : "a direct selection opens immediately and upgrades when 3D arrives",
+      async ({ page }) => {
+        const requests = rendererRequests(page);
+        const pending = Promise.withResolvers<void>();
+        await page.route(/atlas-renderer[^?]*\.(?:js|ts)(?:\?|$)/, async (route) => {
+          await pending.promise;
+          await route.continue();
+        });
+        try {
+          await ready(page);
+          expect(requests).toEqual([]);
+          const book = bookButton(page, "12 Rules for Life");
+          // Activate directly on desktop so pointer entry cannot prewarm 3D.
+          if (mobile) await book.tap();
+          else await book.evaluate((button: HTMLButtonElement) => button.click());
+          const dialog = page.locator("[data-book-inspector]");
+          await expect(dialog).toBeVisible();
+          await expect(page.locator("[data-inspect-title]")).toHaveText("12 Rules for Life");
+          await expect(dialog).not.toHaveAttribute("data-inspector-ready");
+          pending.resolve();
+          if (mobile) {
+            await expect(page.locator("[data-inspect-cover]")).toBeVisible();
+            await expect(page.locator("[data-inspect-rotation]")).toBeHidden();
+            await page.waitForLoadState("networkidle");
+            expect(requests).toEqual([]);
+            await expect(dialog).not.toHaveAttribute("data-inspector-ready");
+          } else {
+            await expect(dialog).toHaveAttribute("data-inspector-ready", "true", {
+              timeout: 25_000,
+            });
+          }
+          await page.keyboard.press("Escape");
+          await expect(dialog).not.toBeVisible();
+          await expect(bookButton(page, "12 Rules for Life")).toBeFocused();
+          await expect(page.locator("[data-atlas-stage] [data-atlas-canvas]")).toHaveCount(1);
+        } finally {
+          pending.resolve();
+        }
+      },
+    );
+    if (mobile) {
+      test("dismissing a book preserves the scrolled shelf and allows another tap", async ({
+        page,
+      }) => {
         await ready(page);
-        expect(requests).toEqual([]);
-        // Activate directly so neither pointer entry nor focus can prewarm 3D.
-        await bookButton(page, "12 Rules for Life").evaluate((button: HTMLButtonElement) =>
-          button.click(),
-        );
+        const book = page.locator("[data-book-open]").nth(30);
+        await book.scrollIntoViewIfNeeded();
+        const position = await page.evaluate(() => scrollY);
+        expect(position).toBeGreaterThan(0);
+        await book.tap();
         const dialog = page.locator("[data-book-inspector]");
         await expect(dialog).toBeVisible();
-        await expect(page.locator("[data-inspect-title]")).toHaveText("12 Rules for Life");
-        await expect(dialog).not.toHaveAttribute("data-inspector-ready");
-        pending.resolve();
-        await expect(dialog).toHaveAttribute("data-inspector-ready", "true", { timeout: 25_000 });
-        await page.keyboard.press("Escape");
-        await expect(dialog).not.toBeVisible();
-        await expect(bookButton(page, "12 Rules for Life")).toBeFocused();
-        await expect(page.locator("[data-atlas-stage] [data-atlas-canvas]")).toHaveCount(1);
-      } finally {
-        pending.resolve();
-      }
-    });
+        await page.touchscreen.tap(12, 12);
+        await expect(page.locator(".book-note-crumple")).toHaveCount(0);
+        await expect(dialog).toBeHidden();
+        await expect(book).toBeFocused();
+        expect(await page.evaluate(() => scrollY)).toBeCloseTo(position, 0);
+        await book.tap();
+        await expect(dialog).toBeVisible();
+        await expect(page.locator("[data-inspect-cover]")).toBeVisible();
+        await page.touchscreen.tap(12, 12);
+        await expect(dialog).toBeHidden();
+        await expect(page.locator("[data-book-card][data-picked]")).toHaveCount(0);
+      });
+    }
   });
 }

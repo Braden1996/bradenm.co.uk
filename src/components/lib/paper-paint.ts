@@ -8,15 +8,7 @@ import {
   WORLEY_PERIOD,
 } from "./paper-brush";
 import { fbm2, periodicWorley2 } from "./paper-noise";
-import {
-  fromOklab,
-  glaze,
-  luminance,
-  mixPigments,
-  parseHex,
-  type Rgb,
-  toOklab,
-} from "./paper-pigment";
+import { glaze, luminance, mixPigments, parseHex, type Rgb } from "./paper-pigment";
 
 /*
  * One hand-painted gouache rectangle per call — a unique, non-tiled bake.
@@ -47,44 +39,6 @@ import {
 
 export type PaintedBlockStyle = "flat" | "wet";
 
-/** One pigment laid at one place on the bake, with its own drift companion. */
-type PaintedPatch = {
-  color: string;
-  companion?: string;
-  x: number;
-  y: number;
-};
-
-/**
- * A patchwork: pigment set by POSITION rather than one colour for the whole
- * bake — a wall someone has painted in patches, instead of a slab of one
- * paint. Each patch's reach is a gaussian in `pitch`s, so the colours meet in
- * broad soft fronts the way two washes meet on the same sheet, and every
- * effect above them (the pooling, the bands, the rim) runs across the lot
- * unbroken. Nothing here is a gradient: the fronts wander, because the fields
- * that carry them wander.
- */
-type PaintedPatchwork = {
-  /**
-   * How far one patch's pigment reaches, in pitches. Below ~0.25 the colours
-   * meet in a hard front; much past ~0.5 every pigment is diluted by its
-   * neighbours and the bake silts up to one average tint — a mesh gradient.
-   */
-  falloff: number;
-  patches: readonly PaintedPatch[];
-  /** The spacing the patches were laid on — the unit `falloff` counts in. */
-  pitch: { height: number; width: number };
-  /**
-   * How far the fronts between patches wander, in bake px. A gaussian's own
-   * contours are smooth ellipses, which is the mesh-gradient tell; displacing
-   * the lookup by a slow noise before the weights are taken pushes the
-   * meeting line about the way the edge of a real wash goes. Wants to be a
-   * good fraction of the pitch — a front that wanders less than it is wide
-   * still reads as geometry.
-   */
-  wander: number;
-};
-
 export type PaintedBlockSpec = {
   alpha: number;
   color: string;
@@ -94,12 +48,6 @@ export type PaintedBlockSpec = {
    * drops more than a fifth of the base's chroma, mixes to mud.
    */
   companion?: string;
-  /**
-   * Pigment by position. `color` and `companion` stay the bake's nominal
-   * pair — the cache key and the fallback — but every pixel takes its
-   * pigment from the patchwork instead.
-   */
-  patchwork?: PaintedPatchwork;
   rect: { height: number; width: number };
   seed: number;
   /** `flat` (the default) is the quiet slab; `wet` varies like a real wash. */
@@ -186,13 +134,6 @@ const LOOKS = {
 // across a ≤45% mix is under 1.5% of mix per step, finer than the glaze
 // remap resolves.
 const COMPANION_STEPS = 32;
-
-/**
- * See `fieldSpan` below: the long side of the about portrait's collage blocks,
- * which is the scale their bloom and drift are read at and the scale a
- * patchwork borrows so its paint carries the same mottle.
- */
-const PATCHWORK_FIELD_SPAN = 700;
 
 // The painted quad insets from the bake bounds by this much, and every
 // geometric deviation below is budgeted against it, so wobble can never
@@ -340,105 +281,7 @@ const cache = new Map<string, PaintedBlock>();
 const cacheKey = (spec: PaintedBlockSpec) =>
   `${spec.seed}:${spec.rect.width}x${spec.rect.height}:${spec.color}:${spec.alpha}:${
     spec.style ?? "flat"
-  }:${spec.companion ?? ""}:${spec.patchwork ? JSON.stringify(spec.patchwork) : ""}`;
-
-/**
- * The pigment pair every pixel is painted from, as three coarse lattices each
- * (paper-brush's fields, read with a bilinear blend). Sampling in OKLab keeps the fronts
- * between two patches off the neutral axis — the same rule as mixPigments —
- * while the per-pixel read stays a plain interpolation of two nearly equal
- * sRGB triples, which is all a lattice this dense ever spans.
- */
-function buildPatchworkPigments(
-  patchwork: PaintedPatchwork,
-  width: number,
-  height: number,
-  step: number,
-  seed: number,
-) {
-  const patches = patchwork.patches.map((patch) => ({
-    base: toOklab(parseHex(patch.color)),
-    companion: toOklab(parseHex(patch.companion ?? patch.color)),
-    x: patch.x,
-    y: patch.y,
-  }));
-  const spread = Math.max(0.05, patchwork.falloff);
-  // Slow enough to carry a whole front, not to fray it: about one swing per
-  // pitch, whose octaves then bow it again at a half and a quarter of that —
-  // so the meeting line reads as a hand's edge at every distance rather than
-  // dissolving into a stipple of two colours.
-  const wanderScale = 0.95 / Math.max(1, (patchwork.pitch.width + patchwork.pitch.height) / 2);
-
-  const blend = (atX: number, atY: number) => {
-    const x =
-      atX +
-      patchwork.wander *
-        (2 * fbm2(atX * wanderScale + seed * 1.7, atY * wanderScale, 3, seed + 191) - 1);
-    const y =
-      atY +
-      patchwork.wander *
-        (2 * fbm2(atX * wanderScale, atY * wanderScale + seed * 2.9, 3, seed + 197) - 1);
-    let total = 0;
-    let baseL = 0;
-    let baseA = 0;
-    let baseB = 0;
-    let companionL = 0;
-    let companionA = 0;
-    let companionB = 0;
-
-    for (const patch of patches) {
-      const dx = (x - patch.x) / patchwork.pitch.width / spread;
-      const dy = (y - patch.y) / patchwork.pitch.height / spread;
-      const weight = Math.exp(-(dx * dx + dy * dy));
-
-      total += weight;
-      baseL += patch.base[0] * weight;
-      baseA += patch.base[1] * weight;
-      baseB += patch.base[2] * weight;
-      companionL += patch.companion[0] * weight;
-      companionA += patch.companion[1] * weight;
-      companionB += patch.companion[2] * weight;
-    }
-
-    // Every gaussian has fallen away to nothing: no patch is near enough to
-    // have an opinion, so take the nearest one whole rather than dividing by zero.
-    if (total <= Number.MIN_VALUE) {
-      const nearest = patches.reduce((best, patch) =>
-        Math.hypot(x - patch.x, y - patch.y) < Math.hypot(x - best.x, y - best.y) ? patch : best,
-      );
-
-      return { base: fromOklab(nearest.base), companion: fromOklab(nearest.companion) };
-    }
-
-    return {
-      base: fromOklab([baseL / total, baseA / total, baseB / total]),
-      companion: fromOklab([companionL / total, companionA / total, companionB / total]),
-    };
-  };
-
-  // One blend per lattice point, not one per channel: the six fields below
-  // walk the same lattice, and the gaussians are the expensive part.
-  const blended = new Map<string, { base: Rgb; companion: Rgb }>();
-  const at = (x: number, y: number) => {
-    const key = `${x},${y}`;
-    let value = blended.get(key);
-
-    if (!value) {
-      value = blend(x, y);
-      blended.set(key, value);
-    }
-
-    return value;
-  };
-  const channels = (which: "base" | "companion") => {
-    const field = (index: 0 | 1 | 2) =>
-      buildCoarseField(width, height, step, (x, y) => at(x, y)[which][index]);
-
-    return { blue: field(2), green: field(1), red: field(0) };
-  };
-
-  return { base: channels("base"), companion: channels("companion") };
-}
+  }:${spec.companion ?? ""}`;
 
 /** Bake one painted block; cached by spec so re-inits reuse the same paint. */
 export function renderPaintedBlock(spec: PaintedBlockSpec): PaintedBlock {
@@ -549,21 +392,9 @@ export function renderPaintedBlock(spec: PaintedBlockSpec): PaintedBlock {
   const warpY = buildCoarseField(width, height, step, (x, y) =>
     fbm2(x * 0.025, y * 0.025 + seed * 7.7, 3, seed + 17),
   );
-  /*
-   * The span the slow fields are measured against. A slab is one object seen
-   * whole, so its own long side is the honest answer: the bloom crosses it
-   * about twice however big it is.
-   *
-   * A patchwork is not one object — it is a wall, metres long, seen a pitch at
-   * a time — and stretching the fields with it flattens every view of it to a
-   * ramp. Neither may they be scaled to the pitch: that runs them at twice the
-   * rate the collage blocks do and the paint churns like cloud. So a patchwork
-   * measures against a fixed painterly length, taken from the blocks in the
-   * about portrait (430-854px on their long side): the bloom lands at about
-   * one swing per 470px and the drift at one per 90px, which is the mottle
-   * those blocks carry, whatever size the wall happens to be.
-   */
-  const fieldSpan = spec.patchwork ? PATCHWORK_FIELD_SPAN : Math.max(width, height);
+  // Measure slow fields against the block's long side so bloom crosses it
+  // about twice, regardless of its dimensions.
+  const fieldSpan = Math.max(width, height);
   const bloomScale = 1.5 / fieldSpan;
   const bloom = buildCoarseField(width, height, step, (x, y) =>
     fbm2(x * bloomScale, y * bloomScale, 3, seed + 23),
@@ -602,30 +433,6 @@ export function renderPaintedBlock(spec: PaintedBlockSpec): PaintedBlock {
       ? (along: number, acrossAt: number) =>
           look.bristle * (fbm2(along / 14, acrossAt / 3.5, 3, seed + 173) - 0.5)
       : () => 0;
-
-  // Where the pigment comes from. A slab reads the fixed base-to-companion
-  // lookup above; a patchwork reads its own pigment pair off the lattices and
-  // drifts between them in sRGB, which is honest for two colours as close as
-  // a patch and its companion (the lookup mixes in OKLab because its pair may
-  // not be). One scratch triple, filled in place: a bake this size would
-  // otherwise allocate a tuple per texel.
-  const patchwork = spec.patchwork
-    ? buildPatchworkPigments(spec.patchwork, width, height, step, seed)
-    : undefined;
-  const scratch: [number, number, number] = [0, 0, 0];
-  const pigmentAt = patchwork
-    ? (x: number, y: number, mix: number): Rgb => {
-        const red = patchwork.base.red(x, y);
-        const green = patchwork.base.green(x, y);
-        const blue = patchwork.base.blue(x, y);
-
-        scratch[0] = red + (patchwork.companion.red(x, y) - red) * mix;
-        scratch[1] = green + (patchwork.companion.green(x, y) - green) * mix;
-        scratch[2] = blue + (patchwork.companion.blue(x, y) - blue) * mix;
-
-        return scratch;
-      }
-    : (_x: number, _y: number, mix: number): Rgb => pigments[Math.round(mix * lastPigment)] ?? base;
 
   // Banded fill: a handful of parallel passes of the brush across the
   // stroke axis — few and wide, or the boundaries read as corduroy.
@@ -767,17 +574,15 @@ export function renderPaintedBlock(spec: PaintedBlockSpec): PaintedBlock {
       // block stays the named colour and the drift reads as the brush
       // picking up a neighbour, not as a second colour laid over the first.
       const mix = look.companion * smoothstep(0.35, 0.8, companionField(x, y));
-      const [pigmentR, pigmentG, pigmentB] = pigmentAt(x, y, mix);
+      const [pigmentR, pigmentG, pigmentB] = pigments[Math.round(mix * lastPigment)] ?? base;
 
       // Granulation: flocculated pigment settling into the tooth valleys of
-      // patchy once-wet areas — conspicuous in light colours only. On a
-      // patchwork "light" is asked of the pigment under THIS texel; a slab
-      // has one answer for the whole bake.
+      // patchy once-wet areas — conspicuous in light colours only.
       const poolGate = smoothstep(look.poolGate[0], look.poolGate[1], pool(x, y));
       const grain = 1 - periodicWorley2(x * 0.25, y * 0.25, WORLEY_PERIOD, seed + 127);
       density +=
         look.granulation *
-        (1 + 2.5 * (patchwork ? luminance([pigmentR, pigmentG, pigmentB]) : baseLuminance)) *
+        (1 + 2.5 * baseLuminance) *
         poolGate *
         (0.6 * (0.5 - tooth) * 2 + 0.4 * (grain - 0.5) * 2);
 
@@ -795,31 +600,16 @@ export function renderPaintedBlock(spec: PaintedBlockSpec): PaintedBlock {
 
   // Bare texels carry the base pigment under their zero alpha: a lossy
   // encoder interpolates colour across the ragged edge, and black there
-  // rings as a dark fringe once the page composites the bake. On a patchwork
-  // the pigment under a bare texel is whichever patch that corner belongs to.
-  if (patchwork) {
-    for (let y = 0; y < height; y += 1) {
-      for (let x = 0; x < width; x += 1) {
-        const offset = (y * width + x) * 4;
+  // rings as a dark fringe once the page composites the bake.
+  const bareR = Math.round(baseR * 255);
+  const bareG = Math.round(baseG * 255);
+  const bareB = Math.round(baseB * 255);
 
-        if (pixels[offset + 3] === 0) {
-          pixels[offset] = Math.round(patchwork.base.red(x, y) * 255);
-          pixels[offset + 1] = Math.round(patchwork.base.green(x, y) * 255);
-          pixels[offset + 2] = Math.round(patchwork.base.blue(x, y) * 255);
-        }
-      }
-    }
-  } else {
-    const bareR = Math.round(baseR * 255);
-    const bareG = Math.round(baseG * 255);
-    const bareB = Math.round(baseB * 255);
-
-    for (let offset = 0; offset < pixels.length; offset += 4) {
-      if (pixels[offset + 3] === 0) {
-        pixels[offset] = bareR;
-        pixels[offset + 1] = bareG;
-        pixels[offset + 2] = bareB;
-      }
+  for (let offset = 0; offset < pixels.length; offset += 4) {
+    if (pixels[offset + 3] === 0) {
+      pixels[offset] = bareR;
+      pixels[offset + 1] = bareG;
+      pixels[offset + 2] = bareB;
     }
   }
 

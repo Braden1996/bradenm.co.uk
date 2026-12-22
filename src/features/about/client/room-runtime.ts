@@ -9,7 +9,7 @@ export async function mountRoomRuntime(
   if (room === "bookshelf") {
     const [{ mountBookshelf }, { initializeSearchBars }] = await Promise.all([
       import("../../bookshelf/client/bookshelf"),
-      import("../../../components/lib/search-bars"),
+      import("../../../components/client/search-bars"),
     ]);
     if (!element.isConnected || !isCurrent()) return;
     const shelf = element.querySelector<HTMLElement>("[data-bookshelf-root]");

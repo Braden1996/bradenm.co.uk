@@ -5,16 +5,15 @@ import type { PaintedBitmap } from "./paper-brush";
  * Lossy WebP for the painted bakes. Build time only — it reaches for sharp
  * and must never be pulled into a client bundle.
  *
- * Soft gouache compresses to a fraction of lossless PNG with no visible cost,
- * and the bakes ship inline in the markup, so every byte is paid on every
- * route that carries the passage.
+ * Soft gouache compresses to a fraction of lossless PNG. Callers can embed
+ * small bakes or expose them as cacheable generated assets.
  */
 
 export type EncodeWebpOptions = {
   /** Alpha plane quality, 0-100 (sharp's default is lossless alpha, 100). */
   alphaQuality: number;
   /**
-   * Integer factor to shrink by before encoding; a bake rendered supersampled
+   * Factor to shrink by before encoding; a bake rendered supersampled
    * lands on the page at its intended size with the tooth averaged down
    * instead of aliased.
    */

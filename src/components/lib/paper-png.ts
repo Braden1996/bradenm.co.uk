@@ -1,4 +1,4 @@
-import { deflateSync } from "node:zlib";
+import { crc32, deflateSync } from "node:zlib";
 
 /*
  * A minimal RGBA PNG writer. Build time only — it reaches for `node:zlib` and
@@ -14,41 +14,6 @@ const bytesPerPixel = 4;
 const subFilter = 1;
 const bitDepth = 8;
 const truecolourWithAlpha = 6;
-
-let crcTable: Uint32Array | undefined;
-
-function getCrcTable() {
-  if (crcTable) {
-    return crcTable;
-  }
-
-  const table = new Uint32Array(256);
-
-  for (let index = 0; index < 256; index += 1) {
-    let value = index;
-
-    for (let bit = 0; bit < 8; bit += 1) {
-      value = value & 1 ? 0xedb8_8320 ^ (value >>> 1) : value >>> 1;
-    }
-
-    table[index] = value >>> 0;
-  }
-
-  crcTable = table;
-
-  return table;
-}
-
-function crc32(bytes: Uint8Array) {
-  const table = getCrcTable();
-  let crc = 0xffff_ffff;
-
-  for (const byte of bytes) {
-    crc = (table[(crc ^ byte) & 0xff] ?? 0) ^ (crc >>> 8);
-  }
-
-  return (crc ^ 0xffff_ffff) >>> 0;
-}
 
 /** Length, then type and body, then a CRC taken over the type and body together. */
 function chunk(type: string, data: Uint8Array) {

@@ -1,4 +1,4 @@
-import { registerShortcut } from "../../scripts/hotkeys";
+import { registerShortcut } from "../../utils/browser/hotkeys";
 
 const controllers = new Map<HTMLElement, AbortController>();
 
@@ -15,8 +15,31 @@ export function initializeSearchBars() {
     const { signal } = controller;
     controllers.set(root, controller);
 
+    const mobile = matchMedia("(max-width: 760px)");
+    const viewport = window.visualViewport;
+    const toolbar = root.closest<HTMLElement>("[data-room-toolbar]");
+    let keyboardInset = 0;
+
+    const syncKeyboardInset = () => {
+      if (!toolbar) return;
+      // Fixed controls already have their first-paint position in CSS. Only
+      // an open keyboard needs the smaller visual viewport's bottom edge.
+      // Retain the offset through blur until the keyboard actually retracts,
+      // so pressing a neighbouring category chip cannot move it before click.
+      keyboardInset =
+        mobile.matches &&
+        (root.contains(document.activeElement) || keyboardInset > 0) &&
+        viewport?.scale === 1
+          ? Math.max(0, innerHeight - viewport.height - viewport.offsetTop)
+          : 0;
+      if (keyboardInset > 0)
+        toolbar.style.setProperty("--search-keyboard-inset", `${keyboardInset}px`);
+      else toolbar.style.removeProperty("--search-keyboard-inset");
+    };
+
     const syncClearLabel = () => {
       clear.setAttribute("aria-label", input.value ? "Clear search" : "Leave search");
+      root.toggleAttribute("data-search-filled", !!input.value);
     };
 
     const focusSearch = () => {
@@ -51,14 +74,25 @@ export function initializeSearchBars() {
     clear.addEventListener("click", clearOrLeave, { signal });
     input.addEventListener("input", syncClearLabel, { signal });
     input.addEventListener("focus", syncClearLabel, { signal });
+    input.addEventListener(
+      "keydown",
+      (event) => {
+        if (event.key === "Enter" && !event.isComposing && mobile.matches) input.blur();
+      },
+      { signal },
+    );
+    root.addEventListener("focusin", syncKeyboardInset, { signal });
+    root.addEventListener("focusout", syncKeyboardInset, { signal });
+    window.addEventListener("resize", syncKeyboardInset, { passive: true, signal });
+    viewport?.addEventListener("resize", syncKeyboardInset, { passive: true, signal });
+    viewport?.addEventListener("scroll", syncKeyboardInset, { passive: true, signal });
     syncClearLabel();
 
     registerShortcut("Escape", clearOrLeave, { signal, target: root, ignoreInputs: false });
-    for (const hotkey of ["/", { key: "/", shift: true }, "Mod+K"] as const) {
+    for (const hotkey of ["/", "Mod+K"] as const) {
       registerShortcut(
         hotkey,
         (event) => {
-          if (hotkey !== "Mod+K" && event.key !== "/") return;
           // The control can share a document with another, hidden room.
           if (!root.checkVisibility({ visibilityProperty: true })) return;
           event.preventDefault();

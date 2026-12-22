@@ -34,7 +34,7 @@ function compileAstro(source: string) {
 const config = {
   entry: ["images/source/signature/export-layers.mjs", "scripts/lib/atlas-preview-renderer.ts"],
   project: [
-    "src/**/*.{astro,js,mjs,ts}",
+    "src/**/*.{astro,js,mjs,ts}!",
     "scripts/**/*.{js,mjs,ts}",
     "tests/**/*.{js,mjs,ts}",
     "browser-tests/**/*.ts",

@@ -35,7 +35,7 @@
     "check:tool-types": "tsc --project tsconfig.test.json",
     "check:lint": "bun run check:file-names && oxlint",
     "check:tests": "bun test",
-    "check:knip": "knip --treat-config-hints-as-errors --treat-tag-hints-as-errors",
+    "check:knip": "knip --treat-config-hints-as-errors --treat-tag-hints-as-errors && knip --production --include files",
     "check:file-names": "bun ./scripts/check-file-names.mjs",
     "check:spelling": "cspell \"**/*.{js,mjs,ts,astro,md}\"",
     "knip": "knip",
@@ -46,6 +46,7 @@
     "portrait:silhouette": "node ./scripts/sync-portrait-silhouette.mjs",
     "check:browser": "playwright test",
     "check:performance": "bun scripts/check-performance.mjs",
+    "measure:render": "bun scripts/measure-render.mjs",
     "preview:performance": "bun scripts/performance-server.mjs",
     "build:offline": "bun run bookshelf:metadata --offline && astro build",
     "bookshelf:metadata": "bun scripts/sync-bookshelf-metadata.ts",
@@ -53,7 +54,6 @@
   },
   "dependencies": {
     "@leeoniya/ufuzzy": "1.0.19",
-    "@tanstack/hotkeys": "^0.8.0",
     "astro": "7.2.0",
     "three": "0.185.1",
     "valibot": "1.4.2"

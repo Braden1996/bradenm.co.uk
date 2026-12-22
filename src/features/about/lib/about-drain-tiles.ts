@@ -1,6 +1,6 @@
 import { periodicFbm2 } from "../../../components/lib/paper-noise";
 import { encodeRgbaPng } from "../../../components/lib/paper-png";
-import { generatedAsset, type GeneratedAsset } from "../../../components/lib/generated-asset";
+import { generatedAsset, type GeneratedAsset } from "../../../utils/build/generated-asset";
 
 /*
  * The paper's thirst, baked. What eats the ink off the sheet when the letter

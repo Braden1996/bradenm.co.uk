@@ -1,5 +1,5 @@
 import { bakeStrokeImage } from "../lib/paper-stroke-image";
-import { generatedAsset } from "../lib/generated-asset";
+import { generatedAsset } from "../../utils/build/generated-asset";
 
 let asset: ReturnType<typeof build> | undefined;
 async function build() {

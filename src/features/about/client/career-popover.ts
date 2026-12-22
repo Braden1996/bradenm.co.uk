@@ -1,13 +1,10 @@
 // One shared margin annotation, using the real server-rendered career entries.
-import {
-  bindHoverDisclosure,
-  type HoverDisclosure,
-} from "../../../components/lib/hover-disclosure";
-import { prefersReducedMotion } from "../../../components/lib/motion";
+import { bindHoverDisclosure, type HoverDisclosure } from "../../../utils/browser/hover-disclosure";
+import { prefersReducedMotion } from "../../../utils/browser/motion";
 import {
   bindOverlayScrollbar,
   type OverlayScrollbarController,
-} from "../../../components/lib/overlay-scrollbar";
+} from "../../../components/client/overlay-scrollbar";
 import { placeCareerPopover } from "../lib/career-popover-placement";
 import { createCareerNoteConnector } from "../lib/career-note-connector";
 import { initScrollFades } from "../../../scripts/scroll-fade";

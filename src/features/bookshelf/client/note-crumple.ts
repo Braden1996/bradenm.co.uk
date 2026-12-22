@@ -2,7 +2,24 @@ type Point = { x: number; y: number; z: number };
 type Facet = { element: HTMLElement; vertices: [number, number, number] };
 
 /** A connected paper mesh made from inert copies of the actual, typeset note. */
-export function crumpleNote(note: HTMLElement) {
+export function crumpleNote(note: HTMLElement, lightweight = false) {
+  if (lightweight) {
+    // Animate the typeset paper once on phones; the folded mesh duplicates the whole note 24 times.
+    const animation = note.animate(
+      [
+        { opacity: 1, transform: "translateY(0)" },
+        { opacity: 0, transform: "translateY(12px)" },
+      ],
+      { duration: 140, easing: "ease-in", fill: "forwards" },
+    );
+    return {
+      finished: animation.finished.then(
+        () => undefined,
+        () => undefined,
+      ),
+      cancel: () => animation.cancel(),
+    };
+  }
   const bounds = note.getBoundingClientRect();
   const layer = document.createElement("div");
   layer.className = "book-note-crumple";

@@ -1,4 +1,4 @@
-import { prefersReducedMotion } from "../lib/motion";
+import { prefersReducedMotion } from "../../utils/browser/motion";
 
 /** Animate the content plane; callers retain cancellation, lifecycle and focus ownership. */
 export function enterPopover(surface: HTMLElement, spacious = true) {

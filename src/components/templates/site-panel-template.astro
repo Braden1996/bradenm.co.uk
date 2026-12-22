@@ -58,32 +58,18 @@ const [fonts, fontStyles] = await Promise.all([getFontAssets(), getFontStyles()]
       /*
     Stamped before first paint so platform-specific key caps are laid out at the
     right width from the start rather than resizing the controls around them once
-    a module has run. Mirrors `detectPlatform` from @tanstack/hotkeys: the two
-    have to agree, or a cap advertises a chord the manager is not listening for.
+    a module has run. The shortcut listener reads the same stamp so its Mod key
+    agrees with the displayed cap.
     */
     }
     <script is:inline>
       (() => {
-        const root = document.documentElement;
-
-        const stampPlatform = () => {
-          const platform = navigator.platform?.toLowerCase() ?? "";
-          const userAgent = navigator.userAgent?.toLowerCase() ?? "";
-
-          if (platform.includes("mac") || userAgent.includes("mac")) {
-            root.dataset.platform = "mac";
-            return;
-          }
-
-          if (platform.includes("win") || userAgent.includes("win")) {
-            root.dataset.platform = "windows";
-            return;
-          }
-
-          root.dataset.platform = "linux";
-        };
-
-        stampPlatform();
+        const platform = `${navigator.platform ?? ""} ${navigator.userAgent ?? ""}`.toLowerCase();
+        document.documentElement.dataset.platform = platform.includes("mac")
+          ? "mac"
+          : platform.includes("win")
+            ? "windows"
+            : "linux";
       })();
     </script>
   </head>

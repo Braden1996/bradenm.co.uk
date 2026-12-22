@@ -11,13 +11,13 @@ const sizes =
     <source
       type="image/svg+xml"
       media="screen and (prefers-reduced-motion: no-preference)"
-      srcset={`${assets.drawn480.url} 480w, ${assets.drawn640.url} 640w, ${assets.drawn800.url} 800w, ${assets.drawn1000.url} 1000w`}
+      srcset={`${assets.drawn400.url} 400w, ${assets.drawn480.url} 480w, ${assets.drawn640.url} 640w, ${assets.drawn800.url} 800w, ${assets.drawn1000.url} 1000w`}
       sizes={sizes}
     />
     <img
       class="signature__art"
       src={assets.still1000.url}
-      srcset={`${assets.still480.url} 480w, ${assets.still640.url} 640w, ${assets.still800.url} 800w, ${assets.still1000.url} 1000w`}
+      srcset={`${assets.still400.url} 400w, ${assets.still480.url} 480w, ${assets.still640.url} 640w, ${assets.still800.url} 800w, ${assets.still1000.url} 1000w`}
       sizes={sizes}
       width="1000"
       height="334"
@@ -38,7 +38,7 @@ const sizes =
     data-dog-lying={assets.lying.url}
     data-dog-transition={assets.transition.url}
     data-dog-motion={assets.motion.url}
-    style={`--dog-seated-fallback:url("${assets.seatedFallback.url}");--dog-lying-fallback:url("${assets.lyingFallback.url}")`}
+    style={`--dog-seated-fallback:url("${assets.seatedFallback.url}");--dog-lying-fallback:url("${assets.lyingFallback.url}");--dog-seated-image:image-set(url("${assets.seated80.url}") 1x,url("${assets.seated120.url}") 2x,url("${assets.seatedFallback.url}") 3x);--dog-lying-image:image-set(url("${assets.lying80.url}") 1x,url("${assets.lying120.url}") 2x,url("${assets.lyingFallback.url}") 3x)`}
     aria-label="Ask the dog to lie down"
     aria-pressed="false"
   >
@@ -128,6 +128,17 @@ const sizes =
 
   .signature__dog[data-dog-static-pose="lying"] .signature__sprite {
     background-image: var(--dog-lying-fallback);
+  }
+
+  @supports (background-image: image-set(url("") 1x)) {
+    /* The dog is at most 60 CSS pixels wide. Keep the full drawing for dense displays. */
+    .signature__sprite {
+      background-image: var(--dog-seated-image);
+    }
+
+    .signature__dog[data-dog-static-pose="lying"] .signature__sprite {
+      background-image: var(--dog-lying-image);
+    }
   }
 
   .signature__canvas {

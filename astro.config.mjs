@@ -5,16 +5,14 @@ export default defineConfig({
   output: "static",
   compressHTML: true,
   build: {
-    inlineStylesheets: "auto",
+    // Each route's styles compress to about 6 KiB. Deliver them with the HTML
+    // so both direct visits and fetched rooms can paint without another round trip.
+    inlineStylesheets: "always",
   },
   vite: {
     build: {
-      // Put shared layout CSS in the document to remove a first-paint request.
-      // Route styles, media, and scripts keep separate cache identities.
-      assetsInlineLimit: (filePath, content) =>
-        filePath.endsWith(".css") &&
-        (content.byteLength <= 6 * 1024 ||
-          (/\/layout\.[^/]+\.css$/.test(filePath) && content.byteLength <= 32 * 1024)),
+      // Media remains independently cacheable, including small SVG assets.
+      assetsInlineLimit: 0,
     },
   },
 });
