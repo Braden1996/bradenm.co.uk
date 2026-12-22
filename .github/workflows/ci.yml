@@ -17,6 +17,9 @@ permissions:
 env:
   BOOKSHELF_METADATA_OFFLINE: "1"
   SGT_VERSION: v0.29.2
+  # Each runner is thrown away and shares no cache. The strict sandbox also hides the types
+  # Astro generates and the package folder where Vite keeps its cache.
+  SGT_SEALED: "0"
 
 jobs:
   check:
