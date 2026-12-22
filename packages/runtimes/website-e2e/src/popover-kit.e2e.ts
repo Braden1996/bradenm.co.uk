@@ -93,6 +93,7 @@ for (const mobile of [false, true]) {
   test(`${mobile ? "mobile" : "desktop"} book appears alongside a steady notebook note and returns to its place`, async ({
     page,
   }) => {
+    test.slow(!mobile, "Turns a WebGL book frame by frame, which CI draws without a GPU.");
     await page.setViewportSize(mobile ? { width: 390, height: 844 } : { width: 1350, height: 940 });
     const errors: string[] = [];
     page.on("pageerror", (error) => errors.push(error.message));
@@ -235,6 +236,7 @@ for (const mobile of [false, true]) {
 }
 
 test("a full desktop inspection adapts to mobile and back without losing the book", async ({ page }) => {
+  test.slow(true, "Redraws the WebGL table at each size, which CI does without a GPU.");
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
   await page.setViewportSize({ width: 922, height: 859 });
