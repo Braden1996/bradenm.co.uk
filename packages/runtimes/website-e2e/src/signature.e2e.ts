@@ -119,3 +119,22 @@ for (const media of ["reduced motion", "print"] as const) {
     expect(animatedRequests).toEqual([]);
   });
 }
+
+test("the signature can be selected letter by letter and copies as a plain name", async ({ page }) => {
+  await page.goto("/");
+  const letters = page.locator(".signature__letters");
+  await expect(letters).toHaveText("Braden Marshall");
+  await letters.scrollIntoViewIfNeeded();
+  const spans = letters.locator("span");
+  const start = await spans.nth(1).boundingBox();
+  const end = await spans.nth(5).boundingBox();
+  if (!start || !end) throw new Error("The signature needs its letters");
+  const y = start.y + start.height / 2;
+  await page.mouse.move(start.x + start.width * 0.3, y);
+  await page.mouse.down();
+  await page.mouse.move(end.x + end.width * 0.6, y, { steps: 8 });
+  await page.mouse.up();
+  expect(await page.evaluate(() => String(getSelection()))).toBe("raden");
+  // The drawing stays the signature: the letters beneath it never show ink of their own.
+  await expect(spans.first()).toHaveCSS("color", "rgba(0, 0, 0, 0)");
+});

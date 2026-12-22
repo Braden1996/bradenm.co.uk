@@ -1,4 +1,5 @@
 ---
+import "../../styles/liquid-glass.css";
 import IconicIcon from "../atoms/iconic-icon.astro";
 import ShortcutHint from "../atoms/shortcut-hint.astro";
 import { siteMarkStrokeStyle } from "../lib/site-mark-stroke";
@@ -15,7 +16,7 @@ const markStyle = await siteMarkStrokeStyle();
 ---
 
 <div
-  class="overlay-search-bar"
+  class="overlay-search-bar liquid-glass"
   style={`--overlay-search-width:${width};${markStyle}`}
   data-overlay-search
 >
@@ -32,6 +33,11 @@ const markStyle = await siteMarkStrokeStyle();
       placeholder={placeholder}
       data-search-input
     />
+    {
+      /* How many are left, beside the words that left them. The page announces
+        the same count itself, so this one is only for the eye. */
+    }
+    <span class="overlay-search-count" aria-hidden="true" data-search-count></span>
     <div class="overlay-search-shortcuts">
       <ShortcutHint
         as="button"
@@ -88,6 +94,9 @@ const markStyle = await siteMarkStrokeStyle();
     border-bottom: 1px solid transparent;
   }
 
+  /* A pale first pass of the line, always there, and the full stroke laid over
+     it from the left when the field is taken up. */
+  .overlay-search-shell::before,
   .overlay-search-shell::after {
     content: "";
     position: absolute;
@@ -100,8 +109,49 @@ const markStyle = await siteMarkStrokeStyle();
     );
     background-repeat: no-repeat;
     background-size: 100% 100%;
-    opacity: 0.65;
     pointer-events: none;
+  }
+
+  .overlay-search-shell::before {
+    opacity: 0.45;
+    transition: opacity 140ms linear;
+  }
+
+  .overlay-search-shell:hover::before {
+    opacity: 0.8;
+  }
+
+  .overlay-search-shell::after {
+    clip-path: inset(0 100% 0 0);
+    transition: clip-path 200ms cubic-bezier(0.5, 0, 0.8, 0.4);
+  }
+
+  .overlay-search-shell:focus-within::after,
+  .overlay-search-bar[data-search-filled] .overlay-search-shell::after {
+    clip-path: inset(0);
+    transition: clip-path 420ms cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  .overlay-search-shell > :global(.iconic-icon) {
+    transition:
+      color 120ms linear,
+      transform 320ms cubic-bezier(0.25, 1.5, 0.45, 1);
+  }
+
+  .overlay-search-shell:focus-within > :global(.iconic-icon) {
+    color: var(--color-text-primary);
+    transform: rotate(-14deg) scale(1.08);
+  }
+
+  .overlay-search-count {
+    flex: none;
+    color: var(--color-text-faint);
+    font: italic var(--text-ui) / 1 var(--font-text);
+    font-variant-numeric: lining-nums tabular-nums;
+  }
+
+  .overlay-search-count:empty {
+    display: none;
   }
 
   /* Both caps size this cell from first paint, so focus changes only the ink. */
@@ -126,10 +176,6 @@ const markStyle = await siteMarkStrokeStyle();
 
   .overlay-search-clear :global(.shortcut-hint__action) {
     display: none;
-  }
-
-  .overlay-search-shell:focus-within::after {
-    opacity: 1;
   }
 
   .overlay-search-shell input {
@@ -207,6 +253,14 @@ const markStyle = await siteMarkStrokeStyle();
     }
   }
 
+  @media (prefers-reduced-motion: reduce) {
+    .overlay-search-shell::before,
+    .overlay-search-shell::after,
+    .overlay-search-shell > :global(.iconic-icon) {
+      transition: none;
+    }
+  }
+
   @media (forced-colors: active), print {
     .overlay-search-shell {
       border-bottom-color: currentColor;
@@ -216,6 +270,7 @@ const markStyle = await siteMarkStrokeStyle();
       border-bottom-color: Highlight;
     }
 
+    .overlay-search-shell::before,
     .overlay-search-shell::after {
       content: none;
     }

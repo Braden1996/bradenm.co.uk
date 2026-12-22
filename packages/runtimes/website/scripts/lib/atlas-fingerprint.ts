@@ -6,6 +6,7 @@ export async function atlasFingerprint(): Promise<string> {
     "../../libraries/bookshelf/src/data/bookshelf.json",
     "../../libraries/bookshelf/src/data/bookshelf-covers.json",
     "../../libraries/bookshelf/src/atlas-layout.ts",
+    "../../libraries/book-atlas/src/atlas-binding.ts",
     "../../libraries/book-atlas/src/atlas-scene.ts",
     "../../libraries/book-atlas/src/atlas-lighting.ts",
     "../../libraries/book-atlas/src/atlas-preview.effect.ts",

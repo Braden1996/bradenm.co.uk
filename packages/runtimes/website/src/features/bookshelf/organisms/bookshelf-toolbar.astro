@@ -14,7 +14,7 @@ const categoryMark = await siteMarkStrokeStyle();
 ---
 
 <div class="shelf-search" data-no-drag data-bookshelf-toolbar>
-  <button class="shelf-category" data-category-clear type="button" style={categoryMark} hidden>
+  <button class="shelf-category liquid-glass" data-category-clear type="button" style={categoryMark} hidden>
     <span data-category-label></span>
     <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 4 8 8 M12 4l-8 8"></path></svg>
   </button>
@@ -83,48 +83,40 @@ const categoryMark = await siteMarkStrokeStyle();
       gap: var(--space-8);
       width: 100%;
     }
-    .shelf-category,
-    .shelf-search :global(.overlay-search-shell) {
-      border: 1px solid var(--palette-sheen-70);
-      border-radius: var(--radius-pill);
-      /* Paper, not glass: a live blur here is recomputed on every scrolled frame. */
-      background: var(--color-surface-panel-top);
-      box-shadow:
-        0 6px 24px var(--palette-shadow-12),
-        0 1px 3px var(--palette-shadow-08),
-        inset 0 1px 0 var(--palette-sheen-70);
-    }
     .shelf-category {
       max-width: 100%;
       min-height: 44px;
       padding: 8px 16px;
       font-size: 0.75rem;
     }
-    .shelf-category::after,
-    .shelf-search :global(.overlay-search-shell::after) {
+    /* The glass draws its own edge here, so the painted line gives way to it. */
+    .shelf-category::after {
+      height: auto;
+      inset: 0;
+    }
+    .shelf-search :global(.overlay-search-shell)::before,
+    .shelf-search :global(.overlay-search-shell)::after {
       content: none;
     }
     .shelf-search :global(.overlay-search-bar) {
+      /* It springs up to be typed in, and settles back without dipping below its size. */
+      transition: transform 220ms ease-out;
+    }
+    .shelf-search :global(.overlay-search-bar:focus-within) {
+      --glass-tint: 0.74;
+      transform: scale(1.018);
+      transition: transform 320ms cubic-bezier(0.25, 1.4, 0.45, 1);
+    }
+    .shelf-search :global(.overlay-search-bar) {
       width: 100%;
-      height: 54px;
+      height: 52px;
     }
     .shelf-search :global(.overlay-search-shell) {
       gap: 10px;
       padding: 0 5px 0 18px;
     }
-    .shelf-search :global(.overlay-search-shell:focus-within) {
-      border-color: var(--color-focus-ring-strong);
-    }
     .shelf-search :global(.overlay-search-bar .iconic-icon) {
       font-size: 18px;
-    }
-  }
-
-  @media (max-width: 760px) and (forced-colors: active) {
-    .shelf-category,
-    .shelf-search :global(.overlay-search-shell) {
-      border-color: ButtonText;
-      background: Canvas;
     }
   }
 </style>

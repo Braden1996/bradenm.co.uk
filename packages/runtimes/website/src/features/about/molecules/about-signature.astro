@@ -1,12 +1,34 @@
 ---
 import { getSignatureAssets } from "../lib/signature-assets";
+import { SIGNATURE_END, SIGNATURE_LETTERS } from "../lib/signature-strokes";
 
 const assets = await getSignatureAssets();
 const sizes =
   "(min-width: 1000px) calc(14 * clamp(0.76rem, 2.89vh - 0.465rem, 1.05rem)), min(14.7rem, calc((100vw - 2.4rem) * 0.6))";
+const letters = SIGNATURE_LETTERS.map(([letter, start], index) => ({
+  letter,
+  width: (SIGNATURE_LETTERS[index + 1]?.[1] ?? SIGNATURE_END) - start,
+}));
+const first = SIGNATURE_LETTERS[0][1];
 ---
 
 <div class="signature" data-signature>
+  {
+    /* The name again as real letters, each standing exactly under its own piece of
+      handwriting. They have no ink of their own: selecting them lays a highlighter
+      beneath the signature, letter by letter, and copying gives the plain name. */
+  }
+  <span
+    class="signature__letters"
+    style={`--letters-start:${first / 10}%;--letters-width:${(SIGNATURE_END - first) / 10}%`}
+    aria-hidden="true"
+    set:html={letters
+      .map(
+        ({ letter, width }) =>
+          `<span style="width:${((width / (SIGNATURE_END - first)) * 100).toFixed(3)}%;--letter:${width}">${letter}</span>`,
+      )
+      .join("")}
+  />
   <picture>
     <source
       type="image/svg+xml"
@@ -51,8 +73,52 @@ const sizes =
 <style>
   .signature {
     position: relative;
+    container-type: inline-size;
     width: 100%;
     aspect-ratio: 1000 / 334;
+  }
+
+  /* The drawing lies over the letters and lets the pointer through to them. */
+  .signature__letters {
+    position: absolute;
+    top: 20%;
+    left: var(--letters-start);
+    display: block;
+    width: var(--letters-width);
+    height: 48%;
+    overflow: hidden;
+    transform: skewX(-26deg);
+    font-family: var(--font-text);
+    font-size: calc(100cqi * 0.045);
+    line-height: calc(100cqi * 0.334 * 0.48);
+    white-space: nowrap;
+    color: transparent;
+    cursor: text;
+    -webkit-user-select: text;
+    user-select: text;
+  }
+
+  .signature__letters :global(span) {
+    display: inline-block;
+    height: 100%;
+    overflow: hidden;
+    /* Each letter's own advance runs past its box, so its highlight fills it. */
+    letter-spacing: calc(100cqi * var(--letter) / 1000);
+    vertical-align: top;
+    white-space: pre;
+  }
+
+  .signature__letters :global(span)::selection {
+    background: #f3c79a;
+    color: transparent;
+  }
+
+  .signature picture {
+    position: relative;
+    display: block;
+    pointer-events: none;
+    -webkit-user-select: none;
+    user-select: none;
   }
 
   .signature__art {
@@ -78,6 +144,8 @@ const sizes =
     color: inherit;
     cursor: pointer;
     touch-action: manipulation;
+    -webkit-user-select: none;
+    user-select: none;
     -webkit-tap-highlight-color: transparent;
   }
 
@@ -154,6 +222,9 @@ const sizes =
   }
 
   @media print {
+    .signature__letters {
+      display: none;
+    }
     .signature__dog::before {
       display: none;
     }

@@ -5,7 +5,7 @@ export interface AtlasCamera {
   x: number;
   y: number;
 }
-type ViewPlacement = AtlasLayout["positions"][number] & { rotation?: number; scale?: number };
+type ViewPlacement = AtlasLayout["positions"][number] & { rotation?: number; lift?: number; scale?: number };
 export interface AtlasView {
   layout: Omit<AtlasLayout, "positions"> & { positions: ViewPlacement[] };
   unit: number;

@@ -35,6 +35,21 @@ describe("book tooltip placement", () => {
     expect(left.tip).toEqual({ x: 796, y: 230 });
   });
 
+  test("gives each book its own arrow and draws it the same way every time", () => {
+    const book = { x: 300, y: 200, width: 80, height: 60 };
+    const lines = ["Dune", "Emma", "Ulysses", "Sapiens"].map(
+      (name) => placeBookTooltip(book, note, viewport, name).line,
+    );
+    expect(new Set(lines).size).toBe(4);
+    expect(placeBookTooltip(book, note, viewport, "Dune").line).toBe(lines[0] ?? "");
+    for (const name of ["Dune", "Emma", "Ulysses", "Sapiens"]) {
+      const { tip } = placeBookTooltip(book, note, viewport, name);
+      expect(tip.x).toBe(384);
+      expect(tip.y).toBeGreaterThan(book.y);
+      expect(tip.y).toBeLessThan(book.y + book.height);
+    }
+  });
+
   test("uses above or below for a wide, zoomed book", () => {
     const below = placeBookTooltip({ x: 30, y: 200, width: 840, height: 80 }, note, viewport);
     expect(below.side).toBe("bottom");

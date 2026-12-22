@@ -106,7 +106,7 @@ const isAbout = room === "about";
     display: none;
   }
 
-  @media (scripting: enabled) and (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  @media (scripting: enabled) and (prefers-reduced-motion: no-preference) and (forced-colors: none) and (min-width: 761px) {
     .page-wrap {
       --paper-tail-height: 480px;
       overflow-y: auto;
@@ -142,11 +142,17 @@ const isAbout = room === "about";
 
   @media (max-width: 760px) {
     .page-wrap {
-      --panel-gutter: var(--space-16);
+      /* Clear of the notch when the phone is on its side. */
+      --panel-gutter: max(
+        var(--space-16),
+        env(safe-area-inset-left),
+        env(safe-area-inset-right)
+      );
       --panel-gutter-block: var(--space-12);
+      --paper-wash-height: calc(72px + env(safe-area-inset-bottom));
       justify-content: flex-start;
       min-height: 100vh;
-      min-height: 100dvh;
+      min-height: 100svh;
       height: auto;
       overflow: visible;
     }
@@ -155,7 +161,7 @@ const isAbout = room === "about";
       flex: 0 0 auto;
       height: auto;
       max-height: none;
-      min-height: 100dvh;
+      min-height: 100svh;
     }
 
     .panel-shell__body,
@@ -164,10 +170,21 @@ const isAbout = room === "about";
       min-height: auto;
     }
 
-    @media (scripting: enabled) and (prefers-reduced-motion: no-preference) and (forced-colors: none) {
-      .page-wrap {
-        --paper-tail-height: 410px;
-      }
+    /* A phone moves its own bars about and bounces the page itself. Anything
+       pinned to the bottom of the window, or faked past the end of it, has to
+       fight both. So here the paint belongs to the foot of the sheet: it is
+       reached by scrolling, and nothing makes it move but the page. */
+    .page-wrap {
+      --paper-tail-height: 0px;
+    }
+
+    .paper-scroll-tail {
+      display: none;
+    }
+
+    .paper-foot-wash {
+      --paper-foot-height: calc(72px + env(safe-area-inset-bottom));
+      position: absolute;
     }
   }
 

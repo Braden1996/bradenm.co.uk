@@ -250,7 +250,7 @@ test("hover and keyboard focus show metadata in a tooltip above the canvas", asy
   await expect(tooltip).toContainText("Sarah Guy");
   await expect(tooltip).not.toContainText("Physical");
   await expect(tooltip.locator("[data-tooltip-date]")).toHaveText("2017");
-  await expect(tooltip).toHaveAttribute("data-surface", "notebook");
+  await expect(tooltip).toHaveAttribute("data-surface", "slip");
   const arrow = page.locator("[data-atlas-tooltip-arrow]");
   await expect(arrow).toBeVisible();
   await expect(book).toHaveAttribute("aria-describedby", (await tooltip.getAttribute("id")) ?? "");
@@ -355,4 +355,34 @@ test.describe("mobile gestures", () => {
       await session.detach();
     }
   });
+});
+
+test("each book's note is pointed out with its own pen stroke, the same one every time", async ({ page }) => {
+  await page.goto("/bookshelf");
+  await warmAtlas(page);
+  await expect(page.locator("[data-atlas]")).toHaveAttribute("data-atlas-ready", "true");
+  const line = page.locator("[data-tooltip-arrow-line]");
+  // Compare the shape alone, wherever on the table it was drawn.
+  const stroke = async (index: number) => {
+    await page.mouse.move(0, 0);
+    await expect(page.getByRole("tooltip")).not.toBeVisible();
+    await page.locator("[data-book-open]").nth(index).hover();
+    await expect(page.getByRole("tooltip")).toBeVisible();
+    return line.evaluate((element: SVGPathElement) => {
+      const total = element.getTotalLength();
+      const from = element.getPointAtLength(0);
+      const to = element.getPointAtLength(total);
+      const chord = Math.hypot(to.x - from.x, to.y - from.y);
+      return [0.2, 0.35, 0.5, 0.65, 0.8]
+        .map((part) => {
+          const point = element.getPointAtLength(total * part);
+          const across = (point.x - from.x) * (to.y - from.y) - (point.y - from.y) * (to.x - from.x);
+          return (across / chord / chord).toFixed(2);
+        })
+        .join();
+    });
+  };
+  const shapes = [await stroke(40), await stroke(41), await stroke(82), await stroke(120)];
+  expect(new Set(shapes).size).toBeGreaterThanOrEqual(3);
+  expect(await stroke(40)).toBe(shapes[0]);
 });

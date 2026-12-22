@@ -3,6 +3,7 @@ import type { APIRoute, GetStaticPaths } from "astro";
 import { getPaperAssets } from "../../components/lib/paper-assets";
 import { getFontAssets } from "../../components/lib/site-fonts";
 import { getPopoverAsset } from "../../components/popover-kit/popover-assets";
+import { tornPaper } from "../../components/popover-kit/torn-paper";
 import { getDrainAssets } from "../../features/about/lib/about-drain-tiles";
 import { getLetterGeneratedAssets } from "../../features/about/lib/letter-generated-assets";
 import { getPortraitGeneratedAssets } from "../../features/about/lib/portrait-generated-assets";
@@ -19,6 +20,7 @@ async function assets() {
   const drain = getDrainAssets();
   return [
     await getPopoverAsset(),
+    ...Object.values(tornPaper),
     drain.coarse,
     drain.mid,
     drain.fine,

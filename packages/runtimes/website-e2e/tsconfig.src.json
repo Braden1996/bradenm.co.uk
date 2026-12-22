@@ -1,5 +1,6 @@
 {
   "extends": ["@sgt-build/tsconfig/browser", "@sgt-build/tsconfig/src"],
-  "compilerOptions": { "types": ["bun"] },
-  "include": ["types", "src"]
+  "compilerOptions": {
+    "types": ["bun"]
+  }
 }

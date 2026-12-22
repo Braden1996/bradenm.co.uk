@@ -1,1 +1,11 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="6" fill="#7272ff"/><text x="16" y="23" font-size="20" font-weight="bold" fill="#f2f4fb" text-anchor="middle" font-family="system-ui,sans-serif">B</text></svg>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 64 64">
+<title>Braden Marshall</title>
+<defs><clipPath id="sheet"><rect width="64" height="64" rx="14"/></clipPath><g id="b" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M 165 137 C 127 151 145 107 185 89 C 220 74 270 65 286 79 C 310 103 209 134 161 161 C 151 167 145 172 149 175"/><path d="M 234 93 C 213 123 183 162 160 200"/><path d="M 197 140 C 269 117 291 158 239 200 C 210 225 164 244 129 235 C 89 224 186 178 226 166"/></g></defs>
+<g clip-path="url(#sheet)">
+<rect width="64" height="64" fill="#f7f1e3"/>
+<path fill="#96b6a8" d="M6.6 8.2c4.4-.5 9.600-.3 14.100-.500.300 14.200-.200 27.900.200 41.900-4.800.600-9.500.200-14.200.500-.500-13.800.200-27.900-.100-41.900Z"/>
+<path fill="#3d82ad" d="M27.200 13.600c10.100-.600 20.200-.200 30.300-.700.400 14.300-.200 28.300.200 42.600-10.100.500-20.200.100-30.300.600-.500-14.100.100-28.300-.200-42.500Z"/>
+<g transform="translate(-29.6 -16.6) scale(.307)">
+<use href="#b" xlink:href="#b" stroke="#f7f1e3" stroke-width="29"/>
+<use href="#b" xlink:href="#b" stroke="#2a241c" stroke-width="17"/>
+</g></g></svg>

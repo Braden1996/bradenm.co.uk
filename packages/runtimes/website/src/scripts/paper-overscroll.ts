@@ -147,7 +147,7 @@ export function initPaperOverscroll() {
 
     if (distance > 0) {
       prepareDecoration();
-      const lift = pull * (mobile.matches ? 114 : 133);
+      const lift = pull * 133;
       // The content and paper grain must receive the same refund of native
       // scroll movement; otherwise the texture slides underneath the sheet.
       page.style.setProperty("--paper-scroll-compensation", `${distance - lift}px`);
@@ -270,7 +270,7 @@ export function initPaperOverscroll() {
     }
 
     const metrics = geometry();
-    if (!disabled() && metrics.viewport && metrics.bottom - metrics.viewport.scrollTop < 240) {
+    if (!disabled() && metrics.travel > 0 && metrics.viewport && metrics.bottom - metrics.viewport.scrollTop < 240) {
       prepareDecoration();
     }
     if (metrics.distance > 0 && noteIsOpen()) {

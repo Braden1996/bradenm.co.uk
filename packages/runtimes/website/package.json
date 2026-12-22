@@ -12,6 +12,7 @@
     "bookshelf:covers": "node scripts/sync-bookshelf-covers.effect.mjs",
     "bookshelf:metadata": "bun scripts/sync-bookshelf-metadata.effect.ts",
     "portrait:silhouette": "node scripts/sync-portrait-silhouette.effect.mjs",
+    "site:favicon": "bun scripts/sync-favicon.effect.ts",
     "site:images": "node scripts/sync-site-image-metadata.effect.mjs"
   },
   "dependencies": {

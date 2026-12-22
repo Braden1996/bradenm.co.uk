@@ -38,16 +38,32 @@ interface Inspection {
   current: Pose;
   table: Pose;
   phase: "opening" | "open" | "closing" | "landed";
-  /** Set by the first drawn frame, so slow setup cannot swallow the start of the move. */
-  started: number | null;
+  /** How far through the move the book is, in milliseconds. */
+  elapsed: number;
+  /** When it was last drawn. Null until the first frame, so setting up costs none of the move. */
+  drawn: number | null;
   yaw: number;
   pitch: number;
   resolve: (() => void) | null;
 }
 
+interface Leaving {
+  started: number | null;
+  x: number;
+  y: number;
+  size: number;
+}
+/** How long a book takes to be put away, in milliseconds. */
+const LEAVING = 170;
+/** The most a pickup may advance in one frame, in milliseconds. */
+const MAX_STEP = 34;
+
 export class AtlasRenderer {
   private readonly scene: AtlasScene;
   private readonly volumes = new Map<string, AtlasVolume>();
+  private rehearsal: AtlasVolume | null = null;
+  /** Books a search has just put away, held where they lay on the screen while they shrink. */
+  private readonly leaving = new Map<string, Leaving>();
   private readonly textures = new Map<string, TextureEntry>();
   private readonly baseTextures = new Map<string, AtlasTexture>();
   private readonly sheetPromise: Promise<void>;
@@ -140,9 +156,10 @@ export class AtlasRenderer {
     });
   }
   private place(volume: AtlasVolume) {
+    if (this.leaving.has(volume.book.id)) return;
     const index = this.books.findIndex((book) => book.id === volume.book.id);
     const position = this.view.layout.positions[index];
-    if (position) volume.group.position.set(position.x, 0, position.z);
+    if (position) volume.group.position.set(position.x, position.lift ?? 0, position.z);
     volume.group.rotation.set(0, position?.rotation ?? volume.book.profile.rotation, 0);
     volume.group.scale.setScalar(position?.scale ?? 1);
     volume.group.visible = !!position && (!this.categoryMatches || this.categoryMatches.has(volume.book.id));
@@ -182,7 +199,7 @@ export class AtlasRenderer {
     if (this.disposed || this.inspection || request !== this.requests) return;
     const ids = new Set(indexes.map((index) => this.books[index]?.id));
     for (const [id, volume] of this.volumes) {
-      if (!ids.has(id)) {
+      if (!ids.has(id) && !this.leaving.has(id)) {
         volume.dispose();
         this.volumes.delete(id);
         this.showLiveCover(id, false);
@@ -213,15 +230,16 @@ export class AtlasRenderer {
               request !== this.requests
             )
               return;
-            if (current.face.material.map === texture.texture) return;
+            if (current.print === texture.texture) return;
             current.setTexture(texture);
             this.invalidate();
             return;
           }),
         );
-      } else if (volume.face.material.map !== base.texture) volume.setTexture(base);
+      } else volume.setTexture(base);
     }
     if (!this.ready) {
+      this.rehearse(indexes);
       this.preparing = this.scene.renderer.compileAsync(this.scene.scene, this.scene.camera);
       await this.preparing;
       this.preparing = null;
@@ -236,8 +254,19 @@ export class AtlasRenderer {
     this.invalidate();
     this.evict();
   }
+  /**
+   * Keep one unseen book bound as it would be in the hand. Its lettered spine is drawn
+   * differently from any book on the table, and preparing that at the first pickup would hold it up.
+   */
+  private rehearse(indexes: number[]) {
+    const book = this.books[indexes[0] ?? -1];
+    const base = book ? this.baseTexture(book) : null;
+    if (this.rehearsal || !book || !base) return;
+    this.rehearsal = this.scene.createVolume(book, base);
+    this.rehearsal.group.visible = false;
+  }
   private evict() {
-    const used = new Set([...this.volumes.values()].map((volume) => volume.face.material.map));
+    const used = new Set([...this.volumes.values()].flatMap((volume) => volume.prints));
     if (this.inspection) used.add(this.inspection.browsingTexture.texture);
     for (const [src, entry] of [...this.textures].toSorted((a, b) => a[1].touched - b[1].touched)) {
       if (this.textures.size <= (this.lightTier ? 36 : 72)) break;
@@ -248,7 +277,21 @@ export class AtlasRenderer {
     this.elements.atlas.dataset["atlasTextures"] = String(this.textures.size + 1);
     this.elements.atlas.dataset["atlasModels"] = String(this.volumes.size);
   }
-  setBooks(books: AtlasBook[]): void {
+  setBooks(books: AtlasBook[], animate = false): void {
+    const staying = new Set(books.map((book) => book.id));
+    for (const id of this.leaving.keys()) if (staying.has(id)) this.leaving.delete(id);
+    if (animate && this.ready && !this.inspection) {
+      for (const [id, volume] of this.volumes) {
+        if (staying.has(id) || this.leaving.has(id) || !volume.group.visible) continue;
+        const { position, scale } = volume.group;
+        this.leaving.set(id, {
+          started: null,
+          x: position.x * this.unit + this.view.camera.x,
+          y: position.z * this.unit + this.view.camera.y / Math.sin(ATLAS.pitch),
+          size: scale.x * this.unit,
+        });
+      }
+    }
     this.books = books;
     this.rangeKey = "";
     this.requests++;
@@ -324,16 +367,50 @@ export class AtlasRenderer {
     else this.liveCovers.delete(id);
     this.cards.get(id)?.toggleAttribute("data-live-cover", live);
   }
+  /** Shrink the books a search has put away. True while any are still going. */
+  private advanceLeaving(time: number) {
+    if (this.leaving.size === 0) return false;
+    for (const [id, book] of this.leaving) {
+      const volume = this.volumes.get(id);
+      book.started ??= time;
+      const progress = Math.min(1, (time - book.started) / LEAVING);
+      if (!volume || progress >= 1 || this.inspection) {
+        this.leaving.delete(id);
+        if (volume) volume.group.visible = false;
+        this.rangeKey = "";
+        continue;
+      }
+      const { camera } = this.view;
+      volume.group.position.set(
+        (book.x - camera.x) / this.unit,
+        0,
+        (book.y - camera.y / Math.sin(ATLAS.pitch)) / this.unit,
+      );
+      volume.group.scale.setScalar((book.size / this.unit) * (1 - progress ** 2));
+    }
+    if (this.leaving.size > 0) return true;
+    // Their models can go now that nothing shows them.
+    void this.updateVisible().catch(() => {
+      if (!this.disposed) this.failed();
+    });
+    return false;
+  }
   private draw(time: number) {
     this.frame = 0;
     if (!this.active || this.disposed) return;
-    const moving = this.inspection ? this.drawInspection(time) : false;
+    let moving = this.inspection ? this.drawInspection(time) : false;
+    if (this.advanceLeaving(time)) moving = true;
+    for (const volume of this.volumes.values()) if (volume.advance(time)) moving = true;
     this.scene.render(!this.inspection);
     this.publishFrame();
     if (moving) this.invalidate();
   }
 
-  async inspect(id: string, origin: DOMRect): Promise<void> {
+  /**
+   * Pick a book up. When its cover is already being shown flat by the time the book is
+   * ready, the book takes that cover's place instead of setting out from the table again.
+   */
+  async inspect(id: string, origin: DOMRect, coverShown: () => boolean): Promise<void> {
     if (this.disposed || this.inspection) return;
     const request = ++this.inspectionGeneration;
     await this.sheetPromise;
@@ -343,6 +420,7 @@ export class AtlasRenderer {
     const base = book ? this.baseTexture(book) : null;
     if (!book || !base) return;
     this.requests++;
+    const presented = coverShown();
     let volume = this.volumes.get(id);
     const browsingTexture = this.textures.get(this.source(book))?.value ?? base;
     if (!volume) {
@@ -388,8 +466,9 @@ export class AtlasRenderer {
       from: pose,
       current: { ...pose, rotation: pose.rotation.clone() },
       table,
-      phase: "opening",
-      started: null,
+      phase: presented ? "open" : "opening",
+      elapsed: 0,
+      drawn: null,
       yaw: 0.1,
       pitch: -0.025,
       resolve: null,
@@ -397,9 +476,12 @@ export class AtlasRenderer {
     inspectorCanvas.append(canvas);
     this.scene.showGround(false);
     this.resize();
+    dialog.toggleAttribute("data-inspector-presented", presented);
     dialog.dataset["inspectorReady"] = "true";
     this.drawInspection(performance.now());
     this.scene.render(false);
+    // The first picture may have had materials to prepare. The move starts from the next one.
+    this.inspection.drawn = null;
     this.invalidate();
     const texture = await this.texture(book.cover.src);
     if (texture && this.inspection?.volume === volume && !this.disposed) {
@@ -429,11 +511,11 @@ export class AtlasRenderer {
             scale: (Math.min(bounds.width / profile.width, bounds.height / profile.height) / this.unit) * 0.96,
             rotation: this.facing(state),
           };
-    state.started ??= time;
+    // A frame that took too long slows the book for that moment. It must never jump ahead.
+    state.elapsed += Math.min(MAX_STEP, Math.max(0, time - (state.drawn ?? time)));
+    state.drawn = time;
     const progress =
-      state.phase === "open" || state.phase === "landed"
-        ? 1
-        : Math.min(1, (time - state.started) / ATLAS.pickupDuration);
+      state.phase === "open" || state.phase === "landed" ? 1 : Math.min(1, state.elapsed / ATLAS.pickupDuration);
     const eased = 1 - Math.pow(1 - progress, 3);
     const pose = state.current;
     pose.x = state.from.x + (target.x - state.from.x) * eased;
@@ -493,7 +575,8 @@ export class AtlasRenderer {
     if (state.phase === "closing" || state.phase === "landed") return Promise.resolve();
     state.from = { ...state.current, rotation: state.current.rotation.clone() };
     state.phase = "closing";
-    state.started = null;
+    state.elapsed = 0;
+    state.drawn = null;
     this.invalidate();
     return new Promise((resolve) => {
       state.resolve = resolve;
@@ -513,6 +596,7 @@ export class AtlasRenderer {
     const { canvas, stage, dialog, frozen } = this.elements;
     stage.append(canvas);
     delete dialog.dataset["inspectorReady"];
+    dialog.removeAttribute("data-inspector-presented");
     // Inspection geometry is temporary; repeated pickup must not make the fitted table heavier.
     if (!this.disposed) {
       const restored = this.scene.createVolume(state.volume.book, state.browsingTexture, true);
@@ -561,6 +645,7 @@ export class AtlasRenderer {
     cancelAnimationFrame(this.frame);
     const release = () => {
       for (const volume of this.volumes.values()) volume.dispose();
+      this.rehearsal?.dispose();
       for (const texture of this.textures.values()) texture.value?.texture.dispose();
       this.sheet?.texture.dispose();
       this.volumes.clear();

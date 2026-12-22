@@ -123,11 +123,12 @@ for (const { name, viewport } of [
       expectHeaderAt(await headerGeometry(page), initial);
 
       const pull = await holdMaximumPull(page);
-      const fixedAtlas = name === "desktop" && route === "/bookshelf";
-      if (fixedAtlas) expect(pull.travel).toBe(0);
+      // Phones keep their own bounce, and the desktop table fills the window: neither has a pull.
+      const still = name !== "desktop" || route === "/bookshelf";
+      if (still) expect(pull.travel).toBe(0);
       else expect(pull.travel).toBeGreaterThan(0);
       expect(pull.distance).toBeCloseTo(pull.travel, 0);
-      if (fixedAtlas) await expect(page.locator(".panel-shell")).toHaveCSS("transform", "none");
+      if (still) await expect(page.locator(".panel-shell")).toHaveCSS("transform", "none");
       else await expect(page.locator(".panel-shell")).not.toHaveCSS("transform", "none");
       expectHeaderAt(await headerGeometry(page), initial);
 

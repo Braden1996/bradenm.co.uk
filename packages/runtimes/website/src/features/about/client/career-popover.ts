@@ -144,6 +144,7 @@ function positionConnector(trigger: HTMLElement, opening: boolean) {
     columnLeft: columnRect.left,
     columnRight: columnRect.right,
     textRects: passageTextRects(column, trigger),
+    name: activeCard?.dataset["careerSlug"] ?? label.textContent ?? "",
   });
   connector.style.left = `${geometry.left - noteRect.left}px`;
   connector.style.top = `${geometry.top - noteRect.top}px`;

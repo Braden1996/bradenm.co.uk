@@ -1,5 +1,5 @@
 import type { AtlasBook } from "./atlas-layout";
-export const ATLAS_SHEET = { columns: 16, coverWidth: 104, coverHeight: 152, previewSize: 160 };
+export const ATLAS_SHEET = { columns: 16, coverWidth: 104, coverHeight: 152, previewSize: 176 };
 export function atlasCoverRegion(
   book: AtlasBook,
   count: number,

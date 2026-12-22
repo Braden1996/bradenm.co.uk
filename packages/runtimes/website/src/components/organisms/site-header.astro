@@ -16,7 +16,7 @@ import SiteMenu from "../molecules/site-menu.astro";
     </div>
 
     <div class="site-header__aside">
-      <SiteMenu />
+      <SiteMenu unfold="below" />
     </div>
   </div>
 </header>
@@ -42,50 +42,7 @@ import SiteMenu from "../molecules/site-menu.astro";
     gap: var(--space-8) var(--space-16);
     min-height: var(--control-3xl);
     padding-bottom: var(--space-8);
-    /* Transparent, but still 1px: the rule is DRAWN below, and this is what
-       goes on holding the line's room in the row's box. */
-    border-bottom: 1px solid transparent;
-  }
-
-  /*
-   * The rule itself, lifted off the row's own border.
-   *
-   * Connect's list hangs from inside this row and its haze bleeds a feather's
-   * width past it in every direction (site-menu) — and a backdrop filter takes
-   * in everything painted beneath it. A border paints with its own box, before
-   * any positioned descendant, so the row's border sat squarely in that
-   * backdrop and a 1px line under a 12px blur is not softened, it is gone: the
-   * rule broke off short of the right rail for as long as the list was open.
-   * Drawn here instead, it paints in the header's positioned layer ABOVE the
-   * haze, on the 1px the transparent border still holds, and the list opening
-   * cannot reach it.
-   *
-   * The row stays `z-index: auto` on purpose. Making it a stacking context
-   * would only re-parent the haze into it and leave the rule underneath again;
-   * what puts the rule on top is being a positioned box in the same context as
-   * the haze, one step higher.
-   */
-  .site-header__row::after {
-    content: "";
-    position: absolute;
-    z-index: 2;
-    inset-inline: 0;
-    bottom: -1px;
-    height: 1px;
-    background: var(--color-border-soft);
-    pointer-events: none;
-  }
-
-  /* A forced palette drops backgrounds and takes the haze with it (haze-patch),
-     so the border is both safe and the only one of the two that survives. */
-  @media (forced-colors: active) {
-    .site-header__row {
-      border-bottom-color: var(--color-border-soft);
-    }
-
-    .site-header__row::after {
-      content: none;
-    }
+    border-bottom: 1px solid var(--color-border-soft);
   }
 
   /* Flush leading: Recoleta's metric overrides centre the line box on the cap

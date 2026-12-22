@@ -363,8 +363,8 @@ body .page-wrap.page-wrap--about {
 }
 
 @media (max-width: 760px) {
-  /* The veil's own gradient is enough at this size. Three stacked blurs over a
-     moving wall of covers are what made scrolling stutter on phones. */
+  /* The glass is the only blur on a phone. Three more stacked over a moving wall
+     of covers are what made scrolling stutter. */
   .about-template__veil .about-template__haze {
     display: none;
   }
@@ -373,19 +373,26 @@ body .page-wrap.page-wrap--about {
      document instead of retaining a nested viewport-height scroller. */
   body .page-wrap.page-wrap--about {
     height: auto;
-    min-height: calc(100dvh + var(--paper-tail-height));
+    min-height: 100svh;
     overflow: visible;
   }
 
-  /* The header keeps its real, possibly wrapped height in the page's flex
-     layout. Its sticky boundary includes the tail, so even a short landscape
-     viewport keeps the controls in place throughout the full stretch. */
+  /* The bar of glass floats a little way down the page, clear of the notch, and
+     keeps its real height in the flow so the sheet starts beneath it. */
   .about-template__letterhead {
     position: sticky;
-    min-height: calc(var(--space-24) + var(--about-letterhead-control-height) + var(--space-8));
-    padding-block: var(--space-24) var(--space-8);
-    flex-wrap: wrap;
-    gap: var(--space-8) var(--space-12);
+    min-height: 0;
+    padding-block: max(10px, env(safe-area-inset-top)) var(--space-8);
+  }
+
+  /* What goes under the glass stays in view through it, and only then pales
+     into the paper on its way off the top. */
+  .about-template__veil {
+    bottom: 0;
+  }
+
+  .about-template__veil::after {
+    mask-image: linear-gradient(to bottom, #000, rgb(0 0 0 / 0.7) 40%, transparent);
   }
 
   .page-wrap:has([data-about-rooms][data-room="letter"]) .about-template__search {

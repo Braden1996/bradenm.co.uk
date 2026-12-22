@@ -29,7 +29,7 @@ test("mobile search stays within thumb reach while browsing and filtering the sh
   expect((await searchBounds(page)).bottom).toBe(initial.bottom);
   const input = page.getByRole("searchbox", { name: "Search the shelf" });
   await input.fill("zzzzzzzzzz");
-  await expect(page.getByText("No titles match that search.")).toBeVisible();
+  await expect(page.getByText("No sign of “zzzzzzzzzz”")).toBeVisible();
   await input.press("Enter");
   await expect(input).not.toBeFocused();
   const clear = page.getByRole("button", { name: "Clear search", exact: true }).first();

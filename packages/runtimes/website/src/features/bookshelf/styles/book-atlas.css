@@ -118,8 +118,10 @@
   pointer-events: none;
   z-index: 2;
 }
+/* The live table comes up through the printed one, which stays put beneath it until then. */
 .atlas-canvas {
   opacity: 0;
+  transition: opacity 180ms linear;
 }
 /* Close up, books run past the table. They sink into the paper at its two edges
    instead of being cut along a line. */
@@ -151,27 +153,23 @@
 }
 [data-atlas-engaged][data-atlas-ready] [data-live-cover] .atlas-book__preview {
   visibility: hidden;
+  transition: visibility 0s 180ms;
 }
 .atlas-frozen[hidden] {
   display: none;
 }
-.atlas-tooltip.popover-kit[data-surface="notebook"] {
-  --popover-inset: 12px;
-  --notebook-binding: 14px;
+.atlas-tooltip.popover-kit {
   --notebook-line: 1.05rem;
-  --notebook-hole-x: 8px;
-  --notebook-hole-radius: 2px;
   position: absolute;
   z-index: 4;
   width: max-content;
   max-width: min(17rem, calc(100% - 20px));
-  padding-block: var(--notebook-dot);
-  padding-inline: var(--notebook-origin) var(--popover-inset);
+  padding: 0.5rem 0.9rem calc(0.55rem + 9px);
   pointer-events: none;
   font: 0.8rem / var(--notebook-line) var(--font-text);
   color: var(--color-text-primary);
   overflow-wrap: anywhere;
-  filter: drop-shadow(0 1px 1px #51453019) drop-shadow(0 4px 7px #51453026);
+  transform: rotate(var(--slip-tilt, 0deg));
 }
 .atlas-tooltip strong {
   display: block;
@@ -394,6 +392,11 @@
 [open] .book-inspector__visual::before {
   animation: book-backdrop-in 420ms 180ms ease both;
 }
+/* No shadow before there is a cover to cast it. */
+[data-cover-pending]:not([data-inspector-ready]) .book-inspector__visual::before {
+  animation: none;
+  opacity: 0;
+}
 [data-closing] .book-inspector__visual::before {
   animation: book-backdrop-out 160ms ease both;
 }
@@ -408,6 +411,13 @@
 }
 [data-inspector-ready] .book-inspector__cover {
   visibility: hidden;
+}
+/* A book that arrives late takes shape over the flat cover already being read. */
+[data-inspector-presented] .book-inspector__cover {
+  transition: visibility 0s 240ms;
+}
+[data-inspector-presented] .book-inspector__canvas canvas {
+  animation: book-backdrop-in 240ms linear both;
 }
 .book-inspector[data-closing] .book-inspector__cover {
   visibility: hidden;
@@ -428,6 +438,32 @@
   position: relative;
   flex: none;
   width: min(640px, 100%);
+}
+/* The page has been handled: its lower corners sit a little off the table. */
+.book-inspector__details-home::before,
+.book-inspector__details-home::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  bottom: 9px;
+  width: 38%;
+  height: 26px;
+  border-radius: 50%;
+  background: #51453040;
+  filter: blur(9px);
+  pointer-events: none;
+}
+.book-inspector__details-home::before {
+  left: 14px;
+  transform: rotate(-2.2deg);
+}
+.book-inspector__details-home::after {
+  right: 8px;
+  transform: rotate(2.6deg);
+}
+.book-inspector[data-closing] .book-inspector__details-home::before,
+.book-inspector[data-closing] .book-inspector__details-home::after {
+  opacity: 0;
 }
 .book-inspector[open] .book-inspector__details-home {
   animation: inspection-note-in 560ms 100ms cubic-bezier(0.22, 1, 0.36, 1) both;
@@ -681,7 +717,6 @@
   .book-inspector .book-inspector__details[data-surface="notebook"] {
     --popover-inset: 18px;
     --notebook-binding: 20px;
-    --notebook-hole-x: 13px;
     --notebook-line: 1.24rem;
   }
   .book-inspector__description {

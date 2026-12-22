@@ -1,39 +1,197 @@
+---
+import { paperWashAccents, paperWashTints } from "@bradenm/paper/accents";
+import { siteMarkStrokeStyle } from "../../../components/lib/site-mark-stroke";
+import { getSignatureAssets } from "../../about/lib/signature-assets";
+
+interface Props {
+  total: number;
+}
+
+const { total } = Astro.props;
+const [{ lyingFallback }, ground, mark] = await Promise.all([
+  getSignatureAssets(),
+  siteMarkStrokeStyle([paperWashAccents.green, paperWashTints.clay]),
+  siteMarkStrokeStyle([paperWashAccents.blue, paperWashTints.slate]),
+]);
+---
+
+{
+  /* Nothing on the table but the dog, who has already looked. The picture is
+    lazy and the block hidden, so it is only fetched the first time it is needed. */
+}
 <div class="empty-state" data-empty-state hidden>
-  <p>No titles match that search.</p>
-  <button class="empty-reset" type="button" data-empty-reset>Clear search</button>
+  <div class="empty-state__dog" style={ground} aria-hidden="true">
+    <img src={lyingFallback.url} width="300" height="360" alt="" loading="lazy" decoding="async" />
+  </div>
+  <p class="empty-state__title">No sign of “<span data-empty-query></span>”</p>
+  <p class="empty-state__aside">The dog has been along every shelf.</p>
+  <button class="empty-reset" type="button" style={mark} data-empty-reset
+    >Bring back all {total} books</button
+  >
 </div>
 
 <style>
   .empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
     padding: var(--space-24) var(--bookshelf-inline-padding);
     text-align: center;
-    color: var(--bookshelf-text-muted);
-    font-size: var(--text-body);
+    color: var(--color-text-primary);
+  }
+
+  /* The layout above would otherwise outrank the attribute that puts this away. */
+  .empty-state[hidden] {
+    display: none;
+  }
+
+  .empty-state__dog {
+    position: relative;
+    width: 8.4rem;
+    margin-bottom: var(--space-12);
+  }
+
+  /* One brush stroke for the ground it is lying on. */
+  .empty-state__dog::before {
+    content: "";
+    position: absolute;
+    inset: auto -26% 4%;
+    height: 1.05rem;
+    background: var(--site-mark-stroke) center / 100% 100% no-repeat;
+    mask-image: linear-gradient(90deg, transparent, #000 16%, #000 90%, transparent);
+    opacity: 0.8;
+  }
+
+  .empty-state__dog img {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: auto;
+    filter: saturate(0.82) sepia(0.18);
+    transform-origin: 50% 88%;
+  }
+
+  .empty-state__title {
+    max-width: 24ch;
+    overflow-wrap: anywhere;
+    font: 600 var(--text-title) / 1.2 var(--font-display);
+    letter-spacing: var(--tracking-tight);
+    text-wrap: balance;
+  }
+
+  .empty-state__aside {
+    margin-top: var(--space-6);
+    color: var(--color-text-muted);
+    font: italic var(--text-body) / 1.4 var(--font-text);
   }
 
   .empty-reset {
-    display: inline-flex;
-    align-items: center;
-    height: var(--control-lg);
-    margin-top: var(--space-8);
-    padding: 0 var(--space-12);
-    /* A third of the control it wraps, which is exactly --control-lg tall. */
-    border-radius: var(--radius-md);
-    border: 1px solid var(--bookshelf-stroke);
-    background: var(--color-surface-subtle);
-    color: var(--bookshelf-text-muted);
-    font-size: var(--text-ui);
+    position: relative;
+    min-height: 44px;
+    margin-top: var(--space-12);
+    padding: 0 0 6px;
+    border: 0;
+    background: none;
+    color: var(--color-link);
+    font: var(--text-body) / 1.2 var(--font-text);
     cursor: pointer;
-    transition: background-color 180ms ease;
   }
 
-  .empty-reset:hover {
-    background: var(--color-surface-interactive-hover);
+  .empty-reset::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 6px;
+    height: 0.4em;
+    background: var(--site-mark-stroke) center / 100% 100% no-repeat;
+    opacity: 0.7;
+    transform-origin: 50% 100%;
+    transition:
+      transform 220ms cubic-bezier(0.2, 1.3, 0.4, 1),
+      opacity 120ms linear;
   }
 
-  @media (prefers-reduced-motion: reduce) {
+  .empty-reset:hover::after {
+    opacity: 1;
+    transform: scaleY(1.5);
+  }
+
+  .empty-reset:focus-visible {
+    outline: 1px solid var(--color-focus-ring-strong);
+    outline-offset: 4px;
+  }
+
+  /* On a phone held sideways the words and the way back matter more than the dog. */
+  @media (max-height: 480px) {
+    .empty-state {
+      padding-block: 0;
+    }
+
+    .empty-state__dog {
+      width: 4.4rem;
+      margin-bottom: 0;
+    }
+
+    .empty-state__title {
+      font-size: var(--text-body);
+    }
+
+    .empty-state__aside {
+      display: none;
+    }
+
     .empty-reset {
-      transition: none;
+      margin-top: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    /* The books go first, then the ground is painted and the dog is on it. */
+    .empty-state__dog::before {
+      animation: empty-ground 420ms 90ms cubic-bezier(0.3, 0.6, 0.2, 1) both;
+    }
+
+    .empty-state__dog img {
+      animation:
+        empty-rise 300ms 150ms var(--ease-emphasised) both,
+        empty-breathe 3.8s 700ms ease-in-out infinite;
+    }
+
+    .empty-state__title {
+      animation: empty-rise 320ms 190ms var(--ease-emphasised) both;
+    }
+
+    .empty-state__aside {
+      animation: empty-rise 320ms 240ms var(--ease-emphasised) both;
+    }
+
+    .empty-reset {
+      animation: empty-rise 320ms 290ms var(--ease-emphasised) both;
+    }
+  }
+
+  @keyframes empty-ground {
+    from {
+      clip-path: inset(0 100% 0 0);
+    }
+    to {
+      clip-path: inset(0);
+    }
+  }
+
+  @keyframes empty-rise {
+    from {
+      opacity: 0;
+      translate: 0 8px;
+    }
+    to {
+      opacity: 1;
+      translate: 0 0;
+    }
+  }
+
+  @keyframes empty-breathe {
+    50% {
+      transform: scaleY(1.014);
     }
   }
 </style>

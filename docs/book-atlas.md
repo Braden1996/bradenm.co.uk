@@ -49,12 +49,16 @@ in `packages/libraries/book-atlas`; and the page's input and dialog in the websi
   imposing aligned rows. `atlas-camera.ts` fits one canonical spread into the desktop viewport,
   expanding spare space between books while preserving their proportions. SSR previews and
   the renderer use the same positions, zoom and pan coordinates.
-- `atlas-transition.ts` interpolates placements, rotation and size by book ID. Printed previews,
+- `atlas-transition.ts` interpolates placements, rotation, lift and size by book ID, setting books
+  down one after another across the table. Printed previews,
   semantic buttons and the live scene share the same animation frame, including transitions
   from a zoomed camera. Inspection pauses the arrangement and resumes it after return.
-- `atlas-scene.ts` owns paperback/hardback models, recessed pages, cover boards, binding joints,
-  fine page and fibre textures and physical materials. Browsing models merge binding geometry
-  into three draws per book; inspection temporarily adds bevelled detail. Authentic cover art
+- `atlas-binding.ts` shapes the bound book: boards that overhang the page block, a rounded or
+  flat spine, hinges and edges. The table and the hand use the same shape, so picking a book up
+  never swaps one model for a different-looking one.
+- `atlas-scene.ts` owns the materials, fine page and fibre textures and cover prints, which fade
+  from one resolution to the next. Browsing models merge binding geometry
+  into three draws per book; a book in the hand adds its lettered spine. Authentic cover art
   uses sRGB and neutral tone mapping. Square audio art is fitted without distortion. Thickness,
   binding colour and material are approximations; back artwork is not invented.
 - `atlas-lighting.ts` combines studio illumination, a daylight key and local contact shading.
@@ -67,6 +71,10 @@ in `packages/libraries/book-atlas`; and the page's input and dialog in the websi
   with bounded caches of 72 entries in full mode and 36 in light mode, plus the shared sheet.
   Off-screen models and evicted textures are disposed. Inspection masters and detailed models
   are released on return, including images that finish loading after dismissal.
+- A pickup advances by at most two frames' worth of time per frame drawn, so a slow frame delays
+  the book and never makes it jump. If the flat cover is already showing when the live book is
+  ready, the book fades in over it instead of setting out from the table again. The cover and the
+  note's torn-paper masks are fetched when a book is pointed at.
 - `atlas-renderer.ts` draws only during camera movement, hover, pickup, rotation and asset changes.
   `bookshelf.ts` owns search, input, the tooltip, dialog and lifecycle. One canvas performs pickup
   and return, retaining a frozen browsing frame underneath the modal. Async image callbacks

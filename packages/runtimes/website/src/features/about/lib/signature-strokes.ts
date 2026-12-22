@@ -91,3 +91,26 @@ export const SIGNATURE_STROKES = [
     duration: 530,
   },
 ] as const;
+
+/**
+ * Where each letter of the signature begins, measured along the middle of the writing in the
+ * same view box, and where the last one ends. The hand slants, so these lines slant with it.
+ */
+export const SIGNATURE_LETTERS = [
+  ["B", 128],
+  ["r", 287],
+  ["a", 313],
+  ["d", 350],
+  ["e", 397],
+  ["n", 431],
+  [" ", 489],
+  ["M", 502],
+  ["a", 629],
+  ["r", 668],
+  ["s", 692],
+  ["h", 722],
+  ["a", 763],
+  ["l", 797],
+  ["l", 823],
+] as const;
+export const SIGNATURE_END = 862;

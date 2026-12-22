@@ -82,6 +82,22 @@ describe("createCareerNoteConnector", () => {
     expect(connector.width).toBe(214);
   });
 
+  test("draws each named note its own way across the gutter and leaves the lane by the words alone", () => {
+    const names = ["attio", "cleo", "theodo-uk", "minecraft", "isembard", "garrys-mod"];
+    const connectors = names.map((name) => createCareerNoteConnector({ ...right, name }));
+    expect(new Set(connectors.map((connector) => connector.line)).size).toBe(names.length);
+    for (const connector of connectors) {
+      const curve = points(connector.line, connector);
+      expect(curve[0]?.x).toBeCloseTo(1094, 6);
+      expect(curve[0]?.y).toBeCloseTo(432, 6);
+      expect(curve.at(-1)?.x).toBeCloseTo(898, 6);
+      expect(curve.at(-1)?.y).toBeCloseTo(479, 6);
+      const lane = sampleLine(connector).filter((point) => point.x >= 920 && point.x <= 1010);
+      expect(lane.length).toBeGreaterThan(10);
+      for (const point of lane) expect(point.y).toBeCloseTo(495.5, 0);
+    }
+  });
+
   test("mirrors the same geometry for notes in the left gutter", () => {
     const original = createCareerNoteConnector(right);
     const mirrored = createCareerNoteConnector(reflect(right));

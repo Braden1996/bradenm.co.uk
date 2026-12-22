@@ -76,6 +76,8 @@ if (process.argv.includes("--check")) {
   });
   const browser = await chromium.launch({
     executablePath: process.env["CHROME_PATH"] ?? chromium.executablePath(),
+    // A Mac draws a book in a twentieth of the time its software renderer takes.
+    args: process.platform === "darwin" ? ["--use-angle=metal", "--enable-gpu"] : [],
   });
   const manifest: PreviewManifest = { version: 1, fingerprint, books: [] };
   try {
@@ -86,22 +88,23 @@ if (process.argv.includes("--check")) {
     });
     await page.goto(`http://127.0.0.1:${server.port}`);
     await page.waitForFunction(() => Boolean(window.renderAtlasPreview));
-    for (const [index, book] of books.slice(0, limit).entries()) {
-      // Each frame uses the same renderer and releases the preceding model and texture.
-      const data = await page.evaluate((entry) => window.renderAtlasPreview(entry), book);
+    const encode = async (index: number, book: (typeof books)[number], data: string) => {
       const png = Buffer.from(data.split(",")[1] ?? "", "base64");
       const webp = await sharp(png).webp({ quality: 82, alphaQuality: 90, effort: 6 }).toBuffer();
       const hash = createHash("sha256").update(webp).digest("hex").slice(0, 12);
       const filename = `${book.id}.${hash}.webp`;
       await writeFile(path.join(output, filename), webp);
-      manifest.books.push({
-        id: book.id,
-        src: `/bookshelf/atlas/${filename}`,
-        width: 640,
-        height: 640,
-      });
+      manifest.books[index] = { id: book.id, src: `/bookshelf/atlas/${filename}`, width: 640, height: 640 };
+    };
+    // Books are drawn one at a time, and compressed a few at a time behind the drawing.
+    const encoding: Promise<void>[] = [];
+    for (const [index, book] of books.slice(0, limit).entries()) {
+      const data = await page.evaluate((entry) => window.renderAtlasPreview(entry), book);
+      encoding.push(encode(index, book, data));
+      if (index >= 8) await encoding[index - 8];
       if (index % 12 === 0 || index === limit - 1) console.log(`Rendered ${index + 1}/${limit}: ${book.title}`);
     }
+    await Promise.all(encoding);
     if (!partial) {
       const rows = Math.ceil(books.length / ATLAS_SHEET.columns);
       const coverParts = [];
@@ -119,12 +122,12 @@ if (process.argv.includes("--check")) {
           top: Math.floor(index / ATLAS_SHEET.columns) * ATLAS_SHEET.previewSize,
         });
       }
-      const sheet = async (name: string, width: number, height: number, parts: OverlayOptions[]) => {
+      const sheet = async (name: string, width: number, height: number, parts: OverlayOptions[], quality: number) => {
         const bytes = await sharp({
           create: { width, height, channels: 4, background: "#00000000" },
         })
           .composite(parts)
-          .webp({ quality: 75, alphaQuality: 90, effort: 6 })
+          .webp({ quality, alphaQuality: 88, effort: 6 })
           .toBuffer();
         const hash = createHash("sha256").update(bytes).digest("hex").slice(0, 12);
         const filename = `${name}.${hash}.webp`;
@@ -138,12 +141,15 @@ if (process.argv.includes("--check")) {
           ATLAS_SHEET.columns * ATLAS_SHEET.coverWidth,
           rows * ATLAS_SHEET.coverHeight,
           coverParts,
+          75,
         ),
         previews: await sheet(
           "previews",
           ATLAS_SHEET.columns * ATLAS_SHEET.previewSize,
           rows * ATLAS_SHEET.previewSize,
           previewParts,
+          // Shown small and only until the live table takes over, so size matters more here.
+          54,
         ),
         count: books.length,
       };

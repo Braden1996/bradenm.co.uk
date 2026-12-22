@@ -62,10 +62,8 @@ async function expectHiddenContent(page: Page, stretched = false) {
   }
 }
 
-for (const viewport of [
-  { width: 1350, height: 640 },
-  { width: 390, height: 844 },
-]) {
+// Only a pinned edge has content passing beneath it. On a phone the wash lies in the flow.
+for (const viewport of [{ width: 1350, height: 640 }]) {
   test(`${viewport.width}px paper edge hides content through stretch and return`, async ({ page }) => {
     await page.setViewportSize(viewport);
     await page.goto("/");

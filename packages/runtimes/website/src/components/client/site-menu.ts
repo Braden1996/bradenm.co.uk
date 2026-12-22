@@ -1,12 +1,12 @@
 /*
  * The site's menu: the letterhead's left corner. The rooms first — the tab
  * naming the address the reader is at wears the site's painted line — then
- * Connect, whose own places unfold under it when the pointer rests on it.
+ * Connect, whose own places are written out when the pointer rests on it.
  *
- * The unfolding is CSS (`:hover`, `:focus-within` on the item), so it works
- * before this module runs, without scripting, and on a touch screen — a tap
- * focuses the button, which is what opens it there. All this adds is the
- * button's honesty: `aria-expanded` says what is actually showing.
+ * With a pointer or a keyboard the opening is CSS (`:hover`, `:focus-within` on
+ * the item), so it works before this module runs and without scripting. This adds
+ * the button's honesty, `aria-expanded` saying what is actually showing, and the
+ * tap: a phone neither hovers nor, on iOS, focuses a button that is pressed.
  */
 import { normaliseMenuPath } from "../lib/site-menu";
 
@@ -29,6 +29,15 @@ export function markMenuPath(path: string) {
       tab.removeAttribute("aria-current");
     }
   }
+}
+
+/** Put a list away, whichever of its signals was holding it open. */
+function close(item: HTMLElement) {
+  const trigger = item.querySelector<HTMLElement>(TRIGGER);
+  delete item.dataset["open"];
+  item.dataset["dismissed"] = "";
+  trigger?.setAttribute("aria-expanded", "false");
+  trigger?.blur();
 }
 
 let lifecycleBound = false;
@@ -57,8 +66,28 @@ function bindConnect(item: HTMLElement) {
     say(false);
   };
 
-  item.addEventListener("pointerenter", () => say(true));
-  item.addEventListener("pointerleave", left);
+  item.addEventListener("pointerenter", (event) => {
+    if (event.pointerType !== "touch") say(true);
+  });
+  item.addEventListener("pointerleave", (event) => {
+    if (event.pointerType !== "touch") left();
+  });
+  // Safari's click does not say what made it, so the press before it is what is remembered.
+  let touched = false;
+  trigger.addEventListener("pointerdown", (event) => {
+    touched = event.pointerType === "touch";
+  });
+  trigger.addEventListener("click", () => {
+    if (!touched) return;
+    touched = false;
+    if (item.hasAttribute("data-open")) {
+      close(item);
+    } else {
+      delete item.dataset["dismissed"];
+      item.dataset["open"] = "";
+      say(true);
+    }
+  });
   item.addEventListener("focusin", () => say(true));
   item.addEventListener("focusout", (event) => {
     if (!(event.relatedTarget instanceof Node) || !item.contains(event.relatedTarget)) {
@@ -88,11 +117,13 @@ function bindDismiss() {
     for (const trigger of document.querySelectorAll<HTMLElement>(`${TRIGGER}[aria-expanded="true"]`)) {
       const item = trigger.closest<HTMLElement>(CONNECT);
 
-      if (item) {
-        item.dataset["dismissed"] = "";
-      }
-      trigger.setAttribute("aria-expanded", "false");
-      trigger.blur();
+      if (item) close(item);
+    }
+  });
+  // A tapped list closes when the reader presses anywhere else.
+  document.addEventListener("pointerdown", (event) => {
+    for (const item of document.querySelectorAll<HTMLElement>(`${CONNECT}[data-open]`)) {
+      if (!(event.target instanceof Node) || !item.contains(event.target)) close(item);
     }
   });
 }

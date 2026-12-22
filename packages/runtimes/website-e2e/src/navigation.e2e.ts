@@ -205,3 +205,24 @@ test("modified, targeted, download, and already handled links keep their native 
   await expect(page).toHaveURL(/\/$/);
   await expect(page.locator("[data-about-rooms]")).not.toHaveAttribute("aria-busy");
 });
+
+test("a tap opens Connect in a browser whose clicks do not say they were taps", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  await page.evaluate(() => document.fonts.ready);
+  const connect = page.getByRole("button", { name: "Connect", exact: true });
+  // Safari neither focuses a pressed button nor sends its click as a pointer event.
+  const tap = () =>
+    connect.evaluate((button) => {
+      button.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, pointerType: "touch" }));
+      button.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+    });
+  await tap();
+  await expect(connect).toHaveAttribute("aria-expanded", "true");
+  const place = page.getByRole("link", { name: "GitHub (opens in a new tab)", exact: true });
+  await expect(place).toBeVisible();
+  await expect(place.locator("..")).toHaveCSS("opacity", "1");
+  await tap();
+  await expect(connect).toHaveAttribute("aria-expanded", "false");
+  await expect(place).toBeHidden();
+});

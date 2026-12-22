@@ -1,0 +1,83 @@
+/*
+ * A lens laid over the page: the floating bars on a phone, after the system's own.
+ *
+ * The glass is painted on two layers with nothing inside them. A backdrop filter only sees
+ * as far as its nearest filtered ancestor, so keeping the filter off the element itself
+ * lets one piece of glass open out of another and still look through to the page.
+ */
+@media (max-width: 760px) {
+  .liquid-glass {
+    position: relative;
+    isolation: isolate;
+    border-radius: var(--glass-radius, var(--radius-pill));
+  }
+  .liquid-glass::before,
+  .liquid-glass::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+  }
+  /* The body: what is behind it, softened and enriched, under a little of the paper's own white. */
+  .liquid-glass::before {
+    z-index: -2;
+    background:
+      linear-gradient(180deg, #ffffff8c, #ffffff1f 42%, #ffffff0a 62%, #ffffff57),
+      oklch(98% 0.012 88 / var(--glass-tint, 0.5));
+    -webkit-backdrop-filter: blur(var(--glass-blur, 9px)) saturate(1.9) brightness(1.05);
+    backdrop-filter: blur(var(--glass-blur, 9px)) saturate(1.9) brightness(1.05);
+    box-shadow:
+      0 0 0 0.5px #5145301f,
+      0 1px 2px #5145301a,
+      0 10px 30px -4px #51453033;
+  }
+  /* The rim: a bevel that gathers light where the glass turns away, brightest at two corners. */
+  .liquid-glass::after {
+    z-index: -1;
+    padding: 1px;
+    background: conic-gradient(
+      from 300deg at 50% 50%,
+      #fff 0deg,
+      #ffffffe0 50deg,
+      #ffffff38 110deg,
+      #ffffff73 170deg,
+      #fff 200deg,
+      #ffffffb3 240deg,
+      #ffffff38 290deg,
+      #fff 360deg
+    );
+    mask:
+      linear-gradient(#000 0 0) content-box exclude,
+      linear-gradient(#000 0 0);
+    -webkit-mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    filter: drop-shadow(0 1px 1.5px #ffffffb3);
+  }
+  @media (prefers-reduced-transparency: reduce) {
+    .liquid-glass::before {
+      background: var(--color-surface-panel-top);
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+  }
+  @media (forced-colors: active) {
+    .liquid-glass {
+      border: 1px solid ButtonText;
+      background: Canvas;
+    }
+    .liquid-glass::before,
+    .liquid-glass::after {
+      content: none;
+    }
+  }
+}
+@media print {
+  .liquid-glass::before,
+  .liquid-glass::after {
+    content: none;
+  }
+}

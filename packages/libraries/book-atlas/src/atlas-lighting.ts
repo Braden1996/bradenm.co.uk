@@ -13,6 +13,7 @@ import {
   type WebGLRenderer,
   type Texture,
   type IUniform,
+  type Vector4,
 } from "three";
 
 const softShadow = `
@@ -40,16 +41,56 @@ const softShadow = `
   }
 `;
 
-/** Scope the soft-shadow shader to atlas materials; other site artwork is unaffected. */
-export function softenAtlasShadow(material: Material): void {
+export interface AtlasRegion {
+  u: number;
+  v: number;
+  du: number;
+  dv: number;
+}
+
+/** Artwork a cover is printed with, and the sharper print fading in over it. */
+export interface AtlasArtwork {
+  region: IUniform<Vector4>;
+  next: IUniform<Texture | null>;
+  nextRegion: IUniform<Vector4>;
+  /** 0 shows the current print, 1 the next. */
+  fade: IUniform<number>;
+}
+
+// Small covers sample a slightly larger mip than usual, which keeps their lettering crisp.
+const artworkFragment = `
+  vec4 artwork = texture2D(map, artRegion.xy + artUv * artRegion.zw, -0.7);
+  if (artFade > 0.0)
+    artwork = mix(artwork, texture2D(artNext, artNextRegion.xy + artUv * artNextRegion.zw, -0.7), artFade);
+  diffuseColor *= artwork;
+`;
+
+/** Scope these shaders to atlas materials; other site artwork is unaffected. */
+export function finishAtlasMaterial(material: Material, soft: boolean, artwork?: AtlasArtwork): void {
+  if (!soft && !artwork) return;
   material.onBeforeCompile = (shader) => {
-    const chunk = ShaderChunk.shadowmap_pars_fragment.replace(
-      /float depth = texture2D\( shadowMap, shadowCoord.xy \).r;[\s\S]*?shadow = step\( shadowCoord.z, depth \);\s*#endif/,
-      softShadow,
-    );
-    shader.fragmentShader = shader.fragmentShader.replace("#include <shadowmap_pars_fragment>", chunk);
+    if (soft) {
+      const chunk = ShaderChunk.shadowmap_pars_fragment.replace(
+        /float depth = texture2D\( shadowMap, shadowCoord.xy \).r;[\s\S]*?shadow = step\( shadowCoord.z, depth \);\s*#endif/,
+        softShadow,
+      );
+      shader.fragmentShader = shader.fragmentShader.replace("#include <shadowmap_pars_fragment>", chunk);
+    }
+    if (artwork) {
+      shader.uniforms["artRegion"] = artwork.region;
+      shader.uniforms["artNext"] = artwork.next;
+      shader.uniforms["artNextRegion"] = artwork.nextRegion;
+      shader.uniforms["artFade"] = artwork.fade;
+      shader.vertexShader = `varying vec2 artUv;\n${shader.vertexShader.replace("#include <uv_vertex>", "#include <uv_vertex>\nartUv = uv;")}`;
+      shader.fragmentShader = `varying vec2 artUv;
+uniform vec4 artRegion;
+uniform sampler2D artNext;
+uniform vec4 artNextRegion;
+uniform float artFade;
+${shader.fragmentShader.replace("#include <map_fragment>", artworkFragment)}`;
+    }
   };
-  material.customProgramCacheKey = () => "atlas-soft-shadow-v2";
+  material.customProgramCacheKey = () => `atlas-v3-${soft}-${!!artwork}`;
 }
 
 const blurVertex = `varying vec2 uvPass;

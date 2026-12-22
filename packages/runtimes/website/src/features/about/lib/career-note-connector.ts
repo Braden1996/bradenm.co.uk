@@ -1,3 +1,5 @@
+import { penStroke, seededRandom, traceCurves } from "@bradenm/maths/pen-line";
+
 interface Rect {
   left: number;
   top: number;
@@ -24,6 +26,8 @@ export interface CareerNoteConnectorInput {
   columnRight: number;
   /** Text and painted underlines, excluding the selected link and its punctuation. */
   textRects: Rect[];
+  /** Gives this note an arrow of its own, drawn the same way each time. */
+  name?: string;
 }
 
 export interface CareerNoteConnector {
@@ -125,8 +129,23 @@ export function createCareerNoteConnector(input: CareerNoteConnectorInput): Care
   // full lane clearance. Its vertical tangent points into the selected word.
   const turnWidth = Math.min(14, triggerWidth / 2 + 2, Math.abs(tip.x - railX));
   const turn: Point = { x: tip.x - direction * turnWidth, y: laneY };
+  const random = input.name === undefined ? null : seededRandom(input.name);
+  // Only the open gutter has room for a flourish. Beside the words, the lane stays exact.
+  const drop = rail.y - origin.y;
+  const lean = 0.7 + (random?.() ?? 0) * 0.9;
+  const flourish = penStroke(
+    (t) => {
+      const eased = t ** lean;
+      return {
+        x: origin.x + (rail.x - origin.x) * t,
+        y: origin.y + drop * eased ** 3 * (10 + eased * (-15 + 6 * eased)),
+      };
+    },
+    random ?? (() => 0),
+    true,
+  );
   const curves: Curve[] = [
-    ...easedCurves(origin, rail),
+    ...(random && Math.abs(rail.x - origin.x) > 32 ? traceCurves(flourish, 14) : easedCurves(origin, rail)),
     ...(detour
       ? [
           ...easedCurves(rail, turn),
@@ -142,9 +161,11 @@ export function createCareerNoteConnector(input: CareerNoteConnectorInput): Care
   const tangent: Point = detour ? { x: 0, y: -1 } : { x: direction, y: 0 };
   const headLength = Math.min(5, detour ? laneY - tip.y : Math.abs(tip.x - origin.x));
   const wingWidth = Math.min(2, headLength * 0.4);
+  const wings = random ? [wingWidth * (0.9 + random() * 0.7), wingWidth * (0.9 + random() * 0.7)] : [];
+  const [upper = wingWidth, lower = wingWidth] = wings;
   const base: Point = { x: tip.x - tangent.x * headLength, y: tip.y - tangent.y * headLength };
-  const wingOne: Point = { x: base.x + tangent.y * wingWidth, y: base.y - tangent.x * wingWidth };
-  const wingTwo: Point = { x: base.x - tangent.y * wingWidth, y: base.y + tangent.x * wingWidth };
+  const wingOne: Point = { x: base.x + tangent.y * upper, y: base.y - tangent.x * upper };
+  const wingTwo: Point = { x: base.x - tangent.y * lower, y: base.y + tangent.x * lower };
   const points = [origin, ...curves.flatMap((curve) => [curve.first, curve.second, curve.end]), wingOne, wingTwo];
   const left = Math.min(...points.map((point) => point.x)) - BOX_PADDING;
   const top = Math.min(...points.map((point) => point.y)) - BOX_PADDING;

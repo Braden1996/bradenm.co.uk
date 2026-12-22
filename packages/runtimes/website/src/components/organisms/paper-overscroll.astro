@@ -26,13 +26,8 @@ const image = (await getPaperAssets()).wash.url;
     opacity: 0;
   }
 
-  @media (max-width: 760px) {
-    .paper-overscroll {
-      height: 182px;
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce), (forced-colors: active) {
+  /* A phone has a bounce of its own (panel-shell). */
+  @media (max-width: 760px), (prefers-reduced-motion: reduce), (forced-colors: active) {
     .paper-overscroll {
       display: none;
     }
@@ -48,8 +43,10 @@ const image = (await getPaperAssets()).wash.url;
 <style is:global>
   /* The page keeps native scrolling; only its boundary bounce is replaced.
      Wait until the ornament is bound so a script-free page keeps its affordance. */
-  html[data-paper-overscroll-ready],
-  html[data-paper-overscroll-ready] .page-wrap {
-    overscroll-behavior-y: none;
+  @media (min-width: 761px) {
+    html[data-paper-overscroll-ready],
+    html[data-paper-overscroll-ready] .page-wrap {
+      overscroll-behavior-y: none;
+    }
   }
 </style>

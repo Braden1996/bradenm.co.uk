@@ -74,7 +74,7 @@ function paintedDisplacement(before: number[], after: number[]) {
 
 for (const { name, viewport, travel } of [
   { name: "desktop", viewport: { width: 1350, height: 640 }, travel: 480 },
-  { name: "mobile", viewport: { width: 390, height: 844 }, travel: 410 },
+  { name: "mobile", viewport: { width: 390, height: 844 }, travel: 0 },
 ]) {
   test(`${name} paper texture stays attached through scrolling, pulling, and release`, async ({ page }) => {
     await page.setViewportSize(viewport);
@@ -115,7 +115,7 @@ for (const { name, viewport, travel } of [
     expect(paintedDisplacement(beforeRows, boundaryRows)).toBeCloseTo(-80, 0);
     expect(boundary.attachments).toEqual(["local"]);
 
-    for (const distance of [8, 64, travel, 64, 8]) {
+    for (const distance of travel ? [8, 64, travel, 64, 8] : [0]) {
       await movePaper(page, distance);
       const frame = await paperGeometry(page);
       const rows = await textureRows(page);

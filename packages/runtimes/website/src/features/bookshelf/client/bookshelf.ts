@@ -21,6 +21,7 @@ import {
   reportWebGLFailure,
   watchEnhancementPolicy,
 } from "@bradenm/browser-kit/enhancement-policy";
+import { seededRandom } from "@bradenm/maths/pen-line";
 
 import { fitBookDetails, loadBookDetails, paintBookDetails } from "./book-details";
 import { crumpleNote } from "./note-crumple";
@@ -38,6 +39,8 @@ const CATCH_UP = 42;
 const COAST = 170;
 /** Below this speed, in pixels per millisecond, a released drag simply stops. */
 const COAST_FLOOR = 0.02;
+/** How long a flat cover can wait for its book before the reader has taken it in, in milliseconds. */
+const COVER_PRESENTED = 120;
 
 function onScreen(rect?: DOMRect) {
   return !!rect && rect.bottom > 0 && rect.top < innerHeight;
@@ -82,6 +85,8 @@ export function mountBookshelf(root: HTMLElement) {
   let category: string | null = null;
   const result = root.querySelector<HTMLElement>("[data-results-count]");
   const empty = root.querySelector<HTMLElement>("[data-empty-state]");
+  const emptyQuery = root.querySelector<HTMLElement>("[data-empty-query]");
+  const searchCount = search?.closest("[data-overlay-search]")?.querySelector<HTMLElement>("[data-search-count]");
   const tooltip = root.querySelector<HTMLElement>("[data-atlas-tooltip]");
   const tooltipArrow = root.querySelector<SVGSVGElement>("[data-atlas-tooltip-arrow]");
   let tooltipAnimations: Animation[] = [];
@@ -130,6 +135,10 @@ export function mountBookshelf(root: HTMLElement) {
   let generation = 0;
   let selected: BookCard | null = null;
   let inspectionChangedLayout = false;
+  /** When the open book's flat cover came into view; zero until it has. */
+  let coverShownAt = 0;
+  const notePaper: HTMLImageElement[] = [];
+  let preparedCover: HTMLImageElement | null = null;
   let closing = false;
   let crumple: ReturnType<typeof crumpleNote> | null = null;
   let searchFrame = 0;
@@ -219,7 +228,7 @@ export function mountBookshelf(root: HTMLElement) {
     elements.atlas.dataset["atlasArranging"] = "true";
     const start = performance.now();
     const frame = (time: number) => {
-      const progress = Math.min(1, (time - start) / 480);
+      const progress = Math.min(1, (time - start) / 620);
       view = tween(progress);
       camera = view.camera;
       paintPositions();
@@ -249,8 +258,6 @@ export function mountBookshelf(root: HTMLElement) {
     renderer?.setView(view);
   }
   function engageAtlas() {
-    // Keep the printed frame unchanged while an intended interaction prepares 3D.
-    // Reveal live materials for navigation and pickup, never for a passing hover.
     // Keep the printed frame unchanged while an intended interaction prepares 3D.
     // Reveal live materials for navigation and pickup, never for a passing hover.
     elements.atlas.dataset["atlasEngaged"] = "true";
@@ -383,6 +390,7 @@ export function mountBookshelf(root: HTMLElement) {
       { x: bounds.x - table.x, y: bounds.y - table.y, width: bounds.width, height: bounds.height },
       { width: tooltip.offsetWidth, height: tooltip.offsetHeight },
       table,
+      entry.book.id,
     );
     tooltip.style.left = `${placed.x}px`;
     tooltip.style.top = `${placed.y}px`;
@@ -404,6 +412,7 @@ export function mountBookshelf(root: HTMLElement) {
     if (changed) hideTooltip();
     hovered = entry;
     entry.card.dataset["hovered"] = "true";
+    prepareInspection(entry);
     if (!tooltip) return;
     const fields = ["[data-tooltip-title]", "[data-tooltip-author]", "[data-tooltip-date]", "[data-tooltip-pages]"];
     const values = [
@@ -419,6 +428,12 @@ export function mountBookshelf(root: HTMLElement) {
         element.hidden = !values[index];
       }
     }
+    // Each book's slip is torn in its own place and laid down at its own slight angle.
+    if (changed) {
+      const random = seededRandom(`${entry.book.id} slip`);
+      tooltip.style.setProperty("--slip-tilt", `${(random() * 3.2 - 1.6).toFixed(2)}deg`);
+      tooltip.style.setProperty("--slip-tear", `${Math.round(random() * 320)}px`);
+    }
     entry.button.setAttribute("aria-describedby", tooltip.id);
     tooltip.hidden = false;
     positionTooltip(entry);
@@ -428,16 +443,25 @@ export function mountBookshelf(root: HTMLElement) {
       const head = tooltipArrow.querySelector("[data-tooltip-arrow-head]");
       if (line && head)
         tooltipAnimations = [
+          // Put down like a slip of paper: quick, slightly high, settling flat.
+          tooltip.animate(
+            [
+              { opacity: 0, transform: "translateY(-5px) rotate(calc(var(--slip-tilt, 0deg) * 2.6)) scale(1.025)" },
+              { opacity: 1, offset: 0.45 },
+              { transform: "rotate(var(--slip-tilt, 0deg))" },
+            ],
+            { duration: 190, easing: "cubic-bezier(0.2, 0.9, 0.3, 1.15)" },
+          ),
           line.animate(
             [
               { strokeDasharray: "1", strokeDashoffset: 1 },
               { strokeDasharray: "1", strokeDashoffset: 0 },
             ],
-            { duration: 220, easing: "ease-out" },
+            { duration: 260, delay: 40, fill: "backwards", easing: "cubic-bezier(0.3, 0, 0.2, 1)" },
           ),
           head.animate([{ opacity: 0 }, { opacity: 0.85 }], {
-            delay: 120,
-            duration: 100,
+            delay: 230,
+            duration: 80,
             fill: "backwards",
           }),
         ];
@@ -520,7 +544,7 @@ export function mountBookshelf(root: HTMLElement) {
         );
         paintCategory();
         if (selected && elements.dialog.open)
-          await renderer.inspect(selected.book.id, selected.button.getBoundingClientRect());
+          await renderer.inspect(selected.book.id, selected.button.getBoundingClientRect(), coverShown);
       } catch (error) {
         console.warn("The book atlas will use its printed view.", error);
         rendererFailed();
@@ -531,6 +555,22 @@ export function mountBookshelf(root: HTMLElement) {
     })();
     await loading;
   }
+  const coverShown = () => coverShownAt > 0 && performance.now() - coverShownAt > COVER_PRESENTED;
+  /** Bring in what opening a book will show, while the reader is still deciding to. */
+  function prepareInspection(entry: BookCard) {
+    if (!notePaper.length)
+      for (const url of (note?.getAttribute("style") ?? "").matchAll(/url\("([^"]+)"\)/g)) {
+        const image = new Image();
+        // Masks are asked for as shared resources, so this must match or it is fetched twice.
+        image.crossOrigin = "anonymous";
+        image.src = url[1] ?? "";
+        notePaper.push(image);
+      }
+    if (preparedCover?.dataset["book"] === entry.book.id) return;
+    preparedCover = new Image();
+    preparedCover.dataset["book"] = entry.book.id;
+    preparedCover.src = entry.book.cover.src;
+  }
   function openBook(entry: BookCard) {
     if (selected || closing) return;
     haltCamera();
@@ -540,6 +580,7 @@ export function mountBookshelf(root: HTMLElement) {
     stopArrangement(false);
     hideTooltip();
     selected = entry;
+    prepareInspection(entry);
     inspectionChangedLayout = false;
     paintBookDetails(elements.dialog, {
       title: entry.book.title,
@@ -567,6 +608,17 @@ export function mountBookshelf(root: HTMLElement) {
       const cachedCover = !desktop.matches && preview?.complete && preview.naturalWidth > 0;
       cover.src = cachedCover ? preview.currentSrc : entry.book.cover.src;
       cover.alt = entry.book.title;
+      coverShownAt = 0;
+      elements.dialog.dataset["coverPending"] = "true";
+      void cover.decode().then(
+        () => {
+          if (selected !== entry) return undefined;
+          coverShownAt = performance.now();
+          delete elements.dialog.dataset["coverPending"];
+          return undefined;
+        },
+        () => undefined,
+      );
       // Keep the decoded grid cover visible while a sharper image loads, without a second entrance.
       if (cachedCover) {
         const image = new Image();
@@ -585,7 +637,7 @@ export function mountBookshelf(root: HTMLElement) {
     fitBookDetails(elements.dialog);
     elements.dialog.scrollTop = 0;
     entry.card.dataset["picked"] = "true";
-    if (renderer) void renderer.inspect(entry.book.id, origin).catch(rendererFailed);
+    if (renderer) void renderer.inspect(entry.book.id, origin, coverShown).catch(rendererFailed);
     else detach(ensureRenderer());
   }
   async function closeBook(animate = true) {
@@ -661,7 +713,9 @@ export function mountBookshelf(root: HTMLElement) {
     camera = { zoom: 1, x: 0, y: 0 };
     if (empty) empty.hidden = visible.length !== 0;
     root.dataset["empty"] = String(visible.length === 0);
-    renderer?.setBooks(books);
+    if (emptyQuery && !visible.length) emptyQuery.textContent = search?.value.trim() ?? "";
+    if (searchCount) searchCount.textContent = query ? String(visible.length) : "";
+    renderer?.setBooks(books, initialized && desktop.matches && motion() && active());
     paintCategory();
     applyLayout();
     // Best matches come first, so a new search starts at the top of the grid.
@@ -678,10 +732,15 @@ export function mountBookshelf(root: HTMLElement) {
         if ((origin && !x && !y) || (!onScreen(origin) && !onScreen(destination))) return [];
         return entry.card.animate(
           [
-            { transform: `translate(${x}px, ${y}px)`, opacity: origin ? 1 : 0 },
-            { transform: "translate(0, 0)", opacity: 1 },
+            { transform: `translate(${x}px, ${y}px)${origin ? "" : " scale(0.86)"}`, opacity: origin ? 1 : 0 },
+            { transform: "none", opacity: 1 },
           ],
-          { duration: 280, easing: "cubic-bezier(0.22, 1, 0.36, 1)" },
+          {
+            duration: 320,
+            delay: Math.min(120, index * 9),
+            fill: "backwards",
+            easing: "cubic-bezier(0.22, 1, 0.36, 1)",
+          },
         );
       });
     }
@@ -751,6 +810,16 @@ export function mountBookshelf(root: HTMLElement) {
   stage.addEventListener("focusin", requestRenderer, { signal });
   // A press is a head start on the note's words. Passing over the table is not.
   stage.addEventListener("pointerdown", () => void loadBookDetails(), { once: true, signal });
+  // On a phone the finger landing is the first sign that a book is wanted.
+  stage.addEventListener(
+    "pointerdown",
+    (event) => {
+      const button = event.target instanceof Element ? event.target.closest("[data-book-open]") : null;
+      const entry = button && visible.find((candidate) => candidate.button === button);
+      if (entry) prepareInspection(entry);
+    },
+    { signal, passive: true },
+  );
   root.querySelector("[data-empty-reset]")?.addEventListener(
     "click",
     () => {

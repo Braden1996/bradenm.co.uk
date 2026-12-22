@@ -125,7 +125,7 @@ async function stretchedColourDifference(page: Page) {
 
 for (const { name, viewport, travel, lift } of [
   { name: "desktop", viewport: { width: 1350, height: 940 }, travel: 480, lift: 133 },
-  { name: "mobile", viewport: { width: 390, height: 844 }, travel: 410, lift: 114 },
+  { name: "tablet", viewport: { width: 820, height: 1100 }, travel: 480, lift: 133 },
 ]) {
   test(`${name} wash grows upward and strengthens its colours across its full width`, async ({ page }) => {
     await page.setViewportSize(viewport);
@@ -208,7 +208,7 @@ for (const { name, viewport, travel, lift } of [
     test(`${name} ${path} wash stays visible through page scrolling, a pull, and spring return`, async ({ page }) => {
       await page.setViewportSize({
         ...viewport,
-        height: name === "desktop" ? 640 : viewport.height,
+        height: 640,
       });
       await page.goto(path, { waitUntil: "domcontentloaded" });
       const firstPaint = await geometry(page);
@@ -219,7 +219,7 @@ for (const { name, viewport, travel, lift } of [
       await expect(page.locator("html")).toHaveAttribute("data-paper-overscroll-ready", "true");
       await page.evaluate(() => document.fonts.ready);
       const initial = await geometry(page);
-      if (name === "desktop" && path === "/bookshelf") {
+      if (path === "/bookshelf") {
         expect(initial.travel).toBe(0);
         await holdPull(page, travel);
         expect((await geometry(page)).scrollTop).toBe(0);
@@ -229,7 +229,7 @@ for (const { name, viewport, travel, lift } of [
       }
       expect(initial.travel).toBe(travel);
 
-      if (path === "/") expect(initial.bottom).toBeGreaterThan(80);
+      expect(initial.bottom).toBeGreaterThan(80);
       expect(initial.footBottom).toBeCloseTo(initial.viewportBottom, 0);
       for (const distance of [-initial.bottom / 2, -Math.min(80, initial.bottom), 0]) {
         await holdPull(page, distance);
@@ -303,6 +303,32 @@ for (const { name, viewport, travel, lift } of [
   }
 }
 
+for (const path of ["/", "/bookshelf"]) {
+  test(`mobile ${path} wash is painted at the foot of the sheet and nothing scrolls past it`, async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(path);
+    await expect(page.locator("html")).toHaveAttribute("data-paper-overscroll-ready", "true");
+    await page.evaluate(() => document.fonts.ready);
+    const initial = await geometry(page);
+    expect(initial.travel).toBe(0);
+    expect(initial.footBottom).toBeCloseTo(initial.sheetBottom, 0);
+    for (const distance of [-initial.bottom / 2, -80, 0, 200]) {
+      await holdPull(page, distance);
+      const frame = await geometry(page);
+      // The wash moves with the paper it is painted on, and the page never grows to reveal it.
+      expect(frame.footBottom).toBeCloseTo(frame.sheetBottom, 0);
+      expect(frame.footLeft).toBe(0);
+      expect(frame.footRight).toBe(frame.viewportWidth);
+      expect(frame.scrollHeight).toBe(initial.scrollHeight);
+      await expect(page.locator("[data-paper-foot-wash]")).toHaveCSS("opacity", "1");
+      await expect(page.locator(".panel-shell")).toHaveCSS("transform", "none");
+      await expect(page.locator("[data-paper-overscroll]")).toBeHidden();
+    }
+    const end = await geometry(page);
+    expect(end.footBottom).toBeCloseTo(end.viewportBottom, 0);
+  });
+}
+
 async function controlWashDecode(page: Page, fails: boolean) {
   await page.addInitScript((shouldReject) => {
     // Call the saved decoder with its original image receiver.
@@ -370,7 +396,7 @@ for (const mode of ["without JavaScript", "with reduced motion"]) {
 
     for (const viewport of [
       { width: 1350, height: 640 },
-      { width: 390, height: 844 },
+      { width: 820, height: 640 },
     ]) {
       test(`${viewport.width}px wash stays on the viewport edge ${mode}`, async ({ page }) => {
         await page.setViewportSize(viewport);

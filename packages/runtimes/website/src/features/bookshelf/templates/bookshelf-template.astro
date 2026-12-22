@@ -21,7 +21,7 @@ const { books, eagerCoverCount = 6, instanceId = "bookshelf", payloadJson } = As
   data-bookshelf-instance={instanceId}
 >
   <BookshelfCase books={books} eagerCoverCount={eagerCoverCount} instanceId={instanceId} />
-  <BookshelfEmptyState />
+  <BookshelfEmptyState total={books.length} />
   {
     payloadJson && (
       <script type="application/json" data-bookshelf-payload is:inline set:html={payloadJson} />

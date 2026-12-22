@@ -1,5 +1,9 @@
 {
-  "extends": "@sgt-build/tsconfig/browser",
-  "compilerOptions": { "isolatedDeclarations": false, "declaration": false, "types": ["bun"] },
-  "include": ["types", "astro.config.ts", "scripts"]
+  "extends": "@sgt-build/tsconfig/node",
+  "compilerOptions": {
+    "isolatedDeclarations": false,
+    "declaration": false,
+    "types": ["bun"]
+  },
+  "include": ["types", "astro.config.ts", "scripts/**/*.ts"]
 }
