@@ -237,7 +237,8 @@ for (const { name, viewport, travel, lift } of [
         expect(frame.footBottom).toBeCloseTo(frame.viewportBottom, 0);
         expect(frame.footLeft).toBe(0);
         expect(frame.footRight).toBe(frame.viewportWidth);
-        expect(frame.scrollHeight).toBe(initial.scrollHeight);
+        // A long page of fractional rows can round to either side of a whole pixel.
+        expect(Math.abs(frame.scrollHeight - initial.scrollHeight)).toBeLessThanOrEqual(1);
         await expect(page.locator("[data-paper-foot-wash]")).toHaveCSS("opacity", "1");
         await expect(page.locator("[data-paper-overscroll]")).toHaveCSS("opacity", "0");
       }
@@ -252,7 +253,7 @@ for (const { name, viewport, travel, lift } of [
         expect(frame.scrollTop - frame.bottom).toBeCloseTo(distance, 0);
         expect(frame.footBottom).toBeCloseTo(frame.viewportBottom, 0);
         expect(frame.sheetHeight).toBeCloseTo(initial.sheetHeight, 0);
-        expect(frame.scrollHeight).toBe(initial.scrollHeight);
+        expect(Math.abs(frame.scrollHeight - initial.scrollHeight)).toBeLessThanOrEqual(1);
         expect(frame.sheetBottom).toBeLessThan(frame.viewportBottom);
         if (distance === travel) {
           expect(frame.viewportBottom - frame.sheetBottom).toBeCloseTo(lift, 0);
@@ -295,7 +296,7 @@ for (const { name, viewport, travel, lift } of [
       }
       const settled = await geometry(page);
       expect(settled.sheetBottom).toBeCloseTo(settled.viewportBottom, 0);
-      expect(settled.scrollHeight).toBe(initial.scrollHeight);
+      expect(Math.abs(settled.scrollHeight - initial.scrollHeight)).toBeLessThanOrEqual(1);
       await expect(page.locator("[data-paper-foot-wash]")).toHaveCSS("opacity", "1");
       await expect(page.locator("[data-paper-overscroll]")).toHaveCSS("opacity", "0");
     });
@@ -391,7 +392,7 @@ for (const mode of ["without JavaScript", "with reduced motion"]) {
           expect(frame.footBottom).toBeCloseTo(frame.viewportBottom, 0);
           expect(frame.footLeft).toBe(0);
           expect(frame.footRight).toBe(frame.viewportWidth);
-          expect(frame.scrollHeight).toBe(initial.scrollHeight);
+          expect(Math.abs(frame.scrollHeight - initial.scrollHeight)).toBeLessThanOrEqual(1);
           await expect(page.locator("[data-paper-foot-wash]")).toHaveCSS("opacity", "1");
         }
       });
