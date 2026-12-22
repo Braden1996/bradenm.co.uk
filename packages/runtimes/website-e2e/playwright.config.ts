@@ -2,14 +2,18 @@ import { chromium, defineConfig, type PlaywrightTestConfig } from "@playwright/t
 
 const externalPreview = process.env["BROWSER_TEST_BASE_URL"];
 
+// CI draws WebGL without a GPU, at one or two frames a second for the full table. Frame cost is
+// judged by the performance budgets, so these limits only need to catch something that is stuck.
+const softwareRendered = Boolean(process.env["CI"]);
+
 const config: PlaywrightTestConfig = defineConfig({
   testDir: "./src",
   testMatch: "**/*.e2e.ts",
   fullyParallel: false,
   workers: 1,
   retries: 0,
-  timeout: 30000,
-  expect: { timeout: 10000 },
+  timeout: softwareRendered ? 120_000 : 30_000,
+  expect: { timeout: softwareRendered ? 40_000 : 10_000 },
   outputDir: "artifacts/browser/results",
   reporter: [["list"], ["html", { outputFolder: "artifacts/browser/report", open: "never" }]],
   use: {
