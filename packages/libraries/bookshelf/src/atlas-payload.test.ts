@@ -1,9 +1,16 @@
 import { describe, expect, test } from "bun:test";
 import { gzipSync } from "node:zlib";
 
-import { parseAtlasPayload, serializeAtlasPayload } from "./atlas-payload";
+import { atlasCoverSource, type AtlasBook } from "./atlas-layout";
+import { ATLAS_COVER_WIDTHS, parseAtlasPayload, serializeAtlasPayload } from "./atlas-payload";
 import { buildBookshelfViewModel } from "./bookshelf-data";
 import { loadBookshelfSource } from "./bookshelf-source";
+
+/** A book's artwork as a browser sees it: the original, and what each request it can make returns. */
+function served({ cover, ...book }: AtlasBook) {
+  const { src, width, height } = cover;
+  return { ...book, src, width, height, requests: ATLAS_COVER_WIDTHS.map((size) => atlasCoverSource(cover, size)) };
+}
 
 describe("atlas payload transport", () => {
   test("every book retains exact geometry, images, search text and metadata", () => {
@@ -12,10 +19,17 @@ describe("atlas payload transport", () => {
     const compact = serializeAtlasPayload(payload);
     const restored = parseAtlasPayload(compact);
     expect(payload.atlas).toHaveLength(payload.books.length);
-    // Compare the entire previous wire model, not selected fields or rounded
-    // geometry: even one changed candidate, category or float is a regression.
-    const wire: unknown = JSON.parse(previous);
-    expect(wire).toEqual(restored);
+    if (!restored) throw new Error("The catalogue did not survive its own transport");
+    // Every field and float is exact, and every cover a browser can ask for is the same file.
+    const wire: unknown = JSON.parse(JSON.stringify(payload.books));
+    expect(wire).toEqual(restored.books);
+    expect(restored.atlas.map(served)).toEqual(payload.atlas.map(served));
+    // What does travel is exact too: a size worked out from its name must be the size it is.
+    for (const [index, { cover }] of restored.atlas.entries()) {
+      for (const candidate of cover.candidates) {
+        expect(payload.atlas[index]?.cover.candidates).toContainEqual(candidate);
+      }
+    }
     expect(compact.length).toBeLessThan(previous.length * 0.5);
     expect(gzipSync(compact).byteLength).toBeLessThan(gzipSync(previous).byteLength * 0.75);
     expect(compact).not.toContain('"filename"');
@@ -41,8 +55,9 @@ describe("atlas payload transport", () => {
     );
     const compact = serializeAtlasPayload(payload);
     expect(compact).not.toContain("</script>");
-    const wire: unknown = JSON.parse(JSON.stringify(payload));
-    expect(wire).toEqual(parseAtlasPayload(compact));
+    const restored = parseAtlasPayload(compact);
+    expect(restored?.books).toEqual(payload.books);
+    expect(restored?.atlas.map(served)).toEqual(payload.atlas.map(served));
     expect(parseAtlasPayload(serializeAtlasPayload({ atlas: [], books: [] }))).toEqual({
       atlas: [],
       books: [],

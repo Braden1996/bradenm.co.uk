@@ -1,6 +1,5 @@
 ---
 import type { HTMLAttributes } from "astro/types";
-import { getPopoverAsset } from "./popover-assets";
 import { tornPaper } from "./torn-paper";
 import "./popover-kit.css";
 interface Props extends HTMLAttributes<"section"> {
@@ -8,7 +7,6 @@ interface Props extends HTMLAttributes<"section"> {
   surface?: "paper" | "bare" | "notebook" | "slip";
 }
 const { as: Tag = "section", surface = "paper", class: className, style, ...rest } = Astro.props;
-const divider = await getPopoverAsset();
 const masks = {
   notebook: `--paper-edge:url("${tornPaper.binding.url}");--paper-core:url("${tornPaper.bindingCore.url}");`,
   slip: `--paper-edge:url("${tornPaper.scrap.url}");--paper-core:url("${tornPaper.scrapCore.url}");`,
@@ -21,7 +19,7 @@ const masks = {
   class:list={["popover-kit", className]}
   data-popover-kit
   data-surface={surface}
-  style={`--popover-divider-image:url("${divider.url}");${masks[surface]}${style ?? ""}`}
+  style={`${masks[surface]}${style ?? ""}` || undefined}
   {...rest}
 >
   <slot />

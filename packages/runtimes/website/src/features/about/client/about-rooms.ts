@@ -6,6 +6,7 @@ import { initOverlayScrollbars } from "../../../components/client/overlay-scroll
 import { markMenuPath } from "../../../components/client/site-menu";
 import { initScrollFades } from "../../../scripts/scroll-fade";
 import { aboutRoomForPath, aboutRoomPaths, aboutRoomTitles, type AboutRoom } from "../lib/about-room";
+import { firstCoversShown } from "./first-covers";
 import { mountRoomRuntime } from "./room-runtime";
 
 const STAGE = "[data-about-rooms]";
@@ -493,7 +494,10 @@ export function bindAboutRooms() {
   requestAnimationFrame(() => {
     window.setTimeout(() => {
       if (requestRevision !== initialRevision) return;
-      void mountRoomRuntime(initialRoom, initial.element, () => requestRevision === initialRevision)
+      const current = () => requestRevision === initialRevision;
+      const ready = initialRoom === "bookshelf" ? firstCoversShown(initial.element) : Promise.resolve();
+      void ready
+        .then(() => (current() ? mountRoomRuntime(initialRoom, initial.element, current) : undefined))
         .then(() => {
           if (requestRevision === initialRevision) initScrollFades();
           return undefined;
