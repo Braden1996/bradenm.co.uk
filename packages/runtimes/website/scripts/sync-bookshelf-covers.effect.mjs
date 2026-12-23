@@ -503,7 +503,8 @@ async function addCoverCandidates(book, asset, existingCandidates = []) {
     };
   };
   const candidates = await Promise.all(
-    coverCandidateWidths.flatMap((width) => (width < asset.width ? [deriveCandidate(width)] : [])),
+    // A copy nearly as large as the master saves nobody a download worth having.
+    coverCandidateWidths.flatMap((width) => (width * 1.25 <= asset.width ? [deriveCandidate(width)] : [])),
   );
   candidates.push({
     filename: asset.filename,
@@ -862,7 +863,7 @@ async function reuseExistingCover(book, existingCover, assetsAreCurrent) {
 
   const metadataMatches = existingCover.title === book.title && existingCover.author === book.author;
 
-  return {
+  const entry = {
     title: book.title,
     author: book.author,
     ...(await addCoverCandidates(book, asset, assetsAreCurrent ? (existingCover.candidates ?? []) : [])),
@@ -875,6 +876,9 @@ async function reuseExistingCover(book, existingCover, assetsAreCurrent) {
     sourceHeight: existingCover.sourceHeight,
     edge: assetsAreCurrent ? storedEdge : "clean",
   };
+  // The scan an enhanced cover was drawn from, by enhance-bookshelf-covers.py.
+  if (existingCover.scan) entry.scan = existingCover.scan;
+  return entry;
 }
 
 async function mapWithConcurrency(items, limit, mapper) {
@@ -997,7 +1001,7 @@ async function main() {
 
     const { candidate, downloaded } = resolved;
 
-    if (hasExistingAsset && downloaded.width < existing.width) {
+    if (hasExistingAsset && downloaded.width < (existing.scan ?? existing).width) {
       await keepExisting("available source is smaller than the stored cover");
       return;
     }
@@ -1035,7 +1039,9 @@ async function main() {
 
   const referencedFiles = new Set(
     Object.values(nextCovers)
-      .flatMap((entry) => [entry.filename].concat((entry.candidates ?? []).map((candidate) => candidate.filename)))
+      .flatMap((entry) =>
+        [entry.filename, entry.scan?.filename].concat((entry.candidates ?? []).map((candidate) => candidate.filename)),
+      )
       .filter(Boolean),
   );
 
@@ -1048,13 +1054,13 @@ async function main() {
   await writeFile(temporaryManifestPath, `${JSON.stringify(manifest, null, 2)}\n`);
   await rename(temporaryManifestPath, manifestPath);
   const lowResolution = Object.values(nextCovers).flatMap((cover) =>
-    cover.height < 1000
+    (cover.scan ?? cover).height < 1000
       ? [
           {
             title: cover.title,
             author: cover.author,
-            width: cover.width,
-            height: cover.height,
+            width: (cover.scan ?? cover).width,
+            height: (cover.scan ?? cover).height,
             sourceUrl: cover.sourceUrl ?? null,
           },
         ]

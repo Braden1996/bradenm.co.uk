@@ -24,56 +24,30 @@ import {
   WebGLRenderer,
   type WebGLRenderTarget,
 } from "three";
-import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 
 import { ATLAS, type AtlasBook } from "@bradenm/bookshelf/atlas-layout";
 
 import { bindBook } from "./atlas-binding";
+import { AtlasHand } from "./atlas-hand";
+import {
+  backTexture,
+  sampleBinding,
+  samplePalette,
+  spineTexture,
+  type AtlasBlurb,
+  type AtlasPalette,
+} from "./atlas-lettering";
 import { AtlasContact, finishAtlasMaterial, type AtlasArtwork, type AtlasRegion } from "./atlas-lighting";
+import { createStudio } from "./atlas-studio";
 
 export interface AtlasTexture {
   texture: Texture;
   edge: Color;
   image: HTMLImageElement;
   region?: AtlasRegion;
-}
-
-const EDGE_COLUMNS = 4;
-const EDGE_ROWS = 8;
-let sampler: CanvasRenderingContext2D | null | undefined;
-
-/**
- * The colour for a book's boards: the artwork beside the spine, halfway up. The
- * canvas stays on the CPU, because reading a pixel back from a GPU canvas waits
- * for every queued frame to finish. A CPU canvas shrinks by picking single
- * pixels, so the band is read whole and averaged here instead.
- */
-export function sampleAtlasEdge(
-  image: HTMLImageElement,
-  region: { x: number; y: number; width: number; height: number },
-): Color {
-  if (sampler === undefined) {
-    const canvas = document.createElement("canvas");
-    canvas.width = EDGE_COLUMNS;
-    canvas.height = EDGE_ROWS;
-    sampler = canvas.getContext("2d", { willReadFrequently: true });
-  }
-  if (!sampler) return new Color(0x655b4c);
-  const strip = Math.max(1, region.width * 0.04);
-  const middle = region.y + region.height / 2;
-  const rows = Math.min(EDGE_ROWS, region.height);
-  sampler.drawImage(image, region.x, middle - rows / 2, strip, rows, 0, 0, EDGE_COLUMNS, EDGE_ROWS);
-  const pixels = sampler.getImageData(0, 0, EDGE_COLUMNS, EDGE_ROWS).data;
-  const sum = [0, 0, 0];
-  for (let index = 0; index < pixels.length; index += 4) {
-    for (let channel = 0; channel < 3; channel += 1) {
-      sum[channel] = (sum[channel] ?? 0) + (pixels[index + channel] ?? 0);
-    }
-  }
-  const scale = 1 / (EDGE_COLUMNS * EDGE_ROWS * 255);
-  const [red = 0, green = 0, blue = 0] = sum;
-  return new Color().setRGB(red * scale, green * scale, blue * scale, SRGBColorSpace);
+  /** The part of the image this cover occupies, in pixels. Absent when it is the whole image. */
+  crop?: { x: number; y: number; width: number; height: number };
 }
 
 export async function loadAtlasTexture(src: string): Promise<AtlasTexture> {
@@ -83,9 +57,9 @@ export async function loadAtlasTexture(src: string): Promise<AtlasTexture> {
   await image.decode();
   const texture = new Texture(image);
   texture.colorSpace = SRGBColorSpace;
-  texture.anisotropy = 8;
+  texture.anisotropy = 16;
   texture.needsUpdate = true;
-  const edge = sampleAtlasEdge(image, { x: 0, y: 0, width: image.width, height: image.height });
+  const edge = sampleBinding(image, { x: 0, y: 0, width: image.width, height: image.height });
   return { texture, edge, image };
 }
 
@@ -111,9 +85,10 @@ function fibreTexture() {
   return texture;
 }
 
+/** Leaves seen edge on. One repeat covers a fixed thickness of paper, whatever the book. */
 function pageTexture() {
-  const width = 256;
-  const height = 256;
+  const width = 512;
+  const height = 512;
   const canvas = document.createElement("canvas");
   canvas.width = width;
   canvas.height = height;
@@ -126,63 +101,82 @@ function pageTexture() {
       seed = (Math.imul(seed, 1_664_525) + 1_013_904_223) >>> 0;
       return seed / 4_294_967_296;
     };
-    for (let y = 0; y < height; y++) {
+    let y = 0;
+    let leaf = 0;
+    while (y < height) {
       // Each leaf takes the light a little differently, and every gathering leaves a seam.
-      const seam = y % 23 < 1 ? 0.3 : 0;
-      context.fillStyle = `rgba(74, 56, 34, ${0.04 + random() ** 2 * 0.42 + seam})`;
+      const thick = 2 + Math.floor(random() * 3);
+      context.fillStyle = `rgba(92, 70, 42, ${random() ** 2 * 0.2})`;
+      context.fillRect(0, y, width, thick);
+      context.fillStyle = `rgba(62, 45, 26, ${leaf % 16 === 0 ? 0.55 : 0.16 + random() * 0.24})`;
       context.fillRect(0, y, width, 1);
-      // A few leaves stand proud of the block for part of its length.
-      if (random() > 0.7) {
-        context.fillStyle = `rgba(74, 56, 34, ${random() * 0.16})`;
-        context.fillRect(random() * width, y, random() * width, 1);
+      // A few leaves stand proud of the block, or fall short of it, for part of its length.
+      for (let mark = 0; mark < 3; mark++) {
+        if (random() < 0.5) continue;
+        const from = random() * width;
+        const length = random() * width * 0.6;
+        context.fillStyle = random() > 0.5 ? `rgba(62, 45, 26, ${random() * 0.22})` : `rgba(255, 253, 246, 0.4)`;
+        context.fillRect(from, y, length, thick);
+        // Marks that run off one end carry on from the other, so the repeat has no join.
+        context.fillRect(from - width, y, length, thick);
       }
+      y += thick;
+      leaf += 1;
     }
   }
   const texture = new CanvasTexture(canvas);
   texture.colorSpace = SRGBColorSpace;
   texture.wrapS = RepeatWrapping;
-  texture.anisotropy = 8;
+  texture.wrapT = RepeatWrapping;
+  texture.anisotropy = 16;
   return texture;
 }
 
-/** The title and author along the spine, on the binding's own colour. */
-function spineTexture(book: AtlasBook, edge: Color): CanvasTexture {
-  const { height, depth } = book.profile;
+/** The slow ripple of a laminated cover, which is what makes a highlight look like it lies on a real sheet. */
+function rippleTexture() {
+  const size = 128;
   const canvas = document.createElement("canvas");
-  canvas.height = 1024;
-  canvas.width = Math.max(64, Math.round((1024 * depth * 1.15) / height));
+  canvas.width = size;
+  canvas.height = size;
   const context = canvas.getContext("2d");
   if (context) {
-    const hue = edge.getHSL({ h: 0, s: 0, l: 0 }, SRGBColorSpace);
-    context.fillStyle = `#${edge.getHexString()}`;
-    context.fillRect(0, 0, canvas.width, canvas.height);
-    context.translate(canvas.width / 2, 0);
-    context.rotate(Math.PI / 2);
-    context.fillStyle = hue.l > 0.55 ? "#2b241c" : "#f4ead6";
-    context.textBaseline = "middle";
-    const write = (text: string, weight: number, size: number, start: number, room: number, align: CanvasTextAlign) => {
-      let fitted = Math.min(size, canvas.width * 0.5);
-      const face = () => {
-        context.font = `${weight} ${fitted}px Recoleta, Georgia, serif`;
-      };
-      face();
-      const measured = context.measureText(text).width;
-      if (measured > room) {
-        fitted = Math.max(fitted * 0.55, (fitted * room) / measured);
-        face();
+    const waves = [
+      [1, 2, 0.4, 1],
+      [2, -1, 2.1, 0.8],
+      [3, 1, 4.4, 0.42],
+      [-2, 4, 1.3, 0.32],
+      [5, 3, 5.2, 0.16],
+      [-4, 6, 0.9, 0.12],
+    ] as const;
+    const data = context.createImageData(size, size);
+    for (let y = 0; y < size; y++) {
+      for (let x = 0; x < size; x++) {
+        let slopeX = 0;
+        let slopeY = 0;
+        for (const [across, down, phase, height] of waves) {
+          const slope = Math.cos(((across * x + down * y) / size) * Math.PI * 2 + phase) * height;
+          slopeX += slope * across;
+          slopeY += slope * down;
+        }
+        data.data.set([128 + slopeX * 16, 128 + slopeY * 16, 255, 255], (y * size + x) * 4);
       }
-      context.textAlign = align;
-      context.fillText(text, start, 0, room);
-    };
-    const [title = book.title] = book.title.split(":");
-    write(title, 600, 74, 62, 600, "left");
-    context.globalAlpha = 0.82;
-    write(book.author, 500, 44, 962, 260, "right");
+    }
+    context.putImageData(data, 0, 0);
   }
   const texture = new CanvasTexture(canvas);
-  texture.colorSpace = SRGBColorSpace;
-  texture.anisotropy = 8;
+  texture.wrapS = RepeatWrapping;
+  texture.wrapT = RepeatWrapping;
+  texture.repeat.set(0.8, 1.2);
   return texture;
+}
+
+/** Colour a part that carries no print, so it can be drawn in one go with the boards. */
+function tint(geometry: BufferGeometry, colour: Color) {
+  const shades = geometry.getAttribute("color");
+  for (let index = 0; index < shades.count; index++) {
+    const shade = shades.getX(index);
+    shades.setXYZ(index, colour.r * shade, colour.g * shade, colour.b * shade);
+  }
 }
 
 const WHOLE: AtlasRegion = { u: 0, v: 0, du: 1, dv: 1 };
@@ -190,33 +184,51 @@ const WHOLE: AtlasRegion = { u: 0, v: 0, du: 1, dv: 1 };
 const PRINT_FADE = 220;
 const PAPERS = [0xfaf5e9, 0xf3ead6, 0xefe3c8, 0xf7f3ea];
 
+interface AtlasFinishes {
+  fibres: Texture;
+  paper: Texture;
+  ripple: Texture;
+}
+
 export class AtlasVolume {
   readonly book: AtlasBook;
   readonly group: Group = new Group();
   readonly face: Mesh<BufferGeometry, MeshPhysicalMaterial>;
   readonly compact: boolean;
   private readonly parts: Mesh<BufferGeometry, MeshStandardMaterial>[] = [];
-  private readonly binding: MeshStandardMaterial;
+  private readonly boards: MeshStandardMaterial;
   private readonly pages: MeshStandardMaterial;
-  private readonly spine: MeshStandardMaterial | null;
+  /** The spine and back, which only a book in the hand turns far enough to show. */
+  private readonly lettered: { spine: MeshPhysicalMaterial; back: MeshPhysicalMaterial; palette: AtlasPalette } | null;
   private readonly artwork: AtlasArtwork;
   private incoming: { print: AtlasTexture; started: number | null } | null = null;
   private readonly printed: boolean;
 
-  constructor(
-    book: AtlasBook,
-    texture: AtlasTexture | null,
-    fibres: Texture,
-    paper: Texture,
-    soft: boolean,
-    compact = false,
-  ) {
+  constructor(book: AtlasBook, texture: AtlasTexture | null, finishes: AtlasFinishes, soft: boolean, compact = false) {
     this.book = book;
     this.compact = compact;
     this.printed = !!texture;
-    const { hardback, coated, rotation, seed } = book.profile;
-    this.binding = new MeshStandardMaterial({
-      color: texture?.edge ?? 0x60584b,
+    const { fibres, paper, ripple } = finishes;
+    const { hardback, coated, rotation, seed, width, height } = book.profile;
+    const binding = texture?.edge ?? new Color(0x60584b);
+    // Laminated covers are glossy or matt; an uncoated one only catches light along its edges.
+    const cover = () => {
+      const material = new MeshPhysicalMaterial({
+        roughness: coated ? 0.4 : hardback ? 0.55 : 0.5,
+        clearcoat: compact ? (coated ? 0.3 : 0.06) : coated ? 0.75 : 0.3,
+        clearcoatRoughness: compact ? (coated ? 0.32 : 0.6) : coated ? 0.16 : 0.38,
+        normalMap: fibres,
+        normalScale: new Vector2(0.025, 0.025),
+        metalness: 0,
+        vertexColors: true,
+      });
+      if (!compact) {
+        material.clearcoatNormalMap = ripple;
+        material.clearcoatNormalScale = new Vector2(0.035, 0.035);
+      }
+      return material;
+    };
+    this.boards = new MeshStandardMaterial({
       roughness: coated ? 0.45 : 0.78,
       normalMap: fibres,
       normalScale: new Vector2(0.09, 0.09),
@@ -225,16 +237,16 @@ export class AtlasVolume {
     this.pages = new MeshStandardMaterial({
       map: paper,
       bumpMap: paper,
-      bumpScale: 0.4,
+      bumpScale: compact ? 0.4 : 1.2,
       roughness: 0.95,
       color: PAPERS[seed % PAPERS.length] ?? 0xfaf5e9,
       // Light travels through a block of paper, so its shaded edges stay warm.
       emissive: 0x5a4628,
-      emissiveIntensity: 0.34,
+      emissiveIntensity: 0.3,
       vertexColors: true,
     });
     const square = book.cover.width > 0 && book.cover.height / book.cover.width < 1.15;
-    const shapes = bindBook(book.profile, square);
+    const shapes = bindBook(book.profile, square, binding, !compact);
     const add = (geometry: BufferGeometry, material: MeshStandardMaterial) => {
       const mesh = new Mesh(geometry, material);
       mesh.castShadow = true;
@@ -242,54 +254,55 @@ export class AtlasVolume {
       this.parts.push(mesh);
       this.group.add(mesh);
     };
-    // Only a book in the hand turns far enough to show its spine's lettering.
-    this.spine =
-      compact || !texture
-        ? null
-        : new MeshStandardMaterial({
-            map: spineTexture(book, texture.edge),
-            roughness: this.binding.roughness,
-            normalMap: fibres,
-            normalScale: this.binding.normalScale,
-            vertexColors: true,
-          });
-    if (this.spine) {
-      add(shapes.boards, this.binding);
-      add(shapes.spine, this.spine);
-    } else {
-      const merged = mergeGeometries([shapes.boards, shapes.spine]);
+    if (compact || !texture) {
+      this.lettered = null;
+      for (const plain of [shapes.spine, shapes.back]) tint(plain, binding);
+      const merged = mergeGeometries([shapes.boards, shapes.spine, shapes.back]);
       shapes.boards.dispose();
       shapes.spine.dispose();
-      add(merged, this.binding);
+      shapes.back.dispose();
+      add(merged, this.boards);
+    } else {
+      const { image } = texture;
+      const crop = texture.crop ?? { x: 0, y: 0, width: image.width, height: image.height };
+      const palette = samplePalette(image, crop, binding);
+      this.lettered = { spine: cover(), back: cover(), palette };
+      this.lettered.spine.map = spineTexture(book, palette);
+      this.lettered.back.map = backTexture(book, palette, null);
+      add(shapes.boards, this.boards);
+      add(shapes.spine, this.lettered.spine);
+      add(shapes.back, this.lettered.back);
     }
     add(shapes.pages, this.pages);
-    this.face = new Mesh(
-      shapes.face,
-      new MeshPhysicalMaterial({
-        map: texture?.texture ?? null,
-        color: texture ? 0xffffff : 0xd8cbb6,
-        roughness: coated ? 0.42 : hardback ? 0.62 : 0.55,
-        clearcoat: coated ? 0.3 : 0.06,
-        clearcoatRoughness: coated ? 0.32 : 0.6,
-        normalMap: fibres,
-        normalScale: new Vector2(0.025, 0.025),
-        metalness: 0,
-        vertexColors: true,
-      }),
-    );
+    const face = cover();
+    face.map = texture?.texture ?? null;
+    face.color.set(texture ? 0xffffff : 0xd8cbb6);
+    this.face = new Mesh(shapes.face, face);
     this.face.castShadow = true;
     this.face.receiveShadow = true;
     this.group.add(this.face);
     this.group.rotation.y = rotation;
     const region = texture?.region ?? WHOLE;
+    const worn = ((seed >>> 11) & 255) / 255;
     this.artwork = {
       region: { value: new Vector4(region.u, region.v, region.du, region.dv) },
       next: { value: texture?.texture ?? null },
       nextRegion: { value: new Vector4(region.u, region.v, region.du, region.dv) },
       fade: { value: 0 },
+      size: { value: new Vector2(width, height) },
+      wear: { value: compact || square ? 0 : 0.005 + worn * 0.011 },
     };
-    for (const material of [this.binding, this.pages, this.spine]) if (material) finishAtlasMaterial(material, soft);
-    finishAtlasMaterial(this.face.material, soft, texture ? this.artwork : undefined);
+    for (const material of [this.boards, this.pages, this.lettered?.spine, this.lettered?.back])
+      if (material) finishAtlasMaterial(material, soft);
+    finishAtlasMaterial(face, soft, texture ? this.artwork : undefined);
+  }
+
+  /** Print what is known about the book on its back. */
+  setBlurb(blurb: AtlasBlurb): void {
+    if (!this.lettered) return;
+    const { back, palette } = this.lettered;
+    back.map?.dispose();
+    back.map = backTexture(this.book, palette, blurb);
   }
 
   /** The print this cover shows, or is on its way to showing. */
@@ -334,14 +347,19 @@ export class AtlasVolume {
   dispose(): void {
     this.group.removeFromParent();
     for (const part of this.parts) part.geometry.dispose();
-    this.binding.dispose();
+    this.boards.dispose();
     this.pages.dispose();
-    this.spine?.map?.dispose();
-    this.spine?.dispose();
+    for (const material of [this.lettered?.spine, this.lettered?.back]) {
+      material?.map?.dispose();
+      material?.dispose();
+    }
     this.face.geometry.dispose();
     this.face.material.dispose();
   }
 }
+
+const TABLE_LIGHT = { key: 3.2, fill: 0.6, room: 0.4 };
+const HAND_LIGHT = { key: 2.25, fill: 0.3, room: 0.85 };
 
 export class AtlasScene {
   readonly lightTier: boolean;
@@ -349,10 +367,15 @@ export class AtlasScene {
   readonly scene: Scene = new Scene();
   readonly camera: OrthographicCamera = new OrthographicCamera(-1, 1, 1, -1, 0.1, 150);
   private readonly light = new DirectionalLight(0xfff8ee, 3.2);
+  private readonly fill = new HemisphereLight(0xfffbf4, 0xb8aea0, 0.6);
   private readonly floor: Mesh<PlaneGeometry, ShadowMaterial>;
   private readonly environment: WebGLRenderTarget;
-  private readonly fibres = fibreTexture();
-  private readonly paper = pageTexture();
+  private readonly finishes: AtlasFinishes = {
+    fibres: fibreTexture(),
+    paper: pageTexture(),
+    ripple: rippleTexture(),
+  };
+  private readonly hand = new AtlasHand();
   private readonly contact: AtlasContact;
   private width = 1;
   private height = 1;
@@ -370,14 +393,13 @@ export class AtlasScene {
     this.renderer.toneMappingExposure = 1;
     this.renderer.shadowMap.enabled = true;
     this.renderer.shadowMap.type = lightTier ? PCFShadowMap : BasicShadowMap;
-    const room = new RoomEnvironment();
+    const studio = createStudio();
     const generator = new PMREMGenerator(this.renderer);
-    this.environment = generator.fromScene(room, 0.06);
+    this.environment = generator.fromScene(studio.scene, 0.015);
     this.scene.environment = this.environment.texture;
-    this.scene.environmentIntensity = 0.4;
-    room.dispose();
+    studio.dispose();
     generator.dispose();
-    this.scene.add(new HemisphereLight(0xfffbf4, 0xb8aea0, 0.6));
+    this.scene.add(this.fill, this.hand.shadow);
     this.light.castShadow = true;
     this.light.shadow.mapSize.setScalar(lightTier ? 1024 : 2048);
     this.light.shadow.bias = -0.00012;
@@ -392,10 +414,11 @@ export class AtlasScene {
     this.scene.add(this.floor);
     this.contact = new AtlasContact(lightTier ? 512 : 1024);
     this.scene.add(this.contact.plane);
+    this.showGround(true);
   }
 
   createVolume(book: AtlasBook, texture: AtlasTexture | null = null, compact = false): AtlasVolume {
-    const volume = new AtlasVolume(book, texture, this.fibres, this.paper, !this.lightTier, compact);
+    const volume = new AtlasVolume(book, texture, this.finishes, !this.lightTier, compact);
     this.scene.add(volume.group);
     return volume;
   }
@@ -444,6 +467,12 @@ export class AtlasScene {
     this.light.shadow.radius = this.lightTier ? 2 : ((shadow.far - shadow.near) * 0.2 * 2048) / (extent * 2);
   }
 
+  private lightTable() {
+    this.light.intensity = TABLE_LIGHT.key;
+    this.fill.intensity = TABLE_LIGHT.fill;
+    this.scene.environmentIntensity = TABLE_LIGHT.room;
+  }
+
   render(contacts = true): void {
     if (contacts) {
       this.floor.visible = false;
@@ -462,7 +491,32 @@ export class AtlasScene {
     this.renderer.render(this.scene, this.camera);
   }
 
+  /**
+   * Draw one book in the hand. `closeness` runs from 0, as it lies on the table, to 1, held up:
+   * the view gains perspective and the key light comes round to the front as it rises.
+   */
+  renderHeld(volume: AtlasVolume, closeness: number, focus: { x: number; y: number }): void {
+    const { profile } = volume.book;
+    const { width, height, unit, camera, light } = this;
+    this.hand.frame(camera, volume.group, profile, closeness, {
+      x: (focus.x - width / 2) / unit,
+      y: (height / 2 - focus.y) / unit,
+      width: width / unit,
+      height: height / unit,
+    });
+    const reach = Math.hypot(profile.width, profile.height, profile.depth) * 0.5 * volume.group.scale.x;
+    this.hand.light(camera, light, volume.group.position, reach, closeness);
+    // A shadow map drawn round one book is fine enough to show a board's shadow on its pages.
+    light.shadow.radius = this.lightTier ? 2 : (40 * 0.12 * 2048) / (reach * 2);
+    light.intensity = TABLE_LIGHT.key + (HAND_LIGHT.key - TABLE_LIGHT.key) * closeness;
+    this.fill.intensity = TABLE_LIGHT.fill + (HAND_LIGHT.fill - TABLE_LIGHT.fill) * closeness;
+    this.scene.environmentIntensity = TABLE_LIGHT.room + (HAND_LIGHT.room - TABLE_LIGHT.room) * closeness;
+    this.renderer.render(this.scene, this.hand.camera);
+  }
+
   showGround(visible: boolean): void {
+    this.hand.shadow.visible = !visible;
+    if (visible) this.lightTable();
     this.floor.visible = visible;
     this.contact.plane.visible = visible;
   }
@@ -473,8 +527,8 @@ export class AtlasScene {
     this.floor.material.dispose();
     this.environment.dispose();
     this.light.shadow.dispose();
-    this.fibres.dispose();
-    this.paper.dispose();
+    this.hand.dispose();
+    for (const texture of [this.finishes.fibres, this.finishes.paper, this.finishes.ripple]) texture.dispose();
     this.renderer.dispose();
   }
 }

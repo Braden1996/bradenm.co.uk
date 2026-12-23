@@ -463,6 +463,10 @@
   animation: none;
   opacity: 0;
 }
+/* The live book casts its own, which turns with it. */
+[data-inspector-ready] .book-inspector__visual::before {
+  animation: book-backdrop-out 240ms ease both;
+}
 [data-closing] .book-inspector__visual::before {
   animation: book-backdrop-out 160ms ease both;
 }
@@ -495,6 +499,9 @@
   cursor: grab;
   touch-action: none;
   border-radius: 3px;
+}
+.book-inspector__rotation[data-held] {
+  cursor: grabbing;
 }
 .book-inspector__rotation:focus-visible {
   outline: 1px solid var(--palette-sheen-70);

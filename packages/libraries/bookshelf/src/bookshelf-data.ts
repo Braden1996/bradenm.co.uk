@@ -94,6 +94,7 @@ export interface BookshelfViewModel {
 export function buildBookshelfViewModel(
   sourceRows: BookshelfSourceRow[],
   coverMap: BookshelfCoverMap,
+  pagesOf: (title: string, author: string) => string | undefined = () => undefined,
 ): BookshelfViewModel {
   const groupedBooks = new Map<string, GroupedBook>();
 
@@ -136,7 +137,13 @@ export function buildBookshelfViewModel(
           .filter((medium) => !mediumOrderSet.has(medium))
           .toSorted((left, right) => left.localeCompare(right)),
       ],
-      profile: atlasProfile(book.title, book.author, book.cover.width, book.cover.height),
+      profile: atlasProfile(
+        book.title,
+        book.author,
+        book.cover.width,
+        book.cover.height,
+        pagesOf(book.title, book.author),
+      ),
     }),
   );
 

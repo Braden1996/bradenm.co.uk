@@ -57,11 +57,18 @@ export function atlasFixed(value: number): number {
   return Math.round(value * 10_000) / 10_000;
 }
 
+/** A book is as thick as its pages make it, where the catalogue knows how many there are. */
+function atlasDepth(pages: string | undefined): number | null {
+  const count = Number.parseInt(pages ?? "", 10);
+  return count > 0 ? Math.min(0.66, Math.max(0.13, 0.07 + count * 0.0007)) : null;
+}
+
 export function atlasProfile(
   title: string,
   author: string,
   width: number,
   height: number,
+  pages?: string,
 ): {
   width: number;
   height: number;
@@ -82,7 +89,7 @@ export function atlasProfile(
   return {
     width: atlasFixed(bookHeight * bookCoverAspect(width, height)),
     height: bookHeight,
-    depth: atlasFixed(0.22 + unit(8) * 0.24),
+    depth: atlasFixed(atlasDepth(pages) ?? 0.22 + unit(8) * 0.24),
     rotation: atlasFixed((unit(16) - 0.5) * 0.66),
     offsetX: atlasFixed((unit(8) - 0.5) * 0.32),
     offsetZ: atlasFixed((unit(0) - 0.5) * 0.3),

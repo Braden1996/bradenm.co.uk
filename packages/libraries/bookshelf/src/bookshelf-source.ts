@@ -8,8 +8,12 @@ import bookshelfData from "./data/bookshelf.json" with { type: "json" };
  * manifest degrades to colour placeholders rather than making the route fail.
  */
 export function loadBookshelfSource(): BookshelfViewModel {
-  const model = buildBookshelfViewModel(bookshelfData, bookshelfCoverManifest.covers);
   const details = new Map(bookshelfMetadata.map((record) => [`${record.title}::${record.author}`, record]));
+  const model = buildBookshelfViewModel(
+    bookshelfData,
+    bookshelfCoverManifest.covers,
+    (title, author) => details.get(`${title}::${author}`)?.pages,
+  );
   model.payload.books.forEach((record, index) => {
     const book = model.books[index];
     const metadata = book && details.get(`${book.title}::${book.author}`);
