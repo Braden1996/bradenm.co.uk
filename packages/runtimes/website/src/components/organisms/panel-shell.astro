@@ -32,14 +32,12 @@ const isAbout = room === "about";
     </div>
   </div>
   <div class="paper-foot-wash" data-paper-foot-wash aria-hidden="true"></div>
-  <div class="paper-scroll-tail" data-paper-scroll-tail aria-hidden="true"></div>
 </div>
 
 <style>
   .page-wrap {
     --panel-gutter: var(--space-24);
     --panel-gutter-block: var(--space-16);
-    --paper-tail-height: 0px;
     position: relative;
     z-index: 1;
     display: flex;
@@ -102,13 +100,8 @@ const isAbout = room === "about";
     background: var(--paper-wash) center bottom / 100% 100% no-repeat;
   }
 
-  .paper-scroll-tail {
-    display: none;
-  }
-
   @media (scripting: enabled) and (prefers-reduced-motion: no-preference) and (forced-colors: none) and (min-width: 761px) {
     .page-wrap {
-      --paper-tail-height: 480px;
       overflow-y: auto;
     }
 
@@ -116,11 +109,13 @@ const isAbout = room === "about";
       flex-shrink: 0;
     }
 
-    .paper-scroll-tail {
-      display: block;
-      flex: 0 0 var(--paper-tail-height);
+    /* A pull lifts the sheet with a transform, which would otherwise shorten
+       the scroll range and move the page underneath it. This marks its end. */
+    .page-wrap::after {
+      content: "";
+      flex: 0 0 1px;
+      margin-top: -1px;
       pointer-events: none;
-      overflow-anchor: none;
     }
   }
 
@@ -174,26 +169,9 @@ const isAbout = room === "about";
        pinned to the bottom of the window, or faked past the end of it, has to
        fight both. So here the paint belongs to the foot of the sheet: it is
        reached by scrolling, and nothing makes it move but the page. */
-    .page-wrap {
-      --paper-tail-height: 0px;
-    }
-
-    .paper-scroll-tail {
-      display: none;
-    }
-
     .paper-foot-wash {
       --paper-foot-height: calc(72px + env(safe-area-inset-bottom));
       position: absolute;
-    }
-  }
-
-  @media print {
-    .page-wrap {
-      --paper-tail-height: 0px;
-    }
-    .paper-scroll-tail {
-      display: none;
     }
   }
 </style>

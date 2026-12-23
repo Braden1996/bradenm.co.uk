@@ -1,5 +1,18 @@
 import { advancePaperPull, paperPullForDistance } from "@bradenm/browser-kit/paper-overscroll-motion";
 import { createPaperOverscrollRenderer } from "@bradenm/browser-kit/paper-overscroll-renderer";
+import { createWheelMomentum } from "@bradenm/browser-kit/wheel-momentum";
+
+/** How far a hand can drag the sheet, and how far the sheet lifts for it. */
+const travel = 480;
+const maximumLift = 133;
+/** The furthest that momentum alone carries the sheet when it meets the end. */
+const maximumBounce = 160;
+/** Let go once a wheel or trackpad has been quiet for this long. A slowly
+ *  turned wheel gets longer, so the sheet does not pump between its notches. */
+const shortestReleaseDelay = 80;
+const longestReleaseDelay = 240;
+/** Touch momentum can still arrive at the end this long after the finger lifts. */
+const touchMomentumDuration = 2500;
 
 let destroyCurrent: (() => void) | undefined;
 let lifecycleBound = false;
@@ -8,7 +21,13 @@ function noteIsOpen() {
   return document.querySelector('[data-career-popover]:is([data-state="open"], [data-state="measuring"])');
 }
 
-/** Stretch the foot of the sheet inside a real, spring-returning scroll area. */
+/**
+ * Stretch the foot of the sheet when a pull continues past the end of the page.
+ *
+ * The page itself never scrolls further than its content. The pull is separate
+ * from the scroll position, so momentum and the returning spring cannot fight
+ * over it, and the scrollbar reaches the end when the page does.
+ */
 export function initPaperOverscroll() {
   if (!lifecycleBound) {
     lifecycleBound = true;
@@ -24,10 +43,9 @@ export function initPaperOverscroll() {
   const rawOcclusion = document.querySelector<HTMLCanvasElement>("[data-paper-occlusion]");
   const rawPage = document.querySelector<HTMLElement>(".page-wrap");
   const rawContent = rawPage?.querySelector<HTMLElement>(":scope > .panel-shell");
-  const rawTail = rawPage?.querySelector<HTMLElement>("[data-paper-scroll-tail]");
   const rawFoot = rawPage?.querySelector<HTMLElement>(":scope > [data-paper-foot-wash]");
 
-  if (!rawDecoration || !rawOcclusion || !rawPage || !rawContent || !rawTail || !rawFoot) {
+  if (!rawDecoration || !rawOcclusion || !rawPage || !rawContent || !rawFoot) {
     return;
   }
 
@@ -35,7 +53,6 @@ export function initPaperOverscroll() {
   const occlusion = rawOcclusion;
   const page = rawPage;
   const content = rawContent;
-  const tail = rawTail;
   const foot = rawFoot;
   let renderer: ReturnType<typeof createPaperOverscrollRenderer>;
   let preparingDecoration = false;
@@ -69,94 +86,97 @@ export function initPaperOverscroll() {
   const forcedColors = window.matchMedia("(forced-colors: active)");
   const controller = new AbortController();
   const { signal } = controller;
-  let paintedDistance = 0;
-  let paintedReveal = 0;
+  let momentum = createWheelMomentum();
+  /** Where the hand has pulled to, and where the sheet has followed it. */
+  let target = 0;
+  let position = 0;
   let velocity = 0;
-  let returnPosition = 0;
-  let returning = false;
-  let releaseRequested = false;
-  let expectedScroll: number | undefined;
+  let paintedPosition = 0;
+  let paintedReveal = 0;
   let frame = 0;
   let previousFrame = 0;
   let lastInput = 0;
-  let lastScroll = 0;
-  let touchHeld = false;
-  let thumbHeld = false;
-  let keyHeld = false;
+  let lastWheel = Number.NEGATIVE_INFINITY;
+  let releaseDelay = shortestReleaseDelay;
+  /** Whether this gesture has already met the end of the page. */
+  let metEnd = false;
+  let touchY: number | undefined;
+  let touchEndedAt = Number.NEGATIVE_INFINITY;
+  let previousScrollTop = 0;
+  let previousScrollTime = 0;
   let eligibleTargets = new WeakMap<Element, boolean>();
 
-  function owner() {
-    return mobile.matches ? document.scrollingElement : page;
+  // Phones bounce the document themselves, so only the page wrapper is pulled.
+  // The desktop bookshelf clips the wrapper and keeps its table still.
+  function enabled() {
+    return (
+      !mobile.matches &&
+      !reducedMotion.matches &&
+      !forcedColors.matches &&
+      !document.hidden &&
+      getComputedStyle(page).overflowY === "auto"
+    );
   }
 
-  function geometry() {
-    const viewport = owner();
-    const travel = tail.offsetHeight;
-    const bottom = viewport ? Math.max(0, viewport.scrollHeight - viewport.clientHeight - travel) : 0;
-    const distance = viewport ? Math.min(travel, Math.max(0, viewport.scrollTop - bottom)) : 0;
-
-    return { viewport, travel, bottom, distance };
+  /** Scroll sizes are rounded, so the last pixel already counts as the end. */
+  function remainingScroll() {
+    const remaining = page.scrollHeight - page.clientHeight - page.scrollTop;
+    return remaining > 1 ? remaining : 0;
   }
 
-  function disabled() {
-    return reducedMotion.matches || forcedColors.matches || document.hidden;
-  }
-
-  function accepts(target: EventTarget | null) {
-    if (!(target instanceof Element)) {
+  function accepts(eventTarget: EventTarget | null) {
+    if (!(eventTarget instanceof Element)) {
       return false;
     }
 
     // The page's thumb lives beside its scroller, so forwarded wheel input
     // arrives from the viewport rail. Nested shelves keep their own boundary.
-    if (target.closest("[data-overlay-scrollbar-viewport]")) {
+    if (eventTarget.closest("[data-overlay-scrollbar-viewport]")) {
       return true;
     }
 
-    const cached = eligibleTargets.get(target);
+    const cached = eligibleTargets.get(eventTarget);
     if (cached !== undefined) {
       return cached;
     }
 
-    const viewport = owner();
-    let element: Element | null = target;
+    let element: Element | null = eventTarget;
 
-    while (element && element !== viewport) {
+    while (element && element !== page) {
       if (/^(auto|scroll|overlay)$/.test(getComputedStyle(element).overflowY)) {
-        eligibleTargets.set(target, false);
+        eligibleTargets.set(eventTarget, false);
         return false;
       }
       element = element.parentElement;
     }
 
-    const accepted = element === viewport;
-    eligibleTargets.set(target, accepted);
+    const accepted = element === page;
+    eligibleTargets.set(eventTarget, accepted);
     return accepted;
   }
 
-  function paint(distance: number, travel: number, force = false) {
+  function paint(force = false) {
     const reveal = Math.min(1, Math.max(0, (performance.now() - decorationReadyAt) / revealDuration));
-    if (!force && distance === paintedDistance && (distance === 0 || reveal === paintedReveal)) {
+    if (!force && position === paintedPosition && (position === 0 || reveal === paintedReveal)) {
       return;
     }
 
-    const wasResting = paintedDistance === 0;
-    paintedDistance = distance;
+    const wasResting = paintedPosition === 0;
+    paintedPosition = position;
     paintedReveal = reveal;
-    const pull = travel > 0 ? paperPullForDistance(distance) / paperPullForDistance(travel) : 0;
+    const pull = paperPullForDistance(position) / paperPullForDistance(travel);
 
-    if (distance > 0) {
+    if (position > 0) {
       prepareDecoration();
-      const lift = pull * 133;
-      // The content and paper grain must receive the same refund of native
-      // scroll movement; otherwise the texture slides underneath the sheet.
-      page.style.setProperty("--paper-scroll-compensation", `${distance - lift}px`);
+      // The paper grain is painted on the page rather than the sheet, so it
+      // must receive the same lift or the writing slides over its texture.
+      page.style.setProperty("--paper-lift", `${-pull * maximumLift}px`);
       if (wasResting) {
         content.style.willChange = "transform";
-        content.style.transform = "translate3d(0, var(--paper-scroll-compensation), 0)";
+        content.style.transform = "translate3d(0, var(--paper-lift), 0)";
       }
     } else {
-      page.style.removeProperty("--paper-scroll-compensation");
+      page.style.removeProperty("--paper-lift");
       content.style.removeProperty("transform");
       content.style.removeProperty("will-change");
     }
@@ -165,242 +185,180 @@ export function initPaperOverscroll() {
     // Swap the surfaces without a crossfade: blending two translucent washes
     // would briefly thin the colour even when they have the same palette.
     renderer?.paint(pull * reveal);
-    const showingStretch = distance > 0 && renderer !== undefined;
+    const showingStretch = position > 0 && renderer !== undefined;
     decoration.style.opacity = showingStretch ? "1" : "0";
     occlusion.style.opacity = showingStretch ? "1" : "0";
     foot.style.opacity = showingStretch ? "0" : "1";
   }
 
-  function stopAnimation() {
+  function reset() {
     cancelAnimationFrame(frame);
     frame = 0;
-    returning = false;
-  }
-
-  function reset() {
-    stopAnimation();
     renderer?.resize();
-    expectedScroll = undefined;
-    const { viewport, bottom, distance, travel } = geometry();
-    if (viewport && distance > 0) {
-      viewport.scrollTo({ top: bottom, behavior: "instant" });
-      expectedScroll = viewport.scrollTop;
-    }
-    paint(0, travel, true);
+    target = 0;
+    position = 0;
     velocity = 0;
-    touchHeld = false;
-    thumbHeld = false;
-    keyHeld = false;
-    releaseRequested = false;
-    lastInput = 0;
-    lastScroll = 0;
+    metEnd = false;
+    touchY = undefined;
+    momentum = createWheelMomentum();
     eligibleTargets = new WeakMap();
+    paint(true);
   }
 
   function animate(now: number) {
     frame = 0;
-    const { viewport, bottom, distance, travel } = geometry();
-
-    if (!viewport || disabled() || travel === 0) {
-      reset();
-      return;
-    }
-
     // Fixed notes need their original containing block and a stationary sheet.
-    if (distance > 0 && noteIsOpen()) {
+    if (!enabled() || noteIsOpen()) {
       reset();
       return;
     }
 
-    paint(distance, travel);
+    if (touchY === undefined && now - lastInput >= releaseDelay) target = 0;
 
-    if (distance === 0) {
-      returning = false;
-      velocity = 0;
-      return;
-    }
-
-    if (touchHeld || thumbHeld || keyHeld) {
-      returning = false;
-      if (Number.isFinite(decorationReadyAt) && paintedReveal < 1) schedule();
-      return;
-    }
-
-    if (!returning) {
-      if (!releaseRequested && now - Math.max(lastInput, lastScroll) < 80) {
-        frame = requestAnimationFrame(animate);
-        return;
-      }
-      returning = true;
-      releaseRequested = false;
-      returnPosition = distance;
-      previousFrame = now;
-      if (now - lastScroll > 40) {
-        velocity = 0;
-      }
-    }
-
-    const next = advancePaperPull(returnPosition, velocity, 0, (now - previousFrame) / 1000);
+    const next = advancePaperPull(position, velocity, target, (now - previousFrame) / 1000);
     previousFrame = now;
+    position = Math.min(travel, Math.max(0, next.position));
     velocity = next.velocity;
-    returnPosition = next.position;
-    const settled = next.position <= 0 || (next.position < 0.5 && Math.abs(velocity) < 10);
-    viewport.scrollTo({ top: bottom + (settled ? 0 : next.position), behavior: "instant" });
-    expectedScroll = viewport.scrollTop;
-    paint(Math.max(0, expectedScroll - bottom), travel);
-
-    if (settled) {
-      returning = false;
+    if (Math.abs(position - target) < 0.5 && Math.abs(velocity) < 10) {
+      position = target;
       velocity = 0;
-      return;
     }
-    frame = requestAnimationFrame(animate);
+    paint();
+
+    const revealing = Number.isFinite(decorationReadyAt) && paintedReveal < 1;
+    const waitingForRelease = touchY === undefined && target > 0;
+    if (position !== target || waitingForRelease || (position > 0 && revealing)) schedule();
   }
 
   function schedule() {
     if (!frame) {
+      if (position === target && velocity === 0) previousFrame = performance.now();
       frame = requestAnimationFrame(animate);
     }
   }
 
+  function pullTo(distance: number) {
+    // Start the clock before moving the target: a resting sheet has no history.
+    if (!frame) previousFrame = performance.now();
+    target = Math.min(travel, Math.max(0, distance));
+    lastInput = performance.now();
+    if (target > 0) prepareDecoration();
+    schedule();
+  }
+
+  function release() {
+    if (target === 0) return;
+    if (!frame) previousFrame = performance.now();
+    target = 0;
+    schedule();
+  }
+
   function onScroll(event: Event) {
-    const viewport = owner();
-    if (event.target !== (mobile.matches ? document : viewport)) {
-      return;
-    }
+    if (event.target !== page) return;
 
-    const metrics = geometry();
-    if (!disabled() && metrics.travel > 0 && metrics.viewport && metrics.bottom - metrics.viewport.scrollTop < 240) {
-      prepareDecoration();
-    }
-    if (metrics.distance > 0 && noteIsOpen()) {
-      reset();
-      return;
-    }
-    if (expectedScroll !== undefined && viewport && Math.abs(viewport.scrollTop - expectedScroll) < 1) {
-      expectedScroll = undefined;
-      return;
-    }
-
-    expectedScroll = undefined;
     const now = performance.now();
-    velocity = (metrics.distance - paintedDistance) / Math.max((now - lastScroll) / 1000, 1 / 120);
-    lastScroll = now;
-    returning = false;
-    // Scroll events already run before paint. Updating here avoids another
-    // frame of lag between the native thumb and the resistant sheet.
-    paint(metrics.distance, metrics.travel);
-    if (metrics.distance > 0) {
-      schedule();
+    const distance = page.scrollTop - previousScrollTop;
+    const elapsed = Math.max(now - previousScrollTime, 8);
+    previousScrollTop = page.scrollTop;
+    previousScrollTime = now;
+    if (!enabled()) return;
+
+    const remaining = remainingScroll();
+    if (remaining < 240) prepareDecoration();
+    // Touch momentum has no events of its own. Carry its speed into one bounce.
+    if (
+      remaining === 0 &&
+      distance > 0 &&
+      touchY === undefined &&
+      now - touchEndedAt < touchMomentumDuration &&
+      !noteIsOpen()
+    ) {
+      touchEndedAt = Number.NEGATIVE_INFINITY;
+      pullTo(Math.min(maximumBounce, (distance / elapsed) * 32));
     }
   }
 
   function onWheel(event: WheelEvent) {
     if (
-      disabled() ||
       event.ctrlKey ||
       event.shiftKey ||
       Math.abs(event.deltaX) >= Math.abs(event.deltaY) ||
+      !enabled() ||
       !accepts(event.target)
     ) {
       return;
     }
-    lastInput = performance.now();
-    returning = false;
-    releaseRequested = false;
-    if (paintedDistance > 0) {
-      schedule();
+
+    let unit = 1;
+    if (event.deltaMode === WheelEvent.DOM_DELTA_LINE) unit = 16;
+    else if (event.deltaMode === WheelEvent.DOM_DELTA_PAGE) unit = page.clientHeight;
+    const delta = event.deltaY * unit;
+    const { coasting, started } = momentum.observe(delta, event.timeStamp);
+    const interval = started || coasting ? 0 : (event.timeStamp - lastWheel) * 1.5;
+    lastWheel = event.timeStamp;
+    releaseDelay = Math.min(longestReleaseDelay, Math.max(shortestReleaseDelay, interval));
+    const remaining = remainingScroll();
+    if (started || remaining > 0) metEnd = false;
+
+    if (delta < 0) {
+      release();
+      return;
     }
+
+    const overflow = delta - remaining;
+    if (overflow <= 0 || noteIsOpen()) return;
+
+    if (!coasting) pullTo(target + overflow);
+    // Momentum that arrives from further up gives one bounce. The rest of it
+    // is spent, so it neither holds the sheet up nor interrupts its return.
+    else if (!metEnd) pullTo(Math.max(target, Math.min(maximumBounce, delta * 2)));
+    metEnd = true;
   }
 
   function onTouchStart(event: TouchEvent) {
-    if (!disabled() && event.touches.length === 1 && accepts(event.target)) {
-      touchHeld = true;
-      returning = false;
-      releaseRequested = false;
-      velocity = 0;
-    }
+    const touch = event.touches[0];
+    touchEndedAt = Number.NEGATIVE_INFINITY;
+    if (touch && event.touches.length === 1 && enabled() && accepts(event.target)) touchY = touch.clientY;
+    else endTouch();
   }
 
-  function onTouchEnd(event: TouchEvent) {
-    if (!touchHeld || event.touches.length > 0) {
-      return;
-    }
-    touchHeld = false;
-    // Let native touch momentum finish before returning the scroll position.
-    lastInput = performance.now();
-    if (paintedDistance > 0) {
-      schedule();
-    }
+  function onTouchMove(event: TouchEvent) {
+    const touch = event.touches[0];
+    if (touchY === undefined || !touch || noteIsOpen()) return;
+    const delta = touchY - touch.clientY;
+    touchY = touch.clientY;
+    const change = delta > 0 ? Math.max(0, delta - remainingScroll()) : delta;
+    if (change > 0 || target > 0) pullTo(target + change);
   }
 
-  function onThumbStart(event: Event) {
-    if (event.currentTarget === owner()) {
-      thumbHeld = true;
-      returning = false;
-      releaseRequested = false;
-      velocity = 0;
-    }
+  function endTouch() {
+    if (touchY === undefined) return;
+    touchY = undefined;
+    touchEndedAt = performance.now();
+    release();
   }
 
-  function onThumbEnd(event: Event) {
-    if (event.currentTarget === owner()) {
-      thumbHeld = false;
-      releaseRequested = true;
-      schedule();
-    }
-  }
-
-  function onKeyDown(event: KeyboardEvent) {
-    if (
-      !event.defaultPrevented &&
-      ["ArrowDown", "ArrowUp", "PageDown", "PageUp", "Home", "End", " "].includes(event.key) &&
-      (event.target === document.body || event.target === root || accepts(event.target))
-    ) {
-      keyHeld = true;
-      returning = false;
-      releaseRequested = false;
-    }
-  }
-
-  function onKeyUp() {
-    if (keyHeld) {
-      keyHeld = false;
-      lastInput = performance.now();
-      schedule();
-    }
-  }
-
-  window.addEventListener("scroll", onScroll, { passive: true, capture: true, signal });
+  page.addEventListener("scroll", onScroll, { passive: true, signal });
   window.addEventListener("wheel", onWheel, { passive: true, signal });
   window.addEventListener("touchstart", onTouchStart, { passive: true, signal });
-  window.addEventListener("touchend", onTouchEnd, { passive: true, signal });
-  window.addEventListener("touchcancel", onTouchEnd, { passive: true, signal });
-  window.addEventListener("keydown", onKeyDown, { signal });
-  window.addEventListener("keyup", onKeyUp, { signal });
+  window.addEventListener("touchmove", onTouchMove, { passive: true, signal });
+  window.addEventListener("touchend", endTouch, { passive: true, signal });
+  window.addEventListener("touchcancel", endTouch, { passive: true, signal });
   window.addEventListener("blur", reset, { signal });
   window.addEventListener("resize", reset, { passive: true, signal });
   document.addEventListener("visibilitychange", reset, { signal });
   reducedMotion.addEventListener("change", reset, { signal });
   forcedColors.addEventListener("change", reset, { signal });
 
-  for (const viewport of [page, document.scrollingElement]) {
-    viewport?.addEventListener("overlay-scrollbar-drag-start", onThumbStart, { signal });
-    viewport?.addEventListener("overlay-scrollbar-drag-end", onThumbEnd, { signal });
-  }
-
+  // Newly shown or resized content can change which areas scroll on their own.
   const resizeObserver = new ResizeObserver(() => {
     eligibleTargets = new WeakMap();
-    returning = false;
-    schedule();
   });
   resizeObserver.observe(content);
-  resizeObserver.observe(tail);
 
+  previousScrollTop = page.scrollTop;
   root.dataset["paperOverscrollReady"] = "true";
-  const initial = geometry();
-  paint(initial.distance, initial.travel, true);
-  schedule();
+  paint(true);
 
   destroyCurrent = () => {
     reset();

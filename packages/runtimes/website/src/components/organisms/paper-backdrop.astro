@@ -24,7 +24,7 @@ const sheetVariable = `:root{--paper-sheet:url("data:image/avif;base64,${avif.to
 
 <style is:global>
   /* One even stock with one grain. It scrolls with the content and shares the
-     sheet's resistance correction, so it never slides under the writing. Nothing
+     sheet's lift during a pull, so it never slides under the writing. Nothing
      here is fixed to the viewport: a fixed layer makes the browser repaint the
      whole sheet on every scrolled frame. The root is the same colour behind it. */
   html {
@@ -32,7 +32,7 @@ const sheetVariable = `:root{--paper-sheet:url("data:image/avif;base64,${avif.to
   }
 
   .page-wrap {
-    background: var(--paper-sheet) center calc(50% + var(--paper-scroll-compensation, 0px)) /
+    background: var(--paper-sheet) center calc(50% + var(--paper-lift, 0px)) /
       var(--paper-sheet-size) var(--paper-sheet-size) repeat local var(--color-bg-canvas);
     background-blend-mode: multiply;
   }
