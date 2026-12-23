@@ -1,9 +1,9 @@
 import { describe, expect, test } from "bun:test";
 
 import { paperWashAccents, paperWashTints } from "./accents";
-import { type PaintedDabSheetSpec, pigmentBetween, renderPaintedDabs } from "./dab";
+import { pigmentBetween, renderPaintedDabs } from "./dab";
 
-const spec: PaintedDabSheetSpec = {
+const spec: Parameters<typeof renderPaintedDabs>[0] = {
   alpha: 0.9,
   cellHeight: 54,
   cellWidth: 120,

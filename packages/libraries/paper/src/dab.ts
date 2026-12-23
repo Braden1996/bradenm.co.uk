@@ -18,7 +18,7 @@ interface PaintedDab {
   seed: number;
 }
 
-export interface PaintedDabSheetSpec {
+interface PaintedDabSheetSpec {
   alpha: number;
   cellHeight: number;
   cellWidth: number;
