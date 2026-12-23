@@ -21,7 +21,7 @@ for (const reducedMotion of [false, true]) {
     for (let attempt = 0; attempt < 3; attempt++) {
       await book.tap();
       await expect(dialog).toBeVisible();
-      const closed = await dialog.evaluate(async (element: HTMLDialogElement) => {
+      const closed = await dialog.evaluate((element: HTMLDialogElement) => {
         const started = performance.now();
         const finished = new Promise<number>((resolve) => {
           const observer = new MutationObserver(() => {
@@ -32,11 +32,9 @@ for (const reducedMotion of [false, true]) {
           observer.observe(element, { attributes: true, attributeFilter: ["open"] });
         });
         element.dispatchEvent(new Event("cancel", { cancelable: true }));
-        const facets = element.querySelectorAll(".book-note-crumple__facet").length;
-        return { elapsed: await finished, facets };
+        return finished;
       });
-      expect(closed.facets).toBe(0);
-      expect(closed.elapsed).toBeLessThan(400);
+      expect(closed).toBeLessThan(400);
       await expect(book).toBeFocused();
       expect(await page.evaluate(() => scrollY)).toBeCloseTo(position, 0);
       await expect(page.locator("[data-book-card][data-picked]")).toHaveCount(0);

@@ -19,12 +19,10 @@ export function createBookDetailsLoader(url = "/bookshelf/details.json") {
 export const loadBookDetails = createBookDetailsLoader();
 
 export function paintBookDetails(dialog: HTMLElement, details?: BookDetails) {
-  const body = dialog.querySelector<HTMLElement>("[data-inspect-extra]");
   const description = dialog.querySelector<HTMLElement>("[data-inspect-description]");
   const facts = dialog.querySelector<HTMLElement>("[data-inspect-facts]");
   const categories = dialog.querySelector<HTMLElement>("[data-inspect-categories]");
-  const footer = dialog.querySelector<HTMLElement>("[data-inspect-footer]");
-  if (!body || !description || !facts || !categories) return;
+  if (!description || !facts || !categories) return;
   description.textContent = details?.description ?? "";
   fullDescriptions.set(description, description.textContent);
   description.hidden = !details?.description;
@@ -45,7 +43,6 @@ export function paintBookDetails(dialog: HTMLElement, details?: BookDetails) {
     facts.append(row);
   }
   facts.hidden = !facts.childElementCount;
-  if (footer) footer.hidden = facts.hidden;
   categories.replaceChildren();
   for (const label of details?.categories ?? []) {
     const category = document.createElement("li");
@@ -59,7 +56,6 @@ export function paintBookDetails(dialog: HTMLElement, details?: BookDetails) {
     categories.append(category);
   }
   categories.hidden = !categories.childElementCount;
-  body.hidden = description.hidden;
   fitBookDetails(dialog);
 }
 
@@ -67,14 +63,14 @@ const fullDescriptions = new WeakMap<HTMLElement, string>();
 
 /**
  * The book gives up its height first. When a very short window still cannot hold
- * the note, end the description at an earlier word rather than make it scroll.
+ * the caption, end the description at an earlier word rather than make it scroll.
  */
 export function fitBookDetails(dialog: HTMLElement) {
   const description = dialog.querySelector<HTMLElement>("[data-inspect-description]");
   const layout = dialog.querySelector<HTMLElement>("[data-inspect-layout]");
   if (!description || !layout || description.hidden || dialog.clientHeight === 0) return;
   const full = fullDescriptions.get(description) ?? description.textContent;
-  // The layout box, not the scroll range: the note's entrance would count as overflow.
+  // The layout box, not the scroll range: the caption's entrance would count as overflow.
   const fits = (text: string) => {
     description.textContent = text;
     return layout.offsetHeight <= dialog.clientHeight;

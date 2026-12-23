@@ -55,19 +55,20 @@ const blank = "data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=";
   </button>
   <PopoverKit
     as="div"
+    surface="bare"
     class="atlas-book__fallback"
     popover
     id={`${book.id}-details`}
     role="dialog"
     aria-labelledby={`${book.id}-fallback-title`}
   >
-    <PopoverHeader
+    <PopoverHeader divider={false}
       ><h2 id={`${book.id}-fallback-title`}>{book.title}</h2><p>{book.author}</p></PopoverHeader
     >
     <PopoverBody>
       {book.formats.join(" · ")}
     </PopoverBody>
-    <PopoverFooter
+    <PopoverFooter divider={false}
       ><button
         class="popover-kit__action"
         type="button"

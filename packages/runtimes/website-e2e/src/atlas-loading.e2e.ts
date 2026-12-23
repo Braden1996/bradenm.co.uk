@@ -173,7 +173,6 @@ for (const mobile of [false, true]) {
         const dialog = page.locator("[data-book-inspector]");
         await expect(dialog).toBeVisible();
         await page.touchscreen.tap(12, 12);
-        await expect(page.locator(".book-note-crumple")).toHaveCount(0);
         await expect(dialog).toBeHidden();
         await expect(book).toBeFocused();
         expect(await page.evaluate(() => scrollY)).toBeCloseTo(position, 0);

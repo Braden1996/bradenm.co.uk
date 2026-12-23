@@ -57,17 +57,16 @@ The shared request fills the current inspection when it arrives; title and cover
 It has no short wall-clock deadline, because graphics work can delay JavaScript processing even
 after the response reaches the browser. Late responses cannot replace a different selected book.
 
-## Note design
+## Caption design
 
-The inspector centers a full book above torn dot-grid paper at every width. Recoleta sets
-the title, Newsreader the summary, and self-hosted Caveat the author and coloured
-category buttons. Their broad highlighter marks use the site's painted-stroke generator.
-The title and author are centered above the categories; the description and labelled
-publication facts follow below. Only audiobook ownership gets a small label beside
-the title. Text baselines and separators share the paper's dot spacing. Existing
-slide-in, crumple-on-close and reduced-motion behaviour remain in place.
+The inspector centers a full book above its caption at every width, or beside it in a short window.
+The words sit straight on the quieted page, with no card behind them. Recoleta sets the title and
+Newsreader the author, summary and facts, with small Source Sans labels. Categories are italic links
+over the site's painted stroke, matching the chip each becomes beside the search. Only audiobook
+ownership is named, next to the author. The caption rises into place on opening and fades ahead of
+the book on closing; reduced motion skips both.
 
-Hover and keyboard-focus labels use a compact version of the same paper, with the
+Hover and keyboard-focus labels are small frosted panels, with the
 title above a single wrapping byline: author, first-publication year and page count
 when known. This small metadata index is server-rendered with the bookshelf, so
 hovering needs no catalogue request. A
@@ -81,6 +80,3 @@ category label sits to the left of search, with a control to clear it. Text sear
 ordering and combines with the category, while clearing the category retains the
 search query. The live renderer hides muted volumes so the printed and live layers
 agree; returning from inspection and zooming preserve the filter.
-
-Font provenance and redistribution terms are in
-[`fonts/licenses/readme.md`](../fonts/licenses/readme.md).

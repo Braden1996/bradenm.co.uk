@@ -1,26 +1,13 @@
 ---
 import type { HTMLAttributes } from "astro/types";
-import { tornPaper } from "./torn-paper";
 import "./popover-kit.css";
 interface Props extends HTMLAttributes<"section"> {
   as?: "section" | "div";
-  surface?: "paper" | "bare" | "notebook" | "slip";
+  surface?: "paper" | "bare";
 }
-const { as: Tag = "section", surface = "paper", class: className, style, ...rest } = Astro.props;
-const masks = {
-  notebook: `--paper-edge:url("${tornPaper.binding.url}");--paper-core:url("${tornPaper.bindingCore.url}");`,
-  slip: `--paper-edge:url("${tornPaper.scrap.url}");--paper-core:url("${tornPaper.scrapCore.url}");`,
-  paper: "",
-  bare: "",
-};
+const { as: Tag = "section", surface = "paper", class: className, ...rest } = Astro.props;
 ---
 
-<Tag
-  class:list={["popover-kit", className]}
-  data-popover-kit
-  data-surface={surface}
-  style={`${masks[surface]}${style ?? ""}` || undefined}
-  {...rest}
->
+<Tag class:list={["popover-kit", className]} data-popover-kit data-surface={surface} {...rest}>
   <slot />
 </Tag>
