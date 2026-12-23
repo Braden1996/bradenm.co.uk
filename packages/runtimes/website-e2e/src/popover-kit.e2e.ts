@@ -63,7 +63,8 @@ test("the note folds into a ball on closing, cleans up, and skips motion when re
   const dialog = await inspectFirst(page);
   const note = dialog.locator("[data-inspect-details]");
   await page.clock.install({ time: new Date("2026-09-08T12:00:00Z") });
-  await page.clock.pauseAt(new Date("2026-09-08T12:00:00Z"));
+  // The clock runs from the moment it is installed, and cannot be paused at a time already past.
+  await page.clock.pauseAt(new Date("2026-09-08T12:01:00Z"));
   await page.keyboard.press("Escape");
   const mesh = dialog.locator(".book-note-crumple");
   await expect(mesh).toHaveAttribute("aria-hidden", "true");
