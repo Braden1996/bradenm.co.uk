@@ -7,13 +7,14 @@ import BookshelfShelves from "./bookshelf-shelves.astro";
 import BookInspector from "./book-inspector.astro";
 import InkArrow from "../../../components/atoms/ink-arrow.astro";
 import { paperWashAccents, paperWashTints } from "@bradenm/paper/accents";
+import { siteMarkStrokeStyle } from "../../../components/lib/site-mark-stroke";
 interface Props {
   books: AtlasBook[];
   eagerCoverCount?: number;
   instanceId?: string;
 }
 const { books, eagerCoverCount = 6, instanceId = "bookshelf" } = Astro.props;
-const worldStyle = `--atlas-sprite:${ATLAS.sprite};--atlas-preview-sheet:url(${atlasSheets.previews});--atlas-sheet-columns:${ATLAS_SHEET.columns};--atlas-sheet-rows:${Math.ceil(atlasSheets.count / ATLAS_SHEET.columns)}`;
+const worldStyle = `--atlas-sprite:${ATLAS.sprite};--atlas-preview-sheet:url(${atlasSheets.previews});--atlas-sheet-columns:${ATLAS_SHEET.columns};--atlas-sheet-rows:${Math.ceil(atlasSheets.count / ATLAS_SHEET.columns)};${await siteMarkStrokeStyle()}`;
 ---
 
 <div
@@ -58,8 +59,10 @@ const worldStyle = `--atlas-sprite:${ATLAS.sprite};--atlas-preview-sheet:url(${a
       <strong data-tooltip-title></strong>
       <div class="atlas-tooltip__byline">
         <span data-tooltip-author></span>
-        <small data-tooltip-date hidden></small>
-        <small data-tooltip-pages hidden></small>
+        <div class="atlas-tooltip__edition">
+          <small data-tooltip-date hidden></small>
+          <small data-tooltip-pages hidden></small>
+        </div>
       </div>
     </div>
   </div>

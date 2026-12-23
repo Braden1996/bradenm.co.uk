@@ -13,7 +13,8 @@ async function inspectFirst(page: Page) {
     await expect(dialog).not.toHaveAttribute("data-inspector-ready");
   }
   await expect(dialog.locator("[data-inspect-description]")).not.toBeEmpty();
-  await page.waitForTimeout(700);
+  // Every line of the caption has settled.
+  await page.waitForTimeout(1700);
   return dialog;
 }
 
@@ -115,29 +116,25 @@ for (const mobile of [false, true]) {
       }),
     );
     for (const centre of centres) expect(Math.abs(centre - viewportWidth / 2)).toBeLessThan(1);
-    const slide = await dialog.locator(".book-inspector__details-home").evaluate((element) => {
-      const animation = element.getAnimations()[0];
-      if (!animation?.effect) throw new Error("The note needs its entrance animation");
-      animation.pause();
-      const timing = animation.effect.getTiming();
-      const samples = [0, 0.25, 1].map((progress) => {
-        animation.currentTime = Number(timing.delay) + Number(timing.duration) * progress;
-        const { x, y, width, height } = element.getBoundingClientRect();
-        return { x, y, width, height };
-      });
-      animation.finish();
-      return samples;
-    });
-    const [start, middle, end] = slide;
-    if (!start || !middle || !end) throw new Error("The entrance needs three sampled positions");
-    expect(start.y - end.y).toBeGreaterThan(mobile ? 10 : 50);
-    expect(middle.y).toBeLessThan(start.y);
-    expect(middle.y).toBeGreaterThan(end.y);
-    for (const position of slide) {
-      expect(position.x).toBe(end.x);
-      expect(position.width).toBeCloseTo(end.width, 2);
-      expect(position.height).toBeCloseTo(end.height, 2);
-    }
+    // The lines come into focus in reading order, from just below where they rest.
+    const lines = await note.evaluate((element) =>
+      ["h2", ".book-inspector__byline", "[data-inspect-description]", "[data-inspect-facts] div", "li"].map(
+        (selector) => {
+          const line = element.querySelector(selector);
+          const animation = line?.getAnimations()[0];
+          if (!line || !animation?.effect) throw new Error(`The caption's ${selector} needs its entrance`);
+          const delay = Number(animation.effect.getTiming().delay);
+          const rest = line.getBoundingClientRect().y;
+          animation.pause();
+          animation.currentTime = delay;
+          const start = line.getBoundingClientRect().y;
+          animation.finish();
+          return { delay, travel: start - rest };
+        },
+      ),
+    );
+    expect(lines.map(({ delay }) => delay)).toEqual(lines.map(({ delay }) => delay).toSorted((a, b) => a - b));
+    for (const { travel } of lines) expect(travel).toBeGreaterThan(10);
     if (!mobile) {
       const before = await canvas.screenshot();
       // Only the object rotates; its caption remains upright in the CSS composition.
@@ -392,7 +389,7 @@ for (const largeText of [false, true]) {
     await expect(note.locator("[data-inspect-description]")).toContainText("A practical guide");
     await expect(dialog).not.toHaveAttribute("data-inspector-ready");
     await dialog.locator(".book-inspector__details-home").evaluate(async (element) => {
-      await Promise.all(element.getAnimations().map((animation) => animation.finished));
+      await Promise.all(element.getAnimations({ subtree: true }).map((animation) => animation.finished));
     });
     const titleSize = await note.locator("h2").evaluate((element) => parseFloat(getComputedStyle(element).fontSize));
     expect(titleSize).toBeGreaterThanOrEqual(largeText ? 46 : 23);

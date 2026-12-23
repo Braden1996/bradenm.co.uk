@@ -60,13 +60,22 @@ after the response reaches the browser. Late responses cannot replace a differen
 ## Caption design
 
 The inspector centers a full book above its caption at every width, or beside it in a short window.
-The words sit straight on the quieted page, with no card behind them. Recoleta sets the title and
-Newsreader the author, summary and facts, with small Source Sans labels. Categories are italic links
-over the site's painted stroke, matching the chip each becomes beside the search. Only audiobook
-ownership is named, next to the author. The caption rises into place on opening and fades ahead of
-the book on closing; reduced motion skips both.
+The words sit straight on the page, with no card behind them. The shelf stays visible around them,
+blurred out of focus, with a pool of light where the words are read. Recoleta sets the title,
+self-hosted Caveat the author, and Newsreader the summary and facts, with small Source Sans labels.
+Categories are italic links over the site's painted stroke, matching the chip each becomes beside
+the search. Only audiobook ownership is named, next to the author.
 
-Hover and keyboard-focus labels are small frosted panels, with the
+Each cover lends its colour to what is written about it: `cover-ink.ts` finds the hue the cover is
+remembered by at build time and fixes its lightness, so every ink reads equally well. Covers without
+a colour use the site's blue-black.
+
+On opening, the shelf falls out of focus and each line of the caption comes into focus in reading
+order, then the categories are underlined. Phones only fade the blur. Details that arrive late enter
+on their own without replaying the rest. On closing, the caption fades ahead of the book. Reduced
+motion skips all of it.
+
+Hover and keyboard-focus labels are small frosted panels tinged with the same ink, with the
 title above a single wrapping byline: author, first-publication year and page count
 when known. This small metadata index is server-rendered with the bookshelf, so
 hovering needs no catalogue request. A
@@ -80,3 +89,6 @@ category label sits to the left of search, with a control to clear it. Text sear
 ordering and combines with the category, while clearing the category retains the
 search query. The live renderer hides muted volumes so the printed and live layers
 agree; returning from inspection and zooming preserve the filter.
+
+Font provenance and redistribution terms are in
+[`fonts/licenses/readme.md`](../fonts/licenses/readme.md).

@@ -268,7 +268,11 @@ test("hover and keyboard focus show metadata in a tooltip above the canvas", asy
       bounds.y + bounds.height < bookBounds.y,
   ).toBe(true);
   await expect(tooltip).toHaveCSS("backdrop-filter", /blur/);
-  await expect(tooltip).toHaveCSS("transform", "none");
+  // The label and its arrow are written in the colour of the cover they name.
+  const ink = await book.evaluate((element) => getComputedStyle(element).getPropertyValue("--book-ink"));
+  expect(ink).toMatch(/^oklch/);
+  await expect(tooltip.locator("[data-tooltip-author]")).toHaveCSS("color", ink);
+  await expect(arrow.locator("[data-tooltip-arrow-line]")).toHaveCSS("stroke", ink);
   const tip = await arrow.locator("[data-tooltip-arrow-line]").evaluate((element: SVGPathElement) => {
     const point = element.getPointAtLength(element.getTotalLength());
     const stage = document.querySelector("[data-atlas-stage]")?.getBoundingClientRect();

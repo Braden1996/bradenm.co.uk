@@ -426,6 +426,7 @@ export function mountBookshelf(root: HTMLElement) {
         element.hidden = !values[index];
       }
     }
+    writeInInk(elements.stage, entry);
     entry.button.setAttribute("aria-describedby", tooltip.id);
     tooltip.hidden = false;
     positionTooltip(entry);
@@ -435,10 +436,14 @@ export function mountBookshelf(root: HTMLElement) {
       const head = tooltipArrow.querySelector("[data-tooltip-arrow-head]");
       if (line && head)
         tooltipAnimations = [
-          tooltip.animate([{ opacity: 0, transform: "translateY(4px)" }, {}], {
-            duration: 180,
-            easing: "cubic-bezier(0.22, 1, 0.36, 1)",
-          }),
+          // Opens out from the side its arrow leaves by.
+          tooltip.animate(
+            [
+              { opacity: 0, transform: "scale(0.94)", filter: "blur(4px)" },
+              { opacity: 1, transform: "scale(1)", filter: "blur(0)" },
+            ],
+            { duration: 320, easing: "cubic-bezier(0.22, 1, 0.36, 1)" },
+          ),
           line.animate(
             [
               { strokeDasharray: "1", strokeDashoffset: 1 },
@@ -542,6 +547,10 @@ export function mountBookshelf(root: HTMLElement) {
     })();
     await loading;
   }
+  /** What is written about a book is written in the colour of its cover. */
+  function writeInInk(surface: HTMLElement, entry: BookCard) {
+    surface.style.setProperty("--book-ink", entry.card.style.getPropertyValue("--book-ink"));
+  }
   const coverShown = () => coverShownAt > 0 && performance.now() - coverShownAt > COVER_PRESENTED;
   /** Bring in what opening a book will show, while the reader is still deciding to. */
   function prepareInspection(entry: BookCard) {
@@ -580,6 +589,7 @@ export function mountBookshelf(root: HTMLElement) {
     );
     delete elements.dialog.dataset["closing"];
     const origin = entry.button.getBoundingClientRect();
+    writeInInk(elements.dialog, entry);
     if (title) title.textContent = entry.book.title;
     if (author) author.textContent = entry.book.author;
     if (cover) {

@@ -1,6 +1,8 @@
 ---
 import type { AtlasBook } from "@bradenm/bookshelf/atlas-layout";
 import { atlasTableLayout, atlasTableStyle, atlasBookStyle } from "@bradenm/bookshelf/atlas-camera";
+import { atlasCoverSource } from "@bradenm/bookshelf/atlas-layout";
+import { coverInk } from "../lib/cover-ink";
 import BookVolume from "../molecules/book-volume.astro";
 interface Props {
   books: AtlasBook[];
@@ -8,6 +10,7 @@ interface Props {
 }
 const { books, eagerCoverCount = 6 } = Astro.props;
 const layout = atlasTableLayout(books);
+const inks = await Promise.all(books.map((book) => coverInk(`public${atlasCoverSource(book.cover, 256)}`)));
 ---
 
 <ul class="atlas-track" style={atlasTableStyle(layout)} data-book-grid>
@@ -16,6 +19,7 @@ const layout = atlasTableLayout(books);
       <BookVolume
         book={book}
         index={index}
+        ink={inks[index]}
         placement={atlasBookStyle(layout, index)}
         eager={index < eagerCoverCount}
         priority={index === 0}

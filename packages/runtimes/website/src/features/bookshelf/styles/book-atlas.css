@@ -1,3 +1,11 @@
+/* The author is pencilled in by hand. Requested when a label or caption is first on show. */
+@font-face {
+  font-family: "Caveat";
+  src: url("/fonts/caveat-medium.latin.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+}
 .book-atlas {
   position: relative;
   width: calc(100% + var(--panel-gutter) * 2);
@@ -150,24 +158,28 @@
 .atlas-frozen[hidden] {
   display: none;
 }
-/* A frosted label: the books behind it stay felt as colour, never as something to read through. */
+/* A frosted label, tinged with the colour of the cover it names. Set on a 0.3rem rhythm. */
 .atlas-tooltip {
+  --beat: 0.3rem;
+  --ink: var(--book-ink, var(--palette-link-500));
   position: absolute;
   z-index: 4;
-  display: grid;
-  gap: var(--space-4);
   width: max-content;
-  max-width: min(17rem, calc(100% - 20px));
-  padding: var(--space-8) var(--space-12);
-  border-radius: 10px;
-  background: linear-gradient(180deg, #ffffff80, #ffffff1a), oklch(97.6% 0.013 88 / 0.8);
-  -webkit-backdrop-filter: blur(16px) saturate(1.7);
-  backdrop-filter: blur(16px) saturate(1.7);
+  max-width: min(18rem, calc(100% - 20px));
+  padding: calc(var(--beat) * 2.5) calc(var(--beat) * 3.5) calc(var(--beat) * 2);
+  border-radius: 14px;
+  background:
+    radial-gradient(130% 150% at 0% 100%, color-mix(in oklab, var(--ink) 17%, transparent), transparent 62%),
+    linear-gradient(180deg, #ffffff99, #ffffff26), oklch(97.6% 0.013 88 / 0.76);
+  -webkit-backdrop-filter: blur(18px) saturate(1.8);
+  backdrop-filter: blur(18px) saturate(1.8);
   box-shadow:
-    inset 0 0 0 1px #ffffff8c,
-    0 0 0 0.5px #51453038,
-    0 1px 2px #5145301f,
-    0 10px 28px -6px #51453047;
+    inset 0 1px 0 #ffffffd9,
+    inset 0 0 0 1px #ffffff59,
+    0 0 0 0.5px color-mix(in oklab, var(--ink) 34%, transparent),
+    0 1px 2px #5145301a,
+    0 6px 12px -4px #51453024,
+    0 18px 36px -12px color-mix(in oklab, var(--ink) 42%, transparent);
   color: var(--color-text-primary);
   pointer-events: none;
   overflow-wrap: anywhere;
@@ -175,33 +187,69 @@
 .atlas-tooltip[hidden] {
   display: none;
 }
+.atlas-tooltip[data-placement="right"] {
+  transform-origin: 0 50%;
+}
+.atlas-tooltip[data-placement="left"] {
+  transform-origin: 100% 50%;
+}
+.atlas-tooltip[data-placement="bottom"] {
+  transform-origin: 50% 0;
+}
+.atlas-tooltip[data-placement="top"] {
+  transform-origin: 50% 100%;
+}
 .atlas-tooltip strong {
-  font: 600 0.84rem / var(--leading-tight) var(--font-display);
-  text-wrap: pretty;
+  display: block;
+  font: 600 0.92rem / calc(var(--beat) * 4) var(--font-display);
+  letter-spacing: var(--tracking-tight);
+  text-wrap: balance;
 }
 .atlas-tooltip__byline {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: 0 0.4rem;
+  justify-content: space-between;
+  gap: 0 calc(var(--beat) * 5);
 }
 .atlas-tooltip span {
-  font: italic 0.8rem / var(--leading-snug) var(--font-text);
+  font:
+    500 1.12rem / calc(var(--beat) * 5) "Caveat",
+    var(--font-text);
+  color: var(--ink);
 }
-.atlas-tooltip small {
-  font: 0.66rem / var(--leading-snug) var(--font-body);
-  font-variant-numeric: lining-nums;
+.atlas-tooltip__edition {
+  display: flex;
+  gap: 0.7em;
+  font: 0.66rem / calc(var(--beat) * 5) var(--font-body);
+  font-variant-numeric: lining-nums tabular-nums;
   color: var(--color-text-muted);
   white-space: nowrap;
 }
-.atlas-tooltip small::before {
-  content: "·";
-  margin-inline-end: 0.4rem;
+.atlas-tooltip small {
+  font: inherit;
+}
+.atlas-tooltip small + small:not([hidden])::before {
+  content: "";
+  display: inline-block;
+  width: 3px;
+  height: 3px;
+  margin-inline-end: 0.7em;
+  border-radius: 50%;
+  background: var(--ink);
+  opacity: 0.55;
+  vertical-align: 0.22em;
 }
 @media (prefers-reduced-transparency: reduce) {
   .atlas-tooltip {
     background: var(--color-surface-panel-top);
     -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  .book-inspector::backdrop,
+  .book-inspector[open]::backdrop {
+    animation: none;
+    background: oklch(97% 0.016 88);
     backdrop-filter: none;
   }
 }
@@ -211,6 +259,9 @@
   width: 100%;
   height: 100%;
   z-index: 3;
+}
+.atlas-stage .atlas-tooltip-arrow :is([data-tooltip-arrow-line], [data-tooltip-arrow-head]) {
+  stroke: var(--book-ink, var(--ink-arrow-stroke));
 }
 .atlas-tooltip-arrow[hidden] {
   display: none;
@@ -318,12 +369,28 @@
   overscroll-behavior: contain;
 }
 .book-inspector::backdrop {
-  /* The caption is set straight onto this, so the shelf behind it fades to soft colour. */
-  background: radial-gradient(90% 80% at 50% 42%, oklch(97.6% 0.014 88 / 0.95), oklch(94% 0.021 85 / 0.9));
-  backdrop-filter: blur(22px);
+  /* The shelf stays, thrown out of focus. A pool of light gathers
+     where the words are read. */
+  background:
+    radial-gradient(56% 78% at 50% 62%, oklch(97.2% 0.016 88 / 0.97) 30%, transparent), oklch(96% 0.02 86 / 0.34);
+  backdrop-filter: blur(20px) saturate(1.3);
 }
 .book-inspector[open]::backdrop {
-  animation: book-backdrop-in 360ms ease both;
+  animation: book-focus-pull 760ms cubic-bezier(0.3, 0, 0.15, 1) both;
+}
+/* The eye leaves the shelf for the book: the shelf softens as the light comes up. */
+@keyframes book-focus-pull {
+  from {
+    opacity: 0;
+    backdrop-filter: blur(0) saturate(1);
+  }
+  35% {
+    opacity: 1;
+  }
+  to {
+    opacity: 1;
+    backdrop-filter: blur(20px) saturate(1.3);
+  }
 }
 .book-inspector[data-closing]::backdrop {
   animation: book-backdrop-out 420ms ease-in-out both;
@@ -437,20 +504,66 @@
   flex: none;
   width: min(600px, 100%);
 }
-.book-inspector[open] .book-inspector__details-home {
-  animation: inspection-caption-in 560ms 100ms cubic-bezier(0.22, 1, 0.36, 1) both;
+/* The words come into focus one after another, in the order they are read. */
+.book-inspector[open]
+  :is(
+    .book-inspector__details h2,
+    .book-inspector__byline,
+    .book-inspector__description,
+    .book-inspector__facts div,
+    .book-inspector__category
+  ) {
+  animation: caption-line-in 780ms calc(var(--turn, 0) * 70ms + 160ms) cubic-bezier(0.16, 1, 0.3, 1) both;
 }
-.book-inspector[data-closing] .book-inspector__details-home {
-  animation: none;
+.book-inspector__byline {
+  --turn: 1;
 }
-@keyframes inspection-caption-in {
+.book-inspector__description {
+  --turn: 2;
+}
+.book-inspector__facts div {
+  --turn: 3.5;
+}
+.book-inspector__facts div:nth-child(2) {
+  --turn: 4.2;
+}
+.book-inspector__facts div:nth-child(3) {
+  --turn: 4.9;
+}
+.book-inspector__facts div:nth-child(4) {
+  --turn: 5.6;
+}
+.book-inspector__category {
+  --turn: 6.5;
+}
+.book-inspector__category:nth-child(2) {
+  --turn: 7.5;
+}
+.book-inspector__category:nth-child(3) {
+  --turn: 8.5;
+}
+@keyframes caption-line-in {
   from {
     opacity: 0;
-    transform: translateY(64px);
+    filter: blur(6px);
+    transform: translateY(18px);
   }
   to {
     opacity: 1;
-    transform: translateY(0);
+    filter: blur(0);
+    transform: none;
+  }
+}
+/* Then each category is underlined, as a brush would. */
+.book-inspector[open] .book-inspector__category button::after {
+  animation: caption-stroke-in 620ms calc(var(--turn) * 70ms + 420ms) cubic-bezier(0.5, 0, 0.2, 1) backwards;
+}
+@keyframes caption-stroke-in {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
   }
 }
 /* A caption, as beside a picture on a wall: words set straight onto the room, on nothing. */
@@ -485,7 +598,10 @@
 }
 .book-inspector__author {
   margin: 0;
-  font: italic 1.05rem / var(--leading-snug) var(--font-text);
+  font:
+    500 1.5rem / 1.1 "Caveat",
+    var(--font-text);
+  color: var(--book-ink, var(--palette-link-500));
 }
 .book-inspector__audio {
   font: var(--text-ui) / var(--leading-snug) var(--font-body);
@@ -579,22 +695,18 @@
 }
 @media (max-width: 760px) {
   .book-inspector[open]::backdrop {
-    animation-duration: 180ms;
+    animation: book-backdrop-in 260ms ease both;
   }
-  /* Opaque: nothing ghosts through behind the words, and a phone has no blur to redo each frame. */
+  /* The blur is set once and only faded: a phone would feel it being redrawn each frame. */
   .book-inspector::backdrop {
-    background: radial-gradient(120% 70% at 50% 38%, oklch(97.6% 0.014 88), oklch(94.6% 0.02 85));
-    backdrop-filter: none;
+    background:
+      radial-gradient(130% 46% at 50% 76%, oklch(97.2% 0.016 88 / 0.97) 55%, transparent), oklch(96% 0.02 86 / 0.42);
   }
   .book-inspector[data-closing]::backdrop {
     animation: book-backdrop-out 140ms ease-in both;
   }
-  .book-inspector[open] .book-inspector__details-home,
   .book-inspector[open] .book-inspector__visual {
     animation: inspection-mobile-in 260ms var(--ease-emphasised) both;
-  }
-  .book-inspector[data-closing] .book-inspector__details-home {
-    animation: none;
   }
   .book-inspector[data-closing] .book-inspector__visual {
     animation: book-backdrop-out 140ms ease-in both;
@@ -620,7 +732,7 @@
     font-size: 1.3rem;
   }
   .book-inspector__author {
-    font-size: 0.98rem;
+    font-size: 1.35rem;
   }
   .book-inspector__description {
     font-size: 0.88rem;
@@ -673,7 +785,7 @@
     font-size: 1.15rem;
   }
   .book-inspector__author {
-    font-size: 0.9rem;
+    font-size: 1.15rem;
   }
   .book-inspector__description {
     font-size: 0.82rem;
@@ -699,7 +811,8 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .book-inspector::backdrop,
-  .book-inspector .book-inspector__details-home,
+  .book-inspector .book-inspector__details *,
+  .book-inspector .book-inspector__category button::after,
   .book-inspector .book-inspector__visual {
     animation: none !important;
     transition: none !important;

@@ -10,6 +10,8 @@ Source Sans also retains its full weight axis, real small capitals and capital
 punctuation. Newsreader is instanced at weight 400 and optical size 18 before
 subsetting. Its missing-glyph outline and license URL are explicitly retained,
 and the instance keeps the source timestamp so rebuilds produce the same bytes.
+Caveat already has its final static weight and Latin glyph set; its contextual
+alternates and hints remain intact.
 
 After subsetting, `optimize.py` enables the optional
 [WOFF2 horizontal-metrics transform](https://www.w3.org/TR/WOFF2/#hmtx_table_format).
@@ -18,7 +20,7 @@ The script compares every decoded table before accepting an output, ignoring onl
 the container checksum, and writes it only when it is smaller. Repeated runs are
 idempotent. It does not remove glyphs, outlines, hints, names or layout features.
 
-The 9 September 2026 transformation reduced the shipped fonts as follows. Caveat has since been removed:
+The 9 September 2026 transformation reduced the shipped fonts as follows:
 
 | Font               | Before    | After     | Saved   |
 | ------------------ | --------- | --------- | ------- |

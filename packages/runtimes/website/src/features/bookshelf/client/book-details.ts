@@ -26,25 +26,24 @@ export function paintBookDetails(dialog: HTMLElement, details?: BookDetails) {
   description.textContent = details?.description ?? "";
   fullDescriptions.set(description, description.textContent);
   description.hidden = !details?.description;
-  facts.replaceChildren();
-  for (const [label, value] of [
+  const rows = [
     ["First published", details?.firstPublished],
     ["Pages", details?.pages],
     ["Publisher", details?.publisher],
     ["Cover edition", details?.released === details?.firstPublished ? undefined : details?.released],
-  ]) {
-    if (!label || !value) continue;
+  ].flatMap(([label, value]) => {
+    if (!label || !value) return [];
     const row = document.createElement("div");
     const term = document.createElement("dt");
     const definition = document.createElement("dd");
     term.textContent = label;
     definition.textContent = value;
     row.append(term, definition);
-    facts.append(row);
-  }
+    return [row];
+  });
+  replaceFromFirstChange(facts, rows);
   facts.hidden = !facts.childElementCount;
-  categories.replaceChildren();
-  for (const label of details?.categories ?? []) {
+  const labels = (details?.categories ?? []).map((label) => {
     const category = document.createElement("li");
     category.className = "book-inspector__category";
     const button = document.createElement("button");
@@ -53,10 +52,20 @@ export function paintBookDetails(dialog: HTMLElement, details?: BookDetails) {
     button.textContent = label;
     button.setAttribute("aria-label", `Show books in ${label}`);
     category.append(button);
-    categories.append(category);
-  }
+    return category;
+  });
+  replaceFromFirstChange(categories, labels);
   categories.hidden = !categories.childElementCount;
   fitBookDetails(dialog);
+}
+
+/** Fuller details arrive after the first: what is already on show stays put, without entering again. */
+function replaceFromFirstChange(list: HTMLElement, items: HTMLElement[]) {
+  const shown = [...list.children];
+  const same = items.findIndex((item, index) => !shown[index]?.isEqualNode(item));
+  const kept = same === -1 ? items.length : same;
+  for (const item of shown.slice(kept)) item.remove();
+  list.append(...items.slice(kept));
 }
 
 const fullDescriptions = new WeakMap<HTMLElement, string>();
