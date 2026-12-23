@@ -104,7 +104,7 @@ for (const viewport of [
     const type = await page.locator(".about-passage").evaluate((passage) => {
       const range = document.createRange();
       const lineLengths = [...passage.querySelectorAll("p")].flatMap((paragraph) => {
-        const lines = new Map<number, number>();
+        const lines: number[] = [];
         const top = paragraph.getBoundingClientRect().top;
         const lineHeight = Number.parseFloat(getComputedStyle(paragraph).lineHeight);
         const walker = document.createTreeWalker(paragraph, NodeFilter.SHOW_TEXT);
@@ -115,10 +115,10 @@ for (const viewport of [
             const box = range.getBoundingClientRect();
             if (box.width === 0) continue;
             const line = Math.floor((box.top + box.height / 2 - top) / lineHeight);
-            lines.set(line, (lines.get(line) ?? 0) + 1);
+            lines[line] = (lines[line] ?? 0) + 1;
           }
         }
-        return [...lines.values()];
+        return lines;
       });
       const style = getComputedStyle(passage);
       return {
