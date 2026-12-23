@@ -1,5 +1,6 @@
-import { paperOverscrollColumnHeight } from "@bradenm/browser-kit/paper-overscroll-renderer";
 import { expect, test, type Page } from "@playwright/test";
+
+import { paperOverscrollColumnHeight } from "@bradenm/browser-kit/paper-overscroll-renderer";
 
 import { holdPull, scrollFromEnd } from "./testing/paper";
 
