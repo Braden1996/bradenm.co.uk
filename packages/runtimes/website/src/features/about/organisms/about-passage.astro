@@ -6,7 +6,6 @@ import { getLetterGeneratedAssets } from "../lib/letter-generated-assets";
 import CareerCard from "../molecules/career-card.astro";
 import CareerEntity from "../molecules/career-entity.astro";
 import AboutSignature from "../molecules/about-signature.astro";
-import InkArrow from "../../../components/atoms/ink-arrow.astro";
 
 const [careerEntries, { paintedCards, strokes, signatureTooth, careerRule }] = await Promise.all([
   loadCareerEntries(),
@@ -114,19 +113,10 @@ const careerRuleStyle = [
 
 <span hidden data-career-popover-home></span>
 <div class="about-passage__cards" data-career-cards data-career-popover style={careerRuleStyle}>
-  <InkArrow
-    class="about-passage__connector"
-    data-career-connector
-    inkId="career-note-connector-ink"
-    ink="var(--career-note-accent)"
-    tail="var(--career-note-accent-tail)"
-  >
-    <path data-career-connector-line pathLength="1" d="M 74 8 C 46 10 43 43 10 45"></path>
-    <path class="about-passage__arrowhead" d="m 16 39 -7 6 8 4"></path>
-  </InkArrow>
+  <div class="about-passage__connector" data-career-connector aria-hidden="true"></div>
   <h2 class="about-passage__cards-title">Career and education</h2>
   {
-    paintedCards.map(({ card, noteStroke, paint }) => {
+    paintedCards.map(({ card, noteDabs, noteStroke, paint }) => {
       const entry = requireCareerEntry(careerEntries, card.entry);
 
       return (
@@ -135,7 +125,7 @@ const careerRuleStyle = [
           organisation={card.organisation}
           entry={entry}
           accent={paint.pigments[0]}
-          accentTail={paint.pigments.at(-1) ?? paint.pigments[0]}
+          dabs={noteDabs.url}
           stroke={noteStroke.url}
         />
       );
@@ -491,10 +481,19 @@ const careerRuleStyle = [
     .about-passage__cards:is([data-placement="right"], [data-placement="left"])
       .about-passage__connector {
       position: absolute;
+      inset: 0 auto auto 0;
       display: block;
-      overflow: visible;
-      color: var(--career-note-accent);
       pointer-events: none;
+    }
+
+    /* One touch of the brush, cut from the name's painted sheet and centred on
+       its place in the trail. The transform is set with its position. */
+    .about-passage__connector :global(span) {
+      position: absolute;
+      width: 20px;
+      height: 9px;
+      margin: -4.5px 0 0 -10px;
+      background: var(--career-note-dabs) calc(var(--dab-cell) * -20px) 0 / auto 100% no-repeat;
     }
 
     .about-passage__cards[data-placement="modal"] {
@@ -516,6 +515,13 @@ const careerRuleStyle = [
   }
 
   @media (forced-colors: active) {
+    .about-passage__connector :global(span) {
+      forced-color-adjust: none;
+      background: LinkText;
+      -webkit-mask: var(--career-note-dabs) calc(var(--dab-cell) * -20px) 0 / auto 100% no-repeat;
+      mask: var(--career-note-dabs) calc(var(--dab-cell) * -20px) 0 / auto 100% no-repeat;
+    }
+
     .about-passage__modal {
       border-color: CanvasText;
       background: Canvas;
