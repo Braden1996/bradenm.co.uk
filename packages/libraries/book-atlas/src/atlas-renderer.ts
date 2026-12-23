@@ -1,11 +1,12 @@
-import { Euler, Quaternion, Vector3, type Object3D } from "three";
-
 import type { AtlasView } from "@bradenm/bookshelf/atlas-camera";
+import { AtlasHold } from "@bradenm/bookshelf/atlas-hold";
 import { ATLAS, atlasCoverSource, type AtlasBook } from "@bradenm/bookshelf/atlas-layout";
 import { atlasCoverRegion } from "@bradenm/bookshelf/atlas-sheet";
 import { detach } from "@bradenm/browser-kit/detach";
+import { Euler, Quaternion, Vector3, type Object3D } from "three";
 
-import { AtlasScene, loadAtlasTexture, sampleAtlasEdge, type AtlasTexture, type AtlasVolume } from "./atlas-scene";
+import { sampleBinding, type AtlasBlurb } from "./atlas-lettering";
+import { AtlasScene, loadAtlasTexture, type AtlasTexture, type AtlasVolume } from "./atlas-scene";
 
 export interface AtlasElements {
   atlas: HTMLElement;
@@ -42,8 +43,7 @@ interface Inspection {
   elapsed: number;
   /** When it was last drawn. Null until the first frame, so setting up costs none of the move. */
   drawn: number | null;
-  yaw: number;
-  pitch: number;
+  hold: AtlasHold;
   resolve: (() => void) | null;
 }
 
@@ -57,6 +57,12 @@ interface Leaving {
 const LEAVING = 170;
 /** The most a pickup may advance in one frame, in milliseconds. */
 const MAX_STEP = 34;
+/** How much of the space it is given a held book fills, leaving room for the nearer edge as it turns. */
+const HELD_SIZE = 0.93;
+/** How far a drag as wide as the cover turns the book, in radians. */
+const DRAG_TURN = 2.7;
+/** The most pixels a held book is drawn with, so a very large window does not cost more than it shows. */
+const HELD_PIXELS = 9_000_000;
 
 export class AtlasRenderer {
   private readonly scene: AtlasScene;
@@ -75,6 +81,7 @@ export class AtlasRenderer {
   private active = true;
   private inspection: Inspection | null = null;
   private inspectionGeneration = 0;
+  private blurb: { id: string; words: AtlasBlurb } | null = null;
   private rangeKey = "";
   private requests = 0;
   private ready = false;
@@ -113,7 +120,7 @@ export class AtlasRenderer {
     if (existing) return existing;
     if (!this.sheet) return null;
     const region = atlasCoverRegion(book, this.elements.sheetCount);
-    const texture = { ...this.sheet, edge: sampleAtlasEdge(this.sheet.image, region), region };
+    const texture = { ...this.sheet, edge: sampleBinding(this.sheet.image, region), region, crop: region };
     this.baseTextures.set(book.id, texture);
     return texture;
   }
@@ -329,7 +336,10 @@ export class AtlasRenderer {
         this.inspection.table.x = origin.x + origin.width / 2;
         this.inspection.table.y = origin.y + origin.height / 2;
       }
-      this.scene.resize(window.innerWidth, window.innerHeight, this.unit, dpr, true);
+      // One book is cheap to draw, so it is drawn at twice the size on an ordinary screen too.
+      const { innerWidth: width, innerHeight: height } = window;
+      const fine = this.lightTier ? dpr : Math.min(2, Math.max(dpr, Math.sqrt(HELD_PIXELS / (width * height))));
+      this.scene.resize(width, height, this.unit, fine, true);
       this.invalidate();
       return;
     }
@@ -401,7 +411,8 @@ export class AtlasRenderer {
     let moving = this.inspection ? this.drawInspection(time) : false;
     if (this.advanceLeaving(time)) moving = true;
     for (const volume of this.volumes.values()) if (volume.advance(time)) moving = true;
-    this.scene.render(!this.inspection);
+    if (this.inspection) this.renderHeld(this.inspection);
+    else this.scene.render();
     this.publishFrame();
     if (moving) this.invalidate();
   }
@@ -469,17 +480,17 @@ export class AtlasRenderer {
       phase: presented ? "open" : "opening",
       elapsed: 0,
       drawn: null,
-      yaw: 0.1,
-      pitch: -0.025,
+      hold: new AtlasHold(),
       resolve: null,
     };
+    if (this.blurb?.id === id) volume.setBlurb(this.blurb.words);
     inspectorCanvas.append(canvas);
     this.scene.showGround(false);
     this.resize();
     dialog.toggleAttribute("data-inspector-presented", presented);
     dialog.dataset["inspectorReady"] = "true";
     this.drawInspection(performance.now());
-    this.scene.render(false);
+    this.renderHeld(this.inspection);
     // The first picture may have had materials to prepare. The move starts from the next one.
     this.inspection.drawn = null;
     this.invalidate();
@@ -489,31 +500,44 @@ export class AtlasRenderer {
       this.invalidate();
     }
   }
-  private facing(state: Inspection) {
-    const rotation = new Quaternion().setFromEuler(new Euler(Math.PI / 2 - ATLAS.pitch + state.pitch, 0, 0));
+  /** Print what the catalogue knows about a book on its back, now or when it is picked up. */
+  describe(id: string, words: AtlasBlurb): void {
+    this.blurb = { id, words };
+    if (this.inspection?.volume.book.id !== id) return;
+    this.inspection.volume.setBlurb(words);
+    this.invalidate();
+  }
+  private facing({ yaw, pitch }: { yaw: number; pitch: number }) {
+    const rotation = new Quaternion().setFromEuler(new Euler(Math.PI / 2 - ATLAS.pitch + pitch, 0, 0));
     rotation.premultiply(
-      new Quaternion().setFromAxisAngle(new Vector3(0, Math.cos(ATLAS.pitch), -Math.sin(ATLAS.pitch)), state.yaw),
+      new Quaternion().setFromAxisAngle(new Vector3(0, Math.cos(ATLAS.pitch), -Math.sin(ATLAS.pitch)), yaw),
     );
     return rotation;
+  }
+  private renderHeld({ volume, current }: Inspection) {
+    this.scene.renderHeld(volume, current.centered, current);
   }
   private drawInspection(time: number) {
     const state = this.inspection;
     if (!state) return false;
     const bounds = this.elements.anchor.getBoundingClientRect();
     const profile = state.volume.book.profile;
+    // A frame that took too long slows the book for that moment. It must never jump ahead.
+    const passed = Math.min(MAX_STEP, Math.max(0, time - (state.drawn ?? time)));
+    state.elapsed += passed;
+    state.drawn = time;
+    if (passed > 0) state.hold.step(passed);
+    const held = state.hold.pose();
     const target: Pose =
       state.phase === "closing" || state.phase === "landed"
         ? state.table
         : {
             x: bounds.x + bounds.width / 2,
-            y: bounds.y + bounds.height / 2,
+            y: bounds.y + bounds.height * (0.5 - held.float),
             centered: 1,
-            scale: (Math.min(bounds.width / profile.width, bounds.height / profile.height) / this.unit) * 0.96,
-            rotation: this.facing(state),
+            scale: (Math.min(bounds.width / profile.width, bounds.height / profile.height) / this.unit) * HELD_SIZE,
+            rotation: this.facing(held),
           };
-    // A frame that took too long slows the book for that moment. It must never jump ahead.
-    state.elapsed += Math.min(MAX_STEP, Math.max(0, time - (state.drawn ?? time)));
-    state.drawn = time;
     const progress =
       state.phase === "open" || state.phase === "landed" ? 1 : Math.min(1, state.elapsed / ATLAS.pickupDuration);
     const eased = 1 - Math.pow(1 - progress, 3);
@@ -526,10 +550,12 @@ export class AtlasRenderer {
     const group = state.volume.group;
     group.scale.setScalar(pose.scale);
     group.quaternion.copy(pose.rotation);
+    // Moving in the plane of the screen keeps every book the same distance from the reader.
+    const rise = (innerHeight / 2 - pose.y) / this.unit;
     group.position.set(
       (pose.x - innerWidth / 2) / this.unit,
-      0,
-      (pose.y - innerHeight / 2) / this.unit / Math.sin(ATLAS.pitch),
+      rise * Math.cos(ATLAS.pitch),
+      -rise * Math.sin(ATLAS.pitch),
     );
     // Table models pivot at the bottom board. Inspection centers the physical
     // volume, including its thickness, and blends back to the table's pivot.
@@ -542,27 +568,48 @@ export class AtlasRenderer {
       if (state.phase === "closing") {
         state.phase = "landed";
         state.resolve?.();
-      } else if (state.phase === "opening") state.phase = "open";
-      return false;
+        return false;
+      }
+      if (state.phase === "opening") state.phase = "open";
+      // A book in the hand is never quite still.
+      return state.phase === "open";
     }
     return true;
   }
-  rotate(x: number, y: number): void {
+  private get hold() {
+    const phase = this.inspection?.phase;
+    return phase === "opening" || phase === "open" ? this.inspection?.hold : undefined;
+  }
+  /** Take hold of the open book. False when there is no book ready to be held. */
+  grab(): boolean {
+    this.hold?.grab();
+    return !!this.hold;
+  }
+  /** Turn the held book by a drag in CSS pixels. Its cover keeps pace with the pointer. */
+  drag(x: number, y: number): void {
     const state = this.inspection;
-    if (!state || state.phase !== "open") return;
-    state.yaw += x;
-    state.pitch = Math.max(-Math.PI / 5, Math.min(Math.PI / 5, state.pitch + y));
+    if (!state || !this.hold) return;
+    const across = state.volume.book.profile.width * state.current.scale * this.unit;
+    const turn = DRAG_TURN / Math.max(120, across);
+    this.hold.turn(x * turn, y * turn * 0.8);
+    this.invalidate();
+  }
+  /** Let go, and the book swings back to where it was. */
+  release(): void {
+    this.hold?.release();
+    this.invalidate();
+  }
+  /** Turn the book a step, in radians, and leave it there. */
+  rotate(x: number, y: number): void {
+    this.hold?.place(x, y);
     this.invalidate();
   }
   refreshInspection(): void {
     if (this.inspection) this.invalidate();
   }
   resetRotation(): void {
-    if (this.inspection) {
-      this.inspection.yaw = 0.1;
-      this.inspection.pitch = -0.025;
-      this.invalidate();
-    }
+    this.hold?.home();
+    this.invalidate();
   }
   closeInspection(animate = true): Promise<void> {
     this.inspectionGeneration++;

@@ -12,6 +12,7 @@ import {
 import { ATLAS, atlasFixed, type AtlasBook } from "@bradenm/bookshelf/atlas-layout";
 import { parseAtlasPayload } from "@bradenm/bookshelf/atlas-payload";
 import { atlasTransition } from "@bradenm/bookshelf/atlas-transition";
+import type { BookDetails } from "@bradenm/bookshelf/book-details";
 import { placeBookTooltip } from "@bradenm/bookshelf/book-tooltip";
 import { formatBookshelfResultsCount, normalizeNeedle, type BookshelfPayload } from "@bradenm/bookshelf/bookshelf-data";
 import { findBookshelfMatchIndexes } from "@bradenm/bookshelf/bookshelf-search";
@@ -135,6 +136,8 @@ export function mountBookshelf(root: HTMLElement) {
   let generation = 0;
   let selected: BookCard | null = null;
   let inspectionChangedLayout = false;
+  /** What the open book's back cover says. */
+  let blurb: Pick<BookDetails, "description" | "publisher" | "categories"> = {};
   /** When the open book's flat cover came into view; zero until it has. */
   let coverShownAt = 0;
   const notePaper: HTMLImageElement[] = [];
@@ -150,6 +153,13 @@ export function mountBookshelf(root: HTMLElement) {
   let hovered: BookCard | null = null;
   let dismissedTooltip: BookCard | null = null;
   let rotatePointer: { x: number; y: number; id: number } | null = null;
+  /** Let go of the open book, wherever the pointer went. */
+  const releaseBook = () => {
+    if (!rotatePointer) return;
+    rotatePointer = null;
+    rotation?.removeAttribute("data-held");
+    renderer?.release();
+  };
   let camera: AtlasCamera = { zoom: 1, x: 0, y: 0 };
   let cameraFrame = 0;
   let cameraTarget: AtlasCamera | null = null;
@@ -543,6 +553,7 @@ export function mountBookshelf(root: HTMLElement) {
           rendererFailed,
         );
         paintCategory();
+        if (selected) renderer.describe(selected.book.id, blurb);
         if (selected && elements.dialog.open)
           await renderer.inspect(selected.book.id, selected.button.getBoundingClientRect(), coverShown);
       } catch (error) {
@@ -582,6 +593,7 @@ export function mountBookshelf(root: HTMLElement) {
     selected = entry;
     prepareInspection(entry);
     inspectionChangedLayout = false;
+    blurb = { categories: entry.details?.categories };
     paintBookDetails(elements.dialog, {
       title: entry.book.title,
       author: entry.book.author,
@@ -594,7 +606,11 @@ export function mountBookshelf(root: HTMLElement) {
         const details = records.find(
           (record) => record.title === entry.book.title && record.author === entry.book.author,
         );
-        if (details) paintBookDetails(elements.dialog, details);
+        if (details) {
+          paintBookDetails(elements.dialog, details);
+          blurb = details;
+          renderer?.describe(entry.book.id, details);
+        }
         renderer?.refreshInspection();
         return undefined;
       }),
@@ -637,13 +653,14 @@ export function mountBookshelf(root: HTMLElement) {
     fitBookDetails(elements.dialog);
     elements.dialog.scrollTop = 0;
     entry.card.dataset["picked"] = "true";
+    renderer?.describe(entry.book.id, blurb);
     if (renderer) void renderer.inspect(entry.book.id, origin, coverShown).catch(rendererFailed);
     else detach(ensureRenderer());
   }
   async function closeBook(animate = true) {
     if (!selected || (closing && animate)) return;
     closing = true;
-    rotatePointer = null;
+    releaseBook();
     crumple?.cancel();
     const effect = animate && motion() && note ? crumpleNote(note, !desktop.matches) : null;
     crumple = effect;
@@ -1026,7 +1043,10 @@ export function mountBookshelf(root: HTMLElement) {
     (event) => {
       if (event.button !== 0 || !(event.target instanceof Element) || !event.target.closest("[data-inspect-rotation]"))
         return;
+      // A second finger must not take over from the first.
+      if (rotatePointer || closing || !renderer?.grab()) return;
       event.target.closest<HTMLElement>("[data-inspect-rotation]")?.setPointerCapture(event.pointerId);
+      rotation?.setAttribute("data-held", "");
       rotatePointer = { x: event.clientX, y: event.clientY, id: event.pointerId };
     },
     { signal },
@@ -1035,26 +1055,20 @@ export function mountBookshelf(root: HTMLElement) {
     "pointermove",
     (event) => {
       if (!rotatePointer || rotatePointer.id !== event.pointerId) return;
-      renderer?.rotate((event.clientX - rotatePointer.x) * 0.006, (event.clientY - rotatePointer.y) * 0.004);
+      renderer?.drag(event.clientX - rotatePointer.x, event.clientY - rotatePointer.y);
       rotatePointer.x = event.clientX;
       rotatePointer.y = event.clientY;
     },
     { signal },
   );
-  dialog.addEventListener(
-    "pointerup",
-    () => {
-      rotatePointer = null;
-    },
-    { signal },
-  );
-  dialog.addEventListener(
-    "pointercancel",
-    () => {
-      rotatePointer = null;
-    },
-    { signal },
-  );
+  const pointerReleased = (event: PointerEvent) => {
+    if (rotatePointer?.id === event.pointerId) releaseBook();
+  };
+  dialog.addEventListener("pointerup", pointerReleased, { signal });
+  dialog.addEventListener("pointercancel", pointerReleased, { signal });
+  dialog.addEventListener("lostpointercapture", pointerReleased, { signal });
+  // Keys leave the book where they turn it. Moving on from it lets go.
+  rotation?.addEventListener("blur", () => renderer?.resetRotation(), { signal });
   rotation?.addEventListener(
     "keydown",
     (event) => {

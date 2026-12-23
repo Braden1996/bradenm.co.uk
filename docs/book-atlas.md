@@ -23,9 +23,10 @@ The shared 8px table inset is present in Astro markup and used by both CSS and t
 
 Hover or focus a book to lift, enlarge and straighten it, with a tooltip showing title, author
 and owned formats. Select it to bring a large book to the centre of the viewport. Its information
-appears on a torn notebook note beneath the cover. Drag the book, or use
-arrow keys with the book focused, to turn it fully around (vertical tilt is limited to 36 degrees).
-Home returns to the initial orientation. Escape, the backdrop or the close icon returns it to the
+appears on a torn notebook note beneath the cover. The book drifts gently to show that it is
+solid. Drag it to turn it fully around: it follows the pointer, carries on for a moment when let
+go, then swings back to where it was. Arrow keys turn it a step at a time and leave it there, until
+Home or moving focus returns it. Tilt is limited to about 45 degrees. Escape, the backdrop or the close icon returns it to the
 table and restores focus and camera position. Inspection never scrolls: the
 note takes the room its words need and the book is held up in what is left. Closing folds the note into a small paper ball and fades it away; reduced motion skips
 the effect.
@@ -53,12 +54,21 @@ in `packages/libraries/book-atlas`; and the page's input and dialog in the websi
   down one after another across the table. Printed previews,
   semantic buttons and the live scene share the same animation frame, including transitions
   from a zoomed camera. Inspection pauses the arrangement and resumes it after return.
+- `atlas-hold.ts` is how a held book moves: the drift, the weight of a drag and the swing back.
+  It is plain arithmetic in seconds and radians, with no renderer in it.
 - `atlas-binding.ts` shapes the bound book: boards that overhang the page block, a rounded or
   flat spine, hinges and edges. The table and the hand use the same shape, so picking a book up
-  never swaps one model for a different-looking one.
+  never swaps one model for a different-looking one. In the hand its edges are also rolled over and
+  a hardback gains headbands. A book is as thick as its page count makes it, where that is known.
+- `atlas-hand.ts` is how one held book is seen. The table is orthographic; perspective, the front
+  key light and the shadow behind the book all come in as it rises, and leave as it is put back.
+- `atlas-lettering.ts` sets the spine and the back cover in colours taken from the artwork. The
+  back carries the catalogue's own description, publisher and subject and nothing else.
+- `atlas-studio.ts` is the room reflected in the covers: a window, a lamp and a dim ceiling.
 - `atlas-scene.ts` owns the materials, fine page and fibre textures and cover prints, which fade
   from one resolution to the next. Browsing models merge binding geometry
-  into three draws per book; a book in the hand adds its lettered spine. Authentic cover art
+  into three draws per book; a book in the hand adds its lettered spine and back, a rippled
+  laminate and rubbed edges. Authentic cover art
   uses sRGB and neutral tone mapping. Square audio art is fitted without distortion. Thickness,
   binding colour and material are approximations; back artwork is not invented.
 - `atlas-lighting.ts` combines studio illumination, a daylight key and local contact shading.
@@ -75,7 +85,9 @@ in `packages/libraries/book-atlas`; and the page's input and dialog in the websi
   the book and never makes it jump. If the flat cover is already showing when the live book is
   ready, the book fades in over it instead of setting out from the table again. The cover and the
   note's torn-paper masks are fetched when a book is pointed at.
-- `atlas-renderer.ts` draws only during camera movement, hover, pickup, rotation and asset changes.
+- `atlas-renderer.ts` draws the table only during camera movement, hover, pickup and asset changes.
+  A held book is drawn every frame while it is open, because it is never quite still, and at twice
+  the size on an ordinary screen.
   `bookshelf.ts` owns search, input, the tooltip, dialog and lifecycle. One canvas performs pickup
   and return, retaining a frozen browsing frame underneath the modal. Async image callbacks
   cannot change a later inspection.
@@ -123,11 +135,17 @@ builds content-hashed preview and cover sheets. It records provenance and dimens
 `packages/libraries/bookshelf/src/data/bookshelf-atlas.json`; the freshness check covers rendering and sheet-generation inputs.
 `--limit 12` produces a representative proof without replacing the public manifest.
 
+Most covers can only be found about 500px tall, less than half what a held book is shown at.
+`scripts/enhance-bookshelf-covers.py` enlarges those under 1000px with Real-ESRGAN and brightens
+photographs that came out dark. It keeps each original beside the result, as `scan` in the manifest,
+so a better scan can still replace both. Lettering in the very smallest scans stays soft. Run
+`bun run bookshelf:covers` after it to cut the smaller sizes, then the atlas command.
+
 Cover candidates use 256/512/768px widths where originals permit; inspection masters are capped
-at 1536px on the longest edge without upscaling. Recorded source URLs and edition matches remain
+at 1536px on the longest edge. Recorded source URLs and edition matches remain
 in `packages/libraries/bookshelf/src/data/bookshelf-covers.json`. Only 24 sources reach 1000px on the longest edge; the remaining
 141 are recorded in `packages/libraries/bookshelf/src/data/bookshelf-cover-quality.json`. Median source height is still 500px,
-so some close-ups remain limited by their original artwork.
+which is why they are enlarged.
 
 ## Verification
 

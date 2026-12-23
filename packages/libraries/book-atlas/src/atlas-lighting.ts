@@ -55,6 +55,10 @@ export interface AtlasArtwork {
   nextRegion: IUniform<Vector4>;
   /** 0 shows the current print, 1 the next. */
   fade: IUniform<number>;
+  /** The printed area, in world units. */
+  size: IUniform<Vector2>;
+  /** How far handling has rubbed the edges, in world units. Zero on the table, where it is under a pixel. */
+  wear: IUniform<number>;
 }
 
 // Small covers sample a slightly larger mip than usual, which keeps their lettering crisp.
@@ -62,7 +66,26 @@ const artworkFragment = `
   vec4 artwork = texture2D(map, artRegion.xy + artUv * artRegion.zw, -0.7);
   if (artFade > 0.0)
     artwork = mix(artwork, texture2D(artNext, artNextRegion.xy + artUv * artNextRegion.zw, -0.7), artFade);
+  if (artWear > 0.0) {
+    // Ink rubs off the edges first, and off the corners most.
+    vec2 at = artUv * artSize;
+    vec2 near = min(at, artSize - at);
+    float edge = min(min(near.y, artSize.x - at.x), length(near) * 0.45 + step(at.x, artSize.x * 0.5));
+    float grain = artNoise(at * 26.0) * 0.6 + artNoise(at * 90.0) * 0.4;
+    float rubbed = 1.0 - smoothstep(0.0, artWear, edge + (1.0 - grain) * artWear * 1.1);
+    artwork.rgb = mix(artwork.rgb, vec3(0.80, 0.75, 0.67), rubbed * 0.5);
+  }
   diffuseColor *= artwork;
+`;
+const artworkNoise = `
+float artHash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float artNoise(vec2 p) {
+  vec2 i = floor(p);
+  vec2 f = fract(p);
+  f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(artHash(i), artHash(i + vec2(1.0, 0.0)), f.x),
+    mix(artHash(i + vec2(0.0, 1.0)), artHash(i + vec2(1.0, 1.0)), f.x), f.y);
+}
 `;
 
 /** Scope these shaders to atlas materials; other site artwork is unaffected. */
@@ -81,16 +104,21 @@ export function finishAtlasMaterial(material: Material, soft: boolean, artwork?:
       shader.uniforms["artNext"] = artwork.next;
       shader.uniforms["artNextRegion"] = artwork.nextRegion;
       shader.uniforms["artFade"] = artwork.fade;
+      shader.uniforms["artSize"] = artwork.size;
+      shader.uniforms["artWear"] = artwork.wear;
       shader.vertexShader = `varying vec2 artUv;\n${shader.vertexShader.replace("#include <uv_vertex>", "#include <uv_vertex>\nartUv = uv;")}`;
       shader.fragmentShader = `varying vec2 artUv;
 uniform vec4 artRegion;
 uniform sampler2D artNext;
 uniform vec4 artNextRegion;
 uniform float artFade;
+uniform vec2 artSize;
+uniform float artWear;
+${artworkNoise}
 ${shader.fragmentShader.replace("#include <map_fragment>", artworkFragment)}`;
     }
   };
-  material.customProgramCacheKey = () => `atlas-v3-${soft}-${!!artwork}`;
+  material.customProgramCacheKey = () => `atlas-v4-${soft}-${!!artwork}`;
 }
 
 const blurVertex = `varying vec2 uvPass;

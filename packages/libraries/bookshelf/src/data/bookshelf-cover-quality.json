@@ -3,6 +3,13 @@
   "coverCount": 250,
   "unresolved": [
     {
+      "title": "The Wages of Destruction: The Making & Breaking of the Nazi Economy",
+      "author": "Adam Tooze",
+      "width": 333,
+      "height": 500,
+      "sourceUrl": "https://covers.openlibrary.org/b/id/400830.jpg?default=false"
+    },
+    {
       "title": "The Sugar Barons: Family Corruption Empire and War",
       "author": "Matthew Parker",
       "width": 329,
@@ -15,13 +22,6 @@
       "width": 480,
       "height": 763,
       "sourceUrl": "https://covers.openlibrary.org/b/id/14658111.jpg?default=false"
-    },
-    {
-      "title": "The Wages of Destruction: The Making & Breaking of the Nazi Economy",
-      "author": "Adam Tooze",
-      "width": 333,
-      "height": 500,
-      "sourceUrl": "https://covers.openlibrary.org/b/id/400830.jpg?default=false"
     },
     {
       "title": "The City and the Stars",
@@ -108,6 +108,13 @@
       "sourceUrl": null
     },
     {
+      "title": "The New Encyclopedia of Modern Bodybuilding",
+      "author": "Arnold Schwarzenegger",
+      "width": 375,
+      "height": 475,
+      "sourceUrl": "https://covers.openlibrary.org/b/id/427976.jpg?default=false"
+    },
+    {
       "title": "What Would Arnie Do?",
       "author": "Pop Press",
       "width": 96,
@@ -127,13 +134,6 @@
       "width": 96,
       "height": 124,
       "sourceUrl": null
-    },
-    {
-      "title": "The New Encyclopedia of Modern Bodybuilding",
-      "author": "Arnold Schwarzenegger",
-      "width": 375,
-      "height": 475,
-      "sourceUrl": "https://covers.openlibrary.org/b/id/427976.jpg?default=false"
     },
     {
       "title": "Freedom's Forge",
@@ -192,6 +192,13 @@
       "sourceUrl": "https://covers.openlibrary.org/b/id/14173331.jpg?default=false"
     },
     {
+      "title": "Gold Warriors",
+      "author": "Sterling Seagrave & Peggy Seagrave",
+      "width": 336,
+      "height": 500,
+      "sourceUrl": "https://covers.openlibrary.org/b/id/895604.jpg?default=false"
+    },
+    {
       "title": "My Heart & Other Black Holes",
       "author": "Jasmine Warga",
       "width": 96,
@@ -206,18 +213,18 @@
       "sourceUrl": null
     },
     {
-      "title": "Gold Warriors",
-      "author": "Sterling Seagrave & Peggy Seagrave",
-      "width": 336,
-      "height": 500,
-      "sourceUrl": "https://covers.openlibrary.org/b/id/895604.jpg?default=false"
-    },
-    {
       "title": "My Dog's First Year: A Journal",
       "author": "Pop Press",
       "width": 96,
       "height": 131,
       "sourceUrl": null
+    },
+    {
+      "title": "The Genius of Dogs",
+      "author": "Brian Hare & Vanessa Woods",
+      "width": 252,
+      "height": 400,
+      "sourceUrl": "https://covers.openlibrary.org/b/id/7492718.jpg?default=false"
     },
     {
       "title": "Time Out Country Walks: 52 Walks Near London",
@@ -239,13 +246,6 @@
       "width": 96,
       "height": 146,
       "sourceUrl": null
-    },
-    {
-      "title": "The Genius of Dogs",
-      "author": "Brian Hare & Vanessa Woods",
-      "width": 252,
-      "height": 400,
-      "sourceUrl": "https://covers.openlibrary.org/b/id/7492718.jpg?default=false"
     },
     {
       "title": "Rather Splendid London Walks",
@@ -297,18 +297,18 @@
       "sourceUrl": "https://covers.openlibrary.org/b/id/7237299.jpg?default=false"
     },
     {
-      "title": "The Daily Stoic",
-      "author": "Ryan Holiday & Stephen Hanselman",
-      "width": 298,
-      "height": 450,
-      "sourceUrl": "https://images1.penguinrandomhouse.com/cover/9780735211735"
-    },
-    {
       "title": "The Daily Stoic Journal",
       "author": "Ryan Holiday & Stephen Hanselman",
       "width": 324,
       "height": 500,
       "sourceUrl": "https://covers.openlibrary.org/b/id/10302294.jpg?default=false"
+    },
+    {
+      "title": "The Daily Stoic",
+      "author": "Ryan Holiday & Stephen Hanselman",
+      "width": 298,
+      "height": 450,
+      "sourceUrl": "https://images1.penguinrandomhouse.com/cover/9780735211735"
     },
     {
       "title": "On the Origin of Species",
@@ -409,13 +409,6 @@
       "sourceUrl": "https://covers.openlibrary.org/b/id/8362230.jpg?default=false"
     },
     {
-      "title": "The Wim Hof Method",
-      "author": "Wim Hof",
-      "width": 96,
-      "height": 145,
-      "sourceUrl": null
-    },
-    {
       "title": "Manufacturing Consent",
       "author": "Edward S. Herman & Noam Chomsky",
       "width": 589,
@@ -428,6 +421,13 @@
       "width": 306,
       "height": 475,
       "sourceUrl": "https://covers.openlibrary.org/b/id/732167.jpg?default=false"
+    },
+    {
+      "title": "The Wim Hof Method",
+      "author": "Wim Hof",
+      "width": 96,
+      "height": 145,
+      "sourceUrl": null
     },
     {
       "title": "Breath",
@@ -458,13 +458,6 @@
       "sourceUrl": "https://covers.openlibrary.org/b/id/8315355.jpg?default=false"
     },
     {
-      "title": "The Technological Republic",
-      "author": "Alexander C. Karp & Nicholas W. Zamiska",
-      "width": 96,
-      "height": 145,
-      "sourceUrl": null
-    },
-    {
       "title": "Unknown Market Wizards",
       "author": "Jack D. Schwager",
       "width": 333,
@@ -472,17 +465,17 @@
       "sourceUrl": "https://covers.openlibrary.org/b/id/10481194.jpg?default=false"
     },
     {
+      "title": "The Technological Republic",
+      "author": "Alexander C. Karp & Nicholas W. Zamiska",
+      "width": 96,
+      "height": 145,
+      "sourceUrl": null
+    },
+    {
       "title": "The Changing World Order",
       "author": "Ray Dalio",
       "width": 96,
       "height": 150,
-      "sourceUrl": null
-    },
-    {
-      "title": "Option Volatility and Pricing",
-      "author": "Sheldon Natenberg",
-      "width": 96,
-      "height": 145,
       "sourceUrl": null
     },
     {
@@ -507,11 +500,25 @@
       "sourceUrl": "https://covers.openlibrary.org/b/id/521995.jpg?default=false"
     },
     {
+      "title": "Option Volatility and Pricing",
+      "author": "Sheldon Natenberg",
+      "width": 96,
+      "height": 145,
+      "sourceUrl": null
+    },
+    {
       "title": "BOOM",
       "author": "Hobart & Huber",
       "width": 96,
       "height": 144,
       "sourceUrl": null
+    },
+    {
+      "title": "Unsettled?",
+      "author": "Steven E. Koonin",
+      "width": 335,
+      "height": 499,
+      "sourceUrl": "https://covers.openlibrary.org/b/id/12065948.jpg?default=false"
     },
     {
       "title": "The World: A Family History",
@@ -526,13 +533,6 @@
       "width": 128,
       "height": 164,
       "sourceUrl": "https://covers.openlibrary.org/b/id/5299368-L.jpg?default=false"
-    },
-    {
-      "title": "Unsettled?",
-      "author": "Steven E. Koonin",
-      "width": 335,
-      "height": 499,
-      "sourceUrl": "https://covers.openlibrary.org/b/id/12065948.jpg?default=false"
     },
     {
       "title": "The Pragmatic Programmer",
@@ -591,13 +591,6 @@
       "sourceUrl": "https://covers.openlibrary.org/b/id/192914.jpg?default=false"
     },
     {
-      "title": "The Rise of Carry",
-      "author": "Tim Lee & Jamie Lee & Kevin Coldiron",
-      "width": 96,
-      "height": 143,
-      "sourceUrl": null
-    },
-    {
       "title": "Game Engine Architecture",
       "author": "Jason Gregory",
       "width": 140,
@@ -610,6 +603,13 @@
       "width": 143,
       "height": 218,
       "sourceUrl": "https://covers.openlibrary.org/b/id/14658251.jpg?default=false"
+    },
+    {
+      "title": "The Rise of Carry",
+      "author": "Tim Lee & Jamie Lee & Kevin Coldiron",
+      "width": 96,
+      "height": 143,
+      "sourceUrl": null
     },
     {
       "title": "The Ride of a Lifetime",
@@ -654,13 +654,6 @@
       "sourceUrl": "https://covers.openlibrary.org/b/id/13484239.jpg?default=false"
     },
     {
-      "title": "Poor Charlie's Almanack",
-      "author": "Peter D. Kaufman (ed.)",
-      "width": 96,
-      "height": 135,
-      "sourceUrl": null
-    },
-    {
       "title": "The Dream Machine",
       "author": "M. Mitchell Waldrop",
       "width": 326,
@@ -673,6 +666,13 @@
       "width": 333,
       "height": 500,
       "sourceUrl": "https://covers.openlibrary.org/b/id/2424410.jpg?default=false"
+    },
+    {
+      "title": "Poor Charlie's Almanack",
+      "author": "Peter D. Kaufman (ed.)",
+      "width": 96,
+      "height": 135,
+      "sourceUrl": null
     },
     {
       "title": "High Growth Handbook",
@@ -752,13 +752,6 @@
       "sourceUrl": "https://covers.openlibrary.org/b/id/855791.jpg?default=false"
     },
     {
-      "title": "The Three-Body Problem",
-      "author": "Cixin Liu",
-      "width": 96,
-      "height": 147,
-      "sourceUrl": null
-    },
-    {
       "title": "From Third World to First",
       "author": "Lee Kuan Yew",
       "width": 320,
@@ -766,18 +759,25 @@
       "sourceUrl": "https://covers.openlibrary.org/b/id/23348.jpg?default=false"
     },
     {
-      "title": "Death's End",
+      "title": "The Problems of Philosophy",
+      "author": "Bertrand Russell",
+      "width": 175,
+      "height": 280,
+      "sourceUrl": "https://covers.openlibrary.org/b/id/6947403.jpg?default=false"
+    },
+    {
+      "title": "The Three-Body Problem",
       "author": "Cixin Liu",
       "width": 96,
       "height": 147,
       "sourceUrl": null
     },
     {
-      "title": "The Problems of Philosophy",
-      "author": "Bertrand Russell",
-      "width": 175,
-      "height": 280,
-      "sourceUrl": "https://covers.openlibrary.org/b/id/6947403.jpg?default=false"
+      "title": "Death's End",
+      "author": "Cixin Liu",
+      "width": 96,
+      "height": 147,
+      "sourceUrl": null
     },
     {
       "title": "The Dark Forest",
@@ -791,13 +791,6 @@
       "author": "Cixin Liu",
       "width": 96,
       "height": 144,
-      "sourceUrl": null
-    },
-    {
-      "title": "Galaxy in Flames",
-      "author": "Ben Counter",
-      "width": 96,
-      "height": 135,
       "sourceUrl": null
     },
     {
@@ -815,10 +808,10 @@
       "sourceUrl": "https://covers.openlibrary.org/b/id/894808.jpg?default=false"
     },
     {
-      "title": "Unbreakable",
-      "author": "Ronnie O'Sullivan",
+      "title": "Galaxy in Flames",
+      "author": "Ben Counter",
       "width": 96,
-      "height": 147,
+      "height": 135,
       "sourceUrl": null
     },
     {
@@ -829,15 +822,8 @@
       "sourceUrl": "https://covers.openlibrary.org/b/id/894713.jpg?default=false"
     },
     {
-      "title": "Blindsight",
-      "author": "Matt Johnson & Prince Ghuman",
-      "width": 96,
-      "height": 144,
-      "sourceUrl": null
-    },
-    {
-      "title": "The Price of Time",
-      "author": "Edward Chancellor",
+      "title": "Unbreakable",
+      "author": "Ronnie O'Sullivan",
       "width": 96,
       "height": 147,
       "sourceUrl": null
@@ -857,10 +843,17 @@
       "sourceUrl": "https://cdn.penguin.co.uk/dam-assets/books/9780451191144/9780451191144-jacket-large.jpg"
     },
     {
-      "title": "The Immortality Key",
-      "author": "Brian C. Muraresku & Graham Hancock",
+      "title": "Blindsight",
+      "author": "Matt Johnson & Prince Ghuman",
       "width": 96,
-      "height": 145,
+      "height": 144,
+      "sourceUrl": null
+    },
+    {
+      "title": "The Price of Time",
+      "author": "Edward Chancellor",
+      "width": 96,
+      "height": 147,
       "sourceUrl": null
     },
     {
@@ -869,6 +862,13 @@
       "width": 297,
       "height": 475,
       "sourceUrl": "https://covers.openlibrary.org/b/id/283860.jpg?default=false"
+    },
+    {
+      "title": "The Immortality Key",
+      "author": "Brian C. Muraresku & Graham Hancock",
+      "width": 96,
+      "height": 145,
+      "sourceUrl": null
     },
     {
       "title": "The Fellowship of the Ring",
@@ -955,13 +955,6 @@
       "sourceUrl": "https://covers.openlibrary.org/b/id/8650334.jpg?default=false"
     },
     {
-      "title": "The X-Files: Cold Cases",
-      "author": "Joe Harris & Chris Carter & Dirk Maggs",
-      "width": 128,
-      "height": 174,
-      "sourceUrl": "https://covers.openlibrary.org/b/id/5392107.jpg?default=false"
-    },
-    {
       "title": "Sherlock Holmes: The Definitive Collection",
       "author": "Arthur Conan Doyle (narrated by Stephen Fry)",
       "width": 620,
@@ -974,6 +967,13 @@
       "width": 180,
       "height": 269,
       "sourceUrl": "https://covers.openlibrary.org/b/id/8231990.jpg?default=false"
+    },
+    {
+      "title": "The X-Files: Cold Cases",
+      "author": "Joe Harris & Chris Carter & Dirk Maggs",
+      "width": 128,
+      "height": 174,
+      "sourceUrl": "https://covers.openlibrary.org/b/id/5392107.jpg?default=false"
     },
     {
       "title": "12 Rules for Life",
@@ -1102,18 +1102,18 @@
       "sourceUrl": "https://covers.openlibrary.org/b/id/711868.jpg?default=false"
     },
     {
-      "title": "The Art of War",
-      "author": "Sun Tzu",
-      "width": 128,
-      "height": 192,
-      "sourceUrl": "https://covers.openlibrary.org/b/id/4849549.jpg?default=false"
-    },
-    {
       "title": "Faithless",
       "author": "Graham Austin-King",
       "width": 297,
       "height": 475,
       "sourceUrl": "https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1496860686l/35384710.jpg"
+    },
+    {
+      "title": "The Art of War",
+      "author": "Sun Tzu",
+      "width": 128,
+      "height": 192,
+      "sourceUrl": "https://covers.openlibrary.org/b/id/4849549.jpg?default=false"
     },
     {
       "title": "Stormbird",
@@ -1291,18 +1291,18 @@
       "sourceUrl": "https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1348223420i/117564.jpg"
     },
     {
-      "title": "Knight's Cross",
-      "author": "David Fraser",
-      "width": 128,
-      "height": 193,
-      "sourceUrl": "https://covers.openlibrary.org/b/id/3945592.jpg?default=false"
-    },
-    {
       "title": "The Castle",
       "author": "Franz Kafka",
       "width": 444,
       "height": 696,
       "sourceUrl": "https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1746885413i/333538.jpg"
+    },
+    {
+      "title": "Knight's Cross",
+      "author": "David Fraser",
+      "width": 128,
+      "height": 193,
+      "sourceUrl": "https://covers.openlibrary.org/b/id/3945592.jpg?default=false"
     },
     {
       "title": "Notes on the Synthesis of Form",

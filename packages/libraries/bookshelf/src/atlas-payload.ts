@@ -109,7 +109,7 @@ export function parseAtlasPayload(text: string): BookshelfPayload | null {
         author: book.author,
         formats: book.formats,
         cover,
-        profile: atlasProfile(book.title, book.author, cover.width, cover.height),
+        profile: atlasProfile(book.title, book.author, cover.width, cover.height, book.details?.pages),
       };
     });
     return {
