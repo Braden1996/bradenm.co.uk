@@ -450,7 +450,8 @@ const coverAlt = entry.explainerAlt ?? `${heading} cover image`;
       align-items: baseline;
       color: var(--color-text-faint);
       font-family: var(--font-text);
-      font-size: 0.95rem;
+      /* A date annotates the note, so it is never set larger than the note. */
+      font-size: var(--career-note-text, max(16px, 0.85rem));
       font-style: italic;
       line-height: 1.2;
       white-space: nowrap;

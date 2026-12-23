@@ -550,9 +550,9 @@
   grid-column: 3;
   justify-self: end;
   align-self: start;
-  font: 0.55rem / var(--notebook-line) var(--font-body);
+  font: var(--text-label) / var(--notebook-line) var(--font-body);
   text-transform: uppercase;
-  letter-spacing: 0.07em;
+  letter-spacing: var(--tracking-wide);
   color: var(--color-text-muted);
 }
 .book-inspector__author {
@@ -595,8 +595,8 @@
 }
 .book-inspector__facts dt {
   color: var(--color-text-muted);
-  font: 0.54rem / var(--notebook-line) var(--font-body);
-  letter-spacing: 0.07em;
+  font: var(--text-label) / var(--notebook-line) var(--font-body);
+  letter-spacing: var(--tracking-wide);
   text-transform: uppercase;
 }
 .book-inspector__facts dd {

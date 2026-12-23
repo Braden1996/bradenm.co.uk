@@ -35,7 +35,6 @@ const pageDescription = "The requested page could not be found.";
     justify-content: safe center;
     overflow-y: auto;
     min-height: 0;
-    gap: var(--space-12);
     padding: var(--panel-gutter-block) var(--panel-gutter);
   }
 
@@ -51,7 +50,9 @@ const pageDescription = "The requested page could not be found.";
     letter-spacing: var(--tracking-wider);
   }
 
+  /* The title sits closest to the sentence it introduces; the way out stands apart. */
   .not-found h1 {
+    margin-top: var(--space-8);
     color: var(--color-text-primary);
     font-family: var(--font-display);
     font-size: var(--text-title);
@@ -62,15 +63,17 @@ const pageDescription = "The requested page could not be found.";
   }
 
   .not-found p {
+    margin-top: var(--space-6);
     color: var(--color-text-muted);
     font-size: var(--text-body);
-    line-height: var(--leading-loose);
+    line-height: var(--leading-normal);
+    text-wrap: pretty;
   }
 
   .not-found a {
-    margin-top: var(--space-4);
+    margin-top: var(--space-16);
     color: var(--color-text-primary);
-    font-size: var(--text-ui);
+    font-size: var(--text-body);
     text-underline-offset: 0.2em;
   }
 

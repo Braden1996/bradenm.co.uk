@@ -57,7 +57,7 @@ for (const viewport of [
 ]) {
   for (const { slug, placement } of [
     { slug: "cleo", placement: "left" },
-    { slug: "isembard", placement: "right" },
+    { slug: "cardiff-university", placement: "right" },
   ]) {
     test(`${placement} career arrow follows whitespace at ${viewport.width}px`, async ({ page }) => {
       await page.setViewportSize(viewport);

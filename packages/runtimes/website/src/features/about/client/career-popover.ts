@@ -204,6 +204,29 @@ function returnFrameHome(frame: HTMLElement) {
   document.querySelector("[data-career-popover-home]")?.after(frame);
 }
 
+function fitGutterFrame(frame: HTMLElement, card: HTMLElement, input: ReturnType<typeof placementInput>) {
+  const placement = placeCareerPopover({ ...input, popoverHeight: card.offsetHeight });
+  frame.dataset["placement"] = placement.placement;
+  frame.style.height = `${placement.height}px`;
+  frame.style.left = `${placement.left}px`;
+  frame.style.top = `${placement.top}px`;
+  frame.style.width = `${placement.width}px`;
+}
+
+/**
+ * The first note to open is what fetches the italic face. Its dates can wrap differently once that
+ * arrives, which would leave the note a line short of its own text.
+ */
+function refitAfterFontLoad() {
+  const frame = frameElement();
+  if (!frame || !activeCard || !activeTrigger || frame.dataset["state"] !== "open") return;
+  if (frame.dataset["placement"] === "modal") return;
+  const height = frame.offsetHeight;
+  frame.style.height = "";
+  fitGutterFrame(frame, activeCard, placementInput(activeTrigger));
+  if (frame.offsetHeight !== height) positionConnector(activeTrigger, false);
+}
+
 function positionFrame(trigger: HTMLElement, opening: boolean) {
   const frame = frameElement();
   if (!frame || !activeCard) {
@@ -246,13 +269,7 @@ function positionFrame(trigger: HTMLElement, opening: boolean) {
 
   // Width first: a long heading or wrapped summary can change the note's height.
   frame.style.width = `${preliminary.width}px`;
-  input.popoverHeight = activeCard.offsetHeight;
-  const placement = placeCareerPopover(input);
-  frame.dataset["placement"] = placement.placement;
-  frame.style.height = `${placement.height}px`;
-  frame.style.left = `${placement.left}px`;
-  frame.style.top = `${placement.top}px`;
-  frame.style.width = `${placement.width}px`;
+  fitGutterFrame(frame, activeCard, input);
   frame.dataset["state"] = "open";
 
   positionConnector(trigger, opening);
@@ -551,6 +568,7 @@ export function bindCareerPopoverLifecycle() {
       activeTrigger?.focus({ preventScroll: true });
     }
   });
+  document.fonts.addEventListener("loadingdone", refitAfterFontLoad);
   document.addEventListener("site:room-change", (event) => {
     if (event.detail.phase === "start") close(true);
   });
