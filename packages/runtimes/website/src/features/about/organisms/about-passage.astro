@@ -33,8 +33,10 @@ const careerRuleStyle = [
     /* Inline spans retain natural prose wrapping. The complete letter is
       visible on the first paint. */
   }
+  <p class="about-passage__greeting">
+    <span class="about-passage__sentence">Hello internet,</span>
+  </p>
   <p>
-    <span class="about-passage__sentence">Hello internet,<br /><br /></span>
     <span class="about-passage__sentence">
       I’m Braden, a product engineer based in London, currently at <CareerEntity
         slug="isembard"
@@ -156,13 +158,18 @@ const careerRuleStyle = [
   /*
    * One sheet, one beat. The letter's size is a rem/vw clamp with no em in it,
    * so `--about-letter-line` resolves to the same length on every descendant
-   * whatever its own font-size — every pause below is a whole number of lines.
+   * whatever its own font-size — the pauses between its parts are counted in
+   * half lines. The line is held to a whole pixel, or the rows would land 25px
+   * apart in one place and 26px in the next.
+   *
    * The measure is in em of the letter's own size, never `ch`, so a face change
-   * cannot silently move the column.
+   * cannot silently move the column. 31em sets 70 to 77 characters to a full
+   * line. A wider column reached 84 and saved no lines: this copy breaks into
+   * the same number of rows at both.
    */
   .about-passage {
     --about-letter-size: clamp(0.9rem, 0.8rem + 0.33vw, 1.05rem);
-    --about-letter-line: calc(var(--about-letter-size) * 1.5);
+    --about-letter-line: round(calc(var(--about-letter-size) * 1.5), 1px);
     z-index: 3;
     flex: none;
     width: min(100%, 31em);
@@ -180,33 +187,31 @@ const careerRuleStyle = [
     text-wrap: pretty;
   }
 
-  /* A little over two thirds of a line between paragraphs, not a whole blank
-     one. At a full line the gap was twice the leading, which broke the column
-     into detached slabs — and because every paragraph here happens to end on a
-     short line, the white notch left beside that ending adds to the gap and
-     widens it further than the number says. The closing sets its own two
-     pauses further down — a sign-off is not another paragraph. */
+  /* Half a line between paragraphs, one after the greeting, one and a half
+     before the closing. A full line between paragraphs broke the column into
+     detached slabs, and wherever one ends on a short line, the white notch
+     left beside that ending widens the gap further than the number says. */
   .about-passage > :not(:first-child) {
-    margin-block-start: calc(0.7 * var(--about-letter-line));
+    margin-block-start: calc(0.5 * var(--about-letter-line));
+  }
+
+  .about-passage > .about-passage__greeting + p {
+    margin-block-start: var(--about-letter-line);
   }
 
   /* The complete letter is readable on first paint. Room changes own their
      optional transition; the prose never waits for an entrance animation. */
   /* The closing hangs on the RAG, not on the measure. A ragged-right column
      has no hard right edge: the box runs to the full measure, but no line of
-     this letter reaches it — the longest ("…lead at Attio,") stops 1.24em
-     short. Set flush to the box, the closing therefore read as sticking out
+     this letter reaches it — the longest stops 0.43em short. Set flush to the box, the closing therefore read as sticking out
      past a body that visibly ends further left, so both it and the hand below
      pull in by that distance and land on the rag instead.
 
-     The distance is a property of THIS copy at THIS measure, but a stable one
-     per measure: the measure is in em, so the letter scales whole and the
-     breaks are proportionally identical at every size — the slack held at
-     0.43em across the 31em measure and 1.24em across the 34em one, at every
-     font size in their clamps. Hence one value here and another in the wide
-     block. Re-measure both (the longest line's inked right edge against the
-     column's) whenever the letter's words or either measure change, since a
-     reflow moves them.
+     The distance is a property of THIS copy at THIS measure, but a stable one:
+     the measure is in em, so the letter scales whole and the breaks are
+     proportionally identical at every size in the clamps. Re-measure it (the
+     longest line's inked right edge against the column's) whenever the
+     letter's words or its measure change, since a reflow moves it.
 
      Below about 34rem the container, not the measure, sets the column and the
      slack drifts between 0.1em and 0.25em; the 31em value is a slight
@@ -219,8 +224,8 @@ const careerRuleStyle = [
     --about-closing-rail: calc(0.43 * var(--about-letter-size));
   }
 
-  /* Vertically the closing takes half a line more than a paragraph does. At the
-     paragraph's own two lines it sat the same distance from the body as from
+  /* The closing takes a full line more than a paragraph does. At the paragraph's
+     own distance it sat the same distance from the body as from
      the hand below and so belonged to neither, reading as one more paragraph
      that happened to be right-aligned. */
   .about-passage > .about-passage__valediction {
@@ -330,8 +335,6 @@ const careerRuleStyle = [
   /* Wide: the letter shares one screen with the drawing (about-intro) and
      every line of air it carries is a line the drawing loses, so it carries
      none — the grid's gap and the stage's foot padding are its margins.
-     A wider measure here than the stacked sheet's: the wide layout has the
-     room, and each line it saves is a line the drawing gets back.
 
      The hand follows the room. A smaller sheet takes a smaller hand, so the
      letter's size is READ FROM THE HEIGHT it has to fill rather than held at
@@ -343,30 +346,25 @@ const careerRuleStyle = [
      against 100vh gives the line below, held a few percent under the exact
      fit so the drawing keeps a little more than its floor. Outside the
      readable range the clamp takes over and the page scrolls again, which is
-     the honest failure.
+     the honest failure. The range starts at 16px: a laptop is read from further
+     away than a phone, so its letter must not be the smaller of the two by much.
 
      The line below was solved when the letter still carried a closing
-     paragraph of links, at a multiple of ~33.6. Losing that paragraph took
-     the multiple to 26.16 (measured: force --about-letter-size to several
-     values and divide the passage's height by each; the ratio is invariant),
-     against a fixed part of 328.2px — 14.4 padding above, 73.8 below, the
-     48 grid gap and the drawing's 10rem floor. The exact fit is now
-     3.82vh - 0.65rem, i.e. clamp(0.76rem, 3.71vh - 0.634rem, 1.05rem) at the
-     same few percent under.
+     paragraph of links, at a multiple of ~33.6. The multiple is now 24.8
+     (measured: force --about-letter-size to several values and divide the
+     passage's height by each; the ratio is invariant), against a fixed part
+     of 453px — 91.2 clear above, 83.4 below, the 48 grid gap and the
+     drawing's 12rem floor. The exact fit is now 4.03vh - 0.95rem.
 
      That line is deliberately NOT the one below. A stale slope misplaces
      nothing — it sets the letter smaller than the sheet can now afford and
      gives the slack to the drawing, which on this page is the side worth
      giving it to: re-solved, the letter meets its 1.05rem ceiling on any
-     screen over ~870px tall and the print drops to a little above its floor.
+     screen over ~950px tall and the print drops to a little above its floor.
      Paste the solved line in to hand that room back to the letter. */
   @media (min-width: 1000px) {
     .about-passage {
-      --about-letter-size: clamp(0.76rem, 2.89vh - 0.465rem, 1.05rem);
-      /* The wider measure breaks the letter differently, so the closing's rail
-         sits further in than the stacked sheet's — see the note above it. */
-      --about-closing-rail: calc(1.24 * var(--about-letter-size));
-      width: min(100%, 34em);
+      --about-letter-size: clamp(0.84rem, 2.89vh - 0.465rem, 1.05rem);
       padding-block: 0;
     }
   }

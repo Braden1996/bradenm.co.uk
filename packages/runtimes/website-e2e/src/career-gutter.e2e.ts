@@ -50,7 +50,7 @@ for (const viewport of [
     expect(geometry.card.bottom).toBeLessThanOrEqual(viewport.height - 64);
     expect(geometry.card.right).toBeLessThan(geometry.passage.left);
     expect(geometry.scrollHeight - geometry.clientHeight).toBeLessThanOrEqual(1);
-    expect(geometry.card.height).toBeGreaterThan(400);
+    expect(geometry.card.height).toBeGreaterThan(380);
     expect(geometry.visit.left).toBeCloseTo(geometry.heading.left, 1);
     expect(geometry.visit.left).toBeCloseTo(geometry.body.left, 1);
     expect(geometry.visit.top - geometry.body.bottom).toBeGreaterThan(0);

@@ -87,5 +87,10 @@ import SiteMenu from "../molecules/site-menu.astro";
     .site-header__name {
       font-size: var(--text-hero);
     }
+
+    /* The menu is a bar on a phone, so it takes the row it wraps onto. */
+    .site-header__aside {
+      flex: 1 0 100%;
+    }
   }
 </style>
