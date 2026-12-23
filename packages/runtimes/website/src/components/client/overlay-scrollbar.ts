@@ -358,9 +358,6 @@ export function bindOverlayScrollbar(
         }
         event.preventDefault();
         event.stopPropagation();
-        if (axis === "y") {
-          scroller.dispatchEvent(new CustomEvent("overlay-scrollbar-drag-start"));
-        }
       },
       { signal },
     );
@@ -397,9 +394,6 @@ export function bindOverlayScrollbar(
       dragging = false;
       delete rail.dataset["dragging"];
       show(false);
-      if (axis === "y") {
-        scroller.dispatchEvent(new CustomEvent("overlay-scrollbar-drag-end"));
-      }
     };
 
     thumb.addEventListener("pointerup", end, { signal });

@@ -2,6 +2,8 @@ import { clamp } from "@bradenm/maths/clamp";
 import { generatedAsset } from "@bradenm/paper-images/generated-asset";
 import { encodeRgbaPng } from "@bradenm/paper-images/png";
 import { bakeStrokeImage } from "@bradenm/paper-images/stroke-image";
+import { encodeRgbaWebp } from "@bradenm/paper-images/webp";
+import { pigmentBetween, renderPaintedDabs } from "@bradenm/paper/dab";
 import { periodicFbm2 } from "@bradenm/paper/noise";
 
 import {
@@ -13,6 +15,7 @@ import {
   type AboutUnderlineKey,
 } from "./about-underlines";
 import { careerCards } from "./career-card-index";
+import { ARROW_DAB_LENGTH, DAB_CELL_HEIGHT, DAB_CELL_WIDTH, TRAIL_CELLS } from "./career-note-dabs";
 import { CAREER_RULE_HEIGHT, CAREER_RULE_WIDTH } from "./career-rule";
 
 function imageAsset(name: string, dataUri: string, contentType = "image/webp") {
@@ -80,6 +83,44 @@ async function careerRule() {
   return imageAsset("letter-career-rule.webp", image);
 }
 
+/** The dabs that lead from a name to its note, in that name's own pigments. */
+function noteDabs(pigments: AboutUnderline["pigments"], seed: number) {
+  // Shown at 0.6 to 0.8 of its cell on 2x screens, then baked at twice that and averaged down.
+  const supersample = 3;
+  const texels = 3 * supersample;
+  const head = pigments[0];
+  const tail = pigments.at(-1) ?? head;
+  const spec = {
+    alpha: 0.9,
+    cellHeight: DAB_CELL_HEIGHT * texels,
+    cellWidth: DAB_CELL_WIDTH * texels,
+    dabs: [
+      ...Array.from({ length: TRAIL_CELLS }, (_, index) => {
+        const share = index / (TRAIL_CELLS - 1);
+        return {
+          length: (11.5 + ([0, 0.8, -0.5, 0.4][index % 4] ?? 0)) * texels,
+          pigments: [pigmentBetween(tail, head, share - 0.06), pigmentBetween(tail, head, share + 0.06)] as const,
+          seed: seed + index * 17,
+          thickness: 3.9 * texels,
+        };
+      }),
+      ...[tail, tail, head, head].map((pigment, index) => ({
+        length: ARROW_DAB_LENGTH * texels,
+        pigments: [pigment, pigment] as const,
+        seed: seed + 500 + index * 13,
+        thickness: 3 * texels,
+      })),
+    ],
+    load: 1.4,
+  };
+  return encodeRgbaWebp(renderPaintedDabs(spec), {
+    alphaQuality: 85,
+    downsample: supersample,
+    key: JSON.stringify(spec),
+    quality: 82,
+  });
+}
+
 async function buildAssets() {
   const paintedCards = await Promise.all(
     careerCards.map(async (card) => {
@@ -101,6 +142,7 @@ async function buildAssets() {
       );
       return {
         card,
+        noteDabs: imageAsset(`letter-dabs-${card.slug}.webp`, await noteDabs(paint.pigments, paint.seed)),
         noteStroke: imageAsset(`letter-card-${card.slug}.webp`, image),
         paint,
       };

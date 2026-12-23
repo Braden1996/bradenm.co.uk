@@ -1,6 +1,8 @@
 import { expect, test, type Page } from "@playwright/test";
 import sharp from "sharp";
 
+import { holdPull, releasePull } from "./testing/paper";
+
 async function installContentProbe(page: Page) {
   await page.evaluate(() => {
     const wrap = document.querySelector(".page-wrap");
@@ -68,25 +70,16 @@ for (const viewport of [{ width: 1350, height: 640 }]) {
     await page.setViewportSize(viewport);
     await page.goto("/");
     await expect(page.locator("html")).toHaveAttribute("data-paper-overscroll-ready", "true");
+    // The scrollbar fades on its own clock over the same corner of the page.
+    await page.addStyleTag({ content: "[data-overlay-scrollbar] { visibility: hidden !important; }" });
     await installContentProbe(page);
     await expectHiddenContent(page);
-    await page.evaluate(() => {
-      const wrap = document.querySelector(".page-wrap");
-      const owner = matchMedia("(max-width:760px)").matches ? document.scrollingElement : wrap;
-      if (!owner) throw new Error("The paper needs a scroll owner");
-      owner.dispatchEvent(new Event("overlay-scrollbar-drag-start"));
-      owner.scrollTo({ top: owner.scrollHeight - owner.clientHeight, behavior: "instant" });
-    });
+    await holdPull(page, 480);
     await expect(page.locator("[data-paper-occlusion]")).toHaveCSS("opacity", "1");
     // Let the shape-only decode reveal finish before sampling its full curve.
     await page.waitForTimeout(100);
     await expectHiddenContent(page, true);
-    await page.evaluate(() => {
-      const owner = matchMedia("(max-width:760px)").matches
-        ? document.scrollingElement
-        : document.querySelector(".page-wrap");
-      owner?.dispatchEvent(new Event("overlay-scrollbar-drag-end"));
-    });
+    await releasePull(page);
     await expect(page.locator("[data-paper-occlusion]")).toHaveCSS("opacity", "0");
     await expectHiddenContent(page);
 

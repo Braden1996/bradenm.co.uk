@@ -3,13 +3,12 @@ import { expect, test, type Page } from "@playwright/test";
 function letterGeometry(page: Page) {
   return page.evaluate(() => {
     const wrap = document.querySelector<HTMLElement>(".page-wrap");
-    const tail = wrap?.querySelector<HTMLElement>("[data-paper-scroll-tail]");
     const wash = wrap?.querySelector<HTMLElement>("[data-paper-foot-wash]");
     const illustration = document.querySelector<HTMLElement>(".about-intro__visual");
     const signature = document.querySelector<HTMLElement>(".about-passage__signature");
     const veil = document.querySelector<HTMLElement>(".about-template__veil");
     const owner = matchMedia("(max-width: 760px)").matches ? document.scrollingElement : wrap;
-    if (!wrap || !tail || !wash || !illustration || !signature || !veil || !owner) {
+    if (!wrap || !wash || !illustration || !signature || !veil || !owner) {
       throw new Error("The letter needs its illustration, signature, header, and paper viewport");
     }
     return {
@@ -19,7 +18,7 @@ function letterGeometry(page: Page) {
       washTop: wash.getBoundingClientRect().top,
       washBottom: wash.getBoundingClientRect().bottom,
       scrollTop: owner.scrollTop,
-      contentBottom: owner.scrollHeight - owner.clientHeight - tail.offsetHeight,
+      contentBottom: owner.scrollHeight - owner.clientHeight,
       documentOverflow: document.documentElement.scrollWidth - innerWidth,
       paperOverflow: wrap.scrollWidth - wrap.clientWidth,
       viewportHeight: innerHeight,

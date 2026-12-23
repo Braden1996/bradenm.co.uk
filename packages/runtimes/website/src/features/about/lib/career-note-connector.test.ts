@@ -1,322 +1,198 @@
 import { describe, expect, test } from "bun:test";
 
-import {
-  createCareerNoteConnector,
-  type CareerNoteConnector,
-  type CareerNoteConnectorInput,
-} from "./career-note-connector";
+import { createCareerNoteConnector, type CareerNoteConnectorInput } from "./career-note-connector";
+import { ARROW_CELLS, TRAIL_CELLS } from "./career-note-dabs";
 
+/** A name with more words after it on its row, and another row beneath. */
 const right: CareerNoteConnectorInput = {
   placement: "right",
   noteRect: { left: 1100, top: 400, width: 220, height: 350 },
-  headingY: 432,
+  heading: { x: 1100, y: 432 },
+  headingRects: [{ left: 1190, top: 405, width: 60, height: 20 }],
   triggerRect: { left: 840, top: 455, width: 70, height: 26 },
+  underlineY: 478,
+  letterSize: 16.8,
   columnLeft: 350,
   columnRight: 1010,
   textRects: [
     { left: 920, top: 459, width: 90, height: 24 },
-    { left: 800, top: 508, width: 210, height: 26 },
+    { left: 800, top: 497, width: 210, height: 26 },
   ],
 };
 
-function elementAt<T>(items: T[], index: number): T {
-  const item = items.at(index);
-  if (item === undefined) {
-    throw new Error(`Missing path coordinate at ${index}`);
-  }
-  return item;
-}
+/** The same name with nothing after it. */
+const exposed: CareerNoteConnectorInput = {
+  ...right,
+  textRects: [
+    { left: 350, top: 459, width: 480, height: 24 },
+    { left: 800, top: 497, width: 210, height: 26 },
+  ],
+};
 
-function points(path: string, connector: CareerNoteConnector) {
-  const coordinates = path.match(/-?\d+(?:\.\d+)?(?:e[+-]?\d+)?/gi)?.map(Number) ?? [];
-  return Array.from({ length: coordinates.length / 2 }, (_, index) => ({
-    x: elementAt(coordinates, index * 2) + connector.left,
-    y: elementAt(coordinates, index * 2 + 1) + connector.top,
-  }));
+function flip<T extends { left: number; width: number }>(rect: T): T {
+  return { ...rect, left: -rect.left - rect.width };
 }
 
 function reflect(input: CareerNoteConnectorInput): CareerNoteConnectorInput {
   return {
     ...input,
     placement: input.placement === "right" ? "left" : "right",
-    noteRect: { ...input.noteRect, left: -input.noteRect.left - input.noteRect.width },
-    triggerRect: {
-      ...input.triggerRect,
-      left: -input.triggerRect.left - input.triggerRect.width,
-    },
+    noteRect: flip(input.noteRect),
+    heading: { ...input.heading, x: -input.heading.x },
+    headingRects: input.headingRects.map(flip),
+    triggerRect: flip(input.triggerRect),
     columnLeft: -input.columnRight,
     columnRight: -input.columnLeft,
-    textRects: input.textRects.map((rect) => ({ ...rect, left: -rect.left - rect.width })),
+    textRects: input.textRects.map(flip),
   };
 }
 
-function sampleLine(connector: CareerNoteConnector) {
-  const controls = points(connector.line, connector);
-  const samples: { x: number; y: number }[] = [];
-  for (let i = 0; i < controls.length - 1; i += 3) {
-    const start = elementAt(controls, i);
-    const first = elementAt(controls, i + 1);
-    const second = elementAt(controls, i + 2);
-    const end = elementAt(controls, i + 3);
-    for (let step = 0; step <= 40; step += 1) {
-      const t = step / 40;
-      const u = 1 - t;
-      samples.push({
-        x: u ** 3 * start.x + 3 * u ** 2 * t * first.x + 3 * u * t ** 2 * second.x + t ** 3 * end.x,
-        y: u ** 3 * start.y + 3 * u ** 2 * t * first.y + 3 * u * t ** 2 * second.y + t ** 3 * end.y,
-      });
-    }
-  }
-  return samples;
+function elementAt<T>(items: readonly T[], index: number): T {
+  const item = items.at(index);
+  if (item === undefined) throw new Error(`Missing item at ${index}`);
+  return item;
 }
 
+const turnBetween = (from: number, to: number) => Math.abs(Math.atan2(Math.sin(to - from), Math.cos(to - from)));
+
 describe("createCareerNoteConnector", () => {
-  test("connects the heading to the actual selected underline", () => {
-    const connector = createCareerNoteConnector(right);
-    const curve = points(connector.line, connector);
-    const arrow = points(connector.arrowhead, connector);
-
-    expect(curve[0]).toEqual({ x: 1094, y: 432 });
-    expect(curve.at(-1)).toEqual({ x: 898, y: 479 });
-    expect(arrow[1]).toEqual(curve.at(-1));
-    expect(connector.width).toBe(214);
-  });
-
-  test("draws each named note its own way across the gutter and leaves the lane by the words alone", () => {
-    const names = ["attio", "cleo", "theodo-uk", "minecraft", "isembard", "garrys-mod"];
-    const connectors = names.map((name) => createCareerNoteConnector({ ...right, name }));
-    expect(new Set(connectors.map((connector) => connector.line)).size).toBe(names.length);
-    for (const connector of connectors) {
-      const curve = points(connector.line, connector);
-      expect(curve[0]?.x).toBeCloseTo(1094, 6);
-      expect(curve[0]?.y).toBeCloseTo(432, 6);
-      expect(curve.at(-1)?.x).toBeCloseTo(898, 6);
-      expect(curve.at(-1)?.y).toBeCloseTo(479, 6);
-      const lane = sampleLine(connector).filter((point) => point.x >= 920 && point.x <= 1010);
-      expect(lane.length).toBeGreaterThan(10);
-      for (const point of lane) expect(point.y).toBeCloseTo(495.5, 0);
+  test("runs from beside the word to just short of the note's painted heading", () => {
+    for (const input of [right, exposed]) {
+      const { trail, tip } = createCareerNoteConnector(input);
+      expect(tip).toEqual({ x: 1095, y: 432 });
+      expect(elementAt(trail, 0).x).toBeCloseTo(916, 0);
+      expect(elementAt(trail, -1).x).toBeLessThan(tip.x - 12);
+      for (let index = 1; index < trail.length; index += 1) {
+        expect(elementAt(trail, index).x).toBeGreaterThan(elementAt(trail, index - 1).x);
+      }
     }
   });
 
-  test("mirrors the same geometry for notes in the left gutter", () => {
-    const original = createCareerNoteConnector(right);
-    const mirrored = createCareerNoteConnector(reflect(right));
-    const originalCurve = points(original.line, original);
-    const mirroredCurve = points(mirrored.line, mirrored);
-
-    expect(mirrored.width).toBeCloseTo(original.width);
-    expect(mirrored.height).toBeCloseTo(original.height);
-    expect(mirrored.top).toBeCloseTo(original.top);
-    expect(mirrored.left).toBeCloseTo(-original.left - original.width);
-    for (const [index, point] of originalCurve.entries()) {
-      expect(elementAt(mirroredCurve, index).x).toBeCloseTo(-point.x);
-      expect(elementAt(mirroredCurve, index).y).toBeCloseTo(point.y);
-    }
-    const originalArrow = points(original.arrowhead, original);
-    const mirroredArrow = points(mirrored.arrowhead, mirrored).toReversed();
-    for (const [index, point] of originalArrow.entries()) {
-      expect(elementAt(mirroredArrow, index).x).toBeCloseTo(-point.x);
-      expect(elementAt(mirroredArrow, index).y).toBeCloseTo(point.y);
+  test("keeps one rhythm from the first dab to the last", () => {
+    for (const input of [right, exposed, reflect(right), { ...right, heading: { x: 1100, y: 100 } }]) {
+      const { trail } = createCareerNoteConnector(input);
+      const gaps = trail
+        .slice(1)
+        .map((dab, index) => Math.hypot(dab.x - elementAt(trail, index).x, dab.y - elementAt(trail, index).y));
+      expect(Math.min(...gaps)).toBeGreaterThan(11);
+      expect(Math.max(...gaps)).toBeLessThan(17);
     }
   });
 
-  test("keeps the underline endpoint fixed when the note is viewport-clamped", () => {
-    for (const headingY of [-400, 42, 200, 500, 1500]) {
-      const connector = createCareerNoteConnector({ ...right, headingY });
-      const curve = points(connector.line, connector);
-
-      expect(curve[0]).toEqual({ x: 1094, y: headingY });
-      expect(curve.at(-1)).toEqual({ x: 898, y: 479 });
-      for (const point of curve) {
-        if (point.x <= right.columnRight + 12) {
-          expect(point.y).toBeGreaterThanOrEqual(479);
-          expect(point.y).toBeLessThanOrEqual(495.5);
+  test("points every dab along the way to the next, without a sharp corner", () => {
+    for (const headingY of [40, 432, 478, 900]) {
+      for (const base of [right, exposed]) {
+        for (const input of [base, reflect(base)]) {
+          const { trail } = createCareerNoteConnector({ ...input, heading: { ...input.heading, y: headingY } });
+          for (let index = 1; index < trail.length; index += 1) {
+            const from = elementAt(trail, index - 1);
+            const to = elementAt(trail, index);
+            const travel = Math.atan2(to.y - from.y, to.x - from.x);
+            expect(turnBetween(from.angle, travel)).toBeLessThan(0.75);
+            expect(turnBetween(from.angle, to.angle)).toBeLessThan(1.2);
+          }
         }
       }
     }
   });
 
-  test("travels midway through whitespace until it reaches the selected word", () => {
+  test("passes through the whitespace below its row when other words are in the way", () => {
     for (const input of [right, reflect(right)]) {
-      const connector = createCareerNoteConnector(input);
+      const { trail } = createCareerNoteConnector(input);
       const neighbour = elementAt(input.textRects, 0);
-      const nextRow = elementAt(input.textRects, 1);
-      const travel = sampleLine(connector).filter(
-        (point) => point.x >= neighbour.left && point.x <= neighbour.left + neighbour.width,
-      );
-
-      expect(travel.length).toBeGreaterThan(10);
-      for (const point of travel) {
-        expect(point.y - neighbour.top - neighbour.height).toBeCloseTo(12.5);
-        expect(nextRow.top - point.y).toBeCloseTo(12.5);
-      }
+      const passing = trail.filter((dab) => dab.x > neighbour.left && dab.x < neighbour.left + neighbour.width);
+      expect(passing.length).toBeGreaterThan(4);
+      for (const dab of passing) expect(Math.abs(dab.y - 490)).toBeLessThan(0.5);
     }
   });
 
-  test("fits tighter line spacing and ignores text outside the route", () => {
-    const neighbour = elementAt(right.textRects, 0);
-    const input = {
-      ...right,
-      textRects: [
-        neighbour,
-        { left: 920, top: 491, width: 90, height: 20 },
-        { left: 350, top: 484, width: 100, height: 20 },
-      ],
-    };
-    const travel = sampleLine(createCareerNoteConnector(input)).filter((point) => point.x >= 920 && point.x <= 1010);
-    expect(travel.length).toBeGreaterThan(10);
-    for (const point of travel) expect(point.y).toBeCloseTo(487);
-  });
-
-  test("caps the detour for a last line with no text beneath it", () => {
-    const connector = createCareerNoteConnector({
-      ...right,
-      textRects: [elementAt(right.textRects, 0)],
-    });
-    const travel = sampleLine(connector).filter((point) => point.x >= 920 && point.x <= 1010);
-    expect(travel.length).toBeGreaterThan(10);
-    for (const point of travel) {
-      expect(point.y).toBeGreaterThan(489);
-      expect(point.y).toBeLessThanOrEqual(499);
+  test("stays close under a last line with nothing beneath it", () => {
+    const { trail } = createCareerNoteConnector({ ...right, textRects: [elementAt(right.textRects, 0)] });
+    for (const dab of trail.filter(({ x }) => x > 922 && x < 1008)) {
+      expect(dab.y).toBeGreaterThan(487);
+      expect(dab.y).toBeLessThan(493);
     }
   });
 
-  test("connects horizontally to an exposed end without dipping below the underline", () => {
-    const exposed = {
-      ...right,
-      textRects: [
-        { left: 350, top: 459, width: 480, height: 24 },
-        { left: 800, top: 508, width: 210, height: 26 },
-      ],
-    };
+  test("leaves an exposed word level with its underline", () => {
     for (const input of [exposed, reflect(exposed)]) {
-      for (const headingY of [-400, 432, 479, 600]) {
-        const connector = createCareerNoteConnector({ ...input, headingY });
-        const curve = points(connector.line, connector);
-        const tip = elementAt(curve, -1);
-        const left = input.placement === "left";
-        expect(tip).toEqual({ x: left ? -915 : 915, y: 479 });
-        expect(elementAt(curve, -2).y).toBe(tip.y);
-        const travel = sampleLine(connector).filter((point) =>
-          left ? point.x >= input.columnLeft : point.x <= input.columnRight,
-        );
-        expect(travel.length).toBeGreaterThan(10);
-        for (const point of travel) expect(point.y).toBeCloseTo(tip.y);
+      const first = elementAt(createCareerNoteConnector(input).trail, 0);
+      expect(Math.abs(first.y - input.underlineY)).toBeLessThan(0.5);
+    }
+  });
 
-        const arrow = points(connector.arrowhead, connector);
-        expect(elementAt(arrow, 1)).toEqual(tip);
-        expect(elementAt(arrow, 0).x).toBeCloseTo(tip.x + (left ? -5 : 5));
-        expect(elementAt(arrow, 2).x).toBeCloseTo(elementAt(arrow, 0).x);
-        expect(Math.abs(elementAt(arrow, 0).y - tip.y)).toBeCloseTo(2);
+  test("clears every row it passes before turning to a note far above or below", () => {
+    const rows = Array.from({ length: 12 }, (_, index) => ({
+      left: 350,
+      top: 300 + index * 26,
+      width: 640,
+      height: 20,
+    })).filter((row) => row.top + row.height < 455 || row.top > 481);
+    for (const headingY of [310, 610]) {
+      const { trail } = createCareerNoteConnector({ ...exposed, heading: { x: 1100, y: headingY }, textRects: rows });
+      for (const dab of trail) {
+        for (const row of rows) {
+          expect(dab.x < row.left + row.width && dab.y > row.top && dab.y < row.top + row.height).toBe(false);
+        }
       }
     }
   });
 
-  test("keeps a short connection inside a narrow gutter without overshooting its link", () => {
-    const input = { ...right, columnRight: 1050, headingY: 467 };
-    const connector = createCareerNoteConnector(input);
-    const curve = points(connector.line, connector);
+  test("stops at the note's edge when its dates stand where the trail would run", () => {
+    const left: CareerNoteConnectorInput = { ...reflect(right), heading: { x: -1250, y: 432 }, headingRects: [] };
+    expect(createCareerNoteConnector(left).tip.x).toBe(-1245);
+    const dates = { left: -1230, top: 425, width: 60, height: 20 };
+    expect(createCareerNoteConnector({ ...left, headingRects: [dates] }).tip.x).toBe(-1095);
+  });
 
-    expect(curve[0]).toEqual({ x: 1094, y: 467 });
-    expect(curve.at(-1)).toEqual({ x: 898, y: 479 });
-    for (const point of curve) {
-      expect(point.x).toBeGreaterThanOrEqual(898);
-      expect(point.x).toBeLessThanOrEqual(1094);
+  test("paints a trail in the order the two underlines' colours meet it", () => {
+    for (const input of [right, reflect(right)]) {
+      const { trail, arrowhead } = createCareerNoteConnector(input);
+      const cells = trail.map(({ cell }) => cell);
+      const ends = input.placement === "right" ? [0, TRAIL_CELLS - 1] : [TRAIL_CELLS - 1, 0];
+      expect([cells[0], cells.at(-1)]).toEqual(ends);
+      const wing = ARROW_CELLS[input.placement];
+      expect(arrowhead.map(({ cell }) => cell)).toEqual([wing, wing + 1]);
     }
   });
 
-  test("turns upward into the word and joins its curves without abrupt tangent changes", () => {
-    for (const input of [
-      right,
-      reflect(right),
-      { ...right, headingY: 500 },
-      { ...right, triggerRect: { ...right.triggerRect, left: 400 } },
-    ]) {
-      const connector = createCareerNoteConnector(input);
-      const curve = points(connector.line, connector);
-      const first = elementAt(curve, 0);
-      const last = elementAt(curve, -1);
-      const direction = Math.sign(last.x - first.x);
-
-      expect(elementAt(curve, 1).y).toBeCloseTo(first.y);
-      expect(elementAt(curve, -2).x).toBeCloseTo(last.x);
-      expect(elementAt(curve, -2).y).toBeGreaterThan(last.y);
-      for (let i = 1; i < curve.length; i += 1) {
-        expect((elementAt(curve, i).x - elementAt(curve, i - 1).x) * direction).toBeGreaterThanOrEqual(0);
-      }
-      for (let i = 3; i < curve.length - 1; i += 3) {
-        const before = elementAt(curve, i - 1);
-        const join = elementAt(curve, i);
-        const after = elementAt(curve, i + 1);
-
-        const incoming = { x: join.x - before.x, y: join.y - before.y };
-        const outgoing = { x: after.x - join.x, y: after.y - join.y };
-        expect(incoming.x * outgoing.y - incoming.y * outgoing.x).toBeCloseTo(0, 8);
-      }
+  test("opens the arrowhead behind its tip", () => {
+    for (const input of [right, reflect(right)]) {
+      const { arrowhead, tip } = createCareerNoteConnector(input);
+      const [upper, lower] = [elementAt(arrowhead, 0), elementAt(arrowhead, 1)];
+      const direction = input.placement === "right" ? 1 : -1;
+      for (const wing of [upper, lower]) expect((tip.x - wing.x) * direction).toBeGreaterThan(1);
+      expect((upper.y - tip.y) * (lower.y - tip.y)).toBeLessThan(0);
     }
   });
 
-  test("orients the arrowhead along the final curve tangent", () => {
-    const connector = createCareerNoteConnector(right);
-    const curve = points(connector.line, connector);
-    const arrow = points(connector.arrowhead, connector);
-    const tip = elementAt(curve, -1);
-    const control = elementAt(curve, -2);
-    const wingOne = elementAt(arrow, 0);
-    const wingTwo = elementAt(arrow, 2);
-    const base = { x: (wingOne.x + wingTwo.x) / 2, y: (wingOne.y + wingTwo.y) / 2 };
-    const tangent = { x: tip.x - control.x, y: tip.y - control.y };
-    const head = { x: tip.x - base.x, y: tip.y - base.y };
-
-    expect(head.x * tangent.y - head.y * tangent.x).toBeCloseTo(0);
-    expect(head.x * tangent.x + head.y * tangent.y).toBeGreaterThan(0);
-    expect(Math.hypot(head.x, head.y)).toBeCloseTo(5);
-    expect(head.x).toBeCloseTo(0);
-    expect(head.y).toBeLessThan(0);
-    expect(Math.hypot(wingOne.x - wingTwo.x, wingOne.y - wingTwo.y)).toBeCloseTo(4);
-  });
-
-  test("contains every curve control and arrow point inside the padded SVG bounds", () => {
-    for (const input of [right, reflect(right), { ...right, headingY: -400 }]) {
-      const connector = createCareerNoteConnector(input);
-      for (const point of [...points(connector.line, connector), ...points(connector.arrowhead, connector)]) {
-        expect(point.x).toBeGreaterThanOrEqual(connector.left + 8 - 0.0001);
-        expect(point.x).toBeLessThanOrEqual(connector.left + connector.width - 8 + 0.0001);
-        expect(point.y).toBeGreaterThanOrEqual(connector.top + 8 - 0.0001);
-        expect(point.y).toBeLessThanOrEqual(connector.top + connector.height - 8 + 0.0001);
-      }
-    }
+  test("uses finer dabs beside the words than in the margin, and finer still in a smaller letter", () => {
+    const { trail } = createCareerNoteConnector(right);
+    expect(elementAt(trail, 0).scale).toBeLessThan(elementAt(trail, -1).scale);
+    const small = createCareerNoteConnector({ ...right, letterSize: 12.6 });
+    expect(elementAt(small.trail, 0).scale).toBeLessThan(elementAt(trail, 0).scale);
   });
 
   test("keeps narrow gaps, collapsed geometry and invalid inputs finite", () => {
-    const collapsed = {
+    const collapsed: CareerNoteConnectorInput = {
       ...right,
       noteRect: { left: 11, top: 0, width: 0, height: 0 },
+      heading: { x: 11, y: 0 },
       triggerRect: { left: 0, top: 0, width: 0, height: 0 },
-      headingY: 0,
+      underlineY: 0,
     };
-    const invalid = {
+    const invalid: CareerNoteConnectorInput = {
       ...collapsed,
-      headingY: Number.NaN,
+      heading: { x: Number.NaN, y: Number.NaN },
+      underlineY: Number.NaN,
+      letterSize: Number.NaN,
       columnRight: Number.POSITIVE_INFINITY,
       triggerRect: { left: Number.NaN, top: Number.NaN, width: -4, height: -8 },
     };
     for (const input of [collapsed, reflect(collapsed), invalid]) {
-      const connector = createCareerNoteConnector(input);
-      const curve = points(connector.line, connector);
-      const minimumX = Math.min(elementAt(curve, 0).x, elementAt(curve, -1).x);
-      const maximumX = Math.max(elementAt(curve, 0).x, elementAt(curve, -1).x);
-
-      for (const point of curve) {
-        expect(point.x).toBeGreaterThanOrEqual(minimumX);
-        expect(point.x).toBeLessThanOrEqual(maximumX);
-      }
-      expect(connector.line).not.toMatch(/NaN|Infinity/);
-      expect(connector.arrowhead).not.toMatch(/NaN|Infinity/);
-      expect(connector.width).toBeGreaterThanOrEqual(1);
-      expect(connector.height).toBeGreaterThanOrEqual(1);
-      for (const value of [connector.left, connector.top, connector.width, connector.height]) {
-        expect(Number.isFinite(value)).toBe(true);
+      const { arrowhead, trail, tip } = createCareerNoteConnector(input);
+      for (const { x, y, angle, scale, cell } of [...trail, ...arrowhead]) {
+        for (const value of [x, y, angle, scale, cell, tip.x, tip.y]) expect(Number.isFinite(value)).toBe(true);
       }
     }
   });

@@ -1,5 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 
+import { holdPull, releasePull } from "./testing/paper";
+
 function headerGeometry(page: Page) {
   return page.evaluate(() => {
     const header = document.querySelector<HTMLElement>(".about-template__letterhead");
@@ -44,10 +46,9 @@ function expectHeaderAt(
 function scrollContent(page: Page) {
   return page.evaluate(async () => {
     const wrap = document.querySelector<HTMLElement>(".page-wrap");
-    const tail = wrap?.querySelector<HTMLElement>("[data-paper-scroll-tail]");
     const owner = matchMedia("(max-width: 760px)").matches ? document.scrollingElement : wrap;
-    if (!owner || !tail) throw new Error("Scrolling needs the paper viewport and its tail");
-    const bottom = owner.scrollHeight - owner.clientHeight - tail.offsetHeight;
+    if (!owner) throw new Error("Scrolling needs the paper viewport");
+    const bottom = owner.scrollHeight - owner.clientHeight;
     const atlas = document.querySelector<HTMLElement>("[data-atlas-scroll]");
     if (
       atlas &&
@@ -85,28 +86,6 @@ function scrollContent(page: Page) {
   });
 }
 
-function holdMaximumPull(page: Page) {
-  return page.evaluate(async () => {
-    const wrap = document.querySelector<HTMLElement>(".page-wrap");
-    const tail = wrap?.querySelector<HTMLElement>("[data-paper-scroll-tail]");
-    const owner = matchMedia("(max-width: 760px)").matches ? document.scrollingElement : wrap;
-    if (!owner || !tail) throw new Error("Holding a pull needs the paper viewport and its tail");
-    owner.dispatchEvent(new Event("overlay-scrollbar-drag-start"));
-    owner.scrollTo({ top: owner.scrollHeight - owner.clientHeight, behavior: "instant" });
-    await new Promise<void>((resolve) => {
-      requestAnimationFrame(() => {
-        requestAnimationFrame(() => {
-          resolve();
-        });
-      });
-    });
-    return {
-      distance: owner.scrollTop - (owner.scrollHeight - owner.clientHeight - tail.offsetHeight),
-      travel: tail.offsetHeight,
-    };
-  });
-}
-
 for (const { name, viewport } of [
   { name: "desktop", viewport: { width: 1350, height: 640 } },
   { name: "mobile", viewport: { width: 390, height: 844 } },
@@ -122,12 +101,9 @@ for (const { name, viewport } of [
       expect(await scrollContent(page)).toBeGreaterThan(0);
       expectHeaderAt(await headerGeometry(page), initial);
 
-      const pull = await holdMaximumPull(page);
+      await holdPull(page, 480);
       // Phones keep their own bounce, and the desktop table fills the window: neither has a pull.
       const still = name !== "desktop" || route === "/bookshelf";
-      if (still) expect(pull.travel).toBe(0);
-      else expect(pull.travel).toBeGreaterThan(0);
-      expect(pull.distance).toBeCloseTo(pull.travel, 0);
       if (still) await expect(page.locator(".panel-shell")).toHaveCSS("transform", "none");
       else await expect(page.locator(".panel-shell")).not.toHaveCSS("transform", "none");
       expectHeaderAt(await headerGeometry(page), initial);
@@ -142,12 +118,7 @@ for (const { name, viewport } of [
       await place.click({ trial: true });
       expectHeaderAt(await headerGeometry(page), initial);
 
-      await page.evaluate(() => {
-        const owner = matchMedia("(max-width: 760px)").matches
-          ? document.scrollingElement
-          : document.querySelector(".page-wrap");
-        owner?.dispatchEvent(new Event("overlay-scrollbar-drag-end"));
-      });
+      await releasePull(page);
       await expect(page.locator(".panel-shell")).toHaveCSS("transform", "none");
       expectHeaderAt(await headerGeometry(page), initial);
     });
