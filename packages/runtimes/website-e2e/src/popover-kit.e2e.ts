@@ -80,6 +80,9 @@ for (const mobile of [false, true]) {
   test(`${mobile ? "mobile" : "desktop"} book appears above a steady caption and returns to its place`, async ({
     page,
   }) => {
+    // Every key press and screenshot waits for a frame, and CI draws those without a GPU. This
+    // took 1.9 of the usual 2 minutes there.
+    if (process.env["CI"] && !mobile) test.setTimeout(240_000);
     await page.setViewportSize(mobile ? { width: 390, height: 844 } : { width: 1350, height: 940 });
     const errors: string[] = [];
     page.on("pageerror", (error) => errors.push(error.message));
