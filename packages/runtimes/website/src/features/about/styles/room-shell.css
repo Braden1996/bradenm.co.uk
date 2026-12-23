@@ -351,7 +351,6 @@ body .page-wrap.page-wrap--about {
   }
 
   body .page-wrap.page-wrap--about:has([data-about-rooms][data-room="bookshelf"]) {
-    --paper-tail-height: 0px;
     overflow: clip;
     overscroll-behavior: none;
   }

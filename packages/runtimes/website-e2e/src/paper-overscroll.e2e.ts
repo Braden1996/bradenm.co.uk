@@ -2,23 +2,23 @@ import { expect, test, type Page } from "@playwright/test";
 
 import { paperOverscrollColumnHeight } from "@bradenm/browser-kit/paper-overscroll-renderer";
 
+import { holdPull, scrollFromEnd } from "./testing/paper";
+
 function geometry(page: Page) {
   return page.evaluate(() => {
     const pageWrap = document.querySelector<HTMLElement>(".page-wrap");
     const sheet = pageWrap?.querySelector<HTMLElement>(".panel-shell");
-    const tail = pageWrap?.querySelector<HTMLElement>("[data-paper-scroll-tail]");
     const foot = pageWrap?.querySelector<HTMLElement>("[data-paper-foot-wash]");
-    if (!pageWrap || !sheet || !tail || !foot) {
-      throw new Error("Paper geometry needs the page, sheet, scroll tail, and footer wash");
+    if (!pageWrap || !sheet || !foot) {
+      throw new Error("Paper geometry needs the page, sheet, and footer wash");
     }
     const mobile = matchMedia("(max-width: 760px)").matches;
     const owner = mobile ? document.scrollingElement : pageWrap;
     if (!owner) throw new Error("Paper geometry needs a native scroll owner");
     return {
-      bottom: owner.scrollHeight - owner.clientHeight - tail.offsetHeight,
+      bottom: owner.scrollHeight - owner.clientHeight,
       scrollTop: owner.scrollTop,
       scrollHeight: owner.scrollHeight,
-      travel: tail.offsetHeight,
       sheetHeight: sheet.getBoundingClientRect().height,
       sheetBottom: sheet.getBoundingClientRect().bottom,
       footBottom: foot.getBoundingClientRect().bottom,
@@ -28,25 +28,6 @@ function geometry(page: Page) {
       viewportBottom: mobile ? innerHeight : pageWrap.getBoundingClientRect().bottom,
     };
   });
-}
-
-async function holdPull(page: Page, distance: number) {
-  await page.evaluate(async (pull) => {
-    const pageWrap = document.querySelector<HTMLElement>(".page-wrap");
-    const tail = pageWrap?.querySelector<HTMLElement>("[data-paper-scroll-tail]");
-    const owner = matchMedia("(max-width: 760px)").matches ? document.scrollingElement : pageWrap;
-    if (!tail || !owner) throw new Error("Holding a paper pull needs its tail and scroll owner");
-    const bottom = owner.scrollHeight - owner.clientHeight - tail.offsetHeight;
-    owner.dispatchEvent(new Event("overlay-scrollbar-drag-start"));
-    owner.scrollTo({ top: bottom + pull, behavior: "instant" });
-    await new Promise<void>((resolve) => {
-      requestAnimationFrame(() => {
-        requestAnimationFrame(() => {
-          resolve();
-        });
-      });
-    });
-  }, distance);
 }
 
 function washColumns(page: Page) {
@@ -220,19 +201,16 @@ for (const { name, viewport, travel, lift } of [
       await page.evaluate(() => document.fonts.ready);
       const initial = await geometry(page);
       if (path === "/bookshelf") {
-        expect(initial.travel).toBe(0);
         await holdPull(page, travel);
         expect((await geometry(page)).scrollTop).toBe(0);
         await expect(page.locator("[data-paper-foot-wash]")).toHaveCSS("opacity", "1");
         await expect(page.locator("[data-paper-overscroll]")).toHaveCSS("opacity", "0");
         return;
       }
-      expect(initial.travel).toBe(travel);
-
       expect(initial.bottom).toBeGreaterThan(80);
       expect(initial.footBottom).toBeCloseTo(initial.viewportBottom, 0);
       for (const distance of [-initial.bottom / 2, -Math.min(80, initial.bottom), 0]) {
-        await holdPull(page, distance);
+        await scrollFromEnd(page, distance);
         const frame = await geometry(page);
         expect(frame.footBottom).toBeCloseTo(frame.viewportBottom, 0);
         expect(frame.footLeft).toBe(0);
@@ -250,7 +228,8 @@ for (const { name, viewport, travel, lift } of [
       for (const distance of [1, 4, 10, 24, 48, travel, 24, 10, 4, 1]) {
         await holdPull(page, distance);
         const frame = await geometry(page);
-        expect(frame.scrollTop - frame.bottom).toBeCloseTo(distance, 0);
+        // The pull is separate from the scroll position, which stays at the end.
+        expect(frame.scrollTop).toBeCloseTo(initial.bottom, 0);
         expect(frame.footBottom).toBeCloseTo(frame.viewportBottom, 0);
         expect(frame.sheetHeight).toBeCloseTo(initial.sheetHeight, 0);
         expect(Math.abs(frame.scrollHeight - initial.scrollHeight)).toBeLessThanOrEqual(1);
@@ -263,22 +242,21 @@ for (const { name, viewport, travel, lift } of [
       await holdPull(page, travel);
       const frames = await page.evaluate(async () => {
         const pageWrap = document.querySelector<HTMLElement>(".page-wrap");
-        const tail = pageWrap?.querySelector<HTMLElement>("[data-paper-scroll-tail]");
+        const sheet = pageWrap?.querySelector<HTMLElement>(".panel-shell");
         const foot = pageWrap?.querySelector<HTMLElement>("[data-paper-foot-wash]");
-        const owner = matchMedia("(max-width: 760px)").matches ? document.scrollingElement : pageWrap;
-        if (!tail || !foot || !owner) {
-          throw new Error("Spring sampling needs the scroll tail, footer wash, and native owner");
+        if (!pageWrap || !sheet || !foot) {
+          throw new Error("Spring sampling needs the page, sheet, and footer wash");
         }
-        const bottom = owner.scrollHeight - owner.clientHeight - tail.offsetHeight;
         const samples: { distance: number; footBottom: number }[] = [];
-        owner.dispatchEvent(new Event("overlay-scrollbar-drag-end"));
+        sheet.dispatchEvent(new TouchEvent("touchend", { bubbles: true }));
         for (let frame = 0; frame < 120; frame += 1) {
           await new Promise<void>((resolve) => {
             requestAnimationFrame(() => {
               resolve();
             });
           });
-          const distance = owner.scrollTop - bottom;
+          const transform = getComputedStyle(sheet).transform;
+          const distance = transform === "none" ? 0 : -new DOMMatrix(transform).m42;
           samples.push({ distance, footBottom: foot.getBoundingClientRect().bottom });
           if (distance === 0) break;
         }
@@ -287,7 +265,7 @@ for (const { name, viewport, travel, lift } of [
 
       expect(frames.length).toBeGreaterThan(1);
       expect(frames.at(-1)?.distance).toBe(0);
-      let previousDistance = travel;
+      let previousDistance = lift + 1;
       for (const frame of frames) {
         expect(frame.distance).toBeGreaterThanOrEqual(0);
         expect(frame.distance).toBeLessThanOrEqual(previousDistance);
@@ -303,6 +281,113 @@ for (const { name, viewport, travel, lift } of [
   }
 }
 
+/** Replay a wheel gesture and record how far the sheet lifts on every frame. */
+function replayWheel(page: Page, events: [gap: number, deltaY: number][]) {
+  return page.evaluate(async (gesture) => {
+    const pageWrap = document.querySelector<HTMLElement>(".page-wrap");
+    const sheet = pageWrap?.querySelector<HTMLElement>(".panel-shell");
+    if (!pageWrap || !sheet) throw new Error("Wheel input needs the page and sheet");
+    const bottom = pageWrap.scrollHeight - pageWrap.clientHeight;
+    const start = performance.now();
+    const samples: { time: number; lift: number; scrollTop: number }[] = [];
+    const duration = gesture.reduce((total, [gap]) => total + gap, 0);
+    let due = start;
+    let next = 0;
+    // Frames set the pace, so slow machines deliver late events together, as a browser does.
+    while (performance.now() - start < duration + 600) {
+      const now = await new Promise<number>((resolve) => {
+        requestAnimationFrame(resolve);
+      });
+      for (let event = gesture[next]; event && due + event[0] <= now; event = gesture[next]) {
+        due += event[0];
+        next += 1;
+        const wheel = new WheelEvent("wheel", { bubbles: true, deltaY: event[1] });
+        // The gesture's own clock, rather than this frame's.
+        Object.defineProperty(wheel, "timeStamp", { value: due });
+        sheet.dispatchEvent(wheel);
+        pageWrap.scrollBy({ top: event[1], behavior: "instant" });
+      }
+      const transform = getComputedStyle(sheet).transform;
+      samples.push({
+        time: now - start,
+        lift: transform === "none" ? 0 : -new DOMMatrix(transform).m42,
+        scrollTop: pageWrap.scrollTop - bottom,
+      });
+    }
+    return samples;
+  }, events);
+}
+
+function turningPoints(samples: { lift: number }[]) {
+  let turns = 0;
+  let direction = 0;
+  for (const [index, sample] of samples.entries()) {
+    const change = sample.lift - (samples[index - 1]?.lift ?? 0);
+    if (Math.abs(change) < 0.5) continue;
+    if (Math.sign(change) !== direction) turns += 1;
+    direction = Math.sign(change);
+  }
+  return turns;
+}
+
+for (const { name, from } of [
+  { name: "from further up the page", from: -400 },
+  { name: "at the end of the page", from: 0 },
+]) {
+  test(`a trackpad flick ${name} bounces once and lets go while its momentum runs on`, async ({ page }) => {
+    await page.setViewportSize({ width: 1350, height: 480 });
+    await page.goto("/");
+    await expect(page.locator("html")).toHaveAttribute("data-paper-overscroll-ready", "true");
+    await page.evaluate(() => document.fonts.ready);
+    await scrollFromEnd(page, from);
+    const flick: [number, number][] = [];
+    for (let delta = 60; delta >= 1; delta *= 0.96) flick.push([16, Math.round(delta)]);
+    // A Mac's momentum ends in stray single pixels, spaced wider than the release delay.
+    flick.push([90, 1], [110, 1], [130, 1]);
+    const samples = await replayWheel(page, flick);
+    const lifted = samples.filter((sample) => sample.lift > 0);
+    expect(Math.max(...samples.map((sample) => sample.lift))).toBeGreaterThan(20);
+    expect((lifted.at(-1)?.time ?? 0) - (lifted[0]?.time ?? 0)).toBeLessThan(800);
+    // Up once and down once: nothing holds the sheet, drops it, and lifts it again.
+    expect(turningPoints(samples)).toBe(2);
+    expect(samples.at(-1)).toMatchObject({ lift: 0, scrollTop: 0 });
+    for (const sample of samples) expect(sample.scrollTop).toBeLessThanOrEqual(0);
+  });
+}
+
+for (const { name, events } of [
+  { name: "a steady trackpad drag", events: Array.from({ length: 50 }, (): [number, number] => [16, 8]) },
+  { name: "a slowly turned mouse wheel", events: Array.from({ length: 6 }, (): [number, number] => [140, 100]) },
+]) {
+  test(`${name} holds the sheet until it stops`, async ({ page }) => {
+    await page.goto("/");
+    await expect(page.locator("html")).toHaveAttribute("data-paper-overscroll-ready", "true");
+    await page.evaluate(() => document.fonts.ready);
+    await scrollFromEnd(page, 0);
+    const samples = await replayWheel(page, events);
+    const highest = samples.reduce((best, sample) => (sample.lift > best.lift ? sample : best));
+    expect(highest.lift).toBeGreaterThan(80);
+    expect(highest.time).toBeGreaterThan(700);
+    expect(samples.at(-1)?.lift).toBe(0);
+    const falling = samples.filter((sample) => sample.time > highest.time);
+    expect(turningPoints([{ lift: highest.lift }, ...falling])).toBeLessThanOrEqual(2);
+  });
+}
+
+test("the scrollbar reaches the end with the page, and stays away when the letter fits", async ({ page }) => {
+  await page.setViewportSize({ width: 1350, height: 640 });
+  await page.goto("/");
+  await expect(page.locator("html")).toHaveAttribute("data-paper-overscroll-ready", "true");
+  await page.evaluate(() => document.fonts.ready);
+  await scrollFromEnd(page, 0);
+  const thumb = page.locator("[data-overlay-scrollbar-viewport] [data-overlay-scrollbar-thumb=vertical]").first();
+  await expect
+    .poll(() => thumb.evaluate((element) => Math.abs(innerHeight - element.getBoundingClientRect().bottom)))
+    .toBeLessThanOrEqual(1);
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await expect(thumb).toHaveAttribute("data-active", "false");
+});
+
 for (const path of ["/", "/bookshelf"]) {
   test(`mobile ${path} wash is painted at the foot of the sheet and nothing scrolls past it`, async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
@@ -310,10 +395,9 @@ for (const path of ["/", "/bookshelf"]) {
     await expect(page.locator("html")).toHaveAttribute("data-paper-overscroll-ready", "true");
     await page.evaluate(() => document.fonts.ready);
     const initial = await geometry(page);
-    expect(initial.travel).toBe(0);
     expect(initial.footBottom).toBeCloseTo(initial.sheetBottom, 0);
     for (const distance of [-initial.bottom / 2, -80, 0, 200]) {
-      await holdPull(page, distance);
+      await (distance > 0 ? holdPull(page, distance) : scrollFromEnd(page, distance));
       const frame = await geometry(page);
       // The wash moves with the paper it is painted on, and the page never grows to reveal it.
       expect(frame.footBottom).toBeCloseTo(frame.sheetBottom, 0);
@@ -384,7 +468,8 @@ test("a failed wash decode preserves the visible wash at the scroll boundary", a
   await expect(page.locator("[data-paper-overscroll]")).toHaveCSS("opacity", "0");
   const frame = await geometry(page);
   expect(frame.footBottom).toBeCloseTo(frame.viewportBottom, 0);
-  expect(frame.scrollTop - frame.bottom).toBe(96);
+  expect(frame.scrollTop).toBeCloseTo(frame.bottom, 0);
+  expect(frame.sheetBottom).toBeLessThan(frame.viewportBottom);
 });
 
 for (const mode of ["without JavaScript", "with reduced motion"]) {
@@ -405,7 +490,6 @@ for (const mode of ["without JavaScript", "with reduced motion"]) {
         expect(firstPaint.footBottom).toBeCloseTo(firstPaint.viewportBottom, 0);
         await page.evaluate(() => document.fonts.ready);
         const initial = await geometry(page);
-        expect(initial.travel).toBe(0);
         expect(initial.bottom).toBeGreaterThan(80);
         for (const distance of [-initial.bottom, -initial.bottom / 2, 0]) {
           await page.evaluate((top) => {

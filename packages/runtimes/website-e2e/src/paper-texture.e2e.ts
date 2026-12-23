@@ -1,43 +1,23 @@
 import { expect, test, type Page } from "@playwright/test";
 import sharp from "sharp";
 
+import { holdPull, releasePull, scrollFromEnd } from "./testing/paper";
+
 function paperGeometry(page: Page) {
   return page.evaluate(() => {
     const wrap = document.querySelector<HTMLElement>(".page-wrap");
     const sheet = wrap?.querySelector<HTMLElement>(".panel-shell");
-    const tail = wrap?.querySelector<HTMLElement>("[data-paper-scroll-tail]");
     const owner = matchMedia("(max-width: 760px)").matches ? document.scrollingElement : wrap;
-    if (!wrap || !sheet || !tail || !owner) throw new Error("Missing paper scroll geometry");
+    if (!wrap || !sheet || !owner) throw new Error("Missing paper scroll geometry");
     const style = getComputedStyle(wrap);
     return {
-      bottom: owner.scrollHeight - owner.clientHeight - tail.offsetHeight,
+      bottom: owner.scrollHeight - owner.clientHeight,
       scrollTop: owner.scrollTop,
       scrollHeight: owner.scrollHeight,
       sheetTop: sheet.getBoundingClientRect().top,
       attachments: style.backgroundAttachment.split(",").map((value) => value.trim()),
     };
   });
-}
-
-async function movePaper(page: Page, distance: number) {
-  await page.evaluate(async (pull) => {
-    const wrap = document.querySelector<HTMLElement>(".page-wrap");
-    const tail = wrap?.querySelector<HTMLElement>("[data-paper-scroll-tail]");
-    const owner = matchMedia("(max-width: 760px)").matches ? document.scrollingElement : wrap;
-    if (!tail || !owner) throw new Error("Missing paper scroll owner");
-    owner.dispatchEvent(new Event("overlay-scrollbar-drag-start"));
-    owner.scrollTo({
-      top: owner.scrollHeight - owner.clientHeight - tail.offsetHeight + pull,
-      behavior: "instant",
-    });
-    await new Promise<void>((resolve) => {
-      requestAnimationFrame(() => {
-        requestAnimationFrame(() => {
-          resolve();
-        });
-      });
-    });
-  }, distance);
 }
 
 async function textureRows(page: Page) {
@@ -102,13 +82,13 @@ for (const { name, viewport, travel } of [
 
     const initial = await paperGeometry(page);
     expect(initial.bottom).toBeGreaterThan(80);
-    await movePaper(page, -80);
+    await scrollFromEnd(page, -80);
     const beforeBoundary = await paperGeometry(page);
     const beforeRows = await textureRows(page);
     expect(beforeRows).toContain(1);
     expect(beforeRows).toContain(0);
 
-    await movePaper(page, 0);
+    await scrollFromEnd(page, 0);
     const boundary = await paperGeometry(page);
     const boundaryRows = await textureRows(page);
     expect(boundary.sheetTop - beforeBoundary.sheetTop).toBeCloseTo(-80, 0);
@@ -116,10 +96,11 @@ for (const { name, viewport, travel } of [
     expect(boundary.attachments).toEqual(["local"]);
 
     for (const distance of travel ? [8, 64, travel, 64, 8] : [0]) {
-      await movePaper(page, distance);
+      await holdPull(page, distance);
       const frame = await paperGeometry(page);
       const rows = await textureRows(page);
-      expect(frame.scrollTop - frame.bottom).toBeCloseTo(distance, 0);
+      expect(frame.scrollTop).toBe(boundary.scrollTop);
+      if (distance) expect(frame.sheetTop).toBeLessThan(boundary.sheetTop - 1);
       expect(frame.scrollHeight).toBe(initial.scrollHeight);
       expect(frame.attachments).toEqual(boundary.attachments);
       expect(
@@ -127,15 +108,9 @@ for (const { name, viewport, travel } of [
       ).toBeLessThanOrEqual(1);
     }
 
-    await page.evaluate(() => {
-      const owner = matchMedia("(max-width: 760px)").matches
-        ? document.scrollingElement
-        : document.querySelector(".page-wrap");
-      if (!owner) throw new Error("Missing paper scroll owner");
-      owner.dispatchEvent(new Event("overlay-scrollbar-drag-end"));
-    });
-    await expect.poll(async () => (await paperGeometry(page)).scrollTop).toBe(boundary.bottom);
+    await releasePull(page);
     const settled = await paperGeometry(page);
+    expect(settled.scrollTop).toBe(boundary.scrollTop);
     expect(settled.sheetTop).toBeCloseTo(boundary.sheetTop, 0);
     expect(settled.scrollHeight).toBe(initial.scrollHeight);
     expect(paintedDisplacement(boundaryRows, await textureRows(page))).toBe(0);

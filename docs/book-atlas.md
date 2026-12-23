@@ -8,7 +8,7 @@ Both views retain the site's paper, typography, search and native navigation.
 
 On desktop, scroll the mouse wheel to zoom around the pointer and drag to move the flat table
 in either direction. Zoom and pan stay bounded by the collection.
-The desktop page itself stays fixed: it has no vertical scroll or decorative overscroll tail.
+The desktop page itself stays fixed: it has no vertical scroll or decorative pull at its end.
 The table begins just below the header, with its last books close to the bottom wash. Mobile
 retains ordinary vertical scrolling for its grid.
 There is no separate row of zoom controls; `-`, `0`
