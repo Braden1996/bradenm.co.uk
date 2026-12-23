@@ -39,7 +39,7 @@ export function inkFromPixels(pixels: Uint8Array): string {
     bin.chroma += chroma * weight;
   }
   const strongest = bins.reduce((best, bin) => (bin.weight > best.weight ? bin : best));
-  if (strongest.weight / (pixels.length / 3) < 0.0008) return PLAIN;
+  if (strongest.weight / (pixels.length / 3) < 0.0002) return PLAIN;
   const hue = (Math.atan2(strongest.y, strongest.x) * (180 / Math.PI) + 360) % 360;
   const chroma = Math.min(0.12, Math.max(0.06, strongest.chroma / strongest.weight));
   return `oklch(0.43 ${Number(chroma.toFixed(3))} ${Math.round(hue)})`;
