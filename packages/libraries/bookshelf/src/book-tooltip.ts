@@ -26,7 +26,7 @@ const GAP = 50;
 const point = (value: Point) => `${value.x.toFixed(2)} ${value.y.toFixed(2)}`;
 
 /**
- * Place the small paper in the nearest clear gutter, keeping its arrow off the cover.
+ * Place the label in the nearest clear gutter, keeping its arrow off the cover.
  * A `name` gives its book an arrow of its own, drawn the same way each time.
  */
 export function placeBookTooltip(

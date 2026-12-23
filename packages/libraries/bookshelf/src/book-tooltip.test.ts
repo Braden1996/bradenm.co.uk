@@ -6,7 +6,7 @@ const note = { width: 220, height: 84 };
 const viewport = { width: 900, height: 600 };
 
 describe("book tooltip placement", () => {
-  test("keeps the paper clear of books at every table edge", () => {
+  test("keeps the label clear of books at every table edge", () => {
     for (const x of [0, 390, 820]) {
       for (const y of [0, 255, 540]) {
         const book = { x, y, width: 80, height: 60 };
