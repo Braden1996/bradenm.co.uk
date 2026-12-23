@@ -1,13 +1,15 @@
-import { expect, test, type Locator } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 
-function connectorGeometry(trigger: Locator) {
+/** The laid dabs, in order from the word to the note, against everything they must keep clear of. */
+function trailGeometry(trigger: Locator) {
   return trigger.evaluate((element) => {
     const passage = document.querySelector("[data-about-passage]");
     const label = element.querySelector(".inline-entity__label");
-    const path = document.querySelector<SVGPathElement>("[data-career-connector-line]");
-    const matrix = path?.getScreenCTM();
-    if (!passage || !label || !path || !matrix) {
-      throw new Error("The selected note needs its label and a visible connector");
+    const heading = document.querySelector("[data-popover-layer=active] .career-card__org");
+    const tenure = document.querySelector("[data-popover-layer=active] .career-card__tenure");
+    const marks = [...document.querySelectorAll("[data-career-connector] > *")];
+    if (!passage || !label || !heading || !tenure || marks.length < 3) {
+      throw new Error("The selected note needs its label, heading and a trail of dabs");
     }
     // The callback runs in the browser, so it cannot reference a helper outside it.
     const bounds = (rect: DOMRect) => ({
@@ -19,35 +21,40 @@ function connectorGeometry(trigger: Locator) {
     const textRects = [];
     const walker = document.createTreeWalker(passage, NodeFilter.SHOW_TEXT);
     while (walker.nextNode()) {
-      if (!walker.currentNode.textContent?.trim()) continue;
+      if (!walker.currentNode.textContent?.trim() || element.contains(walker.currentNode)) continue;
       const range = document.createRange();
       range.selectNodeContents(walker.currentNode);
       for (const rect of range.getClientRects()) {
         if (rect.width > 0 && rect.height > 0) textRects.push(bounds(rect));
       }
     }
-    const labelRange = document.createRange();
-    labelRange.selectNodeContents(label);
-    const text = bounds(labelRange.getBoundingClientRect());
-    const paintedNeighbours = [...passage.querySelectorAll(".inline-entity__label")].flatMap((neighbour) => {
-      const rect = bounds(neighbour.getBoundingClientRect());
-      return neighbour !== label && rect.top < text.bottom && rect.bottom > text.top ? [rect] : [];
-    });
-    const length = path.getTotalLength();
-    const sampleCount = Math.max(2, Math.ceil(length) + 1);
-    const points = Array.from({ length: sampleCount }, (_, index) => {
-      const point = path.getPointAtLength((index / (sampleCount - 1)) * length).matrixTransform(matrix);
-      return { x: point.x, y: point.y };
+    const points = marks.map((mark) => {
+      const rect = mark.getBoundingClientRect();
+      return { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
     });
     return {
-      column: bounds(passage.getBoundingClientRect()),
       label: bounds(label.getBoundingClientRect()),
-      text,
+      letterSize: Number.parseFloat(getComputedStyle(label).fontSize),
+      heading: bounds(heading.getBoundingClientRect()),
+      tenure: bounds(tenure.getBoundingClientRect()),
+      rem: Number.parseFloat(getComputedStyle(document.documentElement).fontSize),
       textRects,
-      paintedNeighbours,
-      points,
+      // The last two marks are the arrowhead.
+      trail: points.slice(0, -2),
+      arrowhead: points.slice(-2),
     };
   });
+}
+
+async function openNote(page: Page, slug: string, placement: string) {
+  await page.goto("/");
+  await page.evaluate(() => document.fonts.ready);
+  const trigger = page.locator(`[data-career-entity][href="#career-card-${slug}"]`);
+  await trigger.click();
+  const note = page.locator("[data-career-popover]");
+  await expect(note).toHaveAttribute("data-state", "open");
+  await expect(note).toHaveAttribute("data-placement", placement);
+  return trigger;
 }
 
 for (const viewport of [
@@ -55,95 +62,69 @@ for (const viewport of [
   { width: 1440, height: 1000 },
   { width: 1100, height: 800 },
 ]) {
-  for (const { slug, placement } of [
-    { slug: "cleo", placement: "left" },
-    { slug: "cardiff-university", placement: "right" },
+  for (const { slug, placement, exposed } of [
+    { slug: "cleo", placement: "left", exposed: false },
+    { slug: "cardiff-university", placement: "right", exposed: false },
+    { slug: "theodo-uk", placement: "right", exposed: true },
+    { slug: "thought-machine", placement: "left", exposed: true },
   ]) {
-    test(`${placement} career arrow follows whitespace at ${viewport.width}px`, async ({ page }) => {
+    test(`${placement} dabs lead from ${slug} to its note at ${viewport.width}px`, async ({ page }) => {
       await page.setViewportSize(viewport);
       await page.emulateMedia({ reducedMotion: "reduce" });
-      await page.goto("/");
-      await page.evaluate(() => document.fonts.ready);
+      const trigger = await openNote(page, slug, placement);
+      const { arrowhead, heading, label, letterSize, rem, tenure, textRects, trail } = await trailGeometry(trigger);
+      const direction = placement === "right" ? 1 : -1;
+      const first = trail[0];
+      const last = trail.at(-1);
+      if (!first || !last) throw new Error("The trail needs two ends");
 
-      const trigger = page.locator(`[data-career-entity][href="#career-card-${slug}"]`);
-      await trigger.click();
-      const note = page.locator("[data-career-popover]");
-      await expect(note).toHaveAttribute("data-state", "open");
-      await expect(note).toHaveAttribute("data-placement", placement);
-      const geometry = await connectorGeometry(trigger);
-      const tip = geometry.points.at(-1);
-      if (!tip) throw new Error("The connector needs an endpoint");
-      expect(tip.x).toBeGreaterThan(geometry.label.left);
-      expect(tip.x).toBeLessThan(geometry.label.right);
-      expect(Math.abs(tip.y - (geometry.label.bottom - 2))).toBeLessThan(1);
+      const edge = placement === "right" ? label.right : label.left;
+      expect((first.x - edge) * direction).toBeGreaterThan(3);
+      expect((first.x - edge) * direction).toBeLessThan(12);
+      const underlineY = label.bottom - letterSize * 0.17;
+      if (exposed) expect(Math.abs(first.y - underlineY)).toBeLessThan(1);
+      else expect(first.y).toBeGreaterThan(underlineY + 2);
 
-      const route = geometry.points.filter((point) =>
-        placement === "left" ? point.x < geometry.label.left - 2 : point.x > geometry.label.right + 2,
-      );
-      const neighbouringText = geometry.textRects.filter(
-        (rect) =>
-          Math.abs(rect.top - geometry.text.top) < 1 &&
-          (placement === "left" ? rect.right < geometry.label.left : rect.left > geometry.label.right),
-      );
-      const crossedText = neighbouringText.filter((rect) =>
-        route.some((point) => point.x > rect.left + 1 && point.x < rect.right - 1),
-      );
-      expect(crossedText.length).toBeGreaterThan(0);
-      for (const rect of [...crossedText, ...geometry.paintedNeighbours]) {
-        const passing = route.filter((point) => point.x > rect.left + 1 && point.x < rect.right - 1);
-        for (const point of passing) {
-          expect(point.y - rect.bottom).toBeGreaterThanOrEqual(4);
-        }
+      // The arrowhead ends the trail level with the heading's stroke, a few pixels short of it.
+      const headingEnd =
+        placement === "right" ? heading.left : heading.left + Math.min(heading.right - heading.left, 7 * rem);
+      for (const wing of arrowhead) {
+        expect((headingEnd - wing.x) * direction).toBeGreaterThan(4);
+        expect((headingEnd - wing.x) * direction).toBeLessThan(14);
+        expect(Math.abs(wing.y - (heading.bottom - 0.2 * rem))).toBeLessThan(4);
       }
 
-      // Sampling the actual SVG catches curves which dip into the next row
-      // even when their control points and endpoints sit in clear space.
-      const collisions = geometry.points.filter((point) =>
-        geometry.textRects.some(
+      const collisions = [...trail, ...arrowhead].filter((point) =>
+        [...textRects, tenure].some(
           (rect) =>
             point.x > rect.left - 1 && point.x < rect.right + 1 && point.y > rect.top - 1 && point.y < rect.bottom + 1,
         ),
       );
       expect(collisions).toEqual([]);
+
       await page.keyboard.press("Escape");
-      await expect(note).not.toHaveAttribute("data-state", "open");
-    });
-  }
-
-  for (const { slug, placement } of [
-    { slug: "theodo-uk", placement: "right" },
-    { slug: "thought-machine", placement: "left" },
-  ]) {
-    test(`${placement} career arrow connects directly to a clear line edge at ${viewport.width}px`, async ({
-      page,
-    }) => {
-      await page.setViewportSize(viewport);
-      await page.emulateMedia({ reducedMotion: "reduce" });
-      await page.goto("/");
-      await page.evaluate(() => document.fonts.ready);
-
-      const trigger = page.locator(`[data-career-entity][href="#career-card-${slug}"]`);
-      await trigger.click();
-      const note = page.locator("[data-career-popover]");
-      await expect(note).toHaveAttribute("data-state", "open");
-      await expect(note).toHaveAttribute("data-placement", placement);
-      const geometry = await connectorGeometry(trigger);
-      const tip = geometry.points.at(-1);
-      if (!tip) throw new Error("The connector needs an endpoint");
-      const expectedX = placement === "right" ? geometry.label.right + 5 : geometry.label.left - 5;
-      const underlineY = geometry.label.bottom - 2;
-      expect(Math.abs(tip.x - expectedX)).toBeLessThan(0.1);
-      expect(Math.abs(tip.y - underlineY)).toBeLessThan(0.1);
-
-      // The open approach stays level through the column and reaches the
-      // underline horizontally, including names which begin at the left edge.
-      const withinColumn = geometry.points.filter(
-        (point) => point.x >= geometry.column.left && point.x <= geometry.column.right,
-      );
-      if (placement === "right") expect(withinColumn.length).toBeGreaterThan(20);
-      for (const point of [...withinColumn, ...geometry.points.slice(-4)]) {
-        expect(Math.abs(point.y - underlineY)).toBeLessThan(0.1);
-      }
+      await expect(page.locator("[data-career-popover]")).not.toHaveAttribute("data-state", "open");
     });
   }
 }
+
+test("the dabs land one after another, from the word to the note", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await openNote(page, "cleo", "left");
+  const delays = await page.locator("[data-career-connector] > *").evaluateAll((marks) =>
+    marks.map((mark) => {
+      const [animation] = mark.getAnimations();
+      return animation ? Number(animation.effect?.getTiming().delay) : undefined;
+    }),
+  );
+  const pending = delays.filter((delay) => delay !== undefined);
+  expect(pending).toEqual(pending.toSorted((a, b) => a - b));
+  // Every dab settles at full strength, including on the first visit, which has to fetch the paint.
+  await expect
+    .poll(() =>
+      page
+        .locator("[data-career-connector] > *")
+        .evaluateAll((marks) => marks.every((mark) => getComputedStyle(mark).opacity === "1")),
+    )
+    .toBe(true);
+});

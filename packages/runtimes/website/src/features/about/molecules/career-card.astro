@@ -14,13 +14,14 @@ interface Props {
   entry: CareerEntryViewModel;
   id: string;
   accent: string;
-  accentTail: string;
+  /** The painted dabs that lead here from the name in the letter. */
+  dabs: string;
   stroke: string;
   /** Card heading — may differ from the entry's organisation ("Garry's Mod" for a self-employed entry). */
   organisation?: string;
 }
 
-const { entry, id, accent, accentTail, stroke, organisation } = Astro.props;
+const { entry, id, accent, dabs, stroke, organisation } = Astro.props;
 const heading = organisation ?? entry.organisation;
 const coverAlt = entry.explainerAlt ?? `${heading} cover image`;
 ---
@@ -37,9 +38,9 @@ const coverAlt = entry.explainerAlt ?? `${heading} cover image`;
   surface="bare"
   class="career-card"
   id={id}
-  style={`--career-note-accent:${accent};--career-note-accent-tail:${accentTail};--career-note-stroke:url("${stroke}")`}
+  style={`--career-note-accent:${accent};--career-note-stroke:url("${stroke}")`}
   data-career-card
-  data-career-slug={entry.slug}
+  data-career-dabs={dabs}
   aria-labelledby={`${id}-title`}
 >
   {

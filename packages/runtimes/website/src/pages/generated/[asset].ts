@@ -30,7 +30,7 @@ async function assets() {
     ...Object.values(signature),
     letter.careerRule,
     letter.signatureTooth,
-    ...letter.paintedCards.map(({ noteStroke }) => noteStroke),
+    ...letter.paintedCards.flatMap(({ noteDabs, noteStroke }) => [noteDabs, noteStroke]),
   ];
 }
 

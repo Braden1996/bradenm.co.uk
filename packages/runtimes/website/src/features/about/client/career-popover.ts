@@ -113,67 +113,80 @@ function positionConnector(trigger: HTMLElement, opening: boolean) {
   }
   connectorAnimations = [];
   const frame = frameElement();
-  const connector = frame?.querySelector<SVGSVGElement>("[data-career-connector]");
-  const line = connector?.querySelector<SVGPathElement>("[data-career-connector-line]");
-  const head = connector?.querySelector<SVGPathElement>(".about-passage__arrowhead");
+  const connector = frame?.querySelector<HTMLElement>("[data-career-connector]");
+  connector?.replaceChildren();
   const heading = activeCard?.querySelector<HTMLElement>(".career-card__org");
+  const dabs = activeCard?.dataset["careerDabs"];
   const column = document.querySelector<HTMLElement>(PASSAGE);
   const placement = frame?.dataset["placement"];
-  if (
-    !frame ||
-    !connector ||
-    !line ||
-    !head ||
-    !heading ||
-    !column ||
-    (placement !== "left" && placement !== "right")
-  ) {
+  if (!frame || !connector || !heading || !dabs || !column || (placement !== "left" && placement !== "right")) {
     return;
   }
   const noteRect = frame.getBoundingClientRect();
   const label = trigger.querySelector(".inline-entity__label") ?? trigger;
   const labelRect = label.getBoundingClientRect();
+  const letterSize = Number.parseFloat(getComputedStyle(label).fontSize);
   const rem = Number.parseFloat(getComputedStyle(document.documentElement).fontSize);
   const columnRect = column.getBoundingClientRect();
-  const headingY = heading.getBoundingClientRect().bottom - rem * 0.2;
-  const geometry = createCareerNoteConnector({
+  const headingRect = heading.getBoundingClientRect();
+  const tenure = activeCard?.querySelector(".career-card__tenure");
+  const { arrowhead, trail } = createCareerNoteConnector({
     placement,
     noteRect,
-    headingY,
+    // The heading's stroke is a 0.4rem box, at most 7rem long, on its bottom edge.
+    heading: {
+      x: headingRect.left + (placement === "left" ? Math.min(headingRect.width, rem * 7) : 0),
+      y: headingRect.bottom - rem * 0.2,
+    },
+    headingRects: tenure ? [tenure.getBoundingClientRect()] : [],
     triggerRect: labelRect,
+    // The word's stroke is a 0.34em box on its bottom edge.
+    underlineY: labelRect.bottom - letterSize * 0.17,
+    letterSize,
     columnLeft: columnRect.left,
     columnRight: columnRect.right,
     textRects: passageTextRects(column, trigger),
-    name: activeCard?.dataset["careerSlug"] ?? label.textContent ?? "",
   });
-  connector.style.left = `${geometry.left - noteRect.left}px`;
-  connector.style.top = `${geometry.top - noteRect.top}px`;
-  connector.style.width = `${geometry.width}px`;
-  connector.style.height = `${geometry.height}px`;
-  connector.setAttribute("viewBox", `0 0 ${geometry.width} ${geometry.height}`);
-  line.setAttribute("d", geometry.line);
-  head.setAttribute("d", geometry.arrowhead);
-  const gradient = connector.querySelector("linearGradient");
-  gradient?.setAttribute("x1", placement === "left" ? "0%" : "100%");
-  gradient?.setAttribute("x2", placement === "left" ? "100%" : "0%");
+  frame.style.setProperty("--career-note-dabs", `url("${dabs}")`);
+  const marks = [...trail, ...arrowhead].map((dab) => {
+    const mark = document.createElement("span");
+    mark.style.setProperty("--dab-cell", `${dab.cell}`);
+    mark.style.left = `${dab.x - noteRect.left}px`;
+    mark.style.top = `${dab.y - noteRect.top}px`;
+    mark.style.transform = `rotate(${dab.angle}rad) scale(${dab.scale})`;
+    return { mark, rest: mark.style.transform };
+  });
+  connector.append(...marks.map(({ mark }) => mark));
   if (!contentMotionEnabled()) {
     return;
   }
-  const duration = opening ? 240 : 180;
-  connectorAnimations = [
-    line.animate(
+
+  // Each touch lands, presses and settles before the next; a long trail keeps
+  // the same overall pace by landing them closer together.
+  const beat = Math.min(opening ? 46 : 34, (opening ? 520 : 380) / Math.max(1, trail.length));
+  connectorAnimations = marks.map(({ mark, rest }, index) =>
+    mark.animate(
       [
-        { strokeDasharray: "1", strokeDashoffset: 1 },
-        { strokeDasharray: "1", strokeDashoffset: 0 },
+        { opacity: 0, transform: `${rest} scale(0.7)` },
+        { opacity: 1, transform: `${rest} scale(1.08)`, offset: 0.6 },
+        { opacity: 1, transform: rest },
       ],
-      { duration, easing: "cubic-bezier(0.4, 0, 0.2, 1)" },
+      { delay: index * beat, duration: 140, easing: "ease-out", fill: "backwards" },
     ),
-    head.animate([{ opacity: 0 }, { opacity: 0.85 }], {
-      delay: duration - 100,
-      duration: 100,
-      fill: "backwards",
-    }),
-  ];
+  );
+  // The first visit fetches the paint. Hold the first touch until it can be seen.
+  const animations = connectorAnimations;
+  const paint = new Image();
+  paint.src = dabs;
+  if (paint.complete) return;
+  for (const animation of animations) animation.pause();
+  void paint
+    .decode()
+    // Paint that never arrives leaves nothing to see, so the trail may as well run.
+    .catch(() => {})
+    .finally(() => {
+      if (animations === connectorAnimations) for (const animation of animations) animation.play();
+    });
 }
 
 function modalElement() {
@@ -240,9 +253,6 @@ function positionFrame(trigger: HTMLElement, opening: boolean) {
   frame.dataset["state"] = "measuring";
   frame.removeAttribute("inert");
   frame.removeAttribute("aria-hidden");
-  for (const property of ["--career-note-accent", "--career-note-accent-tail"]) {
-    frame.style.setProperty(property, activeCard.style.getPropertyValue(property));
-  }
 
   const input = placementInput(trigger);
   const preliminary = placeCareerPopover(input);

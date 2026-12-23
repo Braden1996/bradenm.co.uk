@@ -45,11 +45,12 @@ export function traceCurves(path: PenPath, spans: number): PenCurve[] {
   });
 }
 
+const settle = (t: number) => Math.sin(Math.PI * t);
+
 /**
  * Lend a path a hand's own character: a bow, a swing, a late turn, a curl or a wander.
- * With `level`, both ends keep the direction the path already had.
  */
-export function penStroke(path: PenPath, random: () => number, level = false): PenPath {
+export function penStroke(path: PenPath, random: () => number): PenPath {
   const start = path(0);
   const end = path(1);
   const length = Math.hypot(end.x - start.x, end.y - start.y) || 1;
@@ -57,7 +58,6 @@ export function penStroke(path: PenPath, random: () => number, level = false): P
   const character = random();
   const side = random() < 0.5 ? -1 : 1;
   const swell = Math.min(28, length * (0.14 + random() * 0.16)) * side;
-  const settle = (t: number) => Math.sin(Math.PI * t) ** (level ? 2 : 1);
   const shape = (t: number): PenPoint => {
     if (character < 0.28) return { x: 0, y: swell * settle(t) };
     if (character < 0.48) return { x: 0, y: swell * 0.8 * Math.sin(2 * Math.PI * t) * settle(t) };
