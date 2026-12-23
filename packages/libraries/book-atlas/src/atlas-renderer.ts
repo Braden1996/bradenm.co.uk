@@ -64,6 +64,9 @@ const HELD_SIZE = 0.93;
 const DRAG_TURN = 2.7;
 /** The most pixels a held book is drawn with, so a very large window does not cost more than it shows. */
 const HELD_PIXELS = 9_000_000;
+/** A frame is slow past this many milliseconds. After this long of nothing else, a held book stops drifting. */
+const SLOW_FRAME = 45;
+const SLOW_SPELL = 1200;
 
 export class AtlasRenderer {
   private readonly scene: AtlasScene;
@@ -87,6 +90,8 @@ export class AtlasRenderer {
   private requests = 0;
   private ready = false;
   private frames = 0;
+  /** How long every frame of a held book has been slow, in milliseconds. */
+  private slowFor = 0;
   private readonly cards = new Map<string, HTMLElement>();
   private readonly liveCovers = new Set<string>();
   private categoryMatches: Set<string> | null = null;
@@ -481,7 +486,7 @@ export class AtlasRenderer {
       phase: presented ? "open" : "opening",
       elapsed: 0,
       drawn: null,
-      hold: new AtlasHold(),
+      hold: new AtlasHold(this.slowFor >= SLOW_SPELL),
       resolve: null,
     };
     if (this.blurb?.id === id) volume.setBlurb(this.blurb.words);
@@ -518,6 +523,13 @@ export class AtlasRenderer {
   private renderHeld({ volume, current }: Inspection) {
     this.scene.renderHeld(volume, current.centered, current);
   }
+  /** An idle drift is only worth drawing on a machine that can draw it smoothly. */
+  private watchPace({ drawn, hold }: Inspection, time: number) {
+    if (this.slowFor >= SLOW_SPELL || drawn === null) return;
+    // One long gap, such as a hidden tab, is not a slow spell.
+    this.slowFor = time - drawn > SLOW_FRAME ? this.slowFor + Math.min(250, time - drawn) : 0;
+    if (this.slowFor >= SLOW_SPELL) hold.quieten();
+  }
   private drawInspection(time: number) {
     const state = this.inspection;
     if (!state) return false;
@@ -525,6 +537,7 @@ export class AtlasRenderer {
     const profile = state.volume.book.profile;
     // A frame that took too long slows the book for that moment. It must never jump ahead.
     const passed = Math.min(MAX_STEP, Math.max(0, time - (state.drawn ?? time)));
+    this.watchPace(state, time);
     state.elapsed += passed;
     state.drawn = time;
     if (passed > 0) state.hold.step(passed);
@@ -572,8 +585,8 @@ export class AtlasRenderer {
         return false;
       }
       if (state.phase === "opening") state.phase = "open";
-      // A book in the hand is never quite still.
-      return state.phase === "open";
+      // A book in the hand is never quite still, unless drawing it is too slow for that.
+      return state.phase === "open" && !state.hold.still;
     }
     return true;
   }

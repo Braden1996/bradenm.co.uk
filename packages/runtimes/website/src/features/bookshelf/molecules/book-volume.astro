@@ -9,11 +9,13 @@ import PopoverFooter from "../../../components/popover-kit/popover-footer.astro"
 interface Props {
   book: AtlasBook;
   index: number;
+  /** The colour of this cover, for whatever is written about it. */
+  ink?: string | undefined;
   placement: string;
   eager?: boolean;
   priority?: boolean;
 }
-const { book, index, placement, eager = false, priority = false } = Astro.props;
+const { book, index, ink, placement, eager = false, priority = false } = Astro.props;
 const label = `${book.title} — ${book.author}`;
 const columns = ATLAS_SHEET.columns;
 const rows = Math.ceil(atlasSheets.count / columns);
@@ -27,7 +29,7 @@ const blank = "data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=";
   class="book atlas-book"
   data-book-card
   data-book-id={book.id}
-  style={`--sprite-x:${atlasFixed(((index % columns) / (columns - 1)) * 100)}%;--sprite-y:${atlasFixed((Math.floor(index / columns) / (rows - 1)) * 100)}%;${placement}`}
+  style={`--sprite-x:${atlasFixed(((index % columns) / (columns - 1)) * 100)}%;--sprite-y:${atlasFixed((Math.floor(index / columns) / (rows - 1)) * 100)}%;${ink ? `--book-ink:${ink};` : ""}${placement}`}
 >
   <button
     class="book__volume atlas-book__button"
@@ -55,19 +57,20 @@ const blank = "data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=";
   </button>
   <PopoverKit
     as="div"
+    surface="bare"
     class="atlas-book__fallback"
     popover
     id={`${book.id}-details`}
     role="dialog"
     aria-labelledby={`${book.id}-fallback-title`}
   >
-    <PopoverHeader
+    <PopoverHeader divider={false}
       ><h2 id={`${book.id}-fallback-title`}>{book.title}</h2><p>{book.author}</p></PopoverHeader
     >
     <PopoverBody>
       {book.formats.join(" · ")}
     </PopoverBody>
-    <PopoverFooter
+    <PopoverFooter divider={false}
       ><button
         class="popover-kit__action"
         type="button"

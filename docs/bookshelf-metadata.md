@@ -57,17 +57,25 @@ The shared request fills the current inspection when it arrives; title and cover
 It has no short wall-clock deadline, because graphics work can delay JavaScript processing even
 after the response reaches the browser. Late responses cannot replace a different selected book.
 
-## Note design
+## Caption design
 
-The inspector centers a full book above torn dot-grid paper at every width. Recoleta sets
-the title, Newsreader the summary, and self-hosted Caveat the author and coloured
-category buttons. Their broad highlighter marks use the site's painted-stroke generator.
-The title and author are centered above the categories; the description and labelled
-publication facts follow below. Only audiobook ownership gets a small label beside
-the title. Text baselines and separators share the paper's dot spacing. Existing
-slide-in, crumple-on-close and reduced-motion behaviour remain in place.
+The inspector centers a full book above its caption at every width, or beside it in a short window.
+The words sit straight on the page, with no card behind them. The shelf stays visible around them,
+blurred out of focus, with a pool of light where the words are read. Recoleta sets the title,
+self-hosted Caveat the author, and Newsreader the summary and facts, with small Source Sans labels.
+Categories are italic links over the site's painted stroke, matching the chip each becomes beside
+the search. Only audiobook ownership is named, next to the author.
 
-Hover and keyboard-focus labels use a compact version of the same paper, with the
+Each cover lends its colour to what is written about it: `cover-ink.ts` finds the hue the cover is
+remembered by at build time and fixes its lightness, so every ink reads equally well. Covers without
+a colour use the site's blue-black.
+
+On opening, the shelf falls out of focus and each line of the caption comes into focus in reading
+order, then the categories are underlined. Phones only fade the blur. Details that arrive late enter
+on their own without replaying the rest. On closing, the caption fades ahead of the book. Reduced
+motion skips all of it.
+
+Hover and keyboard-focus labels are small frosted panels tinged with the same ink, with the
 title above a single wrapping byline: author, first-publication year and page count
 when known. This small metadata index is server-rendered with the bookshelf, so
 hovering needs no catalogue request. A

@@ -86,3 +86,21 @@ test("movement does not depend on the frame rate", () => {
   });
   expect(Math.abs((fast ?? 0) - (slow ?? 1))).toBeLessThan(0.02);
 });
+
+test("a book on a slow machine stops drifting, and still follows the hand", () => {
+  const hold = new AtlasHold();
+  run(hold, 3000);
+  expect(hold.still).toBe(false);
+  hold.quieten();
+  run(hold, 8000);
+  expect(hold.still).toBe(true);
+  expect(hold.pose().yaw).toBeCloseTo(REST.yaw, 2);
+  hold.grab();
+  hold.turn(1, 0);
+  expect(hold.still).toBe(false);
+  run(hold, 400);
+  expect(hold.pose().yaw).toBeCloseTo(REST.yaw + 1, 1);
+  hold.release();
+  run(hold, 4000);
+  expect(hold.still).toBe(true);
+});

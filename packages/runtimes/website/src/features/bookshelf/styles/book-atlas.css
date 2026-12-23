@@ -1,4 +1,4 @@
-/* Handwritten lettering is requested when a tooltip or inspection note is visible. */
+/* The author is pencilled in by hand. Requested when a label or caption is first on show. */
 @font-face {
   font-family: "Caveat";
   src: url("/fonts/caveat-medium.latin.woff2") format("woff2");
@@ -158,55 +158,99 @@
 .atlas-frozen[hidden] {
   display: none;
 }
-.atlas-tooltip.popover-kit {
-  --notebook-line: 1.05rem;
+/* A frosted label, tinged with the colour of the cover it names. Set on a 0.3rem rhythm. */
+.atlas-tooltip {
+  --beat: 0.3rem;
+  --ink: var(--book-ink, var(--palette-link-500));
   position: absolute;
   z-index: 4;
   width: max-content;
-  max-width: min(17rem, calc(100% - 20px));
-  padding: 0.5rem 0.9rem calc(0.55rem + 9px);
-  pointer-events: none;
-  font: 0.8rem / var(--notebook-line) var(--font-text);
+  max-width: min(18rem, calc(100% - 20px));
+  padding: calc(var(--beat) * 2.5) calc(var(--beat) * 3.5) calc(var(--beat) * 2);
+  border-radius: 14px;
+  background:
+    radial-gradient(130% 150% at 0% 100%, color-mix(in oklab, var(--ink) 17%, transparent), transparent 62%),
+    linear-gradient(180deg, #ffffff99, #ffffff26), oklch(97.6% 0.013 88 / 0.76);
+  -webkit-backdrop-filter: blur(18px) saturate(1.8);
+  backdrop-filter: blur(18px) saturate(1.8);
+  box-shadow:
+    inset 0 1px 0 #ffffffd9,
+    inset 0 0 0 1px #ffffff59,
+    0 0 0 0.5px color-mix(in oklab, var(--ink) 34%, transparent),
+    0 1px 2px #5145301a,
+    0 6px 12px -4px #51453024,
+    0 18px 36px -12px color-mix(in oklab, var(--ink) 42%, transparent);
   color: var(--color-text-primary);
+  pointer-events: none;
   overflow-wrap: anywhere;
-  transform: rotate(var(--slip-tilt, 0deg));
+}
+.atlas-tooltip[hidden] {
+  display: none;
+}
+.atlas-tooltip[data-placement="right"] {
+  transform-origin: 0 50%;
+}
+.atlas-tooltip[data-placement="left"] {
+  transform-origin: 100% 50%;
+}
+.atlas-tooltip[data-placement="bottom"] {
+  transform-origin: 50% 0;
+}
+.atlas-tooltip[data-placement="top"] {
+  transform-origin: 50% 100%;
 }
 .atlas-tooltip strong {
   display: block;
+  font: 600 0.92rem / calc(var(--beat) * 4) var(--font-display);
+  letter-spacing: var(--tracking-tight);
+  text-wrap: balance;
 }
 .atlas-tooltip__byline {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: 0 0.4rem;
-}
-.atlas-tooltip__byline small {
-  white-space: nowrap;
-}
-.atlas-tooltip__byline small::before {
-  content: "·";
-  margin-inline-end: 0.4rem;
-}
-
-.atlas-tooltip strong {
-  font: 600 0.84rem / var(--notebook-line) var(--font-display);
-  text-wrap: pretty;
+  justify-content: space-between;
+  gap: 0 calc(var(--beat) * 5);
 }
 .atlas-tooltip span {
   font:
-    500 1rem / var(--notebook-line) "Caveat",
+    500 1.12rem / calc(var(--beat) * 5) "Caveat",
     var(--font-text);
-  color: #4c626d;
+  color: var(--ink);
+}
+.atlas-tooltip__edition {
+  display: flex;
+  gap: 0.7em;
+  font: 0.66rem / calc(var(--beat) * 5) var(--font-body);
+  font-variant-numeric: lining-nums tabular-nums;
+  color: var(--color-text-muted);
+  white-space: nowrap;
 }
 .atlas-tooltip small {
-  font: 0.56rem / var(--notebook-line) var(--font-body);
-  color: var(--color-text-muted);
+  font: inherit;
 }
-@supports (text-box-trim: trim-both) {
-  .atlas-tooltip :is(strong, span, small) {
-    text-box-trim: trim-both;
-    text-box-edge: cap alphabetic;
-    padding-block-start: calc(var(--notebook-line) - 1cap);
+.atlas-tooltip small + small:not([hidden])::before {
+  content: "";
+  display: inline-block;
+  width: 3px;
+  height: 3px;
+  margin-inline-end: 0.7em;
+  border-radius: 50%;
+  background: var(--ink);
+  opacity: 0.55;
+  vertical-align: 0.22em;
+}
+@media (prefers-reduced-transparency: reduce) {
+  .atlas-tooltip {
+    background: var(--color-surface-panel-top);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  .book-inspector::backdrop,
+  .book-inspector[open]::backdrop {
+    animation: none;
+    background: oklch(97% 0.016 88);
+    backdrop-filter: none;
   }
 }
 .atlas-tooltip-arrow {
@@ -215,6 +259,9 @@
   width: 100%;
   height: 100%;
   z-index: 3;
+}
+.atlas-stage .atlas-tooltip-arrow :is([data-tooltip-arrow-line], [data-tooltip-arrow-head]) {
+  stroke: var(--book-ink, var(--ink-arrow-stroke));
 }
 .atlas-tooltip-arrow[hidden] {
   display: none;
@@ -322,11 +369,28 @@
   overscroll-behavior: contain;
 }
 .book-inspector::backdrop {
-  background: oklch(91.5% 0.022 84 / 0.84);
-  backdrop-filter: blur(5px) saturate(0.65);
+  /* The shelf stays, thrown out of focus. A pool of light gathers
+     where the words are read. */
+  background:
+    radial-gradient(56% 78% at 50% 62%, oklch(97.2% 0.016 88 / 0.97) 30%, transparent), oklch(96% 0.02 86 / 0.34);
+  backdrop-filter: blur(20px) saturate(1.3);
 }
 .book-inspector[open]::backdrop {
-  animation: book-backdrop-in 360ms ease both;
+  animation: book-focus-pull 760ms cubic-bezier(0.3, 0, 0.15, 1) both;
+}
+/* The eye leaves the shelf for the book: the shelf softens as the light comes up. */
+@keyframes book-focus-pull {
+  from {
+    opacity: 0;
+    backdrop-filter: blur(0) saturate(1);
+  }
+  35% {
+    opacity: 1;
+  }
+  to {
+    opacity: 1;
+    backdrop-filter: blur(20px) saturate(1.3);
+  }
 }
 .book-inspector[data-closing]::backdrop {
   animation: book-backdrop-out 420ms ease-in-out both;
@@ -361,12 +425,12 @@
   gap: clamp(16px, 3.4dvh, 32px);
   min-height: 100%;
   width: 100%;
-  /* The note rises into place from below; that travel is not something to scroll to. */
+  /* The caption rises into place from below; that travel is not something to scroll to. */
   overflow: clip;
   padding: clamp(20px, 5dvh, 56px) 24px clamp(16px, 4dvh, 40px);
   pointer-events: none;
 }
-/* The note takes the room its words need; the book is held up in what is left,
+/* The caption takes the room its words need; the book is held up in what is left,
    so the two are always seen whole together. */
 .book-inspector__visual {
   position: relative;
@@ -380,6 +444,8 @@
 .book-inspector__visual::before {
   content: "";
   position: absolute;
+  /* Behind the live book's canvas, which comes earlier in the dialog. */
+  z-index: -1;
   /* As wide as a book held at this height, however little height is left. */
   inset: 10% 0 -7%;
   height: 97%;
@@ -442,267 +508,212 @@
   outline-offset: 6px;
 }
 .book-inspector__details-home {
-  position: relative;
   flex: none;
-  width: min(640px, 100%);
+  width: min(600px, 100%);
 }
-/* The page has been handled: its lower corners sit a little off the table. */
-.book-inspector__details-home::before,
-.book-inspector__details-home::after {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  bottom: 9px;
-  width: 38%;
-  height: 26px;
-  border-radius: 50%;
-  background: #51453040;
-  filter: blur(9px);
-  pointer-events: none;
+/* The words come into focus one after another, in the order they are read. */
+.book-inspector[open]
+  :is(
+    .book-inspector__details h2,
+    .book-inspector__byline,
+    .book-inspector__description,
+    .book-inspector__facts div,
+    .book-inspector__category
+  ) {
+  animation: caption-line-in 780ms calc(var(--turn, 0) * 70ms + 160ms) cubic-bezier(0.16, 1, 0.3, 1) both;
 }
-.book-inspector__details-home::before {
-  left: 14px;
-  transform: rotate(-2.2deg);
+.book-inspector__byline {
+  --turn: 1;
 }
-.book-inspector__details-home::after {
-  right: 8px;
-  transform: rotate(2.6deg);
+.book-inspector__description {
+  --turn: 2;
 }
-.book-inspector[data-closing] .book-inspector__details-home::before,
-.book-inspector[data-closing] .book-inspector__details-home::after {
-  opacity: 0;
+.book-inspector__facts div {
+  --turn: 3.5;
 }
-.book-inspector[open] .book-inspector__details-home {
-  animation: inspection-note-in 560ms 100ms cubic-bezier(0.22, 1, 0.36, 1) both;
+.book-inspector__facts div:nth-child(2) {
+  --turn: 4.2;
 }
-.book-inspector[data-closing] .book-inspector__details-home {
-  animation: none;
+.book-inspector__facts div:nth-child(3) {
+  --turn: 4.9;
 }
-.book-inspector__details[data-crumpling] {
-  visibility: hidden;
+.book-inspector__facts div:nth-child(4) {
+  --turn: 5.6;
 }
-.book-note-crumple {
-  position: fixed;
-  z-index: 2;
-  pointer-events: none;
-  perspective: 900px;
-  filter: drop-shadow(0 8px 9px #51453032);
+.book-inspector__category {
+  --turn: 6.5;
 }
-.book-note-crumple__facet {
-  position: absolute;
-  inset: 0;
-  backface-visibility: visible;
-  transform-origin: 0 0;
+.book-inspector__category:nth-child(2) {
+  --turn: 7.5;
 }
-.book-note-crumple__facet .book-inspector__details {
-  pointer-events: none;
-  filter: none;
+.book-inspector__category:nth-child(3) {
+  --turn: 8.5;
 }
-.book-note-crumple__core {
-  position: absolute;
-  width: 52px;
-  height: 52px;
-  border-radius: 43% 57% 48% 52% / 54% 42% 58% 46%;
-  background:
-    linear-gradient(145deg, transparent 46%, #99896f50 48%, #fff9 51%, transparent 54%),
-    linear-gradient(35deg, #fff8 30%, transparent 32% 67%, #8e806c66 70%, transparent 72%),
-    conic-gradient(from 20deg at 60% 45%, #f8f2df, #cfc5ae, #fff8e7, #b9af99, #f8f2df);
-  box-shadow:
-    inset 3px 4px 6px #fff8,
-    inset -3px -5px 8px #81715966;
-}
-@keyframes inspection-note-in {
+@keyframes caption-line-in {
   from {
     opacity: 0;
-    transform: translateY(64px);
+    filter: blur(6px);
+    transform: translateY(18px);
   }
   to {
     opacity: 1;
-    transform: translateY(0);
+    filter: blur(0);
+    transform: none;
   }
 }
+/* Then each category is underlined, as a brush would. */
+.book-inspector[open] .book-inspector__category button::after {
+  animation: caption-stroke-in 620ms calc(var(--turn) * 70ms + 420ms) cubic-bezier(0.5, 0, 0.2, 1) backwards;
+}
+@keyframes caption-stroke-in {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+/* A caption, as beside a picture on a wall: words set straight onto the room, on nothing. */
 .book-inspector__details {
-  --font-note: "Caveat", "Newsreader", Georgia, serif;
-  width: 100%;
+  --caption-gap: var(--space-16);
+  --caption-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: var(--caption-align);
+  gap: var(--caption-gap);
+  text-align: var(--caption-align);
+  overflow-wrap: anywhere;
   pointer-events: auto;
-  cursor: auto;
-  font-size: 0.94rem;
 }
 .book-inspector__details [hidden] {
   display: none;
 }
-.book-inspector__details .popover-kit__header {
-  padding-block: var(--notebook-line);
-  text-align: center;
-}
-.book-inspector__heading {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  align-items: baseline;
-  gap: 0 var(--notebook-dot);
-}
-.book-inspector__heading:has([data-inspect-audio]:not([hidden])) {
-  grid-template-columns: 3.7rem minmax(0, 1fr) 3.7rem;
-}
-.book-inspector__heading:has([data-inspect-audio]:not([hidden])) h2 {
-  grid-column: 2;
-}
 .book-inspector__details h2 {
-  font: 600 1.45rem / var(--notebook-line) var(--font-display);
   margin: 0;
+  font: 600 var(--text-hero) / var(--leading-tight) var(--font-display);
+  letter-spacing: var(--tracking-tight);
   text-wrap: balance;
-  letter-spacing: -0.015em;
 }
-.book-inspector__audio {
-  grid-column: 3;
-  justify-self: end;
-  align-self: start;
-  font: var(--text-label) / var(--notebook-line) var(--font-body);
-  text-transform: uppercase;
-  letter-spacing: var(--tracking-wide);
+.book-inspector__byline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: var(--caption-align);
+  gap: 0 0.5rem;
+  margin-top: var(--space-6);
   color: var(--color-text-muted);
 }
 .book-inspector__author {
-  font: 500 1.35rem / var(--notebook-line) var(--font-note);
-  color: #3e596d;
   margin: 0;
+  font:
+    500 1.5rem / 1.1 "Caveat",
+    var(--font-text);
+  color: var(--book-ink, var(--palette-link-500));
 }
-.book-inspector__details .popover-kit__body {
-  padding-block: var(--notebook-dot) var(--notebook-line);
+.book-inspector__audio {
+  font: var(--text-ui) / var(--leading-snug) var(--font-body);
+}
+.book-inspector__audio::before {
+  content: "·";
+  margin-inline-end: 0.5rem;
 }
 .book-inspector__description {
-  font: 0.94rem / var(--notebook-line) var(--font-text);
-  color: var(--color-text-primary);
+  max-width: 34em;
   margin: 0;
+  font: 0.94rem / var(--leading-normal) var(--font-text);
   text-wrap: pretty;
 }
-.book-inspector__details .popover-kit__footer {
-  display: block;
-  padding-block: var(--notebook-dot) var(--notebook-line);
-}
 .book-inspector__facts {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
-  gap: var(--notebook-dot) var(--notebook-line);
-  font: 0.9rem / var(--notebook-line) var(--font-text);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: var(--caption-align);
+  gap: var(--space-8) var(--space-32);
   margin: 0;
 }
 .book-inspector__facts div {
-  position: relative;
   min-width: 0;
 }
-.book-inspector__facts div + div::before {
-  content: "";
-  position: absolute;
-  top: var(--notebook-dot);
-  bottom: 0;
-  left: calc(var(--notebook-dot) * -1);
-  width: 1px;
-  background: var(--color-border-soft);
-}
 .book-inspector__facts dt {
+  font: var(--text-ui) / var(--leading-snug) var(--font-body);
   color: var(--color-text-muted);
-  font: var(--text-label) / var(--notebook-line) var(--font-body);
-  letter-spacing: var(--tracking-wide);
-  text-transform: uppercase;
 }
 .book-inspector__facts dd {
   margin: 0;
+  font: 0.9rem / var(--leading-snug) var(--font-text);
   font-variant-numeric: lining-nums;
-  overflow-wrap: anywhere;
 }
 .book-inspector__categories {
   display: flex;
   flex-wrap: wrap;
-  justify-content: center;
-  align-items: baseline;
-  gap: var(--notebook-dot);
+  justify-content: var(--caption-align);
+  gap: var(--space-8) var(--space-24);
+  margin: 0;
   padding: 0;
-  margin: var(--notebook-line) 0 0;
   list-style: none;
 }
+/* Underlined with the same painted stroke as the category it becomes beside the search. */
 .book-inspector__category {
-  --category-ink: #3e596d;
-  --category-highlight: #a5cfdd;
-  position: relative;
-  isolation: isolate;
+  --category-ink: var(--palette-tag-steel-ink);
   max-width: 100%;
 }
+.book-inspector__category:nth-child(3n + 2) {
+  --category-ink: var(--palette-tag-clay-ink);
+}
+.book-inspector__category:nth-child(3n + 3) {
+  --category-ink: var(--palette-tag-sage-ink);
+}
 .book-inspector__category button {
-  display: block;
   position: relative;
+  max-width: 100%;
+  padding: 0 0 5px;
   border: 0;
   background: none;
   color: var(--category-ink);
-  font: 500 1.3rem / var(--notebook-line) var(--font-note);
-  padding: 0 var(--notebook-dot) var(--notebook-line);
-  min-height: calc(var(--notebook-line) * 2);
-  max-width: 100%;
+  font: italic 0.94rem / var(--leading-snug) var(--font-text);
   overflow-wrap: anywhere;
   cursor: pointer;
 }
-.book-inspector__category::before {
+/* The words are small; the place to press them is not. */
+.book-inspector__category button::before {
   content: "";
   position: absolute;
-  z-index: -1;
-  inset: 0 -3px;
-  background: var(--category-highlight);
-  opacity: 0.65;
-  mask: var(--category-mark) center / 100% 135% no-repeat;
-  transform: rotate(-1.3deg);
-  pointer-events: none;
+  inset: -9px -10px;
 }
-.book-inspector__category:nth-child(3n + 2) {
-  --category-ink: #776040;
-  --category-highlight: #e5c781;
+.book-inspector__category button::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 4px;
+  background: currentColor;
+  mask: var(--site-mark-stroke) center / 100% 100% no-repeat;
+  opacity: 0.6;
+  transition: opacity var(--duration-fast) ease;
 }
-.book-inspector__category:nth-child(3n + 2)::before {
-  transform: rotate(0.8deg) scaleX(-1);
-}
-.book-inspector__category:nth-child(3n + 3) {
-  --category-ink: #466344;
-  --category-highlight: #b8d39b;
-}
-.book-inspector__category:hover::before {
-  opacity: 0.9;
+.book-inspector__category button:hover::after {
+  opacity: 1;
 }
 .book-inspector__category button:focus-visible {
   outline: 1px solid var(--color-focus-ring-strong);
-  outline-offset: 3px;
+  outline-offset: 4px;
   border-radius: 3px;
-}
-/* Text baselines follow the paper's dot rows; category labels span three rows. */
-@supports (text-box-trim: trim-both) {
-  .book-inspector__details :is(h2, p, dt, dd, .book-inspector__audio, .book-inspector__category button) {
-    text-box-trim: trim-both;
-    text-box-edge: cap alphabetic;
-    padding-block-start: calc(var(--notebook-line) - 1cap);
-  }
-}
-.book-inspector__details:has([data-inspect-extra][hidden]) .popover-kit__header::before {
-  display: none;
 }
 .book-inspector:not([data-inspector-ready]) .book-inspector__rotation {
   visibility: hidden;
 }
 @media (max-width: 760px) {
   .book-inspector[open]::backdrop {
-    animation-duration: 180ms;
+    animation: book-backdrop-in 260ms ease both;
   }
-  /* An opaque-enough sheet needs no blur, which a phone would redo each frame. */
+  /* The blur is set once and only faded: a phone would feel it being redrawn each frame. */
   .book-inspector::backdrop {
-    background: oklch(92.5% 0.021 85 / 0.985);
-    backdrop-filter: none;
+    background:
+      radial-gradient(130% 46% at 50% 76%, oklch(97.2% 0.016 88 / 0.97) 55%, transparent), oklch(96% 0.02 86 / 0.42);
   }
   .book-inspector[data-closing]::backdrop {
     animation: book-backdrop-out 140ms ease-in both;
   }
-  .book-inspector[open] .book-inspector__details-home,
   .book-inspector[open] .book-inspector__visual {
     animation: inspection-mobile-in 260ms var(--ease-emphasised) both;
-  }
-  .book-inspector[data-closing] .book-inspector__details-home {
-    animation: none;
   }
   .book-inspector[data-closing] .book-inspector__visual {
     animation: book-backdrop-out 140ms ease-in both;
@@ -721,34 +732,23 @@
     width: 80vw;
     max-height: 46dvh;
   }
-  .book-inspector .book-inspector__details[data-surface="notebook"] {
-    --popover-inset: 18px;
-    --notebook-binding: 20px;
-    --notebook-line: 1.24rem;
+  .book-inspector__details {
+    --caption-gap: var(--space-12);
+  }
+  .book-inspector__details h2 {
+    font-size: 1.3rem;
+  }
+  .book-inspector__author {
+    font-size: 1.35rem;
   }
   .book-inspector__description {
     font-size: 0.88rem;
   }
-  .book-inspector__details h2 {
-    font-size: 1.2rem;
-  }
-  .book-inspector__author {
-    font-size: 1.2rem;
-  }
-  .book-inspector__categories {
-    gap: 0 4px;
-  }
-  .book-inspector__category button {
-    padding-inline: 6px;
-    font-size: 1.05rem;
-  }
-  /* Each fact keeps to one line; a rule that would start a row falls outside. */
   .book-inspector__facts {
-    display: flex;
-    flex-wrap: wrap;
-    row-gap: 0;
-    overflow: clip;
-    font-size: 0.8rem;
+    column-gap: var(--space-24);
+  }
+  .book-inspector__facts dd {
+    font-size: 0.84rem;
   }
   .book-inspector__visual::before {
     display: none;
@@ -763,7 +763,7 @@
     min-height: 88px;
   }
 }
-/* Without the height to stack them, the book and its note lie side by side. */
+/* Without the height to stack them, the book and its caption stand side by side. */
 @media (max-height: 700px) and (min-width: 560px) {
   .book-inspector__layout {
     flex-direction: row;
@@ -775,26 +775,27 @@
     max-height: none;
   }
   .book-inspector__details-home {
-    flex: 0 1 560px;
+    flex: 0 1 480px;
+  }
+  .book-inspector__details {
+    --caption-align: start;
   }
 }
 @media (max-height: 460px) and (min-width: 560px) {
   .book-inspector__layout {
     padding-block: 8px;
   }
-  .book-inspector .book-inspector__details[data-surface="notebook"] {
-    --popover-inset: 14px;
-    --notebook-line: 1.02rem;
+  .book-inspector__details {
+    --caption-gap: var(--space-8);
   }
-  .book-inspector__description {
-    font-size: 0.82rem;
+  .book-inspector__details h2 {
+    font-size: 1.15rem;
   }
-  .book-inspector__details h2,
   .book-inspector__author {
     font-size: 1.15rem;
   }
-  .book-inspector__category button {
-    font-size: 1.05rem;
+  .book-inspector__description {
+    font-size: 0.82rem;
   }
 }
 @keyframes inspection-mobile-in {
@@ -817,7 +818,8 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .book-inspector::backdrop,
-  .book-inspector .book-inspector__details-home,
+  .book-inspector .book-inspector__details *,
+  .book-inspector .book-inspector__category button::after,
   .book-inspector .book-inspector__visual {
     animation: none !important;
     transition: none !important;
@@ -825,6 +827,15 @@
   }
 }
 @media (forced-colors: active) {
+  .atlas-tooltip {
+    border: 1px solid CanvasText;
+    background: Canvas;
+  }
+  .book-inspector__category button::after {
+    height: 1px;
+    background: LinkText;
+    mask: none;
+  }
   .atlas-book__button {
     border: 1px solid ButtonText;
   }
@@ -869,7 +880,10 @@
   position: fixed;
   max-width: min(28rem, 85vw);
   padding: 0;
-  border: 1px solid var(--color-border-soft);
+  border: 0;
+  border-radius: 10px;
+  background: var(--color-surface-panel-top);
+  box-shadow: var(--shadow-panel);
   color: var(--color-text-primary);
 }
 .atlas-book__fallback h2 {

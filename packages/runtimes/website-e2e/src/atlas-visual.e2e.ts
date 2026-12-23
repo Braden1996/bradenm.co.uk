@@ -250,7 +250,6 @@ test("hover and keyboard focus show metadata in a tooltip above the canvas", asy
   await expect(tooltip).toContainText("Sarah Guy");
   await expect(tooltip).not.toContainText("Physical");
   await expect(tooltip.locator("[data-tooltip-date]")).toHaveText("2017");
-  await expect(tooltip).toHaveAttribute("data-surface", "slip");
   const arrow = page.locator("[data-atlas-tooltip-arrow]");
   await expect(arrow).toBeVisible();
   await expect(book).toHaveAttribute("aria-describedby", (await tooltip.getAttribute("id")) ?? "");
@@ -268,8 +267,12 @@ test("hover and keyboard focus show metadata in a tooltip above the canvas", asy
       bounds.y > bookBounds.y + bookBounds.height ||
       bounds.y + bounds.height < bookBounds.y,
   ).toBe(true);
-  const paper = await tooltip.evaluate((element) => getComputedStyle(element, "::before").backgroundImage);
-  expect(paper).toContain("radial-gradient");
+  await expect(tooltip).toHaveCSS("backdrop-filter", /blur/);
+  // The label and its arrow are written in the colour of the cover they name.
+  const ink = await book.evaluate((element) => getComputedStyle(element).getPropertyValue("--book-ink"));
+  expect(ink).toMatch(/^oklch/);
+  await expect(tooltip.locator("[data-tooltip-author]")).toHaveCSS("color", ink);
+  await expect(arrow.locator("[data-tooltip-arrow-line]")).toHaveCSS("stroke", ink);
   const tip = await arrow.locator("[data-tooltip-arrow-line]").evaluate((element: SVGPathElement) => {
     const point = element.getPointAtLength(element.getTotalLength());
     const stage = document.querySelector("[data-atlas-stage]")?.getBoundingClientRect();

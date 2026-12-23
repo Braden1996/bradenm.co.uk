@@ -35,6 +35,27 @@ export class AtlasHold {
   private drift = 0;
   private clock = 0;
   private float = 0;
+  private calm: boolean;
+
+  /** A calm book comes to rest and stays there, for a machine too slow to draw it drifting. */
+  constructor(calm = false) {
+    this.calm = calm;
+  }
+
+  /** Let the drift die away, for good. */
+  quieten(): void {
+    this.calm = true;
+  }
+
+  /** Whether nothing will move until the book is next touched. */
+  get still(): boolean {
+    if (!this.calm || this.state === "held") return false;
+    const resting = this.state === "resting";
+    const yaw = resting ? ATLAS_REST.yaw : this.aimYaw;
+    const pitch = resting ? ATLAS_REST.pitch : TILT * Math.tanh(this.aimPitch / TILT);
+    const left = [this.yaw - yaw, this.pitch - pitch, this.yawSpeed, this.pitchSpeed, this.float];
+    return this.drift < 0.005 && left.every((amount) => Math.abs(amount) < 0.001);
+  }
 
   /** Take hold of the book where it is now. */
   grab(): void {
@@ -92,8 +113,8 @@ export class AtlasHold {
     if (!resting) return;
     // The drift only gathers once the book is nearly home, so it never fights the swing back.
     const away = Math.hypot(this.yaw - ATLAS_REST.yaw, this.pitch - ATLAS_REST.pitch);
-    const wanted = Math.max(0, 1 - away * 4);
-    this.drift += (wanted - this.drift) * (1 - Math.exp(-seconds / 0.9));
+    const wanted = this.calm ? 0 : Math.max(0, 1 - away * 4);
+    this.drift += (wanted - this.drift) * (1 - Math.exp(-seconds / (this.calm ? 0.15 : 0.9)));
     this.clock += seconds;
   }
 

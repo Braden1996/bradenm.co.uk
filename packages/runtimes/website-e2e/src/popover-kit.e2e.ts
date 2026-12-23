@@ -13,7 +13,8 @@ async function inspectFirst(page: Page) {
     await expect(dialog).not.toHaveAttribute("data-inspector-ready");
   }
   await expect(dialog.locator("[data-inspect-description]")).not.toBeEmpty();
-  await page.waitForTimeout(700);
+  // Every line of the caption has settled.
+  await page.waitForTimeout(1700);
   return dialog;
 }
 
@@ -58,40 +59,25 @@ for (const width of [390, 540]) {
   });
 }
 
-test("the note folds into a ball on closing, cleans up, and skips motion when requested", async ({ page }) => {
+test("the caption leaves cleanly on closing, and skips motion when requested", async ({ page }) => {
   await page.setViewportSize({ width: 1350, height: 940 });
   const dialog = await inspectFirst(page);
-  const note = dialog.locator("[data-inspect-details]");
-  await page.clock.install({ time: new Date("2026-09-08T12:00:00Z") });
-  // The clock runs from the moment it is installed, and cannot be paused at a time already past.
-  await page.clock.pauseAt(new Date("2026-09-08T12:01:00Z"));
+  const caption = dialog.locator("[data-inspect-details]");
   await page.keyboard.press("Escape");
-  const mesh = dialog.locator(".book-note-crumple");
-  await expect(mesh).toHaveAttribute("aria-hidden", "true");
-  await expect(mesh).toHaveAttribute("inert", "");
-  await expect(mesh.locator("[id]")).toHaveCount(0);
-  await expect(mesh.locator(".book-note-crumple__facet")).toHaveCount(24);
-  await page.clock.runFor(320);
-  await page.screenshot({ path: "artifacts/atlas/notebook-crumple-mid.png" });
-  await page.clock.runFor(280);
-  await expect(mesh.locator(".book-note-crumple__core")).toHaveCSS("opacity", "1");
-  expect(Number(await mesh.evaluate((element) => getComputedStyle(element).opacity))).toBeLessThan(1);
-  await page.screenshot({ path: "artifacts/atlas/notebook-crumple-ball.png" });
-  await page.clock.runFor(180);
   await expect(dialog).not.toBeVisible();
-  await expect(mesh).toHaveCount(0);
-  await expect(note).not.toHaveAttribute("data-crumpling");
+  // Nothing of the exit may linger, or the next book would open without its words.
+  expect(await caption.evaluate((element) => element.getAnimations().length)).toBe(0);
+  await expect(caption).toHaveCSS("opacity", "1");
   await page.emulateMedia({ reducedMotion: "reduce" });
   await bookButton(page, "12 Rules for Life").click();
   await expect(dialog).toBeVisible();
-  await expect(note).toHaveCSS("visibility", "visible");
+  await expect(caption).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(dialog).not.toBeVisible();
-  await expect(mesh).toHaveCount(0);
 });
 
 for (const mobile of [false, true]) {
-  test(`${mobile ? "mobile" : "desktop"} book appears alongside a steady notebook note and returns to its place`, async ({
+  test(`${mobile ? "mobile" : "desktop"} book appears above a steady caption and returns to its place`, async ({
     page,
   }) => {
     await page.setViewportSize(mobile ? { width: 390, height: 844 } : { width: 1350, height: 940 });
@@ -109,10 +95,11 @@ for (const mobile of [false, true]) {
     await expect(dialog).not.toContainText("Drag the book to turn it");
     await expect(dialog.locator("[data-inspect-reset]")).toHaveCount(0);
     const box = await note.boundingBox();
-    if (!box) throw new Error("The notebook information must be visible");
+    if (!box) throw new Error("The caption must be visible");
     const viewportWidth = mobile ? 390 : 1350;
     expect(box.width).toBeGreaterThan(mobile ? 260 : 400);
-    await expect(note).toHaveAttribute("data-surface", "notebook");
+    await expect(note).toHaveCSS("background-image", "none");
+    await expect(note).toHaveCSS("box-shadow", "none");
     await expect(note).toHaveCSS("transform", "none");
     const bookBox = await dialog.locator("[data-inspect-anchor]").boundingBox();
     if (!bookBox) throw new Error("The book needs its own viewing area");
@@ -121,79 +108,33 @@ for (const mobile of [false, true]) {
     expect(box.y).toBeGreaterThan(bookBox.y + bookBox.height + 8);
     expect(bookBox.y).toBeGreaterThanOrEqual(16);
     expect(bookBox.height).toBeGreaterThan(mobile ? 250 : 380);
-    const positions = await note.evaluate((element) =>
-      ["[data-inspect-description]", "[data-inspect-facts]"].map(
-        (selector) => element.querySelector(selector)?.getBoundingClientRect().left,
+    // The words sit straight on the room, centred beneath the book.
+    const centres = await note.evaluate((element) =>
+      ["h2", "[data-inspect-description]", "[data-inspect-facts]", "[data-inspect-categories]"].map((selector) => {
+        const bounds = element.querySelector(selector)?.getBoundingClientRect();
+        return bounds ? bounds.x + bounds.width / 2 : 0;
+      }),
+    );
+    for (const centre of centres) expect(Math.abs(centre - viewportWidth / 2)).toBeLessThan(1);
+    // The lines come into focus in reading order, from just below where they rest.
+    const lines = await note.evaluate((element) =>
+      ["h2", ".book-inspector__byline", "[data-inspect-description]", "[data-inspect-facts] div", "li"].map(
+        (selector) => {
+          const line = element.querySelector(selector);
+          const animation = line?.getAnimations()[0];
+          if (!line || !animation?.effect) throw new Error(`The caption's ${selector} needs its entrance`);
+          const delay = Number(animation.effect.getTiming().delay);
+          const rest = line.getBoundingClientRect().y;
+          animation.pause();
+          animation.currentTime = delay;
+          const start = line.getBoundingClientRect().y;
+          animation.finish();
+          return { delay, travel: start - rest };
+        },
       ),
     );
-    expect(new Set(positions).size).toBe(1);
-    const grid = await note.evaluate((element) => {
-      const top = element.getBoundingClientRect().top;
-      const title = element.querySelector("h2");
-      if (!title) throw new Error("The note needs its title");
-      const line = parseFloat(getComputedStyle(title).lineHeight);
-      const paper = getComputedStyle(element, "::before");
-      const pitch = parseFloat(paper.backgroundSize);
-      const origin = paper.backgroundPosition.split(",")[0]?.split(" ").map(parseFloat);
-      const left =
-        (element.querySelector("[data-inspect-description]")?.getBoundingClientRect().left ?? 0) -
-        element.getBoundingClientRect().left;
-      const baselines = [
-        ...element.querySelectorAll("h2,p,dt,dd,.book-inspector__category button,[data-inspect-audio]:not([hidden])"),
-      ].flatMap((text) => {
-        if (!text.checkVisibility()) return [];
-        const marker = document.createElement("span");
-        marker.style.cssText = "display:inline-block;width:0;height:0";
-        text.append(marker);
-        // Even an empty marker can wrap a line, so read the note's top along with it.
-        const y = marker.getBoundingClientRect().top - element.getBoundingClientRect().top;
-        marker.remove();
-        return [y];
-      });
-      const rules = [...element.querySelectorAll("[data-popover-header],[data-popover-footer]")].map((region) => {
-        const bounds = region.getBoundingClientRect();
-        return (region.hasAttribute("data-popover-header") ? bounds.bottom : bounds.top) - top;
-      });
-      return {
-        line,
-        pitch,
-        origin,
-        left,
-        image: paper.backgroundImage,
-        marks: [...baselines, ...rules],
-      };
-    });
-    expect(grid.image).toMatch(/^radial-gradient/);
-    expect(grid.image).not.toContain("linear-gradient");
-    expect(grid.pitch * 2).toBeCloseTo(grid.line, 2);
-    expect((grid.origin?.[0] ?? 0) + grid.pitch / 2).toBeCloseTo(grid.left, 1);
-    expect((grid.origin?.[1] ?? 0) + grid.pitch / 2).toBeCloseTo(0, 2);
-    for (const mark of grid.marks) {
-      expect(Math.abs(mark - Math.round(mark / grid.pitch) * grid.pitch)).toBeLessThan(0.2);
-    }
-    const slide = await dialog.locator(".book-inspector__details-home").evaluate((element) => {
-      const animation = element.getAnimations()[0];
-      if (!animation?.effect) throw new Error("The note needs its entrance animation");
-      animation.pause();
-      const timing = animation.effect.getTiming();
-      const samples = [0, 0.25, 1].map((progress) => {
-        animation.currentTime = Number(timing.delay) + Number(timing.duration) * progress;
-        const { x, y, width, height } = element.getBoundingClientRect();
-        return { x, y, width, height };
-      });
-      animation.finish();
-      return samples;
-    });
-    const [start, middle, end] = slide;
-    if (!start || !middle || !end) throw new Error("The entrance needs three sampled positions");
-    expect(start.y - end.y).toBeGreaterThan(mobile ? 10 : 50);
-    expect(middle.y).toBeLessThan(start.y);
-    expect(middle.y).toBeGreaterThan(end.y);
-    for (const position of slide) {
-      expect(position.x).toBe(end.x);
-      expect(position.width).toBeCloseTo(end.width, 2);
-      expect(position.height).toBeCloseTo(end.height, 2);
-    }
+    expect(lines.map(({ delay }) => delay)).toEqual(lines.map(({ delay }) => delay).toSorted((a, b) => a - b));
+    for (const { travel } of lines) expect(travel).toBeGreaterThan(10);
     if (!mobile) {
       const before = await canvas.screenshot();
       // Only the object rotates; its caption remains upright in the CSS composition.
@@ -208,7 +149,7 @@ for (const mobile of [false, true]) {
     } else await expect(rotation).not.toBeVisible();
     expect(await note.boundingBox()).toEqual(box);
     await page.screenshot({
-      path: `artifacts/atlas/notebook-${mobile ? "mobile" : "desktop"}.png`,
+      path: `artifacts/atlas/caption-${mobile ? "mobile" : "desktop"}.png`,
     });
     if (!mobile) {
       await rotation.focus();
@@ -222,7 +163,6 @@ for (const mobile of [false, true]) {
     expect(await note.boundingBox()).toEqual(box);
     await page.keyboard.press("Escape");
     await expect(dialog).not.toBeVisible();
-    await expect(page.locator(".book-note-crumple")).toHaveCount(0);
     await expect(bookButton(page, "12 Rules for Life")).toBeFocused();
     await expect(page.locator("[data-book-card][data-picked]")).toHaveCount(0);
     expect(errors).toEqual([]);
@@ -325,7 +265,7 @@ test("metadata arriving after five seconds fills the already-open inspection", a
     await expect(dialog).toBeVisible();
     await expect(dialog.locator("[data-inspect-title]")).toHaveText("12 Rules for Life");
     await expect(dialog.locator("[data-inspect-cover]")).toBeVisible();
-    await expect(dialog.locator("[data-inspect-extra]")).toBeHidden();
+    await expect(dialog.locator("[data-inspect-description]")).toBeHidden();
     await request;
     // Hold the real response beyond the former five-second fetch deadline.
     await page.waitForTimeout(5_500);
@@ -363,7 +303,7 @@ test("late metadata never replaces the next book and missing records stay quiet"
   await bookButton(page, "Age Later").click();
   release();
   await expect(page.locator("[data-inspect-title]")).toHaveText("Age Later");
-  await expect(page.locator("[data-inspect-extra]")).toBeHidden();
+  await expect(page.locator("[data-inspect-description]")).toBeHidden();
   await page.keyboard.press("Escape");
   await bookButton(page, "12 Rules for Life").click();
   await expect(page.locator("[data-inspect-description]")).toContainText("Twelve essays");
@@ -374,21 +314,22 @@ test("failed metadata preserves usable details, and short inspections stay reada
   await page.route("**/bookshelf/details.json", (route) => route.abort());
   await page.setViewportSize({ width: 740, height: 320 });
   await page.goto("/bookshelf");
+  await expect(page.locator("[data-bookshelf-root]")).toHaveAttribute("data-bookshelf-initialized", "true");
   await bookButton(page, "12 Rules for Life").click();
   const dialog = page.locator("[data-book-inspector]");
   await expect(dialog).toBeVisible();
-  await expect(page.locator("[data-inspect-extra]")).toBeHidden();
+  await expect(page.locator("[data-inspect-description]")).toBeHidden();
   await dialog.evaluate((element) => element.scrollTo(0, 300));
   await expect(page.locator("[data-inspect-title]")).toBeInViewport();
   await page.waitForTimeout(700);
   const note = await page.locator("[data-inspect-details]").boundingBox();
   expect(note?.width).toBeGreaterThan(320);
-  await page.screenshot({ path: "artifacts/atlas/notebook-short-window.png" });
+  await page.screenshot({ path: "artifacts/atlas/caption-short-window.png" });
   await page.keyboard.press("Escape");
   await expect(dialog).not.toBeVisible();
 });
 
-test("catalogue notes use legible ink annotations and labelled edition details", async ({ page }) => {
+test("captions use painted category links and labelled edition details", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.route("**/bookshelf/details.json", (route) =>
     route.fulfill({
@@ -418,18 +359,18 @@ test("catalogue notes use legible ink annotations and labelled edition details",
     items.map((item) => ({
       color: getComputedStyle(item.querySelector("button") ?? item).color,
       font: getComputedStyle(item.querySelector("button") ?? item).fontFamily,
-      mark: getComputedStyle(item, "::before").maskImage,
+      mark: getComputedStyle(item.querySelector("button") ?? item, "::after").maskImage,
     })),
   );
   expect(new Set(inks.map((ink) => ink.color)).size).toBe(3);
-  expect(inks.every((ink) => ink.font.startsWith("Caveat") && ink.mark.includes("url("))).toBe(true);
+  expect(inks.every((ink) => ink.font.startsWith("Newsreader") && ink.mark.includes("url("))).toBe(true);
   await expect(note.locator("[data-inspect-facts]")).toContainText("Cover edition");
   await expect(note.getByRole("link")).toHaveCount(0);
   await expect(note.locator("[data-inspect-audio]")).toHaveText("Audiobook");
   await expect(note).not.toContainText("Physical");
   await categories.scrollIntoViewIfNeeded();
   expect(await note.evaluate((element) => element.scrollWidth <= element.clientWidth)).toBe(true);
-  await page.screenshot({ path: "artifacts/atlas/reading-note-catalogue-mobile.png" });
+  await page.screenshot({ path: "artifacts/atlas/caption-catalogue-mobile.png" });
   await page.keyboard.press("Escape");
 });
 
@@ -448,7 +389,7 @@ for (const largeText of [false, true]) {
     await expect(note.locator("[data-inspect-description]")).toContainText("A practical guide");
     await expect(dialog).not.toHaveAttribute("data-inspector-ready");
     await dialog.locator(".book-inspector__details-home").evaluate(async (element) => {
-      await Promise.all(element.getAnimations().map((animation) => animation.finished));
+      await Promise.all(element.getAnimations({ subtree: true }).map((animation) => animation.finished));
     });
     const titleSize = await note.locator("h2").evaluate((element) => parseFloat(getComputedStyle(element).fontSize));
     expect(titleSize).toBeGreaterThanOrEqual(largeText ? 46 : 23);
@@ -458,7 +399,7 @@ for (const largeText of [false, true]) {
     await note.locator("[data-inspect-categories]").scrollIntoViewIfNeeded();
     await expect(note.locator("[data-inspect-categories]")).toBeInViewport();
     await page.screenshot({
-      path: `artifacts/atlas/notebook-long-title${largeText ? "-large-text" : ""}.png`,
+      path: `artifacts/atlas/caption-long-title${largeText ? "-large-text" : ""}.png`,
     });
     await page.keyboard.press("Escape");
     await expect(dialog).not.toBeVisible();

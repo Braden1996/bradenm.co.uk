@@ -22,10 +22,9 @@ import {
   reportWebGLFailure,
   watchEnhancementPolicy,
 } from "@bradenm/browser-kit/enhancement-policy";
-import { seededRandom } from "@bradenm/maths/pen-line";
 
 import { fitBookDetails, loadBookDetails, paintBookDetails } from "./book-details";
-import { crumpleNote } from "./note-crumple";
+import { dismissCaption } from "./caption-exit";
 
 interface BookCard {
   card: HTMLElement;
@@ -140,10 +139,9 @@ export function mountBookshelf(root: HTMLElement) {
   let blurb: Pick<BookDetails, "description" | "publisher" | "categories"> = {};
   /** When the open book's flat cover came into view; zero until it has. */
   let coverShownAt = 0;
-  const notePaper: HTMLImageElement[] = [];
   let preparedCover: HTMLImageElement | null = null;
   let closing = false;
-  let crumple: ReturnType<typeof crumpleNote> | null = null;
+  let captionExit: ReturnType<typeof dismissCaption> | null = null;
   let searchFrame = 0;
   let disposed = false;
   let failed = false;
@@ -438,12 +436,7 @@ export function mountBookshelf(root: HTMLElement) {
         element.hidden = !values[index];
       }
     }
-    // Each book's slip is torn in its own place and laid down at its own slight angle.
-    if (changed) {
-      const random = seededRandom(`${entry.book.id} slip`);
-      tooltip.style.setProperty("--slip-tilt", `${(random() * 3.2 - 1.6).toFixed(2)}deg`);
-      tooltip.style.setProperty("--slip-tear", `${Math.round(random() * 320)}px`);
-    }
+    writeInInk(elements.stage, entry);
     entry.button.setAttribute("aria-describedby", tooltip.id);
     tooltip.hidden = false;
     positionTooltip(entry);
@@ -453,14 +446,13 @@ export function mountBookshelf(root: HTMLElement) {
       const head = tooltipArrow.querySelector("[data-tooltip-arrow-head]");
       if (line && head)
         tooltipAnimations = [
-          // Put down like a slip of paper: quick, slightly high, settling flat.
+          // Opens out from the side its arrow leaves by.
           tooltip.animate(
             [
-              { opacity: 0, transform: "translateY(-5px) rotate(calc(var(--slip-tilt, 0deg) * 2.6)) scale(1.025)" },
-              { opacity: 1, offset: 0.45 },
-              { transform: "rotate(var(--slip-tilt, 0deg))" },
+              { opacity: 0, transform: "scale(0.94)", filter: "blur(4px)" },
+              { opacity: 1, transform: "scale(1)", filter: "blur(0)" },
             ],
-            { duration: 190, easing: "cubic-bezier(0.2, 0.9, 0.3, 1.15)" },
+            { duration: 320, easing: "cubic-bezier(0.22, 1, 0.36, 1)" },
           ),
           line.animate(
             [
@@ -566,17 +558,13 @@ export function mountBookshelf(root: HTMLElement) {
     })();
     await loading;
   }
+  /** What is written about a book is written in the colour of its cover. */
+  function writeInInk(surface: HTMLElement, entry: BookCard) {
+    surface.style.setProperty("--book-ink", entry.card.style.getPropertyValue("--book-ink"));
+  }
   const coverShown = () => coverShownAt > 0 && performance.now() - coverShownAt > COVER_PRESENTED;
   /** Bring in what opening a book will show, while the reader is still deciding to. */
   function prepareInspection(entry: BookCard) {
-    if (!notePaper.length)
-      for (const url of (note?.getAttribute("style") ?? "").matchAll(/url\("([^"]+)"\)/g)) {
-        const image = new Image();
-        // Masks are asked for as shared resources, so this must match or it is fetched twice.
-        image.crossOrigin = "anonymous";
-        image.src = url[1] ?? "";
-        notePaper.push(image);
-      }
     if (preparedCover?.dataset["book"] === entry.book.id) return;
     preparedCover = new Image();
     preparedCover.dataset["book"] = entry.book.id;
@@ -617,6 +605,7 @@ export function mountBookshelf(root: HTMLElement) {
     );
     delete elements.dialog.dataset["closing"];
     const origin = entry.button.getBoundingClientRect();
+    writeInInk(elements.dialog, entry);
     if (title) title.textContent = entry.book.title;
     if (author) author.textContent = entry.book.author;
     if (cover) {
@@ -661,15 +650,15 @@ export function mountBookshelf(root: HTMLElement) {
     if (!selected || (closing && animate)) return;
     closing = true;
     releaseBook();
-    crumple?.cancel();
-    const effect = animate && motion() && note ? crumpleNote(note, !desktop.matches) : null;
-    crumple = effect;
+    captionExit?.cancel();
+    const effect = animate && motion() && note ? dismissCaption(note) : null;
+    captionExit = effect;
     elements.dialog.dataset["closing"] = "true";
     const entry = selected;
     await Promise.all([renderer?.closeInspection(animate && motion()), effect?.finished]);
     effect?.cancel();
     renderer?.settleInspection();
-    if (crumple === effect) crumple = null;
+    if (captionExit === effect) captionExit = null;
     if (selected !== entry) return;
     elements.dialog.close();
     if (!desktop.matches) stopRenderer();
@@ -1098,7 +1087,7 @@ export function mountBookshelf(root: HTMLElement) {
     if (!active()) {
       stopArrangement();
       haltCamera();
-      crumple?.cancel();
+      captionExit?.cancel();
     }
     renderer?.suspend(!active());
     if (active()) detach(ensureRenderer());
@@ -1129,7 +1118,7 @@ export function mountBookshelf(root: HTMLElement) {
     { signal },
   );
   const enhancementChanged = () => {
-    crumple?.cancel();
+    captionExit?.cancel();
     stopArrangement();
     stopRenderer();
     resetCamera();
@@ -1138,7 +1127,7 @@ export function mountBookshelf(root: HTMLElement) {
   watchEnhancementPolicy(enhancementChanged, signal);
   forcedColors.addEventListener("change", enhancementChanged, { signal });
   const resize = new ResizeObserver(() => {
-    if (closing) crumple?.cancel();
+    if (closing) captionExit?.cancel();
     if (desktop.matches !== wasDesktop) {
       if (selected) inspectionChangedLayout = true;
       hideTooltip();
@@ -1163,7 +1152,7 @@ export function mountBookshelf(root: HTMLElement) {
   window.addEventListener(
     "pagehide",
     (event) => {
-      crumple?.cancel();
+      captionExit?.cancel();
       if (event.persisted) {
         renderer?.suspend(true);
         return;

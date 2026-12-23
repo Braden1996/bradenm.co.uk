@@ -23,13 +23,13 @@ The shared 8px table inset is present in Astro markup and used by both CSS and t
 
 Hover or focus a book to lift, enlarge and straighten it, with a tooltip showing title, author
 and owned formats. Select it to bring a large book to the centre of the viewport. Its information
-appears on a torn notebook note beneath the cover. The book drifts gently to show that it is
+is set beneath the cover as a caption. The book drifts gently to show that it is
 solid. Drag it to turn it fully around: it follows the pointer, carries on for a moment when let
 go, then swings back to where it was. Arrow keys turn it a step at a time and leave it there, until
 Home or moving focus returns it. Tilt is limited to about 45 degrees. Escape, the backdrop or the close icon returns it to the
 table and restores focus and camera position. Inspection never scrolls: the
-note takes the room its words need and the book is held up in what is left. Closing folds the note into a small paper ball and fades it away; reduced motion skips
-the effect.
+caption takes the room its words need and the book is held up in what is left. Closing fades the
+caption ahead of the book; reduced motion skips the effect.
 
 Arrow keys move through the collection; Home and End reach its boundaries and bring the focused
 book into view. Focusing search gathers the desktop books into straight rows over 480ms. Typing
@@ -83,11 +83,12 @@ in `packages/libraries/book-atlas`; and the page's input and dialog in the websi
   are released on return, including images that finish loading after dismissal.
 - A pickup advances by at most two frames' worth of time per frame drawn, so a slow frame delays
   the book and never makes it jump. If the flat cover is already showing when the live book is
-  ready, the book fades in over it instead of setting out from the table again. The cover and the
-  note's torn-paper masks are fetched when a book is pointed at.
+  ready, the book fades in over it instead of setting out from the table again. The cover is
+  fetched when a book is pointed at.
 - `atlas-renderer.ts` draws the table only during camera movement, hover, pickup and asset changes.
   A held book is drawn every frame while it is open, because it is never quite still, and at twice
-  the size on an ordinary screen.
+  the size on an ordinary screen. Where frames stay slow for over a second it stops drifting and is
+  drawn only while it moves.
   `bookshelf.ts` owns search, input, the tooltip, dialog and lifecycle. One canvas performs pickup
   and return, retaining a frozen browsing frame underneath the modal. Async image callbacks
   cannot change a later inspection.
@@ -99,14 +100,9 @@ spread remains visible until both the first complete 3D frame and an interaction
 camera. Resizing across the mobile breakpoint replaces the renderer and switches the browsing
 layout. Mobile inspection uses one detailed model and releases its renderer on close.
 
-The book and its caption have separate areas in a responsive column. The note stays readable
-while the book rotates, with no 3D text projection or scaling. [Popover Kit](popover-kit.md) provides
-the torn paper, punched margin, faint ruling, painted dividers and shared content structure
-and optional sourced metadata. Title, author and owned formats remain available for every book;
+The book and its caption have separate areas in a responsive column. The caption stays readable
+while the book rotates, with no 3D text projection or scaling. Title, author and owned formats remain available for every book;
 the initial richer metadata records cover three books, with unknown fields omitted.
-Text, ruled lines and painted dividers share a baseline rhythm that survives wrapping and enlarged
-text. The short-lived paper-fold mesh shares its vertices and reuses inert copies of the actual
-note. Its geometry and animation are released on completion or interruption.
 
 Scene preparation holds its materials until asynchronous shader compilation finishes. Early
 inspection, filtering and disposal wait for that boundary, so the compiler cannot poll a material
