@@ -1,5 +1,6 @@
-import type { AtlasBook } from "@bradenm/bookshelf/atlas-layout";
 import { BufferAttribute, BufferGeometry, Color } from "three";
+
+import type { AtlasBook } from "@bradenm/bookshelf/atlas-layout";
 
 type Profile = AtlasBook["profile"];
 

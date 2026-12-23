@@ -3,7 +3,8 @@
 Most scans the catalogue can find are about 500px tall, and a book in the hand is shown at
 more than twice that. This runs each small scan through Real-ESRGAN's general model (BSD-3)
 and blends the result with the scan itself, trusting the model less the less it had to go on.
-Photographed covers that came out dark are brought up until their lightest parts are light.
+Some shops draw a hairline frame round their scans, which reads as a black border on a book, so it
+is trimmed first. Photographed covers that came out dark are brought up until their lightest parts are light.
 Nothing is generated beyond that: no scan, no cover. The scan is kept beside the result, and
 recorded as `scan` in the manifest, so a better one can still replace both.
 
@@ -124,31 +125,56 @@ def exposure(scan):
     return round(min(2.0, LIT / brightest), 2) if brightest < DIM else 1
 
 
+def frame(scan):
+    """How many pixels of drawn frame to trim from the left, top, right and bottom."""
+    grey = np.asarray(scan.convert("L"), np.float32)
+    trimmed = []
+    for lines in (grey.T, grey, grey.T[::-1], grey[::-1]):
+        found = 0
+        for at in range(max(2, round(scan.width * 0.015))):
+            # A drawn line is even along its length and darker than the cover just inside it.
+            step = lines[at + 3] - lines[at]
+            if lines[at].std() < 30 and np.median(step) > 25 and (step > 25).mean() > 0.6:
+                # One more than the line, for the pixels compression has smeared it into.
+                found = at + 2
+        trimmed.append(found)
+    # Resizing can lose a side or two of a frame. A dark edge on one side alone belongs to the cover.
+    return trimmed if sum(side > 0 for side in trimmed) >= 2 else [0, 0, 0, 0]
+
+
 def main():
     manifest = json.loads(MANIFEST.read_text())
     waiting = []
     for cover in manifest["covers"].values():
-        if "scan" in cover or cover["height"] / cover["width"] < 1.15:
+        original = cover.get("scan", cover)
+        if original["height"] / original["width"] < 1.15:
             continue
-        gain = exposure(Image.open(COVERS / cover["filename"]).convert("RGB"))
-        if cover["height"] < SMALL or gain > 1:
-            waiting.append((cover, gain))
+        scan = Image.open(COVERS / original["filename"]).convert("RGB")
+        gain, trim = exposure(scan), frame(scan)
+        done = "scan" in cover and cover["scan"].get("trimmed", [0, 0, 0, 0]) == trim
+        if not done and (original["height"] < SMALL or gain > 1 or any(trim)):
+            waiting.append((cover, original, gain, trim))
     session = build_model() if waiting else None
-    for index, (cover, gain) in enumerate(waiting):
-        scan = Image.open(COVERS / cover["filename"]).convert("RGB")
+    for index, (cover, original, gain, trim) in enumerate(waiting):
+        scan = Image.open(COVERS / original["filename"]).convert("RGB")
+        left, top, right, bottom = trim
+        scan = scan.crop((left, top, scan.width - right, scan.height - bottom))
         output = io.BytesIO()
         enlarged = scan.height < SMALL
         printed = enhance(session, scan) if enlarged else scan
         printed = printed.point(lambda value: min(255, round(value * gain)))
         printed.save(output, "WEBP", quality=QUALITY, method=6)
         fingerprint = hashlib.sha256(output.getvalue()).hexdigest()[:12]
-        filename = re.sub(r"\.[a-f0-9]{12}\.webp$", f".{fingerprint}.webp", cover["filename"])
+        filename = re.sub(r"\.[a-f0-9]{12}\.webp$", f".{fingerprint}.webp", original["filename"])
         (COVERS / filename).write_bytes(output.getvalue())
-        cover["scan"] = {key: cover[key] for key in ("filename", "width", "height")}
+        cover["scan"] = {key: original[key] for key in ("filename", "width", "height")}
         cover["scan"] |= {"enlargedWith": MODEL if enlarged else None, "exposure": gain}
-        # Sizes already cut from a scan that was bright enough still match it.
+        if any(trim):
+            cover["scan"]["trimmed"] = trim
+        # Sizes already cut from a scan that needed neither light nor trimming still match it.
+        kept = gain == 1 and not any(trim)
         cover["candidates"] = [
-            size for size in cover["candidates"] if gain == 1 and size["filename"] != cover["filename"]
+            size for size in cover["candidates"] if kept and size["filename"] != original["filename"]
         ]
         cover |= {
             "filename": filename,

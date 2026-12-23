@@ -1,9 +1,10 @@
+import { Euler, Quaternion, Vector3, type Object3D } from "three";
+
 import type { AtlasView } from "@bradenm/bookshelf/atlas-camera";
 import { AtlasHold } from "@bradenm/bookshelf/atlas-hold";
 import { ATLAS, atlasCoverSource, type AtlasBook } from "@bradenm/bookshelf/atlas-layout";
 import { atlasCoverRegion } from "@bradenm/bookshelf/atlas-sheet";
 import { detach } from "@bradenm/browser-kit/detach";
-import { Euler, Quaternion, Vector3, type Object3D } from "three";
 
 import { sampleBinding, type AtlasBlurb } from "./atlas-lettering";
 import { AtlasScene, loadAtlasTexture, type AtlasTexture, type AtlasVolume } from "./atlas-scene";

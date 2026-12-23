@@ -1,4 +1,3 @@
-import type { AtlasBook } from "@bradenm/bookshelf/atlas-layout";
 import {
   type DirectionalLight,
   Mesh,
@@ -11,6 +10,8 @@ import {
   Vector2,
   Vector3,
 } from "three";
+
+import type { AtlasBook } from "@bradenm/bookshelf/atlas-layout";
 
 /** How far away a held book is viewed from, as a multiple of its height. */
 const VIEW_DISTANCE = 3.4;

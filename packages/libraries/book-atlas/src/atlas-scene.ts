@@ -1,4 +1,3 @@
-import { ATLAS, type AtlasBook } from "@bradenm/bookshelf/atlas-layout";
 import {
   BasicShadowMap,
   type BufferGeometry,
@@ -26,6 +25,8 @@ import {
   type WebGLRenderTarget,
 } from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
+
+import { ATLAS, type AtlasBook } from "@bradenm/bookshelf/atlas-layout";
 
 import { bindBook } from "./atlas-binding";
 import { AtlasHand } from "./atlas-hand";
@@ -183,7 +184,7 @@ const WHOLE: AtlasRegion = { u: 0, v: 0, du: 1, dv: 1 };
 const PRINT_FADE = 220;
 const PAPERS = [0xfaf5e9, 0xf3ead6, 0xefe3c8, 0xf7f3ea];
 
-export interface AtlasFinishes {
+interface AtlasFinishes {
   fibres: Texture;
   paper: Texture;
   ripple: Texture;

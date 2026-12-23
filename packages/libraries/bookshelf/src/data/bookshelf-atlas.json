@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "fingerprint": "17209c4345cb64e55fca63bc391313c91b3ecb7621f6bd96b4d8980ecf945e17",
+  "fingerprint": "c21849289d90fc58670adf24ba48d9300a023d7e4e5790df2cb3ef3172bbe209",
   "books": [
     {
       "id": "book-194",
@@ -10,7 +10,7 @@
     },
     {
       "id": "book-163",
-      "src": "/bookshelf/atlas/book-163.93488e394c4b.webp",
+      "src": "/bookshelf/atlas/book-163.d6f3a9073b3b.webp",
       "width": 640,
       "height": 640
     },
@@ -82,7 +82,7 @@
     },
     {
       "id": "book-185",
-      "src": "/bookshelf/atlas/book-185.00ecb6a95464.webp",
+      "src": "/bookshelf/atlas/book-185.d23931cbf54f.webp",
       "width": 640,
       "height": 640
     },
@@ -112,7 +112,7 @@
     },
     {
       "id": "book-14",
-      "src": "/bookshelf/atlas/book-14.54cd7da72f95.webp",
+      "src": "/bookshelf/atlas/book-14.4f9ee51c9324.webp",
       "width": 640,
       "height": 640
     },
@@ -166,7 +166,7 @@
     },
     {
       "id": "book-73",
-      "src": "/bookshelf/atlas/book-73.f5842c2a54f8.webp",
+      "src": "/bookshelf/atlas/book-73.48b2a15b5749.webp",
       "width": 640,
       "height": 640
     },
@@ -250,7 +250,7 @@
     },
     {
       "id": "book-167",
-      "src": "/bookshelf/atlas/book-167.24a61d6402c9.webp",
+      "src": "/bookshelf/atlas/book-167.5d78c5b5de9d.webp",
       "width": 640,
       "height": 640
     },
@@ -304,7 +304,7 @@
     },
     {
       "id": "book-11",
-      "src": "/bookshelf/atlas/book-11.eb6b8a5b8929.webp",
+      "src": "/bookshelf/atlas/book-11.835974a392ff.webp",
       "width": 640,
       "height": 640
     },
@@ -382,7 +382,7 @@
     },
     {
       "id": "book-109",
-      "src": "/bookshelf/atlas/book-109.d2b0bbfef494.webp",
+      "src": "/bookshelf/atlas/book-109.41015c6ef9c8.webp",
       "width": 640,
       "height": 640
     },
@@ -466,7 +466,7 @@
     },
     {
       "id": "book-77",
-      "src": "/bookshelf/atlas/book-77.0a47931fab71.webp",
+      "src": "/bookshelf/atlas/book-77.d3612e4f884a.webp",
       "width": 640,
       "height": 640
     },
@@ -646,7 +646,7 @@
     },
     {
       "id": "book-69",
-      "src": "/bookshelf/atlas/book-69.5043caabd1e5.webp",
+      "src": "/bookshelf/atlas/book-69.015af11b9b3b.webp",
       "width": 640,
       "height": 640
     },
@@ -694,13 +694,13 @@
     },
     {
       "id": "book-174",
-      "src": "/bookshelf/atlas/book-174.50bb388c245c.webp",
+      "src": "/bookshelf/atlas/book-174.2db144cae914.webp",
       "width": 640,
       "height": 640
     },
     {
       "id": "book-97",
-      "src": "/bookshelf/atlas/book-97.11c9c9fd4421.webp",
+      "src": "/bookshelf/atlas/book-97.9b01e00511a8.webp",
       "width": 640,
       "height": 640
     },
@@ -748,7 +748,7 @@
     },
     {
       "id": "book-176",
-      "src": "/bookshelf/atlas/book-176.02dd51702d66.webp",
+      "src": "/bookshelf/atlas/book-176.2e969cbf61c0.webp",
       "width": 640,
       "height": 640
     },
@@ -784,7 +784,7 @@
     },
     {
       "id": "book-171",
-      "src": "/bookshelf/atlas/book-171.746e3759db53.webp",
+      "src": "/bookshelf/atlas/book-171.fc229fd78ee4.webp",
       "width": 640,
       "height": 640
     },
@@ -826,7 +826,7 @@
     },
     {
       "id": "book-26",
-      "src": "/bookshelf/atlas/book-26.88103ab3adc6.webp",
+      "src": "/bookshelf/atlas/book-26.b7aa37d97171.webp",
       "width": 640,
       "height": 640
     },
@@ -952,13 +952,13 @@
     },
     {
       "id": "book-52",
-      "src": "/bookshelf/atlas/book-52.cffb757a8c14.webp",
+      "src": "/bookshelf/atlas/book-52.998c166421be.webp",
       "width": 640,
       "height": 640
     },
     {
       "id": "book-84",
-      "src": "/bookshelf/atlas/book-84.4cb429959131.webp",
+      "src": "/bookshelf/atlas/book-84.2e2fd51467ca.webp",
       "width": 640,
       "height": 640
     },
@@ -970,7 +970,7 @@
     },
     {
       "id": "book-131",
-      "src": "/bookshelf/atlas/book-131.e78d6140ed9d.webp",
+      "src": "/bookshelf/atlas/book-131.eeaef637a9d9.webp",
       "width": 640,
       "height": 640
     },
@@ -994,7 +994,7 @@
     },
     {
       "id": "book-193",
-      "src": "/bookshelf/atlas/book-193.cd98ae45e67e.webp",
+      "src": "/bookshelf/atlas/book-193.9562814b2a5f.webp",
       "width": 640,
       "height": 640
     },
@@ -1024,13 +1024,13 @@
     },
     {
       "id": "book-96",
-      "src": "/bookshelf/atlas/book-96.172ee49d0515.webp",
+      "src": "/bookshelf/atlas/book-96.99b824b03c23.webp",
       "width": 640,
       "height": 640
     },
     {
       "id": "book-74",
-      "src": "/bookshelf/atlas/book-74.d28618825d02.webp",
+      "src": "/bookshelf/atlas/book-74.a1fd18a54137.webp",
       "width": 640,
       "height": 640
     },
@@ -1084,7 +1084,7 @@
     },
     {
       "id": "book-102",
-      "src": "/bookshelf/atlas/book-102.4c8e475b698e.webp",
+      "src": "/bookshelf/atlas/book-102.ca7e833062c2.webp",
       "width": 640,
       "height": 640
     },
@@ -1132,7 +1132,7 @@
     },
     {
       "id": "book-110",
-      "src": "/bookshelf/atlas/book-110.537e6bf809e0.webp",
+      "src": "/bookshelf/atlas/book-110.79a899c44bee.webp",
       "width": 640,
       "height": 640
     },
@@ -1240,7 +1240,7 @@
     },
     {
       "id": "book-121",
-      "src": "/bookshelf/atlas/book-121.2259dc94c362.webp",
+      "src": "/bookshelf/atlas/book-121.1f20d7ef00bf.webp",
       "width": 640,
       "height": 640
     },
@@ -1312,7 +1312,7 @@
     },
     {
       "id": "book-49",
-      "src": "/bookshelf/atlas/book-49.859c56ed3575.webp",
+      "src": "/bookshelf/atlas/book-49.f6abc06365d8.webp",
       "width": 640,
       "height": 640
     },
@@ -1354,7 +1354,7 @@
     },
     {
       "id": "book-210",
-      "src": "/bookshelf/atlas/book-210.035372c392bd.webp",
+      "src": "/bookshelf/atlas/book-210.51b5a4ad357b.webp",
       "width": 640,
       "height": 640
     },
@@ -1366,13 +1366,13 @@
     },
     {
       "id": "book-86",
-      "src": "/bookshelf/atlas/book-86.20faf63ca183.webp",
+      "src": "/bookshelf/atlas/book-86.96a91cdf0aa3.webp",
       "width": 640,
       "height": 640
     },
     {
       "id": "book-234",
-      "src": "/bookshelf/atlas/book-234.094d4bba5ff0.webp",
+      "src": "/bookshelf/atlas/book-234.4bba4f2b23c9.webp",
       "width": 640,
       "height": 640
     },
@@ -1420,7 +1420,7 @@
     },
     {
       "id": "book-243",
-      "src": "/bookshelf/atlas/book-243.ba5e69411d47.webp",
+      "src": "/bookshelf/atlas/book-243.bdfd0afc0683.webp",
       "width": 640,
       "height": 640
     },
@@ -1504,8 +1504,8 @@
     }
   ],
   "sheets": {
-    "covers": "/bookshelf/atlas/covers.605e0a630634.webp",
-    "previews": "/bookshelf/atlas/previews.fe635011f020.webp",
+    "covers": "/bookshelf/atlas/covers.5b662ba3ec19.webp",
+    "previews": "/bookshelf/atlas/previews.9b3b3833a7a3.webp",
     "count": 250
   }
 }

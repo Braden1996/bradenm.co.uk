@@ -1,6 +1,7 @@
+import { CanvasTexture, Color, SRGBColorSpace } from "three";
+
 import type { AtlasBook } from "@bradenm/bookshelf/atlas-layout";
 import type { BookDetails } from "@bradenm/bookshelf/book-details";
-import { CanvasTexture, Color, SRGBColorSpace } from "three";
 
 /** What is printed on the parts of a cover no scan shows. */
 export type AtlasBlurb = Pick<BookDetails, "description" | "publisher" | "categories">;

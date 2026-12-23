@@ -1,4 +1,3 @@
-import { ATLAS } from "@bradenm/bookshelf/atlas-layout";
 import {
   BackSide,
   Color,
@@ -12,6 +11,8 @@ import {
   SphereGeometry,
   Vector3,
 } from "three";
+
+import { ATLAS } from "@bradenm/bookshelf/atlas-layout";
 
 /** A lit panel: which way it hangs from the book, its size, and how bright it is. */
 interface Panel {

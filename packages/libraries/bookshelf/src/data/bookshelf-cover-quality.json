@@ -17,18 +17,18 @@
       "sourceUrl": "https://covers.openlibrary.org/b/id/8474290.jpg?default=false"
     },
     {
-      "title": "Oathbringer",
-      "author": "Brandon Sanderson",
-      "width": 480,
-      "height": 763,
-      "sourceUrl": "https://covers.openlibrary.org/b/id/14658111.jpg?default=false"
-    },
-    {
       "title": "The City and the Stars",
       "author": "Arthur C. Clarke",
       "width": 299,
       "height": 498,
       "sourceUrl": "https://covers.openlibrary.org/b/id/5540971-L.jpg?default=false"
+    },
+    {
+      "title": "Oathbringer",
+      "author": "Brandon Sanderson",
+      "width": 480,
+      "height": 763,
+      "sourceUrl": "https://covers.openlibrary.org/b/id/14658111.jpg?default=false"
     },
     {
       "title": "London for Dogs",
@@ -59,13 +59,6 @@
       "sourceUrl": "https://covers.openlibrary.org/b/id/19884.jpg?default=false"
     },
     {
-      "title": "Taliesin's Map: The Comparative Guide to Celtic Mythology",
-      "author": "J. Dolan",
-      "width": 96,
-      "height": 144,
-      "sourceUrl": null
-    },
-    {
       "title": "The Dog Encyclopedia",
       "author": "DK",
       "width": 96,
@@ -73,10 +66,10 @@
       "sourceUrl": null
     },
     {
-      "title": "The Curry Guy Easy",
-      "author": "Dan Toombs",
+      "title": "Taliesin's Map: The Comparative Guide to Celtic Mythology",
+      "author": "J. Dolan",
       "width": 96,
-      "height": 127,
+      "height": 144,
       "sourceUrl": null
     },
     {
@@ -85,13 +78,6 @@
       "width": 388,
       "height": 500,
       "sourceUrl": "https://covers.openlibrary.org/b/id/13229562.jpg?default=false"
-    },
-    {
-      "title": "Atlas Obscura",
-      "author": "Joshua Foer & Dylan Thuras & Ella Morton",
-      "width": 337,
-      "height": 499,
-      "sourceUrl": "https://covers.openlibrary.org/b/id/8413583.jpg?default=false"
     },
     {
       "title": "Anabolics 11th Edition",
@@ -113,6 +99,13 @@
       "width": 375,
       "height": 475,
       "sourceUrl": "https://covers.openlibrary.org/b/id/427976.jpg?default=false"
+    },
+    {
+      "title": "The Curry Guy Easy",
+      "author": "Dan Toombs",
+      "width": 96,
+      "height": 127,
+      "sourceUrl": null
     },
     {
       "title": "What Would Arnie Do?",
@@ -290,13 +283,6 @@
       "sourceUrl": null
     },
     {
-      "title": "The Trap",
-      "author": "James Goldsmith",
-      "width": 159,
-      "height": 240,
-      "sourceUrl": "https://covers.openlibrary.org/b/id/7237299.jpg?default=false"
-    },
-    {
       "title": "The Daily Stoic Journal",
       "author": "Ryan Holiday & Stephen Hanselman",
       "width": 324,
@@ -311,11 +297,11 @@
       "sourceUrl": "https://images1.penguinrandomhouse.com/cover/9780735211735"
     },
     {
-      "title": "On the Origin of Species",
-      "author": "Charles Darwin",
-      "width": 400,
-      "height": 500,
-      "sourceUrl": "https://covers.openlibrary.org/b/id/13791769.jpg?default=false"
+      "title": "Atlas Obscura",
+      "author": "Joshua Foer & Dylan Thuras & Ella Morton",
+      "width": 337,
+      "height": 499,
+      "sourceUrl": "https://covers.openlibrary.org/b/id/8413583.jpg?default=false"
     },
     {
       "title": "The Highly Sensitive Person",
@@ -323,6 +309,13 @@
       "width": 316,
       "height": 475,
       "sourceUrl": "https://covers.openlibrary.org/b/id/367868.jpg?default=false"
+    },
+    {
+      "title": "The Trap",
+      "author": "James Goldsmith",
+      "width": 159,
+      "height": 240,
+      "sourceUrl": "https://covers.openlibrary.org/b/id/7237299.jpg?default=false"
     },
     {
       "title": "The Wealth of Nations",
@@ -437,18 +430,18 @@
       "sourceUrl": "https://covers.openlibrary.org/b/id/10096454.jpg?default=false"
     },
     {
+      "title": "On the Origin of Species",
+      "author": "Charles Darwin",
+      "width": 400,
+      "height": 500,
+      "sourceUrl": "https://covers.openlibrary.org/b/id/13791769.jpg?default=false"
+    },
+    {
       "title": "The Bitcoin Standard",
       "author": "Saifedean Ammous",
       "width": 203,
       "height": 300,
       "sourceUrl": "https://covers.openlibrary.org/b/id/15226011.jpg?default=false"
-    },
-    {
-      "title": "The Psychology of Money",
-      "author": "Morgan Housel",
-      "width": 319,
-      "height": 500,
-      "sourceUrl": "https://covers.openlibrary.org/b/id/10389354.jpg?default=false"
     },
     {
       "title": "Principles",
@@ -500,13 +493,6 @@
       "sourceUrl": "https://covers.openlibrary.org/b/id/521995.jpg?default=false"
     },
     {
-      "title": "Option Volatility and Pricing",
-      "author": "Sheldon Natenberg",
-      "width": 96,
-      "height": 145,
-      "sourceUrl": null
-    },
-    {
       "title": "BOOM",
       "author": "Hobart & Huber",
       "width": 96,
@@ -514,17 +500,24 @@
       "sourceUrl": null
     },
     {
-      "title": "Unsettled?",
-      "author": "Steven E. Koonin",
-      "width": 335,
-      "height": 499,
-      "sourceUrl": "https://covers.openlibrary.org/b/id/12065948.jpg?default=false"
+      "title": "The Psychology of Money",
+      "author": "Morgan Housel",
+      "width": 319,
+      "height": 500,
+      "sourceUrl": "https://covers.openlibrary.org/b/id/10389354.jpg?default=false"
     },
     {
       "title": "The World: A Family History",
       "author": "Simon Sebag Montefiore",
       "width": 96,
       "height": 147,
+      "sourceUrl": null
+    },
+    {
+      "title": "Option Volatility and Pricing",
+      "author": "Sheldon Natenberg",
+      "width": 96,
+      "height": 145,
       "sourceUrl": null
     },
     {
@@ -577,18 +570,11 @@
       "sourceUrl": "https://covers.openlibrary.org/b/id/7104760.jpg?default=false"
     },
     {
-      "title": "Programming Game AI by Example",
-      "author": "Mat Buckland",
-      "width": 334,
-      "height": 500,
-      "sourceUrl": "https://covers.openlibrary.org/b/id/776820.jpg?default=false"
-    },
-    {
-      "title": "An Introduction to Database Systems",
-      "author": "C.J. Date",
-      "width": 384,
-      "height": 475,
-      "sourceUrl": "https://covers.openlibrary.org/b/id/192914.jpg?default=false"
+      "title": "Unsettled?",
+      "author": "Steven E. Koonin",
+      "width": 335,
+      "height": 499,
+      "sourceUrl": "https://covers.openlibrary.org/b/id/12065948.jpg?default=false"
     },
     {
       "title": "Game Engine Architecture",
@@ -612,18 +598,18 @@
       "sourceUrl": null
     },
     {
-      "title": "The Ride of a Lifetime",
-      "author": "Robert Iger",
-      "width": 315,
-      "height": 475,
-      "sourceUrl": "https://covers.openlibrary.org/b/id/8788773.jpg?default=false"
-    },
-    {
       "title": "Sprint",
       "author": "Jake Knapp & John Zeratsky & Braden Kowitz",
       "width": 331,
       "height": 499,
       "sourceUrl": "https://covers.openlibrary.org/b/id/7431269.jpg?default=false"
+    },
+    {
+      "title": "Programming Game AI by Example",
+      "author": "Mat Buckland",
+      "width": 334,
+      "height": 500,
+      "sourceUrl": "https://covers.openlibrary.org/b/id/776820.jpg?default=false"
     },
     {
       "title": "Aroused: The History of Hormones and How They Control Just About Everything",
@@ -654,18 +640,25 @@
       "sourceUrl": "https://covers.openlibrary.org/b/id/13484239.jpg?default=false"
     },
     {
+      "title": "An Introduction to Database Systems",
+      "author": "C.J. Date",
+      "width": 384,
+      "height": 475,
+      "sourceUrl": "https://covers.openlibrary.org/b/id/192914.jpg?default=false"
+    },
+    {
+      "title": "The Ride of a Lifetime",
+      "author": "Robert Iger",
+      "width": 315,
+      "height": 475,
+      "sourceUrl": "https://covers.openlibrary.org/b/id/8788773.jpg?default=false"
+    },
+    {
       "title": "The Dream Machine",
       "author": "M. Mitchell Waldrop",
       "width": 326,
       "height": 475,
       "sourceUrl": "https://covers.openlibrary.org/b/id/402828.jpg?default=false"
-    },
-    {
-      "title": "Scientific Freedom: The Elixir of Civilization",
-      "author": "Donald W. Braben",
-      "width": 333,
-      "height": 500,
-      "sourceUrl": "https://covers.openlibrary.org/b/id/2424410.jpg?default=false"
     },
     {
       "title": "Poor Charlie's Almanack",
@@ -722,13 +715,6 @@
       "width": 374,
       "height": 577,
       "sourceUrl": "https://covers.openlibrary.org/b/id/12915198.jpg?default=false"
-    },
-    {
-      "title": "Talking to Strangers",
-      "author": "Malcolm Gladwell",
-      "width": 336,
-      "height": 499,
-      "sourceUrl": "https://covers.openlibrary.org/b/id/8779682.jpg?default=false"
     },
     {
       "title": "Thinking Fast and Slow",
@@ -794,18 +780,18 @@
       "sourceUrl": null
     },
     {
-      "title": "Pandora's Star",
-      "author": "Peter F. Hamilton",
-      "width": 220,
-      "height": 351,
-      "sourceUrl": "https://covers.openlibrary.org/b/id/7912438.jpg?default=false"
-    },
-    {
       "title": "The Flight of the Eisenstein",
       "author": "James Swallow",
       "width": 309,
       "height": 500,
       "sourceUrl": "https://covers.openlibrary.org/b/id/894808.jpg?default=false"
+    },
+    {
+      "title": "Scientific Freedom: The Elixir of Civilization",
+      "author": "Donald W. Braben",
+      "width": 333,
+      "height": 500,
+      "sourceUrl": "https://covers.openlibrary.org/b/id/2424410.jpg?default=false"
     },
     {
       "title": "Galaxy in Flames",
@@ -976,18 +962,18 @@
       "sourceUrl": "https://covers.openlibrary.org/b/id/5392107.jpg?default=false"
     },
     {
-      "title": "12 Rules for Life",
-      "author": "Jordan B. Peterson",
-      "width": 400,
-      "height": 600,
-      "sourceUrl": "https://covers.openlibrary.org/b/id/8131760.jpg?default=false"
-    },
-    {
       "title": "Foundation",
       "author": "Isaac Asimov",
       "width": 372,
       "height": 605,
       "sourceUrl": "https://covers.openlibrary.org/b/id/14612610.jpg?default=false"
+    },
+    {
+      "title": "Talking to Strangers",
+      "author": "Malcolm Gladwell",
+      "width": 336,
+      "height": 499,
+      "sourceUrl": "https://covers.openlibrary.org/b/id/8779682.jpg?default=false"
     },
     {
       "title": "The Last Question",
@@ -997,18 +983,18 @@
       "sourceUrl": "https://covers.openlibrary.org/b/id/14414350.jpg?default=false"
     },
     {
-      "title": "Code: The Hidden Language of Computer Hardware and Software",
-      "author": "Charles Petzold",
-      "width": 314,
-      "height": 475,
-      "sourceUrl": "https://covers.openlibrary.org/b/id/460968.jpg?default=false"
-    },
-    {
       "title": "Stoner",
       "author": "John Williams",
       "width": 315,
       "height": 515,
       "sourceUrl": "https://covers.openlibrary.org/b/id/8310729.jpg?default=false"
+    },
+    {
+      "title": "Pandora's Star",
+      "author": "Peter F. Hamilton",
+      "width": 220,
+      "height": 351,
+      "sourceUrl": "https://covers.openlibrary.org/b/id/7912438.jpg?default=false"
     },
     {
       "title": "Clean Code: A Handbook of Agile Software Craftsmanship",
@@ -1025,11 +1011,11 @@
       "sourceUrl": "https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1413131438l/5809240.jpg"
     },
     {
-      "title": "Linux Bible",
-      "author": "Christopher Negus",
-      "width": 396,
-      "height": 500,
-      "sourceUrl": "https://covers.openlibrary.org/b/id/8513427.jpg?default=false"
+      "title": "12 Rules for Life",
+      "author": "Jordan B. Peterson",
+      "width": 400,
+      "height": 600,
+      "sourceUrl": "https://covers.openlibrary.org/b/id/8131760.jpg?default=false"
     },
     {
       "title": "Head First Java",
@@ -1039,13 +1025,6 @@
       "sourceUrl": "https://covers.openlibrary.org/b/id/389102.jpg?default=false"
     },
     {
-      "title": "Inspired: How to Create Tech Products Customers Love",
-      "author": "Marty Cagan",
-      "width": 331,
-      "height": 500,
-      "sourceUrl": "https://covers.openlibrary.org/b/id/9700654.jpg?default=false"
-    },
-    {
       "title": "False Gods",
       "author": "Graham McNeill",
       "width": 310,
@@ -1053,11 +1032,11 @@
       "sourceUrl": "https://covers.openlibrary.org/b/id/894750.jpg?default=false"
     },
     {
-      "title": "The Last Wish",
-      "author": "Andrzej Sapkowski",
-      "width": 338,
-      "height": 500,
-      "sourceUrl": "https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1181224890l/1128434.jpg"
+      "title": "Code: The Hidden Language of Computer Hardware and Software",
+      "author": "Charles Petzold",
+      "width": 314,
+      "height": 475,
+      "sourceUrl": "https://covers.openlibrary.org/b/id/460968.jpg?default=false"
     },
     {
       "title": "High Performance Habits: How Extraordinary People Become That Way",
@@ -1065,6 +1044,20 @@
       "width": 303,
       "height": 500,
       "sourceUrl": "https://covers.openlibrary.org/b/id/12385574.jpg?default=false"
+    },
+    {
+      "title": "Linux Bible",
+      "author": "Christopher Negus",
+      "width": 396,
+      "height": 500,
+      "sourceUrl": "https://covers.openlibrary.org/b/id/8513427.jpg?default=false"
+    },
+    {
+      "title": "Inspired: How to Create Tech Products Customers Love",
+      "author": "Marty Cagan",
+      "width": 331,
+      "height": 500,
+      "sourceUrl": "https://covers.openlibrary.org/b/id/9700654.jpg?default=false"
     },
     {
       "title": "The System of the World",
@@ -1093,13 +1086,6 @@
       "width": 398,
       "height": 500,
       "sourceUrl": "https://covers.openlibrary.org/b/id/848287.jpg?default=false"
-    },
-    {
-      "title": "Are Your Lights On?: How to Figure Out What the Problem Really Is",
-      "author": "Donald C. Gause & Gerald M. Weinberg",
-      "width": 316,
-      "height": 475,
-      "sourceUrl": "https://covers.openlibrary.org/b/id/711868.jpg?default=false"
     },
     {
       "title": "Faithless",
@@ -1137,18 +1123,18 @@
       "sourceUrl": "https://covers.openlibrary.org/b/id/14319003.jpg?default=false"
     },
     {
-      "title": "The Prince",
-      "author": "Niccolò Machiavelli",
-      "width": 397,
-      "height": 645,
-      "sourceUrl": "https://covers.openlibrary.org/b/id/12726168.jpg?default=false"
-    },
-    {
       "title": "3,000 Solved Problems in Linear Algebra",
       "author": "Seymour Lipschutz",
       "width": 298,
       "height": 400,
       "sourceUrl": "https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1347284698l/309766.jpg"
+    },
+    {
+      "title": "The Last Wish",
+      "author": "Andrzej Sapkowski",
+      "width": 338,
+      "height": 500,
+      "sourceUrl": "https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1181224890l/1128434.jpg"
     },
     {
       "title": "Zen and the Art of Motorcycle Maintenance",
@@ -1221,18 +1207,18 @@
       "sourceUrl": "https://covers.openlibrary.org/b/id/8684447.jpg?default=false"
     },
     {
-      "title": "Universe: The Definitive Visual Guide",
-      "author": "DK & Martin Rees",
-      "width": 336,
-      "height": 400,
-      "sourceUrl": "https://covers.openlibrary.org/b/id/12407666.jpg?default=false"
-    },
-    {
       "title": "Ethics",
       "author": "Benedict Spinoza",
       "width": 350,
       "height": 500,
       "sourceUrl": "https://covers.openlibrary.org/b/id/8941881.jpg?default=false"
+    },
+    {
+      "title": "Are Your Lights On?: How to Figure Out What the Problem Really Is",
+      "author": "Donald C. Gause & Gerald M. Weinberg",
+      "width": 316,
+      "height": 475,
+      "sourceUrl": "https://covers.openlibrary.org/b/id/711868.jpg?default=false"
     },
     {
       "title": "The Art of Doing Science and Engineering",
@@ -1340,18 +1326,18 @@
       "sourceUrl": "https://covers.openlibrary.org/b/id/6437608.jpg?default=false"
     },
     {
-      "title": "Veganomicon",
-      "author": "Isa Chandra Moskowitz & Terry Hope Romero",
-      "width": 403,
-      "height": 500,
-      "sourceUrl": "https://covers.openlibrary.org/b/id/1911733.jpg?default=false"
-    },
-    {
       "title": "Wagamama Cookbook",
       "author": "Hugo Arnold",
       "width": 409,
       "height": 500,
       "sourceUrl": "https://covers.openlibrary.org/b/id/951837.jpg?default=false"
+    },
+    {
+      "title": "The Prince",
+      "author": "Niccolò Machiavelli",
+      "width": 397,
+      "height": 645,
+      "sourceUrl": "https://covers.openlibrary.org/b/id/12726168.jpg?default=false"
     },
     {
       "title": "Great British Bake Off: Everyday",
@@ -1389,18 +1375,18 @@
       "sourceUrl": "https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1382323072i/18692407.jpg"
     },
     {
-      "title": "Web Audio API",
-      "author": "Boris Smus",
-      "width": 318,
-      "height": 417,
-      "sourceUrl": "https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1366277540i/17381721.jpg"
-    },
-    {
       "title": "Hitler",
       "author": "Ian Kershaw",
       "width": 375,
       "height": 500,
       "sourceUrl": "https://covers.openlibrary.org/b/id/9298751.jpg?default=false"
+    },
+    {
+      "title": "Universe: The Definitive Visual Guide",
+      "author": "DK & Martin Rees",
+      "width": 336,
+      "height": 400,
+      "sourceUrl": "https://covers.openlibrary.org/b/id/12407666.jpg?default=false"
     },
     {
       "title": "The Timeless Way of Building",
@@ -1436,6 +1422,20 @@
       "width": 324,
       "height": 500,
       "sourceUrl": "https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1555591852i/45166937.jpg"
+    },
+    {
+      "title": "Veganomicon",
+      "author": "Isa Chandra Moskowitz & Terry Hope Romero",
+      "width": 403,
+      "height": 500,
+      "sourceUrl": "https://covers.openlibrary.org/b/id/1911733.jpg?default=false"
+    },
+    {
+      "title": "Web Audio API",
+      "author": "Boris Smus",
+      "width": 318,
+      "height": 417,
+      "sourceUrl": "https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1366277540i/17381721.jpg"
     }
   ]
 }

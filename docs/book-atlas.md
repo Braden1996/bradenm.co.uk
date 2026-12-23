@@ -137,7 +137,8 @@ builds content-hashed preview and cover sheets. It records provenance and dimens
 
 Most covers can only be found about 500px tall, less than half what a held book is shown at.
 `scripts/enhance-bookshelf-covers.py` enlarges those under 1000px with Real-ESRGAN and brightens
-photographs that came out dark. It keeps each original beside the result, as `scan` in the manifest,
+photographs that came out dark. It also trims the thin dark
+frame some scans have around them. It keeps each original beside the result, as `scan` in the manifest,
 so a better scan can still replace both. Lettering in the very smallest scans stays soft. Run
 `bun run bookshelf:covers` after it to cut the smaller sizes, then the atlas command.
 
