@@ -225,18 +225,21 @@ const connectMark = await siteMarkStrokeStyle([paperWashAccents.orange, paperWas
   .site-menu__item--connect {
     --open: 0;
     --beat: 0ms;
+    --sweep: 220ms;
     position: relative;
   }
 
   .site-menu__item--connect:is([data-open], :focus-within):not([data-dismissed]) {
     --open: 1;
-    --beat: 34ms;
+    --beat: 36ms;
+    --sweep: 420ms;
   }
 
   @media (hover: hover) {
     .site-menu__item--connect:hover:not([data-dismissed]) {
       --open: 1;
-      --beat: 34ms;
+      --beat: 36ms;
+      --sweep: 420ms;
     }
   }
 
@@ -253,24 +256,40 @@ const connectMark = await siteMarkStrokeStyle([paperWashAccents.orange, paperWas
     pointer-events: auto;
   }
 
+  /*
+   * One soft edge uncovers the whole list, so no word is ever cut off by a line
+   * of its own. The mask is two and a half lists long: solid, then a fade half a
+   * list wide, then clear. Closed shows its clear end and open its solid one.
+   */
   .site-menu__places {
+    --mask-direction: 90deg;
+    --mask-hidden: calc((1 - var(--open)) * 100%);
+    --mask-room: var(--space-8);
     display: flex;
     align-items: baseline;
-    margin: 0;
-    padding: 0;
+    /* A mask also cuts what overhangs its box: this is room for the focus ring. */
+    margin: calc(-1 * var(--mask-room));
+    margin-inline-start: 0;
+    padding: var(--mask-room);
+    padding-inline-start: 0;
     list-style: none;
+    mask-image: linear-gradient(var(--mask-direction), #000 40%, #0000 60%);
+    mask-position: var(--mask-hidden) 0;
+    mask-repeat: no-repeat;
+    mask-size: 250% 100%;
+    transition: mask-position var(--sweep) cubic-bezier(0.3, 0.6, 0.3, 1);
   }
 
-  /* Written along the line, one after another, as a pen would add them. */
+  /* Each word comes into focus as the edge reaches it. */
   .site-menu__place {
     padding-inline-start: var(--space-16);
     opacity: var(--open);
-    clip-path: inset(-6px calc((1 - var(--open)) * 100%) -6px 0);
+    filter: blur(calc((1 - var(--open)) * 6px));
     transform: translateX(calc((1 - var(--open)) * -7px));
     transition:
-      opacity 120ms linear calc(var(--beat) * var(--turn, 0)),
-      clip-path 240ms cubic-bezier(0.25, 0.7, 0.3, 1) calc(var(--beat) * var(--turn, 0)),
-      transform 260ms var(--ease-emphasised) calc(var(--beat) * var(--turn, 0));
+      opacity var(--sweep) ease-out calc(var(--beat) * var(--turn, 0)),
+      filter var(--sweep) ease-out calc(var(--beat) * var(--turn, 0)),
+      transform var(--sweep) var(--ease-emphasised) calc(var(--beat) * var(--turn, 0));
   }
 
   .site-menu__place:nth-child(2) {
@@ -338,7 +357,12 @@ const connectMark = await siteMarkStrokeStyle([paperWashAccents.orange, paperWas
     }
 
     .site-menu__places {
+      --mask-direction: 180deg;
       flex-direction: column;
+      margin-inline-start: calc(-1 * var(--mask-room));
+      padding-inline-start: var(--mask-room);
+      mask-position: 0 var(--mask-hidden);
+      mask-size: 100% 250%;
     }
 
     .site-menu__place {
@@ -370,7 +394,12 @@ const connectMark = await siteMarkStrokeStyle([paperWashAccents.orange, paperWas
     }
 
     .site-menu[data-unfold="below"] .site-menu__places {
+      --mask-direction: 180deg;
       flex-direction: column;
+      margin-inline-start: calc(-1 * var(--mask-room));
+      padding-inline-start: var(--mask-room);
+      mask-position: 0 var(--mask-hidden);
+      mask-size: 100% 250%;
     }
 
     .site-menu[data-unfold="below"] .site-menu__place {
@@ -492,11 +521,14 @@ const connectMark = await siteMarkStrokeStyle([paperWashAccents.orange, paperWas
     .site-menu__places {
       flex-direction: column;
       align-items: stretch;
+      margin: 0;
+      padding: 0;
+      mask-image: none;
     }
 
     .site-menu__place {
       padding: 0;
-      clip-path: none;
+      filter: none;
       transform: none;
       transition: opacity 140ms linear;
     }
@@ -529,6 +561,7 @@ const connectMark = await siteMarkStrokeStyle([paperWashAccents.orange, paperWas
     .site-menu__link::after,
     .site-menu__link:is(:hover, :focus-visible, [aria-current="page"], [aria-expanded="true"])::after,
     .site-menu__group::before,
+    .site-menu__places,
     .site-menu__place,
     .site-menu__unfold {
       transition-duration: 0s;
@@ -554,9 +587,13 @@ const connectMark = await siteMarkStrokeStyle([paperWashAccents.orange, paperWas
       position: static;
     }
 
+    .site-menu__places {
+      mask-image: none;
+    }
+
     .site-menu__place {
       opacity: 1;
-      clip-path: none;
+      filter: none;
       transform: none;
     }
   }
