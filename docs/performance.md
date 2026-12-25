@@ -13,8 +13,11 @@ from 620 and 460 ms to 420 and 320 ms.
 
 - **Compositor only.** The arriving room takes the sheet in its final layout before anything moves,
   and only `opacity` and `transform` animate, so work on the main thread cannot stall the motion.
-- **Ready before the tap.** The first touch, or four quiet seconds after load, fetches the other
-  room, mounts the shelf and lays it out once. The wait keeps this out of the first load's budget.
+- **Ready before the tap.** Right after load a phone fetches the other room's document and lays it out
+  once. Its covers and scripts wait for the first touch or four quiet seconds, which keeps them out
+  of the first load's budget. The work is split into idle pieces so a tap can come between them.
+- **The finger, not the click.** Tabs change on `pointerup`. Safari sends no click for a tap that also
+  stops momentum scrolling, and sends it late when the page is busy.
 - **The hidden room keeps its layout** on phones through `content-visibility: hidden`. Do not set
   `inert` or a custom property on a room while it changes: both are inherited, and restyling every
   book cost about 200 ms on a throttled CPU.
