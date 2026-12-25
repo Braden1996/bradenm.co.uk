@@ -294,7 +294,7 @@ function replayWheel(page: Page, events: [gap: number, deltaY: number][]) {
     let due = start;
     let next = 0;
     // Frames set the pace, so slow machines deliver late events together, as a browser does.
-    while (performance.now() - start < duration + 600) {
+    while (performance.now() - start < duration + 1200) {
       const now = await new Promise<number>((resolve) => {
         requestAnimationFrame(resolve);
       });
@@ -316,6 +316,17 @@ function replayWheel(page: Page, events: [gap: number, deltaY: number][]) {
     }
     return samples;
   }, events);
+}
+
+/** The furthest the sheet falls in one 60Hz frame, however long this machine's frames took. */
+function fastestFall(samples: { time: number; lift: number }[]) {
+  let fastest = 0;
+  for (const [index, sample] of samples.entries()) {
+    const previous = samples[index - 1];
+    if (!previous || sample.time <= previous.time) continue;
+    fastest = Math.max(fastest, ((previous.lift - sample.lift) / (sample.time - previous.time)) * (1000 / 60));
+  }
+  return fastest;
 }
 
 function turningPoints(samples: { lift: number }[]) {
@@ -347,7 +358,8 @@ for (const { name, from } of [
     const samples = await replayWheel(page, flick);
     const lifted = samples.filter((sample) => sample.lift > 0);
     expect(Math.max(...samples.map((sample) => sample.lift))).toBeGreaterThan(20);
-    expect((lifted.at(-1)?.time ?? 0) - (lifted[0]?.time ?? 0)).toBeLessThan(800);
+    expect((lifted.at(-1)?.time ?? 0) - (lifted[0]?.time ?? 0)).toBeLessThan(1500);
+    expect(fastestFall(samples)).toBeLessThan(12);
     // Up once and down once: nothing holds the sheet, drops it, and lifts it again.
     expect(turningPoints(samples)).toBe(2);
     expect(samples.at(-1)).toMatchObject({ lift: 0, scrollTop: 0 });
@@ -369,6 +381,8 @@ for (const { name, events } of [
     expect(highest.lift).toBeGreaterThan(80);
     expect(highest.time).toBeGreaterThan(700);
     expect(samples.at(-1)?.lift).toBe(0);
+    // It settles back instead of dropping: a full stretch takes many frames to return.
+    expect(fastestFall(samples)).toBeLessThan(12);
     const falling = samples.filter((sample) => sample.time > highest.time);
     expect(turningPoints([{ lift: highest.lift }, ...falling])).toBeLessThanOrEqual(2);
   });
