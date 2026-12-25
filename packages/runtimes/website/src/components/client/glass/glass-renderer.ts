@@ -9,7 +9,7 @@ const SLOT_HEIGHT = 144;
 const SHEET_COLUMNS = 8;
 const SHEET_ROWS = 6;
 
-export interface LensView {
+interface LensView {
   /** The canvas in the window, and the glass on the canvas; the glass can be smaller while it opens. */
   canvas: Box;
   pane: Box;
