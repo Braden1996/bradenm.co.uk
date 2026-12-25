@@ -41,7 +41,7 @@ export function atlasSearchLayout(books: Pick<AtlasBook, "profile">[]): AtlasVie
 /** Room under each found book for its title and author, in pixels, and the least size worth captioning. */
 const CAPTION = { height: 88, unit: 40, books: 40, margin: 16 };
 
-export interface AtlasResults {
+interface AtlasResults {
   layout: AtlasView["layout"];
   columns: number;
   /** How wide a caption may run under each book, in pixels; zero when they would be too small to read. */

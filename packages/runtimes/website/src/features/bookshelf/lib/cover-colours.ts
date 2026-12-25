@@ -20,7 +20,7 @@ function nameColour(lightness: number, chroma: number, hue: number): string {
   return hue < 325 || lightness < 0.5 ? "purple" : "pink";
 }
 
-export interface CoverColours {
+interface CoverColours {
   /** The colours somebody would describe this cover by, the strongest first. */
   names: string[];
   /** Sorts covers into a spectrum. */

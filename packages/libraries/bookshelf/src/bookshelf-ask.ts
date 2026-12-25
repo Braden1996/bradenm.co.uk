@@ -80,73 +80,77 @@ const length = (label: string, from: number, to: number): Facet => ({
 });
 
 const fiction = ["Fantasy", "Science fiction", "Mystery"];
-/** Every phrase the shelf understands, in the words somebody would type. */
-const vocabulary = new Map<string, Facet>();
-const teach = (facet: Facet, ...phrases: string[]) => {
-  for (const phrase of phrases) vocabulary.set(phrase, facet);
-};
-teach(subject("History"), "history", "historical");
-teach(subject("Psychology"), "psychology");
-teach(subject("Philosophy"), "philosophy");
-teach(subject("Fantasy"), "fantasy");
-teach(subject("Technology"), "technology", "tech", "computing", "programming");
-teach(subject("Science"), "science");
-teach(subject("Business"), "business");
-teach(subject("Economics"), "economics");
-teach(subject("Politics"), "politics");
-teach(subject("Science fiction"), "science fiction", "sci fi", "scifi");
-teach(subject("Biography"), "biography", "biographies", "memoir", "memoirs");
-teach(subject("Health"), "health", "fitness");
-teach(subject("Finance"), "finance", "investing");
-teach(subject("Mathematics"), "mathematics", "maths", "math");
-teach(subject("Food & cooking"), "food", "food cooking", "cooking", "cookbook", "cookbooks", "recipes");
-teach(subject("Nature"), "nature");
-teach(subject("Communication"), "communication");
-teach(subject("Art & design"), "art", "art design", "design");
-teach(subject("Travel"), "travel");
-teach(subject("Mystery"), "mystery", "mysteries", "crime");
-teach(
-  {
-    kind: "subject",
-    label: "personal growth",
-    test: (book) => book.subjects.includes("Personal growth") || book.subjects.includes("Personal development"),
-  },
-  "personal growth",
-  "personal development",
-  "self help",
-);
-teach(
-  { kind: "subject", label: "fiction", test: (book) => fiction.some((name) => book.subjects.includes(name)) },
-  "fiction",
-  "novel",
-  "novels",
-);
-for (const name of ["red", "orange", "yellow", "green", "blue", "purple", "pink", "brown", "black", "white"])
-  teach(colour(name), name);
-teach(colour("grey"), "grey", "gray", "silver");
-teach(colour("yellow"), "gold");
-teach(colour("blue"), "navy");
-teach(colour("purple"), "violet");
-teach(colour("white"), "cream");
-teach(format("Audiobook", "audiobook"), "audiobook", "audiobooks", "audio book", "audio books", "audio");
-teach(format("Kindle", "Kindle book"), "kindle", "ebook", "ebooks");
-teach(format("Physical", "book on paper"), "physical", "paper", "paperback", "paperbacks");
-teach(length("under 200 pages", 0, 199), "short", "quick");
-teach(length("over 600 pages", 601, Infinity), "long", "huge");
-teach(order("oldest first", byYear), "oldest", "oldest first", "by year", "by date");
-teach(order("newest first", backwards(byYear)), "newest", "newest first", "latest");
-teach(order("shortest first", byPages), "shortest", "shortest first", "by length");
-teach(order("longest first", backwards(byPages)), "longest", "longest first");
-teach(
-  order("by colour", (book) => book.colourOrder),
-  "every colour",
-  "every color",
-  "by colour",
-  "by color",
-  "colours",
-  "colors",
-  "rainbow",
-);
+let phrasebook: Map<string, Facet> | undefined;
+/** Every phrase the shelf understands, in the words somebody would type. Written out at the first request. */
+function readPhrasebook(): Map<string, Facet> {
+  const phrases = new Map<string, Facet>();
+  const teach = (facet: Facet, ...names: string[]) => {
+    for (const name of names) phrases.set(name, facet);
+  };
+  teach(subject("History"), "history", "historical");
+  teach(subject("Psychology"), "psychology");
+  teach(subject("Philosophy"), "philosophy");
+  teach(subject("Fantasy"), "fantasy");
+  teach(subject("Technology"), "technology", "tech", "computing", "programming");
+  teach(subject("Science"), "science");
+  teach(subject("Business"), "business");
+  teach(subject("Economics"), "economics");
+  teach(subject("Politics"), "politics");
+  teach(subject("Science fiction"), "science fiction", "sci fi", "scifi");
+  teach(subject("Biography"), "biography", "biographies", "memoir", "memoirs");
+  teach(subject("Health"), "health", "fitness");
+  teach(subject("Finance"), "finance", "investing");
+  teach(subject("Mathematics"), "mathematics", "maths", "math");
+  teach(subject("Food & cooking"), "food", "food cooking", "cooking", "cookbook", "cookbooks", "recipes");
+  teach(subject("Nature"), "nature");
+  teach(subject("Communication"), "communication");
+  teach(subject("Art & design"), "art", "art design", "design");
+  teach(subject("Travel"), "travel");
+  teach(subject("Mystery"), "mystery", "mysteries", "crime");
+  teach(
+    {
+      kind: "subject",
+      label: "personal growth",
+      test: (book) => book.subjects.includes("Personal growth") || book.subjects.includes("Personal development"),
+    },
+    "personal growth",
+    "personal development",
+    "self help",
+  );
+  teach(
+    { kind: "subject", label: "fiction", test: (book) => fiction.some((name) => book.subjects.includes(name)) },
+    "fiction",
+    "novel",
+    "novels",
+  );
+  for (const name of ["red", "orange", "yellow", "green", "blue", "purple", "pink", "brown", "black", "white"])
+    teach(colour(name), name);
+  teach(colour("grey"), "grey", "gray", "silver");
+  teach(colour("yellow"), "gold");
+  teach(colour("blue"), "navy");
+  teach(colour("purple"), "violet");
+  teach(colour("white"), "cream");
+  teach(format("Audiobook", "audiobook"), "audiobook", "audiobooks", "audio book", "audio books", "audio");
+  teach(format("Kindle", "Kindle book"), "kindle", "ebook", "ebooks");
+  teach(format("Physical", "book on paper"), "physical", "paper", "paperback", "paperbacks");
+  teach(length("under 200 pages", 0, 199), "short", "quick");
+  teach(length("over 600 pages", 601, Infinity), "long", "huge");
+  teach(order("oldest first", byYear), "oldest", "oldest first", "by year", "by date");
+  teach(order("newest first", backwards(byYear)), "newest", "newest first", "latest");
+  teach(order("shortest first", byPages), "shortest", "shortest first", "by length");
+  teach(order("longest first", backwards(byPages)), "longest", "longest first");
+  teach(
+    order("by colour", (book) => book.colourOrder),
+    "every colour",
+    "every color",
+    "by colour",
+    "by color",
+    "colours",
+    "colors",
+    "rainbow",
+  );
+  return phrases;
+}
 
 /** Words that join a request together without narrowing it. */
 const joining = new Set(
@@ -240,6 +244,8 @@ function readRanges(asked: string, books: readonly ShelfRecord[]) {
 
 function readRequest(query: string, books: readonly ShelfRecord[]): Request {
   const { facets, unfinished, tokens } = readRanges(words(query).join(" "), books);
+  phrasebook ??= readPhrasebook();
+  const vocabulary = phrasebook;
   const rest: string[] = [];
   for (let at = 0; at < tokens.length;) {
     let used = 0;
