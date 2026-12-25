@@ -5,6 +5,29 @@ The menu fetches and caches the destination document on pointer or keyboard inte
 styles, mounts its known feature modules, and then transitions between the rooms. Failed fetches
 fall back to ordinary navigation. Both routes also work without JavaScript.
 
+## Career notes — 25 December 2026
+
+A tapped name opens its note already painted, and nothing else runs while it arrives.
+
+- **Paint before the tap.** One second after load the page fetches and holds every note's stroke, the
+  divider and the italic face (`career-paint.ts`), about 43 KB in all. Save-Data and slow connections
+  fetch them as a name is reached for. The dabs beside a desktop note are fetched on hover.
+- **A clear main thread.** The glass lens and the other room both start at the first touch. When that
+  touch is on a name they wait 700 ms (`clearOfOpening`), until the note is at rest.
+- **A shorter entrance.** 260 ms, from 420 ms, moving only `opacity` and `transform`. The old blur
+  repainted the sheet's paper on every frame.
+
+Chromium's iPhone emulation, 4× slower CPU, 12 Mbps and 70 ms latency, two runs, timed from the touch:
+
+| First note opened          | Before     | After      |
+| -------------------------- | ---------- | ---------- |
+| Sheet 90% opaque           | 381–394 ms | 158–189 ms |
+| Sheet at rest              | 542–560 ms | 391–422 ms |
+| Last stroke fetched        | 146–150 ms | before tap |
+| Italic dates in their face | 209–215 ms | before tap |
+
+Home's local Lighthouse scores stay at 98 on mobile and 100 on desktop, with mobile LCP at 2.41 s.
+
 ## Room glide — 25 December 2026
 
 Phones and other light-tier devices change rooms with one short glide (`room-glide.ts`): the old room

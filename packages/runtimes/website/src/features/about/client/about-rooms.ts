@@ -4,6 +4,7 @@ import { scrollPageToTop } from "@bradenm/browser-kit/scroll-content";
 
 import { initOverlayScrollbars } from "../../../components/client/overlay-scrollbar";
 import { markMenuPath } from "../../../components/client/site-menu";
+import { clearOfOpening } from "../../../components/popover-kit/popover-motion";
 import { initScrollFades } from "../../../scripts/scroll-fade";
 import { aboutRoomForPath, aboutRoomPaths, aboutRoomTitles, type AboutRoom } from "../lib/about-room";
 import { firstCoversShown } from "./first-covers";
@@ -667,7 +668,8 @@ export function bindAboutRooms() {
   const warm = (event: PointerEvent) => {
     if (event.type === "pointermove" && event.pointerType === "touch") return;
     presence.abort();
-    void idle()
+    void clearOfOpening(event)
+      .then(idle)
       .then(warmOtherRoom)
       .catch(() => undefined);
   };
