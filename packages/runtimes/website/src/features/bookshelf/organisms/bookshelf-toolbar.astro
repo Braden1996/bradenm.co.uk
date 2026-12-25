@@ -109,15 +109,15 @@ const suggestions = [
     bottom: 0;
     white-space: nowrap;
   }
+  /* Not merely invisible: hidden words would still fetch the fonts they are written in. */
   .shelf-asks {
-    display: flex;
+    display: none;
     align-items: baseline;
     gap: var(--space-16);
-    visibility: hidden;
   }
   .shelf-search:focus-within:not(:has([data-search-filled])):not(:has([data-category-clear]:not([hidden])))
     .shelf-asks {
-    visibility: visible;
+    display: flex;
   }
   .shelf-asks__lead {
     color: var(--color-text-muted);
