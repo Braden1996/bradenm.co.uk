@@ -205,7 +205,7 @@ test("settled pages have no recurring animation-frame work before intent", async
 test("mobile cover geometry survives image decode and content stays within the viewport", async ({ page }) => {
   await page.setViewportSize({ width: 412, height: 823 });
   const { promise: released, resolve: releaseCovers } = Promise.withResolvers<void>();
-  await page.route("**/bookshelf/covers/**", async (route) => {
+  await page.route(/\/bookshelf\/(?:covers\/|atlas\/.*-standing\.)/, async (route) => {
     await released;
     await route.continue();
   });

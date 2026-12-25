@@ -121,7 +121,7 @@ for (const mobile of [false, true]) {
     });
     test(
       mobile
-        ? "a tap opens immediately without loading 3D"
+        ? "a tap lifts the pictured book off the shelf and the live one takes its place"
         : "a direct selection opens immediately and upgrades when 3D arrives",
       async ({ page }) => {
         const requests = rendererRequests(page);
@@ -141,19 +141,24 @@ for (const mobile of [false, true]) {
           await expect(dialog).toBeVisible();
           await expect(page.locator("[data-inspect-title]")).toHaveText("12 Rules for Life");
           await expect(dialog).not.toHaveAttribute("data-inspector-ready");
-          pending.resolve();
+          const cover = page.locator("[data-inspect-cover]");
+          const rotation = page.locator("[data-inspect-rotation]");
           if (mobile) {
-            await expect(page.locator("[data-inspect-cover]")).toBeVisible();
-            await expect(page.locator("[data-inspect-rotation]")).toBeHidden();
-            await page.waitForLoadState("networkidle");
-            expect(requests).toEqual([]);
-            await expect(dialog).not.toHaveAttribute("data-inspector-ready");
-          } else {
-            await expect(dialog).toHaveAttribute("data-inspector-ready", "true", {
-              timeout: 25_000,
-            });
+            // The picture that stood on the shelf is in the reader's hands before any 3D arrives.
+            await expect(cover).toBeVisible();
+            await expect(cover).toHaveAttribute("src", /-standing\.[a-f0-9]+\.avif$/);
+            await expect(rotation).toBeHidden();
           }
-          await page.keyboard.press("Escape");
+          pending.resolve();
+          await expect(dialog).toHaveAttribute("data-inspector-ready", "true", { timeout: 25_000 });
+          if (mobile) {
+            await expect(cover).toBeHidden();
+            await expect(rotation).toBeVisible();
+            await expect(dialog.locator("canvas")).toHaveCount(1);
+            // One book needs none of the table's artwork.
+            expect(requests.filter((url) => !url.includes("atlas-renderer"))).toEqual([]);
+            await rotation.tap();
+          } else await page.keyboard.press("Escape");
           await expect(dialog).not.toBeVisible();
           await expect(bookButton(page, "12 Rules for Life")).toBeFocused();
           await expect(page.locator("[data-atlas-stage] [data-atlas-canvas]")).toHaveCount(1);

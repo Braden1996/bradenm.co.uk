@@ -9,8 +9,12 @@ export async function atlasFingerprint(): Promise<string> {
     "../../libraries/dom/book-atlas/src/atlas-binding.ts",
     "../../libraries/dom/book-atlas/src/atlas-scene.ts",
     "../../libraries/dom/book-atlas/src/atlas-lighting.ts",
+    "../../libraries/dom/book-atlas/src/atlas-hand.ts",
+    "../../libraries/dom/book-atlas/src/atlas-lettering.ts",
+    "../../libraries/dom/book-atlas/src/atlas-studio.ts",
     "../../libraries/dom/book-atlas/src/atlas-preview.effect.ts",
     "../../libraries/pure/bookshelf/src/atlas-sheet.ts",
+    "../../libraries/pure/bookshelf/src/atlas-shelf.ts",
     "scripts/sync-bookshelf-atlas.effect.ts",
   ];
   const hash = createHash("sha256");

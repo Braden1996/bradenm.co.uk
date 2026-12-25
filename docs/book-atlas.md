@@ -1,7 +1,8 @@
 # Book Atlas
 
 The desktop bookshelf opens with every book scattered across the available viewport. Mobile
-screens at or below 760px use a vertical grid of upright covers with title and author labels.
+screens at or below 760px use a vertical grid of standing books, each a printed picture of its
+own 3D model, with title and author labels.
 Both views retain the site's paper, typography, search and native navigation.
 
 ## Using the bookshelf
@@ -45,8 +46,11 @@ moves to the first one, as Down does.
 Up and Down move between rows. Retyping redirects the animation from each book's current pose.
 Rows remain while a query is present; clearing restores every book, and leaving an empty search
 returns to the original scatter. Reduced motion applies these changes immediately. Mobile keeps
-its upright grid, animates reordered results and uses normal page scrolling; selecting a cover
-loads a light 3D inspection on demand. The mobile grid itself still needs no 3D download.
+its upright grid, animates reordered results and uses normal page scrolling. Tapping a book carries
+its picture off the shelf and into the reader's hands, where the live model takes its place in the
+same pose; a finger then turns it as a pointer would. A tap on the book, or beside it, puts it back.
+The mobile grid itself needs no 3D download: the renderer is fetched at the first touch and drawn
+with only once a book is open.
 
 ## Rendering and ownership
 
@@ -106,7 +110,14 @@ invisible WebGL scene during an untouched page load. The complete printed
 spread remains visible until both the first complete 3D frame and an interaction. Details open immediately even if
 3D is still loading. Hidden tabs and inactive rooms suspend drawing. Changing rooms resets the
 camera. Resizing across the mobile breakpoint replaces the renderer and switches the browsing
-layout. Mobile inspection uses one detailed model and releases its renderer on close.
+layout.
+
+On a phone the renderer is `standing`: it loads no cover sheet and models no table, only the open
+book, on a canvas no larger than the space it is held in. `atlas-shelf.ts` fixes how a book stands in
+its picture and `atlas-standing.ts` where that picture lies in a slot and in the hand, so the change
+from one to the other does not show. `standing-cover.ts` moves it with transforms alone, which keeps
+the flight smooth while the model is prepared. The canvas shrinks to one pixel between books, and the
+last model is kept so that its shaders are. A context lost with no book open is simply asked for again.
 
 The book and its caption have separate areas in a responsive column. The caption stays readable
 while the book rotates, with no 3D text projection or scaling. Title, author and owned formats remain available for every book;
@@ -134,8 +145,8 @@ bun run bookshelf:atlas-assets
 bun run bookshelf:atlas-assets --check
 ```
 
-The atlas command renders transparent 640px previews using the same scene and lighting, then
-builds content-hashed preview and cover sheets. It records provenance and dimensions in
+The atlas command renders transparent 640px previews and the 384px standing pictures phones show,
+using the same scene and lighting, then builds content-hashed preview and cover sheets. It records provenance and dimensions in
 `packages/libraries/pure/bookshelf/src/data/bookshelf-atlas.json`; the freshness check covers rendering and sheet-generation inputs.
 `--limit 12` produces a representative proof without replacing the public manifest.
 

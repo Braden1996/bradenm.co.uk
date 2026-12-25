@@ -14,7 +14,7 @@ precision mediump float;
 uniform sampler2D sheet;
 in vec2 uv;
 out vec4 ink;
-void main(){ink=vec4(texture(sheet,uv).rgb,1.);}`;
+void main(){ink=texture(sheet,uv);}`;
 
 export const lensVertex = `#version 300 es
 layout(location=0) in vec2 corner;
