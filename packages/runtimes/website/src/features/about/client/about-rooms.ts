@@ -7,16 +7,24 @@ import { markMenuPath } from "../../../components/client/site-menu";
 import { initScrollFades } from "../../../scripts/scroll-fade";
 import { aboutRoomForPath, aboutRoomPaths, aboutRoomTitles, type AboutRoom } from "../lib/about-room";
 import { firstCoversShown } from "./first-covers";
+import { type Glide, glideRooms, paleRoom } from "./room-glide";
 import { mountRoomRuntime } from "./room-runtime";
 
 const STAGE = "[data-about-rooms]";
 const MENU_LINK = "[data-site-menu-path]";
-const DRAIN_MS = 620;
-const FILL_MS = 460;
+const DRAIN_MS = 420;
+const FILL_MS = 320;
 const LOAD_TIMEOUT_MS = 10000;
 // A destination's first-paint artwork may hold the reveal this long at most;
 // past it the room comes up and its pictures finish arriving in place.
 const PAINT_WAIT_MS = 2500;
+// A glide is over in a moment, and covers have a paper tone to stand on until they arrive.
+const GLIDE_PAINT_WAIT_MS = 160;
+// Without a touch to go by, a phone prepares the other room once this one has been up for a
+// while: well clear of its own first load, whose budget the shelf's document would break.
+const WARM_DELAY_MS = 4000;
+// Four rows of three fill a tall phone; the last row is a glimpse.
+const PHONE_COVERS = 12;
 // While the destination is still arriving, the room being left starts to give
 // way at once and soaks toward a held point it never passes, so a slow load
 // reads as the page beginning to turn rather than as a spinner. The scrub then
@@ -27,7 +35,6 @@ const PAINT_WAIT_MS = 2500;
 // at 0.93), so it arrives as bare paper and is written back on from there.
 const SOAK_MS = 240;
 const SOAK_HOLD = { bookshelf: 0.3, letter: 0.94 } satisfies Record<AboutRoom, number>;
-const LIGHT_SOAK_HOLD = { bookshelf: 0.3, letter: 0.9 } satisfies Record<AboutRoom, number>;
 const drainEase = (t: number) => Math.pow(t, 0.62);
 const fillEase = (t: number) => 1 - Math.pow(1 - t, 1.45);
 const metadataSelectors = [
@@ -59,7 +66,12 @@ const rooms = new Map<AboutRoom, RoomDocument>();
 const pendingRooms = new Map<AboutRoom, PendingRoom>();
 const stylesheetLoads = new Map<string, Promise<void>>();
 const decodedImages = new Map<string, Promise<void>>();
+// Rooms whose first pictures have already been decoded.
+const painted = new WeakSet<HTMLElement>();
+const phone = window.matchMedia("(max-width: 760px)");
 let frame = 0;
+let glide: Glide | undefined;
+let endWait: (() => void) | undefined;
 // Whether `frame` is a soak, which a newer request may take over, rather than a scrub.
 let soaking = false;
 let drain = 0;
@@ -70,6 +82,11 @@ let bound = false;
 
 function stageElement() {
   return document.querySelector<HTMLElement>(STAGE);
+}
+
+/** The ink scrub is for machines with room to spare; everything else glides. */
+function scrubs() {
+  return readEnhancementTier() === "full" && CSS.supports("mask-composite", "intersect");
 }
 
 /**
@@ -105,7 +122,7 @@ function decodeImage(source: string, cors = false) {
 }
 
 async function prepareTransition(scope: HTMLElement) {
-  if (readEnhancementTier() !== "full" || !CSS.supports("mask-composite", "intersect")) return;
+  if (!scrubs()) return;
   const letter = scope.matches("[data-room-transition-assets]")
     ? scope
     : scope.querySelector<HTMLElement>("[data-room-transition-assets]");
@@ -119,7 +136,8 @@ async function prepareTransition(scope: HTMLElement) {
  * once the room is on the page. Revealing a room before these decode lays
  * bare paper or empty frames under the reader and then pops them in.
  */
-function preparePaint(room: HTMLElement) {
+function preparePaint(room: HTMLElement, longest = PAINT_WAIT_MS) {
+  if (painted.has(room)) return Promise.resolve();
   const pending: Promise<unknown>[] = [];
   const sheet = room.querySelector<HTMLElement>("[data-atlas-preview-sheet]")?.dataset["atlasPreviewSheet"];
   if (sheet && window.matchMedia("(min-width: 761px)").matches) pending.push(decodeImage(sheet));
@@ -130,9 +148,12 @@ function preparePaint(room: HTMLElement) {
   }
   if (pending.length === 0) return Promise.resolve();
   return Promise.race([
-    Promise.allSettled(pending),
+    Promise.allSettled(pending).then(() => {
+      if (room.isConnected) painted.add(room);
+      return undefined;
+    }),
     new Promise<void>((resolve) => {
-      window.setTimeout(resolve, PAINT_WAIT_MS);
+      window.setTimeout(resolve, longest);
     }),
   ]);
 }
@@ -171,10 +192,10 @@ function settle(stage: HTMLElement, room: AboutRoom, elements = roomElements(sta
   delete stage.dataset["roomTransition"];
   delete stage.dataset["roomPending"];
   elements.letter?.style.removeProperty("--drain");
-  elements.letter?.style.removeProperty("opacity");
   elements.shelf?.style.removeProperty("opacity");
-  if (elements.letter) elements.letter.inert = room !== "letter";
-  if (elements.shelf) elements.shelf.inert = room !== "bookshelf";
+  // The room out of sight is not rendered, so it needs no `inert`; taking that off again
+  // would restyle every book in the frame that shows them.
+  for (const element of [elements.letter, elements.shelf]) if (element?.inert) element.inert = false;
   drain = room === "bookshelf" ? 1 : 0;
   markMenuPath(aboutRoomPaths[room]);
   updateMetadata(room);
@@ -183,14 +204,10 @@ function settle(stage: HTMLElement, room: AboutRoom, elements = roomElements(sta
   initOverlayScrollbars();
 }
 
-function write(elements: RoomElements, value: number, light: boolean) {
+function write(elements: RoomElements, value: number) {
   drain = value;
-  if (light) {
-    if (elements.letter) elements.letter.style.opacity = (1 - value).toFixed(4);
-  } else elements.letter?.style.setProperty("--drain", value.toFixed(4));
-  if (elements.shelf) {
-    elements.shelf.style.opacity = (light ? value : Math.max(0, Math.min(1, (value - 0.48) / 0.52))).toFixed(4);
-  }
+  elements.letter?.style.setProperty("--drain", value.toFixed(4));
+  if (elements.shelf) elements.shelf.style.opacity = Math.max(0, Math.min(1, (value - 0.48) / 0.52)).toFixed(4);
 }
 
 /**
@@ -205,7 +222,12 @@ function soakAboutRoom(stage: HTMLElement, room: AboutRoom, revision: number) {
     stage.dataset["roomPending"] = "";
     return;
   }
-  const light = tier === "light" || !CSS.supports("mask-composite", "intersect");
+  if (!scrubs()) {
+    // Mid-glide the page is already moving; it needs no second sign that it heard.
+    const leaving = roomElements(stage)[heading === "letter" ? "letter" : "shelf"];
+    if (!glide && leaving && room !== heading) endWait = paleRoom(leaving);
+    return;
+  }
   const begin = () => {
     // A running scrub (a reversal) keeps its own clock until it is replaced.
     if (revision !== requestRevision || (frame && !soaking) || room === heading) return;
@@ -213,13 +235,13 @@ function soakAboutRoom(stage: HTMLElement, room: AboutRoom, revision: number) {
     const elements = roomElements(stage);
     // Leaving the shelf for a letter that may not be on the page yet: the
     // letter cannot own the sheet's flow, so only the books pale, in place.
-    const scrubs = room === "bookshelf";
+    const drains = room === "bookshelf";
     const from = drain;
-    const hold = (light ? LIGHT_SOAK_HOLD : SOAK_HOLD)[room];
+    const hold = SOAK_HOLD[room];
     const started = performance.now();
-    if (scrubs) {
+    if (drains) {
       stage.dataset["scrub"] = "out";
-      stage.dataset["roomTransition"] = light ? "fade" : "scrub";
+      stage.dataset["roomTransition"] = "scrub";
       if (elements.letter) elements.letter.inert = true;
     }
     const step = (now: number) => {
@@ -230,21 +252,55 @@ function soakAboutRoom(stage: HTMLElement, room: AboutRoom, revision: number) {
       }
       const value = hold + (from - hold) * Math.exp(-Math.max(0, now - started) / SOAK_MS);
       // The shelf the soak paints into can arrive mid-wait; look it up each frame.
-      write(roomElements(stage), value, light);
+      write(roomElements(stage), value);
       frame = requestAnimationFrame(step);
     };
     soaking = true;
     frame = requestAnimationFrame(step);
   };
   // The scrub needs its masks decoded; until then the letter stays as it is.
-  if (light || room === "letter") begin();
+  if (room === "letter") begin();
   else
     void prepareTransition(stage)
       .then(begin)
       .catch(() => undefined);
 }
 
+function dropWait() {
+  endWait?.();
+  endWait = undefined;
+}
+
+/** Hand the page to a room now, and let the two trade places on top of that. */
+function glideToRoom(stage: HTMLElement, room: AboutRoom, elements: RoomElements) {
+  const [leaving, arriving] =
+    room === "bookshelf" ? [elements.letter, elements.shelf] : [elements.shelf, elements.letter];
+  if (!leaving || !arriving) {
+    scrollPageToTop();
+    settle(stage, room, elements);
+    return;
+  }
+  const swap = () => {
+    glide?.cancel();
+    dropWait();
+    stage.dataset["room"] = room;
+    stage.dataset["scrub"] = room === "bookshelf" ? "out" : "in";
+    stage.dataset["roomTransition"] = "glide";
+    scrollPageToTop();
+  };
+  heading = room;
+  drain = room === "bookshelf" ? 1 : 0;
+  glide = glideRooms({ arriving, direction: room === "bookshelf" ? 1 : -1, leaving, swap }, () => {
+    glide = undefined;
+    settle(stage, room, elements);
+  });
+  markMenuPath(aboutRoomPaths[room]);
+  updateMetadata(room);
+}
+
 function showAboutRoom(stage: HTMLElement, room: AboutRoom, animate: boolean) {
+  // Asked for the room that is already on its way in: let it land.
+  if (heading === room && glide) return;
   if (heading === room && !frame && drain === (room === "bookshelf" ? 1 : 0)) {
     settle(stage, room);
     return;
@@ -253,40 +309,42 @@ function showAboutRoom(stage: HTMLElement, room: AboutRoom, animate: boolean) {
   frame = 0;
   soaking = false;
   announceRoom(room, "start");
+  if (animate && readEnhancementTier() !== "static" && !scrubs()) {
+    glideToRoom(stage, room, roomElements(stage));
+    return;
+  }
+  glide?.cancel();
+  glide = undefined;
   // Reset before the long bookshelf gives way to the shorter letter; native
   // clamping after that resize would otherwise land inside the stretch tail.
   scrollPageToTop();
-  const tier = readEnhancementTier();
-  if (!animate || tier === "static") {
+  if (!animate || readEnhancementTier() === "static") {
     settle(stage, room);
     return;
   }
 
   const to = room === "bookshelf" ? 1 : 0;
   const from = drain;
-  const light = tier === "light" || !CSS.supports("mask-composite", "intersect");
   const ease = to === 1 ? drainEase : fillEase;
-  const duration = (light ? 160 : to === 1 ? DRAIN_MS : FILL_MS) * Math.abs(to - from);
+  const duration = (to === 1 ? DRAIN_MS : FILL_MS) * Math.abs(to - from);
   const elements = roomElements(stage);
   const started = performance.now();
   // The letter owns the sheet's flow for the whole scrub, even when reversing.
   // Both rooms are mounted, with their final CSS, before that ownership changes.
-  // The letter owns the sheet's flow for the whole scrub, even when reversing.
-  // Both rooms are mounted, with their final CSS, before that ownership changes.
   stage.dataset["room"] = "letter";
   stage.dataset["scrub"] = to === 1 ? "out" : "in";
-  stage.dataset["roomTransition"] = light ? "fade" : "scrub";
+  stage.dataset["roomTransition"] = "scrub";
   heading = room;
   if (elements.letter) elements.letter.inert = true;
   if (elements.shelf) elements.shelf.inert = true;
-  write(elements, from, light);
+  write(elements, from);
   markMenuPath(aboutRoomPaths[room]);
   updateMetadata(room);
   const step = (now: number) => {
     // A frame's timestamp can precede the clock's start; a negative t would
     // raise the drain curve to a fractional power and write NaN.
     const t = duration === 0 ? 1 : Math.max(0, Math.min(1, (now - started) / duration));
-    write(elements, from + (to - from) * ease(t), light);
+    write(elements, from + (to - from) * ease(t));
     if (t < 1) frame = requestAnimationFrame(step);
     else {
       frame = 0;
@@ -400,6 +458,54 @@ function fetchRoom(room: AboutRoom): Promise<RoomDocument> {
   return promise;
 }
 
+/** Put a fetched room on the sheet, out of sight, with the search that goes with it. */
+function placeRoom(stage: HTMLElement, page: RoomDocument) {
+  const scene = stage.querySelector<HTMLElement>("[data-room-scene]");
+  const toolbar = document.querySelector<HTMLElement>("[data-room-toolbar]");
+  if (!scene) throw new Error("The sheet is unavailable.");
+  // A DOMParser result is connected to its own detached Document. Test the
+  // destination scene, rather than isConnected, before adopting the room.
+  if (!scene.contains(page.element)) scene.append(page.element);
+  // The shelf's search listeners retain this input; never recreate it on return.
+  if (page.toolbar && toolbar && !toolbar.firstElementChild) {
+    toolbar.append(...Array.from(page.toolbar.childNodes));
+  }
+}
+
+const idle = () =>
+  new Promise<void>((resolve) => {
+    if (window.requestIdleCallback) window.requestIdleCallback(() => resolve(), { timeout: 1000 });
+    else window.setTimeout(resolve, 100);
+  });
+
+/**
+ * Do a phone's slow work before the tap: the room's document, its first covers, its controllers,
+ * and one layout, which `content-visibility: hidden` then keeps. The tap is left with the glide.
+ */
+async function prepareRoom(stage: HTMLElement, room: AboutRoom) {
+  const revision = requestRevision;
+  const current = () => revision === requestRevision && phone.matches && !scrubs();
+  const page = await fetchRoom(room);
+  await idle();
+  if (!current()) return;
+  if (room === "bookshelf") {
+    for (const image of Array.from(page.element.querySelectorAll("img")).slice(0, PHONE_COVERS)) {
+      image.loading = "eager";
+    }
+  }
+  placeRoom(stage, page);
+  // The letter's controllers watch for a reader, and wait until it has one.
+  if (room === "bookshelf") {
+    await mountRoomRuntime(room, page.element, current);
+    await idle();
+    if (!current()) return;
+  }
+  page.element.style.contentVisibility = "visible";
+  page.element.getBoundingClientRect();
+  page.element.style.removeProperty("content-visibility");
+  await preparePaint(page.element);
+}
+
 function clearStatus(stage: HTMLElement) {
   window.clearTimeout(statusTimer);
   stage.removeAttribute("aria-busy");
@@ -416,6 +522,7 @@ async function requestRoom(room: AboutRoom, animate: boolean, replaceAddress = t
   if (!stage) return;
   const revision = ++requestRevision;
   clearStatus(stage);
+  dropWait();
   for (const [otherRoom, pending] of pendingRooms) {
     if (otherRoom !== room) {
       pending.controller.abort();
@@ -435,33 +542,29 @@ async function requestRoom(room: AboutRoom, animate: boolean, replaceAddress = t
   try {
     const page = await fetchRoom(room);
     if (revision !== requestRevision) return;
-    const scene = stage.querySelector<HTMLElement>("[data-room-scene]");
-    const toolbar = document.querySelector<HTMLElement>("[data-room-toolbar]");
-    if (!scene) throw new Error("The sheet is unavailable.");
-    // A DOMParser result is connected to its own detached Document. Test the
-    // destination scene, rather than isConnected, before adopting the room.
-    if (!scene.contains(page.element)) {
-      page.element.inert = true;
-      scene.append(page.element);
-    }
-    // The shelf's search listeners retain this input; never recreate it on return.
-    if (page.toolbar && toolbar && !toolbar.firstElementChild) {
-      toolbar.append(...Array.from(page.toolbar.childNodes));
-    }
-    await Promise.all([
-      mountRoomRuntime(room, page.element, () => revision === requestRevision),
-      animate ? prepareTransition(stage) : Promise.resolve(),
-      preparePaint(page.element),
-    ]);
+    placeRoom(stage, page);
+    const mount = () => mountRoomRuntime(room, page.element, () => revision === requestRevision);
+    // A room is complete as served, so on a phone its controllers can follow it in.
+    const glides = phone.matches && !scrubs();
+    await Promise.all(
+      glides
+        ? [preparePaint(page.element, GLIDE_PAINT_WAIT_MS)]
+        : [mount(), animate ? prepareTransition(stage) : Promise.resolve(), preparePaint(page.element)],
+    );
     if (revision !== requestRevision) return;
     clearStatus(stage);
     if (replaceAddress && location.pathname !== aboutRoomPaths[room]) {
       history.replaceState(history.state, "", aboutRoomPaths[room]);
     }
     showAboutRoom(stage, room, animate);
+    if (glides) {
+      await glide?.done;
+      if (revision === requestRevision) await mount();
+    }
   } catch {
     if (revision !== requestRevision) return;
     clearStatus(stage);
+    dropWait();
     // Both rooms are complete public pages. A failed progressive enhancement
     // should continue the link's ordinary navigation without another click.
     location.assign(aboutRoomPaths[room]);
@@ -488,6 +591,8 @@ export function bindAboutRooms() {
   rooms.set(heading, initial);
   const initialRoom = heading;
   const initialRevision = requestRevision;
+  // The reader has this room's pictures already; coming back to it waits for nothing.
+  painted.add(initial.element);
   // The server-rendered room is already complete. Give it a paint opportunity
   // before downloading optional controllers or measuring its scroll surfaces.
   // Navigation stays immediately available and can supersede this first mount.
@@ -523,25 +628,48 @@ export function bindAboutRooms() {
   };
   document.addEventListener("pointerover", preload, { passive: true });
   document.addEventListener("focusin", preload);
+  // A finger gives no warning but its own landing, some way ahead of the click.
+  document.addEventListener(
+    "pointerdown",
+    (event) => {
+      const room = menuRoom(event.target);
+      if (room && room !== heading) void fetchRoom(room).catch(() => undefined);
+    },
+    { passive: true },
+  );
   // The first sign of a person — a mouse moving or a touch — fetches the other
   // room's document and the scrub's three small masks while the reader is
   // still reading. Pictures wait for intent; touch devices have no hover, so
   // without this every tap began with a network round trip. Keyboard readers
   // reach the tabs by focus, which already preloads.
+  const warmOtherRoom = async () => {
+    // The policy can change before the browser is idle (a failed context).
+    if (!readAllowsWarmup() || document.hidden) return;
+    const room = heading === "letter" ? "bookshelf" : "letter";
+    if (phone.matches && !scrubs()) await prepareRoom(stage, room);
+    else {
+      await Promise.all([prepareTransition(stage), fetchRoom(room).then((page) => prepareTransition(page.element))]);
+    }
+  };
+  // A phone's first touch is often the tab itself, which is too late to begin.
+  if (phone.matches && window.matchMedia("(pointer: coarse)").matches) {
+    const warmSoon = () => {
+      window.setTimeout(() => {
+        if (presence.signal.aborted) return;
+        presence.abort();
+        void warmOtherRoom().catch(() => undefined);
+      }, WARM_DELAY_MS);
+    };
+    if (document.readyState === "complete") warmSoon();
+    else window.addEventListener("load", warmSoon, { once: true });
+  }
   const presence = new AbortController();
   const warm = (event: PointerEvent) => {
     if (event.type === "pointermove" && event.pointerType === "touch") return;
     presence.abort();
-    const idle = window.requestIdleCallback ?? ((callback: () => void) => setTimeout(callback, 200));
-    idle(() => {
-      // The policy can change before the browser is idle (a failed context).
-      if (!readAllowsWarmup()) return;
-      const room = heading === "letter" ? "bookshelf" : "letter";
-      void Promise.all([
-        prepareTransition(stage),
-        fetchRoom(room).then((page) => prepareTransition(page.element)),
-      ]).catch(() => undefined);
-    });
+    void idle()
+      .then(warmOtherRoom)
+      .catch(() => undefined);
   };
   for (const type of ["pointermove", "pointerdown"] as const) {
     document.addEventListener(type, warm, { passive: true, signal: presence.signal });
@@ -565,7 +693,9 @@ export function bindAboutRooms() {
     detach(requestRoom(aboutRoomForPath(location.pathname), false, false));
   });
   const finishTransition = () => {
-    if (!frame) return;
+    if (!frame && !glide) return;
+    glide?.cancel();
+    glide = undefined;
     cancelAnimationFrame(frame);
     frame = 0;
     soaking = false;

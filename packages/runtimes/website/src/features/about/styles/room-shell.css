@@ -39,6 +39,11 @@
   .about-template__stage[data-room="letter"] {
     --about-stage-padding-bottom: calc(var(--space-32) + var(--paper-wash-height, 45px));
   }
+
+  /* The letter's height counts on its own foot, also while the shelf takes over the sheet. */
+  .about-template__room--letter {
+    --about-stage-padding-bottom: calc(var(--space-32) + var(--paper-wash-height, 45px));
+  }
 }
 
 /* Mobile books extend the sheet; the desktop atlas occupies a fixed viewport. */
@@ -109,7 +114,7 @@
   display: flex;
 }
 
-.about-template__stage[data-scrub] .about-template__room--shelf {
+.about-template__stage[data-room-transition="scrub"] .about-template__room--shelf {
   position: absolute;
   /* Clip at the paper's rails, where the atlas's negative margins end. Keep
      the content inset so neither the books nor their visible edges jump when
@@ -122,6 +127,31 @@
      so animating the room does not recalculate styles across every book. */
   pointer-events: none;
   opacity: 0;
+}
+
+/*
+ * THE GLIDE, for everything the scrub is too heavy for. The arriving room already has the sheet
+ * to itself, in its final layout; the leaving one lies over it, held where the reader last saw it.
+ * room-glide moves the pair with opacity and transform alone.
+ */
+.about-template__stage[data-room-transition="glide"] {
+  overflow-x: clip;
+}
+
+/* No presses until the rooms are at rest. A sheet laid over them restyles nothing beneath it. */
+.about-template__stage[data-room-transition="glide"]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+}
+
+.about-template__stage[data-room-transition="glide"][data-room="letter"] .about-template__room--shelf,
+.about-template__stage[data-room-transition="glide"][data-room="bookshelf"] .about-template__room--letter {
+  position: absolute;
+  inset: 0 calc(-1 * var(--panel-gutter)) 0;
+  padding-inline: var(--panel-gutter);
+  overflow: hidden;
 }
 
 /*
@@ -344,7 +374,8 @@ body .page-wrap.page-wrap--about {
     --about-stage-padding-bottom: calc(var(--paper-wash-height, 45px) + var(--space-12));
   }
 
-  .about-template__stage[data-scrub] .about-template__room--shelf {
+  .about-template__stage[data-room-transition="scrub"] .about-template__room--shelf,
+  .about-template__stage[data-room-transition="glide"][data-room="letter"] .about-template__room--shelf {
     /* The desktop atlas has a fixed viewport height. Let it size this layer
        so the letter's deeper foot padding cannot clip the bottom row. */
     bottom: auto;
@@ -424,8 +455,24 @@ body .page-wrap.page-wrap--about {
   }
 
   .about-template__stage[data-room="bookshelf"] {
-    /* The last row can scroll clear of the floating search and category chip. */
-    --about-stage-padding-bottom: calc(132px + env(safe-area-inset-bottom));
+    /* The last row can scroll clear of the floating search and category chip. Set here and not as
+       the shared property, whose every change would restyle all the books. */
+    padding-bottom: calc(132px + env(safe-area-inset-bottom));
+  }
+
+  /* The other room keeps its layout, unpainted and out of reach, so that showing it again costs
+     a frame and not the styling of two hundred books. Older browsers go without it instead. */
+  @supports (content-visibility: hidden) {
+    .about-template__stage:not([data-scrub])[data-room="letter"] .about-template__room--shelf,
+    .about-template__stage:not([data-scrub])[data-room="bookshelf"] .about-template__room--letter {
+      content-visibility: hidden;
+      position: absolute;
+      inset: 0 calc(-1 * var(--panel-gutter)) auto;
+      display: flex;
+      height: 0;
+      padding-inline: var(--panel-gutter);
+      overflow: hidden;
+    }
   }
 
   /* In flow up there, the letterhead has already taken its own room. */

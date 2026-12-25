@@ -126,8 +126,10 @@ for (const width of [1100, 1350, 1600]) {
             !book?.height ||
             !shelf ||
             !(
-              stage?.dataset["room"] === "bookshelf" ||
-              (stage?.dataset["scrub"] && Number(getComputedStyle(shelf).opacity) > 0.1)
+              // Mid-change the shelf counts from when it can be seen, whichever room has the sheet.
+              (stage?.dataset["scrub"]
+                ? Number(getComputedStyle(shelf).opacity) > 0.1
+                : stage?.dataset["room"] === "bookshelf")
             )
           ) {
             return;

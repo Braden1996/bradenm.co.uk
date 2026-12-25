@@ -26,3 +26,6 @@ export const aboutRoomTitles = {
 export function aboutRoomForPath(path: string): AboutRoom {
   return path.replace(/\/+$/, "") === "/bookshelf" ? "bookshelf" : "letter";
 }
+
+/** Matches an ancestor of anything in the letter while the letter is not the room being read. */
+export const LETTER_AWAY = '[inert], [data-about-rooms]:not([data-room="letter"])';
