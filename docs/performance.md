@@ -38,8 +38,12 @@ page through `backdrop-filter`, so the lens draws the shelf's covers itself from
 - **One outline for the menu.** Connect is the bar's own glass poured further, not a second pane. The
   stylesheet eases one registered number, `--pour`, and the clip, the rim, the shadow and the lens
   all take their shape from it. The blur reaches below the bar only while the menu is out.
-- **Each bar is fixed by itself.** On an iPhone the search is measured down from the top to the small
-  viewport, so it does not drop when Safari's toolbar shrinks.
+  The lens takes room for the whole menu once, as it opens, and never resizes during the pour.
+- **Clear, but readable.** A narrow 6px blur lets the covers show. Lowering their contrast and lifting
+  their brightness keeps words legible over a black cover without a heavy white tint. The stylesheet
+  and the lens shader use the same numbers, so change both.
+- **Each bar is fixed by itself.** On an iPhone the search sits 6px above the window's lower edge,
+  which already clears Safari's controls and moves with them as they shrink.
 
 ## Interaction update — 22 December 2026
 
