@@ -7,6 +7,8 @@ import { coversUnder, type PlacedCover, type Spring, stepSpring } from "./glass-
  */
 
 const MAX_DENSITY = 3;
+/** As far as Connect can pour below the bar, spring and all. */
+const ROOM_BELOW = 120;
 /** Long enough for any opening; a pseudo-element that is interrupted does not always say so. */
 const LONGEST_MOVE = 1200;
 
@@ -67,7 +69,9 @@ function drawLens(lens: Lens, renderWith: GlassRenderer, veil: number) {
   const width = element.offsetWidth;
   const pane = { height: element.offsetHeight, width, x: 0, y: 0 };
   const drop = dropOf(style, width);
-  const height = pane.height + Math.ceil(drop.depth);
+  // The room for the whole menu is taken at once: giving a canvas a new size every frame of the
+  // opening throws its memory away every frame.
+  const height = pane.height + (drop.depth > 0 ? ROOM_BELOW : 0);
   const density = Math.min(MAX_DENSITY, devicePixelRatio);
   const columns = Math.round(width * density);
   const rows = Math.round(height * density);
@@ -88,6 +92,7 @@ function drawLens(lens: Lens, renderWith: GlassRenderer, veil: number) {
     covers: near.filter(({ source }) => source.complete && source.naturalWidth > 1),
     // Over the shelf the shoulder hides the page it is bending. Over writing it lets the words through.
     ground: covers.length > 0 ? 0.92 : 0.3,
+    tint: Number.parseFloat(style.getPropertyValue("--glass-tint")) || 0.44,
     light: -2.2 + 0.7 * Math.sin(scrollY / 420),
     drop,
     pane,

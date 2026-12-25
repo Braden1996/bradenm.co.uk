@@ -51,6 +51,7 @@
     --glass-bar-width: min(374px, calc(100vw - 2 * max(1rem, env(safe-area-inset-left), env(safe-area-inset-right))));
   }
   .liquid-glass {
+    --glass-blur: 6px;
     position: relative;
     isolation: isolate;
     border-radius: var(--glass-radius, var(--radius-pill));
@@ -65,10 +66,12 @@
   }
   .liquid-glass::before {
     z-index: -3;
-    /* One even tone from edge to edge. The page behind gives it colour, never shapes. */
-    background: oklch(97% 0.022 89 / var(--glass-tint, 0.78));
-    -webkit-backdrop-filter: blur(var(--glass-blur, 20px)) saturate(1.5);
-    backdrop-filter: blur(var(--glass-blur, 20px)) saturate(1.5);
+    /* Clear enough to see the covers go by. Drawing the darks up towards the paper, rather than
+       laying more white over everything, is what keeps the words on it readable: the lens uses the
+       same recipe (glass-shaders). */
+    background: oklch(97% 0.022 89 / var(--glass-tint, 0.44));
+    -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(2.2) contrast(0.38) brightness(1.43);
+    backdrop-filter: blur(var(--glass-blur)) saturate(2.2) contrast(0.38) brightness(1.43);
     box-shadow:
       0 0 0 0.5px #5145302e,
       0 1px 2px #5145301f,
@@ -79,7 +82,7 @@
      back to it, and the rim carries the shadow the cut would take off. */
   @supports not (-webkit-touch-callout: none) {
     .liquid-glass::before {
-      --spill: 72px;
+      --spill: 24px;
       inset: calc(-1 * var(--spill));
       box-shadow: none;
       clip-path: inset(var(--spill) round var(--glass-radius, var(--radius-pill)));

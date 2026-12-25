@@ -495,6 +495,12 @@ const connectMark = await siteMarkStrokeStyle([paperWashAccents.orange, paperWas
       transition: transform 420ms var(--spring);
     }
 
+    /* A shade deeper than on paper, to hold its own over whatever the glass lets through. */
+    .site-menu__link--connect,
+    .site-menu__link--connect:is(:hover, :focus-visible) {
+      color: color-mix(in oklab, var(--color-text-warm) 78%, #1c0d04);
+    }
+
     .site-menu__item > .site-menu__link:active {
       transform: scale(0.94);
       transition-duration: 120ms;
@@ -518,14 +524,14 @@ const connectMark = await siteMarkStrokeStyle([paperWashAccents.orange, paperWas
      */
     .site-menu:has(.site-menu__item--connect:is([data-open], :focus-within):not([data-dismissed])) {
       --pour: 1;
-      transition: --pour 620ms var(--spring);
+      transition: --pour 560ms var(--spring);
     }
 
     /* A finger leaves :hover behind it, which must not hold the menu half open. */
     @media (hover: hover) {
       .site-menu:has(.site-menu__item--connect:hover:not([data-dismissed])) {
         --pour: 1;
-        transition: --pour 620ms var(--spring);
+        transition: --pour 560ms var(--spring);
       }
     }
 
@@ -538,8 +544,8 @@ const connectMark = await siteMarkStrokeStyle([paperWashAccents.orange, paperWas
         var(--bar-pad) + (var(--glass-bar-width) - 2 * var(--bar-pad)) / 3 * (1 - var(--spread)) +
           (var(--pane-width) - var(--bar-pad)) * var(--spread)
       );
-      --drop-shoulder: min(20px, var(--drop-depth) / 2);
       /* Rounder while it is falling, as a drop is. */
+      --drop-shoulder: min(20px + 44px * max(0, var(--run) * (1 - var(--run))), var(--drop-depth) / 2);
       --drop-round: calc(26px + 56px * max(0, var(--run) * (1 - var(--run))));
       --drop-heel: min(var(--drop-round), var(--drop-depth) - var(--drop-shoulder));
       --drop-toe: min(var(--drop-round), var(--cap) + var(--drop-depth));
@@ -557,7 +563,7 @@ const connectMark = await siteMarkStrokeStyle([paperWashAccents.orange, paperWas
         arc to calc(var(--side) - var(--drop-shoulder)) var(--bar) of var(--drop-shoulder) ccw,
         hline to var(--cap), arc to 0px var(--cap) of var(--cap) cw, arc to var(--cap) 0px of var(--cap) cw,
         close;
-      --glass-tint: calc(0.78 + 0.08 * min(1, var(--run)));
+      --glass-tint: calc(0.44 + 0.08 * min(1, var(--run)));
       transition: --pour 300ms cubic-bezier(0.4, 0, 0.2, 1);
     }
 
@@ -595,7 +601,7 @@ const connectMark = await siteMarkStrokeStyle([paperWashAccents.orange, paperWas
       /* The same margin round the outline as round any other glass (liquid-glass.css). */
       @supports not (-webkit-touch-callout: none) {
         .site-menu::before {
-          --spill: 72px;
+          --spill: 24px;
           inset: calc(-1 * var(--spill)) calc(-1 * var(--spill)) calc(var(--reach) - var(--spill));
           padding: var(--spill);
           clip-path: shape(from var(--cap) 0px, var(--outline)) content-box;
@@ -732,14 +738,23 @@ const connectMark = await siteMarkStrokeStyle([paperWashAccents.orange, paperWas
       transform: translateX(max(0px, (var(--pane-width) - var(--drop-width)) / 2));
     }
 
-    /* Each place surfaces as the glass runs past it, and sinks again as it is drawn back. */
+    /* Each place comes to the surface on a spring of its own, one after another, and all of them
+       are gone before the glass is drawn back. */
     .site-menu__place {
-      --shown: clamp(0, (var(--run) - 0.4 - 0.05 * var(--turn, 0)) * 3.6, 1);
       padding: 0;
-      opacity: var(--shown);
-      filter: none;
-      transform: translateY(calc((1 - var(--shown)) * -10px));
-      transition: none;
+      filter: blur(calc((1 - var(--open)) * 5px));
+      transform: translateY(calc((1 - var(--open)) * -16px)) scale(calc(0.55 + 0.45 * var(--open)));
+      transition:
+        opacity 110ms ease-out,
+        filter 110ms ease-out,
+        transform 160ms ease-in;
+    }
+
+    .site-menu__item--connect:is([data-open], :focus-within):not([data-dismissed]) .site-menu__place {
+      transition:
+        opacity 200ms ease-out calc(110ms + 34ms * var(--turn, 0)),
+        filter 260ms ease-out calc(110ms + 34ms * var(--turn, 0)),
+        transform 560ms var(--spring) calc(90ms + 34ms * var(--turn, 0));
     }
 
     .site-menu__place:last-child {
@@ -796,6 +811,7 @@ const connectMark = await siteMarkStrokeStyle([paperWashAccents.orange, paperWas
     .site-menu__link:is(:hover, :focus-visible, [aria-current="page"], [aria-expanded="true"])::after,
     .site-menu__places,
     .site-menu__place,
+    .site-menu__item--connect:is([data-open], :focus-within):not([data-dismissed]) .site-menu__place,
     .site-menu__unfold,
     .site-menu {
       transition-duration: 0s;
