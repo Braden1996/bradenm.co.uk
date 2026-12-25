@@ -75,13 +75,14 @@ order, then the categories are underlined. Phones only fade the blur. Details th
 on their own without replaying the rest. On closing, the caption fades ahead of the book. Reduced
 motion skips all of it.
 
-Hover and keyboard-focus labels are small frosted panels tinged with the same ink, with the
-title above a single wrapping byline: author, first-publication year and page count
-when known. This small metadata index is server-rendered with the bookshelf, so
-hovering needs no catalogue request. A
-shared ink-arrow component also supplies the About page's company connectors.
-The label chooses a clear side of the book and stays inside the viewport; the
-arrow draws toward its book, with immediate display under reduced motion.
+Hover and keyboard-focus labels have no card either. The title is set in Recoleta straight on the
+shelf, with the author, first-publication year and page count beneath it when known, and the other
+books fade back so the named one stands out. A single pen stroke in the cover's ink underlines the
+title and carries on to the book, so its shape follows from the words and the place. This small
+metadata index is server-rendered with the bookshelf, so hovering needs no catalogue request.
+`placeBookTooltip` picks the spot that covers least of the neighbouring books, inside the viewport
+and to one side, where the stroke can reach the book without crossing the words. The stroke draws
+itself from title to book, with immediate display under reduced motion.
 
 Selecting a category closes the book and leaves its matching titles in colour;
 other books stay in place as muted printed covers and remain inspectable. The

@@ -1,8 +1,21 @@
-import { Euler, Quaternion, Vector3, type Object3D } from "three";
+import {
+  CustomBlending,
+  Mesh,
+  MeshBasicMaterial,
+  OrthographicCamera,
+  PlaneGeometry,
+  Quaternion,
+  Euler,
+  SrcAlphaFactor,
+  Vector3,
+  ZeroFactor,
+  type Object3D,
+} from "three";
 
 import type { AtlasView } from "@bradenm/bookshelf/atlas-camera";
 import { AtlasHold } from "@bradenm/bookshelf/atlas-hold";
 import { ATLAS, atlasCoverSource, type AtlasBook } from "@bradenm/bookshelf/atlas-layout";
+import { AtlasRaise } from "@bradenm/bookshelf/atlas-raise";
 import { atlasCoverRegion } from "@bradenm/bookshelf/atlas-sheet";
 import { detach } from "@bradenm/browser-kit/detach";
 
@@ -58,6 +71,11 @@ interface Leaving {
 const LEAVING = 170;
 /** The most a pickup may advance in one frame, in milliseconds. */
 const MAX_STEP = 34;
+/**
+ * The most a book may rise in one frame, in milliseconds. It is a small movement, so on a slow
+ * machine larger steps beat dragging on. Being put down keeps to the clock, so the table is soon still.
+ */
+const RAISE_STEP = 80;
 /** How much of the space it is given a held book fills, leaving room for the nearer edge as it turns. */
 const HELD_SIZE = 0.93;
 /** How far a drag as wide as the cover turns the book, in radians. */
@@ -68,12 +86,47 @@ const HELD_PIXELS = 9_000_000;
 const SLOW_FRAME = 45;
 const SLOW_SPELL = 1200;
 
+/** Drawn over a picture, thins everything already in it. */
+class Thinner {
+  private readonly camera = new OrthographicCamera(-1, 1, 1, -1, 0, 1);
+  private readonly sheet = new Mesh(
+    new PlaneGeometry(2, 2),
+    new MeshBasicMaterial({
+      blending: CustomBlending,
+      blendSrc: ZeroFactor,
+      blendDst: SrcAlphaFactor,
+      transparent: true,
+      depthTest: false,
+      depthWrite: false,
+      toneMapped: false,
+    }),
+  );
+
+  draw({ renderer }: AtlasScene, solid: number) {
+    this.sheet.material.opacity = solid;
+    renderer.render(this.sheet, this.camera);
+  }
+  dispose() {
+    this.sheet.geometry.dispose();
+    this.sheet.material.dispose();
+  }
+}
+
 export class AtlasRenderer {
   private readonly scene: AtlasScene;
   private readonly volumes = new Map<string, AtlasVolume>();
   private rehearsal: AtlasVolume | null = null;
   /** Books a search has just put away, held where they lay on the screen while they shrink. */
   private readonly leaving = new Map<string, Leaving>();
+  /** The book under the pointer, and any it has just taken over from. */
+  private readonly raised = new AtlasRaise();
+  /** The book to raise, kept in case it was asked for before it could be drawn. */
+  private pointed: string | null = null;
+  private raisedAt: number | null = null;
+  /** Raised books are drawn alone, over a still picture of the rest, until the table moves. */
+  private layered = false;
+  private stillStale = true;
+  private readonly thinner = new Thinner();
   private readonly textures = new Map<string, TextureEntry>();
   private readonly baseTextures = new Map<string, AtlasTexture>();
   private readonly sheetPromise: Promise<void>;
@@ -175,7 +228,15 @@ export class AtlasRenderer {
     if (position) volume.group.position.set(position.x, position.lift ?? 0, position.z);
     volume.group.rotation.set(0, position?.rotation ?? volume.book.profile.rotation, 0);
     volume.group.scale.setScalar(position?.scale ?? 1);
+    if (position) this.poseRaised(volume);
     volume.group.visible = !!position && (!this.categoryMatches || this.categoryMatches.has(volume.book.id));
+  }
+  private poseRaised({ book, group }: AtlasVolume) {
+    const pose = this.raised.pose(book.id, group.rotation.y, this.unit);
+    if (!pose) return;
+    group.position.y += pose.lift;
+    group.scale.multiplyScalar(pose.scale);
+    group.rotation.y = pose.rotation;
   }
   private upgradeIndexes(indexes: number[]) {
     if (this.view.camera.zoom <= 1.4 && this.books.length >= this.elements.sheetCount) return [];
@@ -263,6 +324,7 @@ export class AtlasRenderer {
       this.elements.atlas.dataset["atlasReady"] = "true";
       this.elements.atlas.dataset["atlasReadyAt"] = performance.now().toFixed(1);
       performance.mark("bookshelf:atlas-ready");
+      this.raise(this.pointed);
     }
     this.invalidate();
     this.evict();
@@ -291,6 +353,7 @@ export class AtlasRenderer {
     this.elements.atlas.dataset["atlasModels"] = String(this.volumes.size);
   }
   setBooks(books: AtlasBook[], animate = false): void {
+    this.flatten();
     const staying = new Set(books.map((book) => book.id));
     for (const id of this.leaving.keys()) if (staying.has(id)) this.leaving.delete(id);
     if (animate && this.ready && !this.inspection) {
@@ -310,6 +373,7 @@ export class AtlasRenderer {
     this.requests++;
   }
   setCategoryMatches(matches: Set<string> | null): void {
+    this.flatten();
     this.categoryMatches = matches;
     // Muted books use the same printed geometry under the canvas, where CSS
     // can wash out the cover without altering shared artwork textures.
@@ -319,6 +383,7 @@ export class AtlasRenderer {
     }
   }
   setView(view: AtlasView): void {
+    this.flatten();
     const movedLayout = view.layout !== this.view.layout;
     this.view = view;
     if (movedLayout) {
@@ -366,6 +431,10 @@ export class AtlasRenderer {
     this.draw(time);
   }
   private invalidate() {
+    this.stillStale = true;
+    this.request();
+  }
+  private request() {
     if ((!this.ready && !this.inspection) || this.frame || this.disposed || !this.active) return;
     this.frame = requestAnimationFrame((time) => this.draw(time));
   }
@@ -405,6 +474,7 @@ export class AtlasRenderer {
       volume.group.scale.setScalar((book.size / this.unit) * (1 - progress ** 2));
     }
     if (this.leaving.size > 0) return true;
+    if (this.pointed) this.raise(this.pointed);
     // Their models can go now that nothing shows them.
     void this.updateVisible().catch(() => {
       if (!this.disposed) this.failed();
@@ -417,10 +487,117 @@ export class AtlasRenderer {
     let moving = this.inspection ? this.drawInspection(time) : false;
     if (this.advanceLeaving(time)) moving = true;
     for (const volume of this.volumes.values()) if (volume.advance(time)) moving = true;
+    if (moving) this.stillStale = true;
+    if (this.advanceRaised(time)) moving = true;
     if (this.inspection) this.renderHeld(this.inspection);
+    else if (this.layered) this.renderRaised();
     else this.scene.render();
     this.publishFrame();
-    if (moving) this.invalidate();
+    if (moving) this.request();
+  }
+
+  /** Pick a book up a little and straighten it, or put down whichever is raised. */
+  raise(id: string | null): void {
+    this.pointed = id;
+    if (!this.ready || this.disposed || !this.active || this.inspection) return;
+    const shown = id !== null && this.leaving.size === 0 && !!this.volumes.get(id)?.group.visible;
+    if (!shown && this.raised.empty) return;
+    const front = this.raised.frontId;
+    this.raised.choose(shown ? id : null);
+    if (this.raised.frontId !== front) this.stillStale = true;
+    if (shown) this.layered = true;
+    this.request();
+  }
+  /** Draw raised books among the others again. They carry on settling as the table moves. */
+  private flatten() {
+    if (!this.layered) return;
+    this.layered = false;
+    this.showLayers(null);
+    this.invalidate();
+  }
+  /** Put the canvas above the faded shelf for as long as it holds only raised books. */
+  private showLayers(front: string | null) {
+    const { atlas, frozen } = this.elements;
+    atlas.toggleAttribute("data-atlas-raised", front !== null);
+    // Until the table is live, the printed one stands in for the still picture.
+    if (!this.inspection) frozen.hidden = front === null || !atlas.dataset["atlasEngaged"];
+    for (const [id, card] of this.cards) card.toggleAttribute("data-raised", id === front);
+  }
+  private advanceRaised(time: number) {
+    if (this.raised.empty) return false;
+    const limit = this.pointed ? RAISE_STEP : 1000;
+    const passed = Math.min(limit, Math.max(0, time - (this.raisedAt ?? time)));
+    const before = this.raised.books;
+    const started = this.raisedAt !== null;
+    const moving = this.raised.step(passed);
+    this.raisedAt = moving ? time : null;
+    for (const { id } of before) {
+      const volume = this.volumes.get(id);
+      if (volume) this.place(volume);
+    }
+    if (this.raised.empty) {
+      this.raisedAt = null;
+      this.flatten();
+      return false;
+    }
+    // The first frame only starts the clock.
+    return moving || !started;
+  }
+  private renderRaised() {
+    const { renderer } = this.scene;
+    const { canvas, frozen, atlas } = this.elements;
+    const front = this.raised.frontId;
+    const shown = [...this.volumes.values()].filter((volume) => volume.group.visible);
+    if (this.stillStale && atlas.dataset["atlasEngaged"]) {
+      const poses = shown.map(({ group }) => ({
+        group,
+        lift: group.position.y,
+        scale: group.scale.x,
+        turn: group.rotation.y,
+      }));
+      const raised = new Set(this.raised.books.map((book) => book.id));
+      for (const [index, { group, book }] of shown.entries()) {
+        group.visible = book.id !== front;
+        const position = this.view.layout.positions[raised.has(book.id) ? this.books.indexOf(book) : -1];
+        if (!position || !poses[index]) continue;
+        group.position.y = position.lift ?? 0;
+        group.scale.setScalar(position.scale ?? 1);
+        group.rotation.y = position.rotation ?? book.profile.rotation;
+      }
+      this.scene.render();
+      frozen.width = canvas.width;
+      frozen.height = canvas.height;
+      frozen.getContext("2d")?.drawImage(canvas, 0, 0);
+      for (const { group, lift, scale, turn } of poses) {
+        group.position.y = lift;
+        group.scale.setScalar(scale);
+        group.rotation.y = turn;
+      }
+    }
+    this.stillStale = false;
+    for (const volume of shown) volume.group.visible = false;
+    for (const { id, solid } of this.raised.books) {
+      const volume = this.volumes.get(id);
+      if (!volume) continue;
+      volume.group.visible = true;
+      // Each is drawn over the last, with a shadow of its own.
+      if (!renderer.autoClear) renderer.clearDepth();
+      this.scene.render();
+      renderer.autoClear = false;
+      if (solid < 1) this.thinner.draw(this.scene, solid);
+      volume.group.visible = false;
+    }
+    renderer.autoClear = true;
+    for (const volume of shown) volume.group.visible = true;
+    this.showLayers(front);
+  }
+  /** Forget what was raised, leaving each book where it had got to. */
+  private dropRaised() {
+    this.raised.clear();
+    this.raisedAt = null;
+    this.pointed = null;
+    this.layered = false;
+    this.showLayers(null);
   }
 
   /**
@@ -470,6 +647,12 @@ export class AtlasRenderer {
       rotation: new Quaternion().setFromEuler(new Euler(0, placement?.rotation ?? book.profile.rotation, 0)),
     };
     const { canvas, frozen, inspectorCanvas, dialog } = this.elements;
+    const others = this.raised.books;
+    this.dropRaised();
+    for (const { id: other } of others) {
+      const lowered = other === id ? undefined : this.volumes.get(other);
+      if (lowered) this.place(lowered);
+    }
     volume.group.visible = false;
     this.scene.render();
     frozen.width = canvas.width;
@@ -689,6 +872,10 @@ export class AtlasRenderer {
   suspend(suspended: boolean): void {
     this.active = !suspended;
     if (suspended) {
+      if (!this.raised.empty) {
+        this.dropRaised();
+        for (const volume of this.volumes.values()) this.place(volume);
+      }
       if (this.inspection?.phase === "closing" || this.inspection?.phase === "landed") this.finishInspection();
       cancelAnimationFrame(this.frame);
       this.frame = 0;
@@ -703,6 +890,7 @@ export class AtlasRenderer {
     this.inspectionGeneration++;
     this.requests++;
     this.finishInspection();
+    this.dropRaised();
     cancelAnimationFrame(this.frame);
     const release = () => {
       for (const volume of this.volumes.values()) volume.dispose();
@@ -712,6 +900,7 @@ export class AtlasRenderer {
       this.volumes.clear();
       this.textures.clear();
       this.baseTextures.clear();
+      this.thinner.dispose();
       this.scene.dispose();
       return undefined;
     };

@@ -48,8 +48,10 @@ for (const viewport of [
       await page.screenshot({ path: `artifacts/atlas/static-first-${viewport.width}.png` });
       const book = page.locator("[data-book-open]").nth(82);
       await book.hover();
-      await expect(page.locator("[data-atlas-canvas]")).toHaveCSS("opacity", "0");
       await expect(page.getByRole("tooltip")).toBeVisible();
+      // Pointing at a book picks up that one alone; the printed table stays put around it.
+      await expect(page.locator("[data-atlas]")).not.toHaveAttribute("data-atlas-engaged");
+      await expect(page.locator("[data-atlas-frozen]")).not.toBeVisible();
       // A stationary pointer left over a book must not activate 3D on reload.
       await page.reload();
       await expect(page.locator("[data-atlas]")).not.toHaveAttribute("data-atlas-engaged");
@@ -203,7 +205,7 @@ async function largestDifference(left: Buffer, right: Buffer) {
 }
 
 for (const live of [false, true]) {
-  test(`hover leaves books and shadows unchanged in the ${live ? "live" : "printed"} table`, async ({ page }) => {
+  test(`a passing hover puts the ${live ? "live" : "printed"} table back as it was`, async ({ page }) => {
     await page.goto("/bookshelf");
     const atlas = page.locator("[data-atlas]");
     const stage = page.locator("[data-atlas-stage]");
@@ -215,27 +217,31 @@ for (const live of [false, true]) {
       await expect(page.locator("[data-atlas-canvas]")).toHaveCSS("opacity", "1");
     }
     await page.waitForTimeout(300);
-    const frames = await atlas.getAttribute("data-atlas-frames");
     const capture = (state: string) =>
-      stage.screenshot({
-        path: `artifacts/atlas/hover-${live ? "live" : "printed"}-${state}.png`,
-        style: "[role=tooltip], [data-atlas-tooltip-arrow] { visibility: hidden; }",
-      });
+      stage.screenshot({ path: `artifacts/atlas/hover-${live ? "live" : "printed"}-${state}.png` });
     const before = await capture("before");
-    // A tooltip over the canvas can make Chrome redraw a tile of the paper beneath it, rounding
-    // a channel by a level or two more than the printed table. A moved book differs far more.
+    // Chrome may redraw a tile of the paper, rounding a channel by a level or two more than the
+    // printed table. A moved book differs far more.
     const rounding = live ? 3 : 1;
-    await page.locator("[data-book-open]").nth(82).hover();
-    await expect(page.getByRole("tooltip")).toBeVisible();
-    await page.waitForTimeout(350);
-    expect(await largestDifference(await capture("first"), before)).toBeLessThanOrEqual(rounding);
-    await page.locator("[data-book-open]").nth(81).hover();
-    await expect(page.getByRole("tooltip")).toBeVisible();
-    expect(await largestDifference(await capture("next"), before)).toBeLessThanOrEqual(rounding);
+    for (const index of [82, 81]) {
+      await page.locator("[data-book-open]").nth(index).hover();
+      await expect(page.getByRole("tooltip")).toBeVisible();
+      await expect(page.locator("[data-raised]")).toHaveCount(1);
+    }
+    // Once picked up it is still, and costs nothing more to draw.
+    const drawn = async () => {
+      const frames = await atlas.getAttribute("data-atlas-frames");
+      await page.waitForTimeout(500);
+      return frames !== (await atlas.getAttribute("data-atlas-frames"));
+    };
+    await expect.poll(drawn).toBe(false);
+    expect(await drawn()).toBe(false);
     await page.mouse.move(0, 0);
     await expect(page.getByRole("tooltip")).not.toBeVisible();
+    await expect(atlas).not.toHaveAttribute("data-atlas-raised");
+    await expect(page.locator("[data-atlas-veil]")).toHaveCSS("opacity", "0");
+    await expect(page.locator("[data-atlas-canvas]")).toHaveCSS("opacity", live ? "1" : "0");
     expect(await largestDifference(await capture("leave"), before)).toBeLessThanOrEqual(rounding);
-    await expect(atlas).toHaveAttribute("data-atlas-frames", frames ?? "");
   });
 }
 
@@ -254,7 +260,7 @@ test("hover and keyboard focus show metadata in a tooltip above the canvas", asy
   await expect(arrow).toBeVisible();
   await expect(book).toHaveAttribute("aria-describedby", (await tooltip.getAttribute("id")) ?? "");
   await page.evaluate(() => document.fonts.ready);
-  await page.waitForTimeout(400);
+  await page.waitForTimeout(800);
   await page.screenshot({ path: "artifacts/atlas/desktop-hover.png" });
   const bounds = await tooltip.boundingBox();
   const bookBounds = await book.boundingBox();
@@ -267,12 +273,17 @@ test("hover and keyboard focus show metadata in a tooltip above the canvas", asy
       bounds.y > bookBounds.y + bookBounds.height ||
       bounds.y + bounds.height < bookBounds.y,
   ).toBe(true);
-  await expect(tooltip).toHaveCSS("backdrop-filter", /blur/);
-  // The label and its arrow are written in the colour of the cover they name.
+  // The rest of the shelf steps back, and this book alone is picked up in front of it.
+  const veil = page.locator("[data-atlas-veil]");
+  await expect(veil).toHaveCSS("opacity", "0.64");
+  await expect(page.locator("[data-atlas]")).toHaveAttribute("data-atlas-raised");
+  await expect(page.locator("[data-raised]")).toHaveCount(1);
+  await expect(page.locator("[data-atlas-print]")).not.toBeVisible();
+  // The label and its stroke are written in the colour of the cover they name.
   const ink = await book.evaluate((element) => getComputedStyle(element).getPropertyValue("--book-ink"));
   expect(ink).toMatch(/^oklch/);
   await expect(tooltip.locator("[data-tooltip-author]")).toHaveCSS("color", ink);
-  await expect(arrow.locator("[data-tooltip-arrow-line]")).toHaveCSS("stroke", ink);
+  await expect(arrow.locator("[data-tooltip-arrow-ink]")).toHaveCSS("fill", ink);
   const tip = await arrow.locator("[data-tooltip-arrow-line]").evaluate((element: SVGPathElement) => {
     const point = element.getPointAtLength(element.getTotalLength());
     const stage = document.querySelector("[data-atlas-stage]")?.getBoundingClientRect();
@@ -290,6 +301,8 @@ test("hover and keyboard focus show metadata in a tooltip above the canvas", asy
   await page.mouse.move(0, 0);
   await expect(tooltip).not.toBeVisible();
   await expect(arrow).not.toBeVisible();
+  await expect(veil).toHaveCSS("opacity", "0");
+  await expect(page.locator("[data-atlas]")).not.toHaveAttribute("data-atlas-raised");
   await book.focus();
   await expect(tooltip).toBeVisible();
   await page.keyboard.press("Escape");
@@ -385,6 +398,9 @@ test("each book's note is pointed out with its own pen stroke, the same one ever
         .join();
     });
   };
+  // The label takes its final size once the handwriting has arrived.
+  await stroke(40);
+  await page.evaluate(() => document.fonts.ready);
   const shapes = [await stroke(40), await stroke(41), await stroke(82), await stroke(120)];
   expect(new Set(shapes).size).toBeGreaterThanOrEqual(3);
   expect(await stroke(40)).toBe(shapes[0]);

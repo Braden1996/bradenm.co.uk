@@ -21,8 +21,10 @@ in the background. Its canvas stays hidden until zooming, dragging, selection or
 alone never reveals it. A stationary pointer left over a book during refresh does not trigger hover or reveal.
 The shared 8px table inset is present in Astro markup and used by both CSS and the camera.
 
-Hover or focus a book to lift, enlarge and straighten it, with a tooltip showing title, author
-and owned formats. Select it to bring a large book to the centre of the viewport. Its information
+Hover or focus a book to pick it up a little and straighten it, while the rest of the shelf fades
+back, with a tooltip showing title, author, year and length. Only that book is drawn live: `AtlasRaise`
+moves it, and the renderer draws it alone on the canvas above the fade, over the printed table or,
+once the table is live, a still picture of it. Its printed cover stands in where there is no 3D. Select it to bring a large book to the centre of the viewport. Its information
 is set beneath the cover as a caption. The book drifts gently to show that it is
 solid. Drag it to turn it fully around: it follows the pointer, carries on for a moment when let
 go, then swings back to where it was. Arrow keys turn it a step at a time and leave it there, until
