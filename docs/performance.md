@@ -11,13 +11,18 @@ The floating bars on a phone are one material in three layers: the browser's own
 lens (`src/components/client/glass`), and a painted rim baked at build time. Safari does not bend a
 page through `backdrop-filter`, so the lens draws the shelf's covers itself from their known places.
 
-- **Nothing before a reader.** The blur and the rim need no script. The lens and the menu's rim are
-  fetched at the first touch, scroll or key. In local Lighthouse runs home's mobile LCP was 2.40 s
+- **Nothing before a reader.** The blur and the rim need no script. The lens is fetched at the
+  first touch, scroll or key. In local Lighthouse runs home's mobile LCP was 2.40 s
   both before and after.
 - **One small context.** Every lens shares a WebGL context and is copied to its own canvas. Covers are
   decoded and shrunk off the main thread. It draws only when something moves.
 - **Clear of Safari's toolbar.** Safari paints a solid band behind its toolbar when a fixed element
   crosses the middle of that edge. Keep fixed layers away from it (`liquid-glass.e2e.ts` checks).
+- **One outline for the menu.** Connect is the bar's own glass poured further, not a second pane. The
+  stylesheet eases one registered number, `--pour`, and the clip, the rim, the shadow and the lens
+  all take their shape from it. The blur reaches below the bar only while the menu is out.
+- **Each bar is fixed by itself.** On an iPhone the search is measured down from the top to the small
+  viewport, so it does not drop when Safari's toolbar shrinks.
 
 ## Interaction update — 22 December 2026
 

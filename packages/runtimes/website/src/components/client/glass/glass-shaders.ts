@@ -34,6 +34,8 @@ precision highp float;
 uniform sampler2D scene;
 uniform vec2 canvas;
 uniform vec4 pane; // x, y, width, height on the canvas, in CSS pixels
+uniform vec4 drop; // what has poured out of the pane: left, right, depth, shoulder
+uniform vec2 dropCorners; // its left and right lower corners
 uniform float radius;
 uniform vec2 sceneSize;
 uniform float sceneInset;
@@ -48,9 +50,23 @@ out vec4 ink;
 const vec3 PAPER=vec3(.961,.945,.910);
 const vec3 HONEY=vec3(.965,.80,.44);
 
-float edge(vec2 p,vec2 halfSize,float r){
+float box(vec2 p,vec2 halfSize,float r){
   vec2 q=abs(p)-halfSize+r;
   return length(max(q,0.))+min(max(q.x,q.y),0.)-r;
+}
+
+// The same outline as the menu's clip-path: a bar, and a drop joined to it by a round shoulder.
+float edge(vec2 p){
+  vec2 halfSize=pane.zw*.5;
+  float bar=box(p-pane.xy-halfSize,halfSize,min(radius,min(halfSize.x,halfSize.y)));
+  if(drop.z<=0.)return bar;
+  float top=pane.y+halfSize.y;
+  vec2 size=vec2(drop.y-drop.x,halfSize.y+drop.z)*.5;
+  vec2 q=p-vec2(drop.x,top)-size;
+  float fall=box(q,size,q.y<0.?0.:q.x<0.?dropCorners.x:dropCorners.y);
+  // Only on the left: down the right side the two edges are one line, with nothing to round.
+  float s=p.x<drop.x+dropCorners.x?drop.w:0.;
+  return max(s,min(bar,fall))-length(max(vec2(s-bar,s-fall),0.));
 }
 
 vec4 under(vec2 p){
@@ -65,18 +81,15 @@ vec4 under(vec2 p){
 }
 
 void main(){
-  vec2 halfSize=pane.zw*.5;
-  vec2 p=at-pane.xy-halfSize;
-  float r=min(radius,min(halfSize.x,halfSize.y));
-  float d=edge(p,halfSize,r);
+  float d=edge(at);
   float inside=clamp(.5-d,0.,1.);
   if(inside<=0.){ink=vec4(0.);return;}
   vec2 e=vec2(.5,0.);
-  vec2 slope=vec2(edge(p+e.xy,halfSize,r)-edge(p-e.xy,halfSize,r),edge(p+e.yx,halfSize,r)-edge(p-e.yx,halfSize,r));
+  vec2 slope=vec2(edge(at+e.xy)-edge(at-e.xy),edge(at+e.yx)-edge(at-e.yx));
   vec2 n=slope/max(length(slope),1e-4);
 
   // A squircle shoulder: steep at the very edge, flat before it meets the middle.
-  float bezel=min(9.,r);
+  float bezel=min(9.,radius);
   float t=clamp(-d/bezel,0.,1.);
   float k=1.-t;
   float rise=min(k*k*k/pow(max(1.-k*k*k*k,.02),.75),3.2);

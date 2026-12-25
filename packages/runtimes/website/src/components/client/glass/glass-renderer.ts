@@ -1,6 +1,16 @@
 import { type Box, createSlots, type PlacedCover } from "./glass-scene";
 import { coverFragment, coverVertex, lensFragment, lensVertex } from "./glass-shaders";
 
+/** What has poured out of the lower edge of a pane, on the canvas (site-menu.astro). */
+export interface Drop {
+  left: number;
+  right: number;
+  depth: number;
+  shoulder: number;
+  heel: number;
+  toe: number;
+}
+
 /** How far past the glass the scene is laid out: as far as the shoulder can bend, and a little over. */
 export const SCENE_REACH = 32;
 const SCENE_SIZE = 512;
@@ -10,9 +20,10 @@ const SHEET_COLUMNS = 8;
 const SHEET_ROWS = 6;
 
 interface LensView {
-  /** The canvas in the window, and the glass on the canvas; the glass can be smaller while it opens. */
+  /** The canvas in the window, and the glass on the canvas. */
   canvas: Box;
   pane: Box;
+  drop: Drop;
   radius: number;
   covers: readonly PlacedCover<HTMLImageElement>[];
   scrollY: number;
@@ -190,6 +201,9 @@ export function createGlassRenderer(events: { ready: () => void; lost: () => voi
       gl.bindTexture(gl.TEXTURE_2D, scene);
       gl.uniform2f(onLens("canvas"), view.canvas.width, view.canvas.height);
       gl.uniform4f(onLens("pane"), view.pane.x, view.pane.y, view.pane.width, view.pane.height);
+      const { left, right, depth, shoulder, heel, toe } = view.drop;
+      gl.uniform4f(onLens("drop"), left, right, depth, shoulder);
+      gl.uniform2f(onLens("dropCorners"), heel, toe);
       gl.uniform1f(onLens("radius"), view.radius);
       gl.uniform2f(onLens("sceneSize"), sceneWidth, sceneHeight);
       gl.uniform1f(onLens("sceneInset"), SCENE_REACH);

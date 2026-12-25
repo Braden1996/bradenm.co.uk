@@ -74,6 +74,26 @@ test("the floating search clears a keyboard-sized visual viewport and returns af
   expect(blurred.viewportBottom - blurred.bottom).toBe(16);
 });
 
+test("what iOS leaves behind after the keyboard does not move the search with the page", async ({ page }) => {
+  await page.goto("/bookshelf");
+  const input = page.getByRole("searchbox", { name: "Search the shelf" });
+  const resting = await searchBounds(page);
+  const report = (missing: number) =>
+    page.evaluate((lost) => {
+      const viewport = window.visualViewport;
+      if (!viewport) throw new Error("The floating search needs a visual viewport");
+      Object.defineProperty(viewport, "height", { configurable: true, value: innerHeight - lost });
+      viewport.dispatchEvent(new Event("scroll"));
+    }, missing);
+  await input.tap();
+  await report(320);
+  expect((await searchBounds(page)).bottom).toBeLessThan(resting.bottom);
+  await input.press("Enter");
+  // iOS 26 goes on reporting a window 24 pixels short.
+  await report(24);
+  expect((await searchBounds(page)).bottom).toBe(resting.bottom);
+});
+
 test("a tapped suggestion fits above the search, answers and puts the keyboard away", async ({ page }) => {
   await page.goto("/bookshelf");
   await expect(page.locator("[data-bookshelf-root]")).toHaveAttribute("data-bookshelf-initialized", "true");

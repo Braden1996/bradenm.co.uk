@@ -17,8 +17,7 @@ function edgeInk(page: Page) {
     if (!(canvas instanceof HTMLCanvasElement)) throw new Error("The lens is a canvas");
     const context = canvas.getContext("2d");
     const scale = canvas.width / canvas.offsetWidth;
-    // Ten pixels of margin surround the glass; this is four in from its foot.
-    const row = context?.getImageData(0, Math.round((canvas.offsetHeight - 14) * scale), canvas.width, 1).data;
+    const row = context?.getImageData(0, Math.round((canvas.offsetHeight - 4) * scale), canvas.width, 1).data;
     return row ? Array.from(row) : [];
   });
 }
@@ -61,18 +60,44 @@ test("Connect pours out of its tab, holds every place and goes back", async ({ p
   const connect = page.getByRole("button", { name: "Connect", exact: true });
   await connect.tap();
   const unfold = page.locator(".site-menu__unfold");
-  await expect
-    .poll(() => unfold.evaluate((element) => Number.parseFloat(getComputedStyle(element, "::before").top)))
-    .toBe(0);
+  const menu = page.locator(".site-menu");
+  await expect.poll(() => menu.evaluate((element) => getComputedStyle(element).getPropertyValue("--pour"))).toBe("1");
+  // One piece of glass: the bar's own body reaches down round the last place.
+  const glassFoot = await menu.evaluate(
+    (element) =>
+      element.getBoundingClientRect().bottom +
+      Number.parseFloat(getComputedStyle(element).getPropertyValue("--drop-depth")),
+  );
   const width = page.viewportSize()?.width ?? 0;
   for (const place of await unfold.getByRole("link").all()) {
-    await expect(place).toBeInViewport({ ratio: 1 });
+    // Whole, but for the last digit of the rounding.
+    await expect(place).toBeInViewport({ ratio: 0.999 });
     const bounds = await place.boundingBox();
     expect(bounds?.height).toBeGreaterThanOrEqual(44);
     expect((bounds?.x ?? 0) + (bounds?.width ?? 0)).toBeLessThan(width);
+    expect((bounds?.y ?? 0) + (bounds?.height ?? 0)).toBeLessThan(glassFoot);
   }
   await connect.tap();
   await expect(unfold).toBeHidden();
+});
+
+test("the bars are fixed on their own, so nothing the page does can carry them", async ({ page }) => {
+  await wake(page);
+  const bars = () =>
+    page.evaluate(() =>
+      [".site-menu", "[data-room-toolbar]"].map((selector) => {
+        const bar = document.querySelector<HTMLElement>(selector);
+        const held: string[] = [];
+        for (let above = bar?.parentElement; above; above = above.parentElement) {
+          if (/fixed|sticky/.test(getComputedStyle(above).position)) held.push(above.className);
+        }
+        return { held, position: bar && getComputedStyle(bar).position, top: bar?.getBoundingClientRect().top };
+      }),
+    );
+  const before = await bars();
+  for (const { held, position } of before) expect({ held, position }).toEqual({ held: [], position: "fixed" });
+  await page.evaluate(() => window.scrollTo({ top: document.documentElement.scrollHeight, behavior: "instant" }));
+  expect(await bars()).toEqual(before);
 });
 
 test("the two bars share one width, down to a small phone", async ({ page }) => {

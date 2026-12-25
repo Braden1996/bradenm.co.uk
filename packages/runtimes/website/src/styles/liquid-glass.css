@@ -2,8 +2,8 @@
  * Painted glass: the floating bars on a phone, and the menu that opens out of one.
  *
  * It is one material in three layers, with nothing inside any of them. A backdrop filter
- * only sees as far as its nearest filtered ancestor, so keeping the filter off the element
- * itself lets one piece of glass open out of another and still look through to the page.
+ * only sees as far as its nearest filtered ancestor, so the filter is kept off the element
+ * itself and what sits in the glass can have one of its own.
  *
  *   ::before             the body: the page behind, softened, under a little honey
  *   .liquid-glass__lens  the edge that bends what passes under it (client/glass)
@@ -11,6 +11,40 @@
  *
  * The first and last need no script. The lens arrives with the first touch.
  */
+
+/* How far Connect has poured out of the bar, and the shape that makes (site-menu.astro). Registered
+   so the first can be eased and the lens can read the rest in pixels. */
+@property --pour {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+@property --drop-depth {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}
+@property --drop-width {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}
+@property --drop-shoulder {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}
+@property --drop-heel {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}
+@property --drop-toe {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}
+
 @media (max-width: 760px) {
   :root {
     /* Every bar is as wide as Safari's own, so the three line up down the screen. */
@@ -48,7 +82,7 @@
   }
   .liquid-glass::after {
     z-index: -1;
-    background: var(--glass-paint, var(--glass-paint-bar)) center / 100% 100% no-repeat;
+    background: var(--glass-paint-bar) center / 100% 100% no-repeat;
   }
   @keyframes glass-wake {
     from {

@@ -12,8 +12,6 @@ export function bindGlassWake() {
   const wake = () => {
     if (!phone.matches) return;
     waiting.abort();
-    // The menu's own paint, which the first paint has no use for, is fetched before it can be opened.
-    document.documentElement.dataset["glassAwake"] = "";
     if (readEnhancementTier() === "static") return;
     import("./liquid-glass")
       .then(({ startLiquidGlass }) => startLiquidGlass())

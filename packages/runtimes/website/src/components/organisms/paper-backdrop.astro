@@ -14,10 +14,10 @@ const avif = await sharp(Buffer.from(renderPaperSheet()), {
   .toBuffer();
 // The bottom-edge gradient wash, baked the same way. Its strength is folded
 // into the alpha channel because a background layer cannot carry an opacity.
-const { glassBar, glassPane, wash } = await getPaperAssets();
+const { glassBar, wash } = await getPaperAssets();
 // Named once for the page: the shelf alone has a popover for each of its books.
 const dividerImage = (await getPopoverAsset()).url;
-const sheetVariable = `:root{--paper-sheet:url("data:image/avif;base64,${avif.toString("base64")}");--paper-sheet-size:${paperSheetTileSize}px;--paper-wash:url("${wash.url}");--glass-paint-bar:url("${glassBar.url}");--glass-paint-pane:url("${glassPane.url}");--popover-divider-image:url("${dividerImage}")}`;
+const sheetVariable = `:root{--paper-sheet:url("data:image/avif;base64,${avif.toString("base64")}");--paper-sheet-size:${paperSheetTileSize}px;--paper-wash:url("${wash.url}");--glass-paint-bar:url("${glassBar.url}");--popover-divider-image:url("${dividerImage}")}`;
 ---
 
 <style is:inline set:html={sheetVariable}></style>
