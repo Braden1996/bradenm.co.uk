@@ -3,10 +3,11 @@ import { bindHoverDisclosure, type HoverDisclosure } from "@bradenm/browser-kit/
 import { prefersReducedMotion } from "@bradenm/browser-kit/motion";
 
 import { bindOverlayScrollbar, type OverlayScrollbarController } from "../../../components/client/overlay-scrollbar";
-import { enterPopover } from "../../../components/popover-kit/popover-motion";
+import { clearOfOpening, enterPopover } from "../../../components/popover-kit/popover-motion";
 import { initScrollFades } from "../../../scripts/scroll-fade";
 import { createCareerNoteConnector } from "../lib/career-note-connector";
 import { placeCareerPopover } from "../lib/career-popover-placement";
+import { warmCareerCard, warmCareerPaintWhenQuiet } from "./career-paint";
 
 const CARD = "[data-career-card]";
 const TRIGGER = "[data-career-entity]";
@@ -163,7 +164,7 @@ function positionConnector(trigger: HTMLElement, opening: boolean) {
 
   // Each touch lands, presses and settles before the next; a long trail keeps
   // the same overall pace by landing them closer together.
-  const beat = Math.min(opening ? 46 : 34, (opening ? 520 : 380) / Math.max(1, trail.length));
+  const beat = Math.min(opening ? 32 : 26, (opening ? 340 : 280) / Math.max(1, trail.length));
   connectorAnimations = marks.map(({ mark, rest }, index) =>
     mark.animate(
       [
@@ -240,7 +241,7 @@ function refitAfterFontLoad() {
   if (frame.offsetHeight !== height) positionConnector(activeTrigger, false);
 }
 
-function positionFrame(trigger: HTMLElement, opening: boolean) {
+function positionFrame(trigger: HTMLElement, opening: boolean, input: ReturnType<typeof placementInput>) {
   const frame = frameElement();
   if (!frame || !activeCard) {
     return false;
@@ -250,11 +251,9 @@ function positionFrame(trigger: HTMLElement, opening: boolean) {
   frameAnimation?.cancel();
   returnFrameHome(frame);
   clearFrameGeometry(frame);
-  frame.dataset["state"] = "measuring";
   frame.removeAttribute("inert");
   frame.removeAttribute("aria-hidden");
 
-  const input = placementInput(trigger);
   const preliminary = placeCareerPopover(input);
   if (preliminary.placement === "modal") {
     const modal = modalElement();
@@ -277,6 +276,7 @@ function positionFrame(trigger: HTMLElement, opening: boolean) {
     return true;
   }
 
+  frame.dataset["state"] = "measuring";
   // Width first: a long heading or wrapped summary can change the note's height.
   frame.style.width = `${preliminary.width}px`;
   fitGutterFrame(frame, activeCard, input);
@@ -317,11 +317,13 @@ function open(trigger: HTMLElement, opening = true) {
     return;
   }
 
+  // Measure the letter before anything changes, while its layout is still good.
+  const input = placementInput(trigger);
   setActiveCard(card);
   activeCard = card;
   activeTrigger = trigger;
 
-  if (!positionFrame(trigger, opening)) {
+  if (!positionFrame(trigger, opening, input)) {
     setActiveCard();
     activeCard = undefined;
     return;
@@ -566,6 +568,17 @@ export function bindCareerPopoverLifecycle() {
     surfaceSelector: `${OPEN_FRAME}, ${MODAL}[open]`,
     triggerSelector: TRIGGER,
   });
+
+  // A pointer lands, or rests, a moment before the note opens: long enough to fetch its paint.
+  const reach = (event: Event) => {
+    const trigger = event.target instanceof Element && event.target.closest<HTMLElement>(TRIGGER);
+    if (trigger) warmCareerCard(cardFor(trigger), !window.matchMedia("(max-width: 999px)").matches);
+  };
+  document.addEventListener("pointerdown", (event) => void clearOfOpening(event), { passive: true });
+  for (const type of ["pointerdown", "pointerover", "focusin"] as const) {
+    document.addEventListener(type, reach, { passive: true });
+  }
+  warmCareerPaintWhenQuiet();
 
   document.addEventListener("keydown", (event) => {
     if (
