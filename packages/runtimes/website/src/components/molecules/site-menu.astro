@@ -522,7 +522,7 @@ const addressMark = await siteMarkStrokeStyle([paperWashAccents.green, paperWash
 
     /*
      * Connect is poured out of the bar rather than laid under it. The bar and the menu are one
-     * body of glass with one outline: a drop swells below the tab, runs down and spreads, and stays
+     * body of glass with one outline: a drop comes out below the tab, runs down and spreads, and stays
      * joined to the bar by a round shoulder. One number, --pour, says how far it has run, and every
      * length of the outline follows it (the lens reads the same ones).
      */
@@ -548,9 +548,11 @@ const addressMark = await siteMarkStrokeStyle([paperWashAccents.green, paperWash
         var(--bar-pad) + (var(--glass-bar-width) - 2 * var(--bar-pad)) / 3 * (1 - var(--spread)) +
           (var(--pane-width) - var(--bar-pad)) * var(--spread)
       );
-      /* Rounder while it is falling, as a drop is. */
-      --drop-shoulder: min(20px + 44px * max(0, var(--run) * (1 - var(--run))), var(--drop-depth) / 2);
-      --drop-round: calc(26px + 56px * max(0, var(--run) * (1 - var(--run))));
+      /* Its corners draw in a little on the way down and ease back to the bar's own round as it
+         lands. Any rounder than the bar and it comes out as a blob. */
+      --square: max(0, var(--run) * (1 - var(--run)));
+      --drop-shoulder: min(20px - 16px * var(--square), var(--drop-depth) / 2);
+      --drop-round: calc(26px - 32px * var(--square));
       --drop-heel: min(var(--drop-round), var(--drop-depth) - var(--drop-shoulder));
       --drop-toe: min(var(--drop-round), var(--cap) + var(--drop-depth));
       --foot: calc(var(--bar) + var(--drop-depth));
