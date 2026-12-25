@@ -14,6 +14,7 @@ A tapped name opens its note already painted, and nothing else runs while it arr
   fetch them as a name is reached for. The dabs beside a desktop note are fetched on hover.
 - **A clear main thread.** The glass lens and the other room both start at the first touch. When that
   touch is on a name they wait 700 ms (`clearOfOpening`), until the note is at rest.
+  Room preparation already under way pauses between its pieces too (`popoverAtRest`).
 - **A shorter entrance.** 260 ms, from 420 ms, moving only `opacity` and `transform`. The old blur
   repainted the sheet's paper on every frame.
 
