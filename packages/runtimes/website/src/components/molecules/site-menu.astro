@@ -29,12 +29,7 @@ const connectMark = await siteMarkStrokeStyle([paperWashAccents.orange, paperWas
     room the reader is in. Connect writes the other places out along the same
     line. On a phone the whole strip becomes a bar of glass. */
 }
-<nav
-  class="site-menu liquid-glass"
-  aria-label="Site"
-  data-unfold={unfold}
-  style={`--places:${siteMenuPlaces.length}`}
->
+<nav class="site-menu liquid-glass" aria-label="Site" data-unfold={unfold}>
   <span class="site-menu__shadow" aria-hidden="true"></span>
   <ul class="site-menu__group">
     {
@@ -80,27 +75,29 @@ const connectMark = await siteMarkStrokeStyle([paperWashAccents.orange, paperWas
         <ul class="site-menu__places">
           {
             siteMenuPlaces.map((place) => {
-              const isEmail = place.href.startsWith("mailto:");
+              const address = place.href.startsWith("mailto:") ? place.href.slice("mailto:".length) : undefined;
 
               return (
                 <li class="site-menu__place">
                   <a
                     class="site-menu__link site-menu__link--place"
                     href={place.href}
-                    aria-label={
-                      isEmail
-                        ? `${place.label} ${place.href.slice("mailto:".length)}`
-                        : `${place.label} (opens in a new tab)`
-                    }
-                    rel={isEmail ? undefined : "noopener noreferrer"}
-                    target={isEmail ? undefined : "_blank"}
+                    aria-label={address ? `${place.label} ${address}` : `${place.label} (opens in a new tab)`}
+                    rel={address ? undefined : "noopener noreferrer"}
+                    target={address ? undefined : "_blank"}
                   >
-                    <span class="site-menu__place-icon" aria-hidden="true">
-                      <IconicIcon name={place.icon} />
-                    </span>
+                    {place.icon && (
+                      <span class="site-menu__place-icon" aria-hidden="true">
+                        <IconicIcon name={place.icon} />
+                      </span>
+                    )}
                     <span class="site-menu__place-label">{place.label}</span>
-                    <span class="site-menu__place-handle" aria-hidden="true">{place.handle}</span>
-                    {!isEmail && (
+                    {address && (
+                      <span class="site-menu__place-address" aria-hidden="true">
+                        {address}
+                      </span>
+                    )}
+                    {!address && (
                       <span class="site-menu__away" aria-hidden="true">
                         <IconicIcon name="external" />
                       </span>
@@ -323,10 +320,10 @@ const connectMark = await siteMarkStrokeStyle([paperWashAccents.orange, paperWas
     white-space: nowrap;
   }
 
-  /* The glass says who he is in each place, beside its mark; elsewhere the name is enough. */
+  /* On the glass a place is its mark, and the letterbox its address; elsewhere each is its name. */
   .site-menu__shadow,
   .site-menu__place-icon,
-  .site-menu__place-handle {
+  .site-menu__place-address {
     display: none;
   }
 
@@ -438,12 +435,12 @@ const connectMark = await siteMarkStrokeStyle([paperWashAccents.orange, paperWas
       --bar-row: 44px;
       --bar: calc(var(--bar-row) + 2 * var(--bar-pad));
       --cap: calc(var(--bar) / 2);
-      --place-row: 44px;
-      --pane-pad: 6px;
-      --post-gap: 11px;
-      /* As wide as its longest line, and no wider. */
-      --pane-width: 12.2em;
-      --pane-height: calc(var(--places) * var(--place-row) + var(--post-gap) + 2 * var(--pane-pad));
+      --pane-head: 3px;
+      --marks-row: 44px;
+      --address-row: 44px;
+      --pane-foot: 12px;
+      --pane-width: 12.4em;
+      --pane-height: calc(var(--pane-head) + var(--marks-row) + var(--address-row) + var(--pane-foot));
       --spring: cubic-bezier(0.25, 1.25, 0.4, 1);
       width: var(--glass-bar-width);
       margin-inline: auto;
@@ -568,7 +565,7 @@ const connectMark = await siteMarkStrokeStyle([paperWashAccents.orange, paperWas
       right: calc(-1 * var(--bar-pad));
       left: auto;
       width: var(--pane-width);
-      padding: var(--pane-pad);
+      padding-top: var(--pane-head);
       visibility: hidden;
       transition: visibility 0s 260ms;
     }
@@ -720,57 +717,47 @@ const connectMark = await siteMarkStrokeStyle([paperWashAccents.orange, paperWas
       }
     }
 
+    /* Two lines of one width: the marks spread to the ends of the address below them. */
     .site-menu__places {
-      flex-direction: column;
+      display: grid;
+      grid-template: var(--marks-row) var(--address-row) / repeat(4, 2.6em);
+      justify-content: center;
       align-items: stretch;
       margin: 0;
       padding: 0;
       mask-image: none;
+      /* They stay in the middle of the glass as it spreads. */
+      transform: translateX(max(0px, (var(--pane-width) - var(--drop-width)) / 2));
     }
 
     /* Each place surfaces as the glass runs past it, and sinks again as it is drawn back. */
     .site-menu__place {
-      --shown: clamp(0, (var(--run) * (var(--places) + 1.6) - var(--turn, 0) - 1.1) * 0.9, 1);
+      --shown: clamp(0, (var(--run) - 0.4 - 0.05 * var(--turn, 0)) * 3.6, 1);
       padding: 0;
       opacity: var(--shown);
       filter: none;
-      /* They ride in on the glass's own leading edge as it spreads. */
-      transform: translate(
-        max(0px, var(--pane-width) - var(--drop-width)),
-        calc((1 - var(--shown)) * -12px)
-      );
+      transform: translateY(calc((1 - var(--shown)) * -10px));
       transition: none;
     }
 
-    /* The letterbox is a different kind of door from the rest, so a stroke of paint lies between. */
     .site-menu__place:last-child {
-      position: relative;
-      margin-top: var(--post-gap);
-    }
-
-    .site-menu__place:last-child::before {
-      content: "";
-      position: absolute;
-      inset: -8px 14px auto;
-      height: 5px;
-      background: var(--site-mark-stroke) center / 100% 100% no-repeat;
-      opacity: 0.7;
+      grid-column: 1 / -1;
     }
 
     .site-menu__link--place {
       display: flex;
+      justify-content: center;
       align-items: center;
-      gap: 10px;
-      min-height: var(--place-row);
-      padding: 0 6px 0 10px;
-      border-radius: 20px;
+      width: 100%;
+      height: 100%;
+      padding: 0;
+      border-radius: 14px;
       color: var(--color-text-primary);
-      font-weight: 500;
-      transition: background-color 260ms ease;
+      transition: opacity 260ms ease;
     }
 
     .site-menu__link--place:active {
-      background: color-mix(in oklab, currentColor 7%, transparent);
+      opacity: 0.45;
       transition-duration: 0s;
     }
 
@@ -781,31 +768,24 @@ const connectMark = await siteMarkStrokeStyle([paperWashAccents.orange, paperWas
     }
 
     .site-menu__place-icon {
-      display: grid;
-      flex: none;
-      place-items: center;
-      width: 20px;
-      color: var(--color-text-primary);
-      font-size: 25px;
+      display: block;
+      font-size: 27px;
+      line-height: 0;
     }
 
     /* X's mark fills its box where the others keep a margin inside theirs. */
     .site-menu__place:nth-child(2) .site-menu__place-icon {
-      font-size: 17px;
+      transform: scale(0.67);
     }
 
-    .site-menu__place-handle {
+    .site-menu__place-address {
       display: block;
-      min-width: 0;
-      /* The box is cut off at its edges, so it has to be tall enough to hold the line. */
-      padding-block: 0.35em;
-      overflow: hidden;
-      font-size: 0.93em;
+      font-size: 1.05em;
+      font-weight: 500;
       text-decoration: underline;
-      text-decoration-color: color-mix(in oklab, currentColor 22%, transparent);
+      text-decoration-color: color-mix(in oklab, currentColor 24%, transparent);
       text-decoration-thickness: 1px;
-      text-overflow: ellipsis;
-      text-underline-offset: 0.3em;
+      text-underline-offset: 0.2em;
     }
   }
 
