@@ -1,34 +1,47 @@
 import { describe, expect, test } from "bun:test";
 
-import { penStroke, seededRandom, traceCurves } from "./pen-line";
+import { nibOutline, pathThrough, sampleCurve, seededRandom } from "./pen-line";
 
-const straight = (t: number) => ({ x: 100 * t, y: 40 * t });
-const line = (name: string) => JSON.stringify(traceCurves(penStroke(straight, seededRandom(name)), 10));
+const from = { x: 0, y: 0 };
+const to = { x: 100, y: 40 };
+const curve = sampleCurve(from, { x: 60, y: 0 }, { x: 100, y: -20 }, to);
+
+const run = (name: string) => {
+  const random = seededRandom(name);
+  return [random(), random(), random()].join();
+};
 
 describe("pen lines", () => {
-  test("draw one name the same way every time and different names differently", () => {
-    expect(line("Dune")).toBe(line("Dune"));
-    expect(new Set(["Dune", "Emma", "Ulysses", "Sapiens", "Educated"].map(line)).size).toBe(5);
+  test("give one name the same run of numbers every time", () => {
+    expect(run("Dune")).toBe(run("Dune"));
+    expect(new Set(["Dune", "Emma", "Ulysses", "Sapiens"].map(run)).size).toBe(4);
   });
 
-  test("keep both ends where the path had them, whatever the character", () => {
-    for (let index = 0; index < 60; index += 1) {
-      const stroke = penStroke(straight, seededRandom(`book-${index}`));
-      for (const t of [0, 1]) {
-        expect(stroke(t).x).toBeCloseTo(straight(t).x, 6);
-        expect(stroke(t).y).toBeCloseTo(straight(t).y, 6);
-      }
+  test("run the whole way along the curve in even steps", () => {
+    const outline = nibOutline(curve, () => 0, seededRandom("Dune"));
+    // One edge out and the other back, so the middle of the outline is the far end.
+    const edge = outline.slice(0, outline.length / 2);
+    expect(Math.hypot(edge[0]?.x ?? 9, edge[0]?.y ?? 9)).toBeLessThan(0.5);
+    expect(Math.hypot((edge.at(-1)?.x ?? 0) - to.x, (edge.at(-1)?.y ?? 0) - to.y)).toBeLessThan(0.5);
+    for (const [index, point] of edge.slice(1, -1).entries()) {
+      const before = edge[index];
+      if (!before) throw new Error("Every point after the first has one before it");
+      const step = Math.hypot(point.x - before.x, point.y - before.y);
+      expect(step).toBeGreaterThan(1.6);
+      expect(step).toBeLessThan(2.4);
     }
   });
 
-  test("join each curve to the next without a corner", () => {
-    const curves = traceCurves(penStroke(straight, seededRandom("curl")), 12);
-    for (const [index, curve] of curves.slice(0, -1).entries()) {
-      const next = curves[index + 1];
-      if (!next) throw new Error("Every curve but the last has a neighbour");
-      const incoming = { x: curve.end.x - curve.second.x, y: curve.end.y - curve.second.y };
-      const outgoing = { x: next.first.x - curve.end.x, y: next.first.y - curve.end.y };
-      expect(incoming.x * outgoing.y - incoming.y * outgoing.x).toBeCloseTo(0, 6);
-    }
+  test("survive a line with no length", () => {
+    expect(pathThrough(nibOutline([], () => 3, seededRandom("dot")))).toBe("");
+    const outline = nibOutline([from, from], () => 3, seededRandom("dot"));
+    expect(pathThrough(outline)).not.toMatch(/NaN|Infinity/);
+  });
+
+  test("follow the pressure of the nib", () => {
+    const outline = nibOutline([from, { x: 200, y: 0 }], (t) => 6 - 4 * t, seededRandom("Dune"));
+    const weight = (index: number) => Math.abs((outline[index]?.y ?? 0) - (outline.at(-1 - index)?.y ?? 0));
+    expect(weight(5)).toBeGreaterThan(4);
+    expect(weight(95)).toBeLessThan(3);
   });
 });

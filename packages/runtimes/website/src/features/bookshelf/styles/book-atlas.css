@@ -216,93 +216,102 @@
 .atlas-frozen[hidden] {
   display: none;
 }
-/* A frosted label, tinged with the colour of the cover it names. Set on a 0.3rem rhythm. */
-.atlas-tooltip {
-  --beat: 0.3rem;
-  --ink: var(--book-ink, var(--palette-link-500));
+/* The rest of the shelf steps back from the book being named, which is drawn again above. */
+.atlas-veil {
+  --rest: 0.64;
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  background: var(--color-bg-canvas);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 260ms ease;
+}
+.atlas-veil[data-drawn] {
+  opacity: var(--rest);
+  transition: opacity 380ms cubic-bezier(0.22, 1, 0.36, 1) 40ms;
+}
+.atlas-print {
   position: absolute;
   z-index: 4;
+  background-image: var(--atlas-preview-sheet);
+  background-size: calc(var(--atlas-sheet-columns) * 100%) calc(var(--atlas-sheet-rows) * 100%);
+  pointer-events: none;
+}
+.atlas-print[hidden],
+[data-atlas-raised] .atlas-print {
+  display: none;
+}
+[data-atlas-raised] .atlas-canvas {
+  z-index: 4;
+  opacity: 1;
+  transition: none;
+}
+.atlas-book[data-raised] .atlas-book__preview {
+  visibility: hidden;
+}
+/* The words sit straight on the shelf, over a little mist. */
+.atlas-tooltip {
+  position: absolute;
+  z-index: 5;
   width: max-content;
-  max-width: min(18rem, calc(100% - 20px));
-  padding: calc(var(--beat) * 2.5) calc(var(--beat) * 3.5) calc(var(--beat) * 2);
-  border-radius: 14px;
-  background:
-    radial-gradient(130% 150% at 0% 100%, color-mix(in oklab, var(--ink) 17%, transparent), transparent 62%),
-    linear-gradient(180deg, #ffffff99, #ffffff26), oklch(97.6% 0.013 88 / 0.76);
-  -webkit-backdrop-filter: blur(18px) saturate(1.8);
-  backdrop-filter: blur(18px) saturate(1.8);
-  box-shadow:
-    inset 0 1px 0 #ffffffd9,
-    inset 0 0 0 1px #ffffff59,
-    0 0 0 0.5px color-mix(in oklab, var(--ink) 34%, transparent),
-    0 1px 2px #5145301a,
-    0 6px 12px -4px #51453024,
-    0 18px 36px -12px color-mix(in oklab, var(--ink) 42%, transparent);
+  max-width: min(17rem, calc(100% - 20px));
   color: var(--color-text-primary);
   pointer-events: none;
   overflow-wrap: anywhere;
 }
+.atlas-tooltip::before {
+  content: "";
+  position: absolute;
+  inset: -6px -14px;
+  z-index: -1;
+  border-radius: 40px;
+  background: var(--color-bg-canvas);
+  filter: blur(12px);
+  opacity: 0.78;
+}
 .atlas-tooltip[hidden] {
   display: none;
 }
-.atlas-tooltip[data-placement="right"] {
-  transform-origin: 0 50%;
-}
-.atlas-tooltip[data-placement="left"] {
-  transform-origin: 100% 50%;
-}
-.atlas-tooltip[data-placement="bottom"] {
-  transform-origin: 50% 0;
-}
-.atlas-tooltip[data-placement="top"] {
-  transform-origin: 50% 100%;
-}
+/* The room beneath is where the pen underlines it. */
 .atlas-tooltip strong {
   display: block;
-  font: 600 0.92rem / calc(var(--beat) * 4) var(--font-display);
+  padding-bottom: 0.55rem;
+  font: 600 1.3rem / 1.2 var(--font-display);
   letter-spacing: var(--tracking-tight);
   text-wrap: balance;
+}
+.atlas-tooltip[data-long] strong {
+  font-size: 1.08rem;
 }
 .atlas-tooltip__byline {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  justify-content: space-between;
-  gap: 0 calc(var(--beat) * 5);
+  gap: 0 0.8rem;
 }
 .atlas-tooltip span {
   font:
-    500 1.12rem / calc(var(--beat) * 5) "Caveat",
+    500 1.25rem / 1.4rem "Caveat",
     var(--font-text);
-  color: var(--ink);
+  color: var(--book-ink, var(--palette-link-500));
 }
 .atlas-tooltip__edition {
   display: flex;
-  gap: 0.7em;
-  font: 0.66rem / calc(var(--beat) * 5) var(--font-body);
-  font-variant-numeric: lining-nums tabular-nums;
+  font: 0.78rem / 1.4rem var(--font-body);
+  font-variant-numeric: lining-nums;
   color: var(--color-text-muted);
   white-space: nowrap;
 }
 .atlas-tooltip small {
   font: inherit;
 }
-.atlas-tooltip small + small:not([hidden])::before {
-  content: "";
-  display: inline-block;
-  width: 3px;
-  height: 3px;
-  margin-inline-end: 0.7em;
-  border-radius: 50%;
-  background: var(--ink);
-  opacity: 0.55;
-  vertical-align: 0.22em;
+.atlas-tooltip small:not([hidden]) + small:not([hidden])::before {
+  content: ",\00a0";
 }
 @media (prefers-reduced-transparency: reduce) {
-  .atlas-tooltip {
-    background: var(--color-surface-panel-top);
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
+  .atlas-veil {
+    --rest: 1;
   }
   .book-inspector::backdrop,
   .book-inspector[open]::backdrop {
@@ -314,12 +323,28 @@
 .atlas-tooltip-arrow {
   position: absolute;
   inset: 0;
+  z-index: 6;
   width: 100%;
   height: 100%;
-  z-index: 3;
+  fill: var(--book-ink, var(--palette-link-500));
+  pointer-events: none;
 }
-.atlas-stage .atlas-tooltip-arrow :is([data-tooltip-arrow-line], [data-tooltip-arrow-head]) {
-  stroke: var(--book-ink, var(--ink-arrow-stroke));
+/* Uncovers the ink along its own path as the pen moves. */
+[data-tooltip-arrow-line] {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 14;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+/* Lifts the ink off the covers it passes. */
+[data-tooltip-arrow-halo] {
+  fill: none;
+  stroke: var(--color-bg-canvas);
+  stroke-width: 8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.75;
 }
 .atlas-tooltip-arrow[hidden] {
   display: none;
@@ -406,6 +431,8 @@
   .atlas-book__preview,
   .atlas-canvas,
   .atlas-frozen,
+  .atlas-veil,
+  .atlas-print,
   .atlas-tooltip,
   .atlas-tooltip-arrow {
     display: none;
@@ -875,6 +902,10 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
+  .atlas-veil,
+  .atlas-veil[data-drawn] {
+    transition: none;
+  }
   .book-inspector::backdrop,
   .book-inspector .book-inspector__details *,
   .book-inspector .book-inspector__category button::after,
@@ -886,8 +917,12 @@
 }
 @media (forced-colors: active) {
   .atlas-tooltip {
-    border: 1px solid CanvasText;
+    outline: 1px solid CanvasText;
+    outline-offset: 5px;
     background: Canvas;
+  }
+  .atlas-tooltip-arrow {
+    fill: LinkText;
   }
   .book-inspector__category button::after {
     height: 1px;
