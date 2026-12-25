@@ -634,6 +634,8 @@ export function mountBookshelf(root: HTMLElement) {
       try {
         const { AtlasRenderer: Renderer } = await loadRenderer();
         if (request !== generation || !active() || !motion()) return;
+        // Setting up would hold up a book already on its way back to a phone's shelf.
+        if (!desktop.matches && (closing || !selected)) return;
         renderer = new Renderer(
           elements,
           visible.map((entry) => entry.book),
