@@ -157,6 +157,8 @@ const connectMark = await siteMarkStrokeStyle([paperWashAccents.orange, paperWas
     text-transform: inherit;
     text-decoration: none;
     cursor: pointer;
+    /* Two quick taps are two answers, never a zoom. */
+    touch-action: manipulation;
     -webkit-tap-highlight-color: transparent;
   }
 
