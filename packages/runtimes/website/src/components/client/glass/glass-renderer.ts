@@ -109,6 +109,7 @@ export function createGlassRenderer(events: { ready: () => void; lost: () => voi
 
   const sheet = createTexture(gl, SHEET_COLUMNS * SLOT_WIDTH, SHEET_ROWS * SLOT_HEIGHT);
   const scene = createTexture(gl, SCENE_SIZE, SCENE_SIZE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
   const frame = gl.createFramebuffer();
   gl.bindFramebuffer(gl.FRAMEBUFFER, frame);
   gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, scene, 0);
@@ -180,6 +181,8 @@ export function createGlassRenderer(events: { ready: () => void; lost: () => voi
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     }
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    gl.bindTexture(gl.TEXTURE_2D, scene);
+    gl.generateMipmap(gl.TEXTURE_2D);
   }
 
   surface.addEventListener("webglcontextlost", () => {
