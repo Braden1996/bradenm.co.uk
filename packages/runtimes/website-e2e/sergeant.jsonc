@@ -3,4 +3,6 @@
   "kind": "ts:dom",
   "dependencies": ["@bradenm/bookshelf"],
   "devDependencies": ["@bradenm/browser-kit"],
+  // A browser test depends on the built site, which its cache key leaves out, so a kept pass proves nothing.
+  "test": { "uncached": ["src/**/*.e2e.ts"] },
 }
