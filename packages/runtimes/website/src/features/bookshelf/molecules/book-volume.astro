@@ -1,5 +1,5 @@
 ---
-import { atlasCoverSource, atlasFixed, type AtlasBook } from "@bradenm/bookshelf/atlas-layout";
+import { atlasFixed, type AtlasBook } from "@bradenm/bookshelf/atlas-layout";
 import { atlasSheets, atlasStanding } from "@bradenm/bookshelf/atlas-previews";
 import { ATLAS_SHEET } from "@bradenm/bookshelf/atlas-sheet";
 import { SHELF } from "@bradenm/bookshelf/atlas-shelf";
@@ -23,7 +23,6 @@ const { book, index, ink, colours, colourOrder, placement, eager = false, priori
 const label = `${book.title} — ${book.author}`;
 const columns = ATLAS_SHEET.columns;
 const rows = Math.ceil(atlasSheets.count / columns);
-const cover = atlasCoverSource(book.cover, 256);
 const blank = "data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=";
 ---
 
@@ -45,9 +44,8 @@ const blank = "data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=";
     <span class="atlas-book__preview" aria-hidden="true"></span>
     <picture class="atlas-book__mobile">
       <source media="(min-width: 761px)" srcset={blank} />
-      <source type="image/avif" srcset={atlasStanding.get(book.id)} />
       <img
-        src={cover}
+        src={atlasStanding.get(book.id)}
         width={SHELF.pixels.width}
         height={SHELF.pixels.height}
         alt=""

@@ -130,7 +130,9 @@ if (process.argv.includes("--check")) {
     const encode = async (index: number, book: (typeof books)[number], lying: string, standing: string) => {
       const [src, print] = await Promise.all([
         sharp(pixels(lying)).webp({ quality: 82, alphaQuality: 90, effort: 6 }).toBuffer(),
-        feather(pixels(standing)).then((image) => image.avif({ quality: 50, effort: 6 }).toBuffer()),
+        feather(pixels(standing)).then((image) =>
+          image.avif({ quality: 52, effort: 6, chromaSubsampling: "4:2:0" }).toBuffer(),
+        ),
       ]);
       manifest.books[index] = {
         id: book.id,

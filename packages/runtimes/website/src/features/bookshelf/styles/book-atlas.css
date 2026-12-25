@@ -400,7 +400,7 @@
     height: auto;
     aspect-ratio: 384 / 544;
     margin: 0 -8% -11%;
-    /* The flat cover an older browser gets instead is stood on the same foot. */
+    /* The flat cover an older browser is given instead is stood on the same foot. */
     object-fit: contain;
     object-position: bottom;
     transform-origin: 50% 90%;

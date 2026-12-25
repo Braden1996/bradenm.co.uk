@@ -9,7 +9,7 @@ import {
   type AtlasCamera,
   type AtlasView,
 } from "@bradenm/bookshelf/atlas-camera";
-import { ATLAS, atlasFixed, type AtlasBook } from "@bradenm/bookshelf/atlas-layout";
+import { ATLAS, atlasCoverSource, atlasFixed, type AtlasBook } from "@bradenm/bookshelf/atlas-layout";
 import { parseAtlasPayload } from "@bradenm/bookshelf/atlas-payload";
 import { raisedBounds } from "@bradenm/bookshelf/atlas-raise";
 import { atlasTransition } from "@bradenm/bookshelf/atlas-transition";
@@ -140,6 +140,16 @@ export function mountBookshelf(root: HTMLElement) {
     button.removeAttribute("popovertarget");
     card.querySelector("[popover]")?.remove();
   }
+  // A browser too old for the shelf's pictures gets the flat covers. Offering both in the page would
+  // cost every phone another element a book. Only the first is asked: a lazy one may not have loaded.
+  const sample = cards[0]?.button.querySelector("img");
+  sample?.decode().catch(() => {
+    if (disposed || !sample.complete || sample.naturalWidth > 0) return;
+    for (const { button, book } of cards) {
+      const picture = button.querySelector("img");
+      if (picture) picture.src = atlasCoverSource(book.cover, 256);
+    }
+  });
   const shelf = cards.map(({ card, book, text, details }) => shelfRecord(card, book, text, details));
   const shelfSearch = search
     ? connectShelfSearch(search, shelf, signal, { changed: scheduleSearch, enter: enterResults })

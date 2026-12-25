@@ -87,3 +87,12 @@ test("a lifted book whose 3D cannot load is read from its full flat cover", asyn
   await expect(dialog).toBeHidden();
   await expect(book).toBeFocused();
 });
+
+test("a browser that cannot show the shelf's pictures is given flat covers", async ({ page }) => {
+  await page.route("**/bookshelf/atlas/*-standing.*", (route) => route.abort());
+  await page.goto("/bookshelf");
+  await expect(page.locator("[data-bookshelf-root]")).toHaveAttribute("data-bookshelf-initialized", "true");
+  const picture = bookButton(page, "12 Rules for Life").locator("img");
+  await expect(picture).toHaveAttribute("src", /\/bookshelf\/covers\//);
+  await expect.poll(() => picture.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0);
+});
