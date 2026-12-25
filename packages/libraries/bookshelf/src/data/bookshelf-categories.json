@@ -1,0 +1,480 @@
+[
+  {
+    "title": "12 Rules for Life",
+    "author": "Jordan B. Peterson",
+    "categories": ["Psychology", "Philosophy", "Personal growth"]
+  },
+  {
+    "title": "2015 Guide to the Night Sky",
+    "author": "Storm Dunlop & Wil Tirion",
+    "categories": ["Science", "Nature"]
+  },
+  { "title": "3,000 Solved Problems in Linear Algebra", "author": "Seymour Lipschutz", "categories": ["Mathematics"] },
+  { "title": "A Game of Thrones", "author": "George R.R. Martin", "categories": ["Fantasy"] },
+  { "title": "A Programmer's Geometry", "author": "Bowyer & Woodwark", "categories": ["Mathematics", "Technology"] },
+  { "title": "A Short History of Nearly Everything", "author": "Bill Bryson", "categories": ["Science", "History"] },
+  { "title": "A2 Core Mathematics for OCR", "author": "John R. Wood", "categories": ["Mathematics"] },
+  { "title": "Age Later", "author": "Nir Barzilai M.D.", "categories": ["Health", "Science"] },
+  { "title": "Alpha Trader", "author": "Brent Donnelly", "categories": ["Finance", "Psychology"] },
+  { "title": "An Introduction to Database Systems", "author": "C.J. Date", "categories": ["Technology"] },
+  { "title": "Anabolics 11th Edition", "author": "William Llewellyn", "categories": ["Health"] },
+  { "title": "Apple in China", "author": "Patrick McGee", "categories": ["Business", "Technology", "Politics"] },
+  { "title": "AQA Additional Science Workbook", "author": "Andrew Catterall", "categories": ["Science"] },
+  { "title": "AQA Computing A2", "author": "Sylvia Langfield", "categories": ["Technology"] },
+  {
+    "title": "Are Your Lights On?: How to Figure Out What the Problem Really Is",
+    "author": "Donald C. Gause & Gerald M. Weinberg",
+    "categories": ["Psychology", "Technology"]
+  },
+  {
+    "title": "Aroused: The History of Hormones and How They Control Just About Everything",
+    "author": "Randi Hutter Epstein",
+    "categories": ["Science", "Health", "History"]
+  },
+  { "title": "AS Core Maths for OCR", "author": "Rosemary Emanuel", "categories": ["Mathematics"] },
+  {
+    "title": "Atlas Obscura",
+    "author": "Joshua Foer & Dylan Thuras & Ella Morton",
+    "categories": ["Travel", "History"]
+  },
+  { "title": "Atlas Shrugged", "author": "Ayn Rand", "categories": ["General fiction", "Philosophy"] },
+  { "title": "Balancing Acts", "author": "Lamarre", "categories": ["Business", "Personal growth"] },
+  { "title": "Becoming a Supple Leopard", "author": "Dr. Kelly Starrett & Glen Cordoza", "categories": ["Health"] },
+  {
+    "title": "Bertrand Russell Autobiography",
+    "author": "Bertrand Russell",
+    "categories": ["Biography", "Philosophy"]
+  },
+  { "title": "Best Loser Wins", "author": "Tom Hougaard", "categories": ["Finance", "Psychology"] },
+  {
+    "title": "Beyond Order",
+    "author": "Jordan B. Peterson",
+    "categories": ["Psychology", "Philosophy", "Personal growth"]
+  },
+  { "title": "Bird Songs", "author": "Les Beletsky", "categories": ["Nature"] },
+  { "title": "Black Hat Python", "author": "Justin Seitz", "categories": ["Technology"] },
+  { "title": "Blindsight", "author": "Matt Johnson & Prince Ghuman", "categories": ["Psychology", "Business"] },
+  { "title": "BOOM", "author": "Hobart & Huber", "categories": ["Economics", "Technology"] },
+  { "title": "Boyd", "author": "Robert Coram", "categories": ["Biography", "History"] },
+  { "title": "Breath", "author": "James Nestor", "categories": ["Health", "Science"] },
+  {
+    "title": "Brunel: The Man Who Built the World",
+    "author": "Steven Brindle",
+    "categories": ["Biography", "History"]
+  },
+  { "title": "Built to Move", "author": "Kelly Starrett & Juliet Starrett", "categories": ["Health"] },
+  {
+    "title": "Clean Code: A Handbook of Agile Software Craftsmanship",
+    "author": "Robert C. Martin",
+    "categories": ["Technology"]
+  },
+  {
+    "title": "Code: The Hidden Language of Computer Hardware and Software",
+    "author": "Charles Petzold",
+    "categories": ["Technology"]
+  },
+  { "title": "Collapse", "author": "Jared Diamond", "categories": ["History", "Nature"] },
+  {
+    "title": "Computer Networking: A Top-Down Approach",
+    "author": "James F. Kurose & Keith W. Ross",
+    "categories": ["Technology"]
+  },
+  { "title": "Counter-Clock World", "author": "Philip K. Dick", "categories": ["Science fiction"] },
+  { "title": "Cracking the Coding Interview", "author": "Gayle Laakmann McDowell", "categories": ["Technology"] },
+  { "title": "Craft Pizza", "author": "Maxine Clark", "categories": ["Food & cooking"] },
+  { "title": "Dark Fire", "author": "C.J. Sansom", "categories": ["Mystery", "History"] },
+  { "title": "Death by Black Hole", "author": "Neil deGrasse Tyson", "categories": ["Science"] },
+  { "title": "Death's End", "author": "Cixin Liu", "categories": ["Science fiction"] },
+  { "title": "Decision 1 for OCR", "author": "Stan Dolan", "categories": ["Mathematics"] },
+  { "title": "Destiny Disrupted", "author": "Mir Tamim Ansary", "categories": ["History"] },
+  { "title": "Dissolution", "author": "C.J. Sansom", "categories": ["Mystery", "History"] },
+  { "title": "Dominion", "author": "Tom Holland", "categories": ["History", "Religion"] },
+  { "title": "Drayton and Mackenzie", "author": "Alexander Starritt", "categories": ["General fiction"] },
+  { "title": "Dune", "author": "Frank Herbert", "categories": ["Science fiction"] },
+  { "title": "Eat That Frog!", "author": "Brian Tracy", "categories": ["Personal growth"] },
+  { "title": "Economics for Dummies", "author": "Sean Masaki Flynn", "categories": ["Economics"] },
+  {
+    "title": "Essentials of AQA Additional Science Workbook Answers",
+    "author": "Sylvia Newton",
+    "categories": ["Science"]
+  },
+  { "title": "Ethics", "author": "Benedict Spinoza", "categories": ["Philosophy"] },
+  {
+    "title": "Everything That Remains",
+    "author": "Joshua Fields Millburn",
+    "categories": ["Personal growth", "Biography"]
+  },
+  { "title": "Everything You Need to Know About Fat Loss", "author": "Chris Aceto", "categories": ["Health"] },
+  { "title": "Faithless", "author": "Graham Austin-King", "categories": ["Fantasy"] },
+  { "title": "False Gods", "author": "Graham McNeill", "categories": ["Science fiction"] },
+  { "title": "Five Rules for Successful Stock Investing", "author": "Pat Dorsey", "categories": ["Finance"] },
+  { "title": "Flash Crash", "author": "Liam Vaughan", "categories": ["Finance", "True crime"] },
+  { "title": "Flash Game Programming For Dummies", "author": "Andy Harris", "categories": ["Technology", "Games"] },
+  { "title": "Flatland", "author": "Edwin A. Abbott", "categories": ["Science fiction", "Mathematics"] },
+  {
+    "title": "Fooled by Randomness",
+    "author": "Nassim Nicholas Taleb",
+    "categories": ["Finance", "Philosophy", "Mathematics"]
+  },
+  { "title": "Foundation", "author": "Isaac Asimov", "categories": ["Science fiction"] },
+  { "title": "Four Thousand Weeks", "author": "Oliver Burkeman", "categories": ["Personal growth", "Philosophy"] },
+  { "title": "Freedom Evolves", "author": "Daniel C. Dennett", "categories": ["Philosophy", "Science"] },
+  { "title": "Freedom's Forge", "author": "Arthur Herman", "categories": ["History", "Business"] },
+  {
+    "title": "From Third World to First",
+    "author": "Lee Kuan Yew",
+    "categories": ["Politics", "History", "Biography"]
+  },
+  { "title": "Galaxy in Flames", "author": "Ben Counter", "categories": ["Science fiction"] },
+  { "title": "Game Engine Architecture", "author": "Jason Gregory", "categories": ["Technology", "Games"] },
+  {
+    "title": "Get Together",
+    "author": "Bailey Richardson & Kevin Huynh & Kai Elmer Sotto",
+    "categories": ["Business", "Communication"]
+  },
+  { "title": "Gold Warriors", "author": "Sterling Seagrave & Peggy Seagrave", "categories": ["History", "Politics"] },
+  { "title": "Great British Bake Off: Everyday", "author": "Linda Collister", "categories": ["Food & cooking"] },
+  { "title": "Gulliver's Travels", "author": "Jonathan Swift", "categories": ["General fiction", "Fantasy"] },
+  { "title": "Head First Java", "author": "Kathy Sierra & Bert Bates", "categories": ["Technology"] },
+  { "title": "Heroes", "author": "Stephen Fry", "categories": ["Mythology"] },
+  { "title": "High Growth Handbook", "author": "Elad Gil", "categories": ["Business"] },
+  {
+    "title": "High Performance Habits: How Extraordinary People Become That Way",
+    "author": "Brendon Burchard",
+    "categories": ["Personal growth", "Psychology"]
+  },
+  { "title": "Hitler", "author": "Ian Kershaw", "categories": ["Biography", "History", "Politics"] },
+  { "title": "Horus Rising", "author": "Dan Abnett", "categories": ["Science fiction"] },
+  {
+    "title": "How Not to Die",
+    "author": "Michael Greger M.D. & Gene Stone",
+    "categories": ["Health", "Food & cooking"]
+  },
+  { "title": "How to Lie with Statistics", "author": "Darrell Huff", "categories": ["Mathematics"] },
+  { "title": "How to Take Smart Notes", "author": "Sönke Ahrens", "categories": ["Personal growth"] },
+  {
+    "title": "How to Win Friends and Influence People",
+    "author": "Dale Carnegie",
+    "categories": ["Communication", "Personal growth"]
+  },
+  { "title": "Infantry Attacks", "author": "Erwin Rommel", "categories": ["History"] },
+  { "title": "Influence", "author": "Robert B. Cialdini", "categories": ["Psychology", "Communication", "Business"] },
+  {
+    "title": "Inside of a Dog: What Dogs See Smell and Know",
+    "author": "Alexandra Horowitz",
+    "categories": ["Psychology", "Science", "Nature"]
+  },
+  {
+    "title": "Inspired: How to Create Tech Products Customers Love",
+    "author": "Marty Cagan",
+    "categories": ["Business", "Technology"]
+  },
+  { "title": "Introduction to Magic Vol. I", "author": "Julius Evola", "categories": ["Religion", "Philosophy"] },
+  {
+    "title": "Introduction to the Theory of Computation",
+    "author": "Michael Sipser",
+    "categories": ["Technology", "Mathematics"]
+  },
+  { "title": "It Didn't Start With You", "author": "Mark Wolynn", "categories": ["Psychology", "Health"] },
+  { "title": "Killer Bodybuilder", "author": "Ana Benson", "categories": ["True crime"] },
+  { "title": "Knight's Cross", "author": "David Fraser", "categories": ["Biography", "History"] },
+  { "title": "Las Vegas Travel Guide", "author": "Hungry Passport", "categories": ["Travel"] },
+  { "title": "Laughing at Wall Street", "author": "Chris Camillo", "categories": ["Finance"] },
+  { "title": "Life on Svalbard", "author": "Cecilia Blomdahl", "categories": ["Travel", "Biography"] },
+  { "title": "Linear Algebra and Its Applications", "author": "David C. Lay", "categories": ["Mathematics"] },
+  { "title": "Linux Bible", "author": "Christopher Negus", "categories": ["Technology"] },
+  {
+    "title": "Logic in Computer Science: Modelling and Reasoning about Systems",
+    "author": "Michael Huth & Mark Ryan",
+    "categories": ["Technology", "Mathematics"]
+  },
+  { "title": "London for Dogs", "author": "Sarah Guy", "categories": ["Travel", "Nature"] },
+  { "title": "Lord of the Flies", "author": "William Golding", "categories": ["General fiction"] },
+  {
+    "title": "Manufacturing Consent",
+    "author": "Edward S. Herman & Noam Chomsky",
+    "categories": ["Politics", "Communication"]
+  },
+  {
+    "title": "Maps of Meaning",
+    "author": "Jordan B. Peterson",
+    "categories": ["Psychology", "Philosophy", "Mythology"]
+  },
+  { "title": "Material World", "author": "Ed Conway", "categories": ["History", "Economics", "Science"] },
+  {
+    "title": "Mathematics for 3D Game Programming and Computer Graphics",
+    "author": "Eric Lengyel",
+    "categories": ["Mathematics", "Technology", "Games"]
+  },
+  { "title": "Meditations", "author": "Marcus Aurelius", "categories": ["Philosophy"] },
+  { "title": "Mighty Monty", "author": "M.T. Sanders", "categories": ["General fiction", "Nature"] },
+  { "title": "Millennium", "author": "Tom Holland", "categories": ["History"] },
+  { "title": "My Dog's First Year: A Journal", "author": "Pop Press", "categories": ["Nature"] },
+  { "title": "My Heart & Other Black Holes", "author": "Jasmine Warga", "categories": ["General fiction"] },
+  { "title": "Mythos", "author": "Stephen Fry", "categories": ["Mythology"] },
+  { "title": "Neuromancer", "author": "William Gibson", "categories": ["Science fiction"] },
+  { "title": "Nib + Ink", "author": "Chiara Perano", "categories": ["Art & design"] },
+  { "title": "Nineteen Eighty-Four", "author": "George Orwell", "categories": ["Science fiction", "Politics"] },
+  { "title": "Norse Mythology", "author": "Neil Gaiman", "categories": ["Mythology"] },
+  {
+    "title": "Notes on the Synthesis of Form",
+    "author": "Christopher Alexander",
+    "categories": ["Art & design", "Philosophy"]
+  },
+  { "title": "Oathbringer", "author": "Brandon Sanderson", "categories": ["Fantasy"] },
+  { "title": "Obviously Awesome", "author": "April Dunford", "categories": ["Business"] },
+  { "title": "Of Mice and Men", "author": "John Steinbeck", "categories": ["General fiction"] },
+  { "title": "On the Edge", "author": "Nate Silver", "categories": ["Games", "Business", "Mathematics"] },
+  { "title": "On the Origin of Species", "author": "Charles Darwin", "categories": ["Science", "Nature"] },
+  { "title": "Option Volatility and Pricing", "author": "Sheldon Natenberg", "categories": ["Finance", "Mathematics"] },
+  { "title": "Pandemia", "author": "Alex Berenson", "categories": ["Politics", "Health"] },
+  { "title": "Pandora's Star", "author": "Peter F. Hamilton", "categories": ["Science fiction"] },
+  {
+    "title": "Poor Charlie's Almanack",
+    "author": "Peter D. Kaufman (ed.)",
+    "categories": ["Finance", "Business", "Personal growth"]
+  },
+  { "title": "Principles of Economics", "author": "N. Gregory Mankiw", "categories": ["Economics"] },
+  { "title": "Principles", "author": "Ray Dalio", "categories": ["Business", "Personal growth", "Biography"] },
+  { "title": "Programming Game AI by Example", "author": "Mat Buckland", "categories": ["Technology", "Games"] },
+  { "title": "Rather Splendid London Walks", "author": "Julian McDonnell", "categories": ["Travel", "History"] },
+  { "title": "Red Notice", "author": "Bill Browder", "categories": ["Biography", "Politics", "True crime"] },
+  { "title": "Redwall", "author": "Brian Jacques", "categories": ["Fantasy"] },
+  {
+    "title": "Reminiscences of a Stock Operator",
+    "author": "Edwin Lefèvre",
+    "categories": ["Finance", "General fiction"]
+  },
+  { "title": "Revision Plus GCSE AQA Additional Science", "author": "Andrew Catterall", "categories": ["Science"] },
+  { "title": "Rhythm of War", "author": "Brandon Sanderson", "categories": ["Fantasy"] },
+  { "title": "RuneScape: The Official Handbook", "author": "Tracey West", "categories": ["Games"] },
+  { "title": "Sapiens", "author": "Yuval Noah Harari", "categories": ["History", "Science"] },
+  { "title": "Scaling People", "author": "Claire Hughes Johnson", "categories": ["Business"] },
+  {
+    "title": "Scientific Freedom: The Elixir of Civilization",
+    "author": "Donald W. Braben",
+    "categories": ["Science"]
+  },
+  {
+    "title": "Shardlake: The Complete BBC Radio Collection",
+    "author": "C.J. Sansom",
+    "categories": ["Mystery", "History"]
+  },
+  {
+    "title": "Sherlock Holmes: The Definitive Collection",
+    "author": "Arthur Conan Doyle (narrated by Stephen Fry)",
+    "categories": ["Mystery"]
+  },
+  {
+    "title": "Sketching for Architecture and Interior Design",
+    "author": "Stephanie Travis",
+    "categories": ["Art & design"]
+  },
+  { "title": "Skunk Works", "author": "Ben R. Rich & Leo Janos", "categories": ["History", "Technology", "Biography"] },
+  {
+    "title": "Sprint",
+    "author": "Jake Knapp & John Zeratsky & Braden Kowitz",
+    "categories": ["Business", "Art & design"]
+  },
+  { "title": "Stoner", "author": "John Williams", "categories": ["General fiction"] },
+  { "title": "Stormbird", "author": "Conn Iggulden", "categories": ["General fiction", "History"] },
+  { "title": "Stuff Matters", "author": "Mark Miodownik", "categories": ["Science"] },
+  {
+    "title": "Superforecasting: The Art and Science of Prediction",
+    "author": "Philip Tetlock & Dan Gardner",
+    "categories": ["Psychology", "Mathematics"]
+  },
+  { "title": "Superintelligence", "author": "Nick Bostrom", "categories": ["Technology", "Philosophy"] },
+  {
+    "title": "Taliesin's Map: The Comparative Guide to Celtic Mythology",
+    "author": "J. Dolan",
+    "categories": ["Mythology"]
+  },
+  { "title": "Talking to Strangers", "author": "Malcolm Gladwell", "categories": ["Psychology", "Communication"] },
+  {
+    "title": "Technological Slavery",
+    "author": "Theodore John Kaczynski",
+    "categories": ["Philosophy", "Politics", "Technology"]
+  },
+  { "title": "The Age of Reason", "author": "Thomas Paine", "categories": ["Philosophy", "Religion"] },
+  { "title": "The Alignment Problem", "author": "Brian Christian", "categories": ["Technology", "Philosophy"] },
+  { "title": "The Anarchy", "author": "William Dalrymple", "categories": ["History", "Business"] },
+  {
+    "title": "The Art of Doing Science and Engineering",
+    "author": "Richard Hamming",
+    "categories": ["Science", "Technology"]
+  },
+  { "title": "The Art of War", "author": "Sun Tzu", "categories": ["Philosophy", "History"] },
+  { "title": "The Big Score", "author": "Michael S. Malone", "categories": ["Technology", "Business", "History"] },
+  { "title": "The Bitcoin Standard", "author": "Saifedean Ammous", "categories": ["Economics", "Finance"] },
+  { "title": "The Book of Tea", "author": "Okakura Kakuzō", "categories": ["Philosophy", "History", "Food & cooking"] },
+  { "title": "The Castle", "author": "Franz Kafka", "categories": ["General fiction"] },
+  { "title": "The Changing World Order", "author": "Ray Dalio", "categories": ["Economics", "History", "Politics"] },
+  { "title": "The Circadian Code", "author": "Dr. Satchin Panda", "categories": ["Health", "Science"] },
+  { "title": "The City and the Stars", "author": "Arthur C. Clarke", "categories": ["Science fiction"] },
+  { "title": "The Conscious Mind", "author": "David Chalmers", "categories": ["Philosophy", "Science"] },
+  { "title": "The Creative Act", "author": "Rick Rubin", "categories": ["Art & design", "Personal growth"] },
+  { "title": "The Curry Guy", "author": "Dan Toombs", "categories": ["Food & cooking"] },
+  { "title": "The Curry Guy Easy", "author": "Dan Toombs", "categories": ["Food & cooking"] },
+  {
+    "title": "The Daily Stoic Journal",
+    "author": "Ryan Holiday & Stephen Hanselman",
+    "categories": ["Philosophy", "Personal growth"]
+  },
+  {
+    "title": "The Daily Stoic",
+    "author": "Ryan Holiday & Stephen Hanselman",
+    "categories": ["Philosophy", "Personal growth"]
+  },
+  { "title": "The Dark Forest", "author": "Cixin Liu", "categories": ["Science fiction"] },
+  { "title": "The Dog Encyclopedia", "author": "DK", "categories": ["Nature"] },
+  {
+    "title": "The Dream Machine",
+    "author": "M. Mitchell Waldrop",
+    "categories": ["Technology", "History", "Biography"]
+  },
+  {
+    "title": "The Elephant in the Brain",
+    "author": "Kevin Simler & Robin Hanson",
+    "categories": ["Psychology", "Economics"]
+  },
+  { "title": "The Eye of the World", "author": "Robert Jordan", "categories": ["Fantasy"] },
+  { "title": "The Fellowship of the Ring", "author": "J.R.R. Tolkien", "categories": ["Fantasy"] },
+  { "title": "The Five Minute Journal", "author": "Intelligent Change", "categories": ["Personal growth"] },
+  { "title": "The Flight of the Eisenstein", "author": "James Swallow", "categories": ["Science fiction"] },
+  { "title": "The Gambler", "author": "Fyodor Dostoyevsky", "categories": ["General fiction"] },
+  { "title": "The Genius of Dogs", "author": "Brian Hare & Vanessa Woods", "categories": ["Nature", "Science"] },
+  { "title": "The Glass Bead Game", "author": "Hermann Hesse", "categories": ["General fiction", "Science fiction"] },
+  {
+    "title": "The Gulag Archipelago",
+    "author": "Aleksandr Solzhenitsyn",
+    "categories": ["History", "Politics", "Biography"]
+  },
+  {
+    "title": "The Highly Sensitive Person",
+    "author": "Elaine N. Aron",
+    "categories": ["Psychology", "Personal growth"]
+  },
+  { "title": "The Hobbit", "author": "J.R.R. Tolkien", "categories": ["Fantasy"] },
+  {
+    "title": "The Immortality Key",
+    "author": "Brian C. Muraresku & Graham Hancock",
+    "categories": ["Religion", "History"]
+  },
+  {
+    "title": "The Inventions That Will Transform Our Lives",
+    "author": "Michio Kaku",
+    "categories": ["Science", "Technology"]
+  },
+  { "title": "The Last Question", "author": "Isaac Asimov", "categories": ["Science fiction"] },
+  { "title": "The Last Wish", "author": "Andrzej Sapkowski", "categories": ["Fantasy"] },
+  { "title": "The Lean Startup", "author": "Eric Ries", "categories": ["Business"] },
+  { "title": "The Madness of Crowds", "author": "Douglas Murray", "categories": ["Politics"] },
+  { "title": "The Moon is a Harsh Mistress", "author": "Robert A. Heinlein", "categories": ["Science fiction"] },
+  { "title": "The Moon", "author": "Oliver Morton", "categories": ["Science", "History"] },
+  { "title": "The Morning Star", "author": "Karl Ove Knausgård", "categories": ["General fiction"] },
+  {
+    "title": "The New Encyclopedia of Modern Bodybuilding",
+    "author": "Arnold Schwarzenegger",
+    "categories": ["Health"]
+  },
+  { "title": "The Pragmatic Programmer", "author": "David Thomas & Andrew Hunt", "categories": ["Technology"] },
+  { "title": "The Price of Time", "author": "Edward Chancellor", "categories": ["Economics", "Finance", "History"] },
+  { "title": "The Prince", "author": "Niccolò Machiavelli", "categories": ["Politics", "Philosophy"] },
+  { "title": "The Problems of Philosophy", "author": "Bertrand Russell", "categories": ["Philosophy"] },
+  { "title": "The Psychology of Money", "author": "Morgan Housel", "categories": ["Finance", "Psychology"] },
+  { "title": "The Remains of the Day", "author": "Kazuo Ishiguro", "categories": ["General fiction"] },
+  { "title": "The Return of the King", "author": "J.R.R. Tolkien", "categories": ["Fantasy"] },
+  { "title": "The Ride of a Lifetime", "author": "Robert Iger", "categories": ["Business", "Biography"] },
+  { "title": "The Righteous Mind", "author": "Jonathan Haidt", "categories": ["Psychology", "Politics", "Philosophy"] },
+  { "title": "The Ring Legends of Tolkien", "author": "David Day", "categories": ["Fantasy", "Mythology"] },
+  {
+    "title": "The Rise and Fall of the Third Reich",
+    "author": "William L. Shirer",
+    "categories": ["History", "Politics"]
+  },
+  {
+    "title": "The Rise of Carry",
+    "author": "Tim Lee & Jamie Lee & Kevin Coldiron",
+    "categories": ["Finance", "Economics"]
+  },
+  { "title": "The Silmarillion", "author": "J.R.R. Tolkien", "categories": ["Fantasy"] },
+  { "title": "The Status Game", "author": "Will Storr", "categories": ["Psychology"] },
+  { "title": "The Subtle Art of Not Giving a F*ck", "author": "Mark Manson", "categories": ["Personal growth"] },
+  {
+    "title": "The Sugar Barons: Family Corruption Empire and War",
+    "author": "Matthew Parker",
+    "categories": ["History"]
+  },
+  { "title": "The System of the World", "author": "Isaac Newton", "categories": ["Science", "Mathematics"] },
+  {
+    "title": "The Technological Republic",
+    "author": "Alexander C. Karp & Nicholas W. Zamiska",
+    "categories": ["Politics", "Technology"]
+  },
+  { "title": "The Third Realm", "author": "Karl Ove Knausgård", "categories": ["General fiction"] },
+  { "title": "The Three-Body Problem", "author": "Cixin Liu", "categories": ["Science fiction"] },
+  {
+    "title": "The Timeless Way of Building",
+    "author": "Christopher Alexander",
+    "categories": ["Art & design", "Philosophy"]
+  },
+  { "title": "The Tipping Point", "author": "Malcolm Gladwell", "categories": ["Psychology", "Business"] },
+  { "title": "The Trap", "author": "James Goldsmith", "categories": ["Economics", "Politics"] },
+  { "title": "The Trouble With Being Born", "author": "Emil Michel Cioran", "categories": ["Philosophy"] },
+  { "title": "The Two Towers", "author": "J.R.R. Tolkien", "categories": ["Fantasy"] },
+  { "title": "The Vegan Scoop", "author": "Wheeler del Toro", "categories": ["Food & cooking"] },
+  { "title": "The Vision of the Anointed", "author": "Thomas Sowell", "categories": ["Politics"] },
+  {
+    "title": "The Wages of Destruction: The Making & Breaking of the Nazi Economy",
+    "author": "Adam Tooze",
+    "categories": ["History", "Economics"]
+  },
+  { "title": "The Wandering Earth", "author": "Cixin Liu", "categories": ["Science fiction"] },
+  { "title": "The Way of Kings", "author": "Brandon Sanderson", "categories": ["Fantasy"] },
+  { "title": "The Wealth of Nations", "author": "Adam Smith", "categories": ["Economics", "Philosophy"] },
+  { "title": "The Wim Hof Method", "author": "Wim Hof", "categories": ["Health"] },
+  { "title": "The Wolves of Eternity", "author": "Karl Ove Knausgård", "categories": ["General fiction"] },
+  { "title": "The World: A Family History", "author": "Simon Sebag Montefiore", "categories": ["History"] },
+  {
+    "title": "The X-Files: Cold Cases",
+    "author": "Joe Harris & Chris Carter & Dirk Maggs",
+    "categories": ["Science fiction", "Mystery"]
+  },
+  { "title": "There Is No Antimemetics Division", "author": "qntm", "categories": ["Science fiction"] },
+  { "title": "Thinking Fast and Slow", "author": "Daniel Kahneman", "categories": ["Psychology", "Economics"] },
+  { "title": "This is Not a Maths Book", "author": "Anna Weltman", "categories": ["Mathematics", "Art & design"] },
+  {
+    "title": "Time Out Country Walks: 52 Walks Near London",
+    "author": "Peter Conway & David Cooke",
+    "categories": ["Travel", "Nature"]
+  },
+  { "title": "Total Recall", "author": "Arnold Schwarzenegger", "categories": ["Biography"] },
+  { "title": "Tryptamine Palace", "author": "James Oroc", "categories": ["Religion", "Philosophy"] },
+  { "title": "Unbreakable", "author": "Ronnie O'Sullivan", "categories": ["Biography"] },
+  { "title": "Unfinished Tales", "author": "J.R.R. Tolkien", "categories": ["Fantasy"] },
+  { "title": "Universal: A Guide to the Cosmos", "author": "Brian Cox & Jeff Forshaw", "categories": ["Science"] },
+  { "title": "Universe: The Definitive Visual Guide", "author": "DK & Martin Rees", "categories": ["Science"] },
+  { "title": "Unknown Market Wizards", "author": "Jack D. Schwager", "categories": ["Finance"] },
+  { "title": "Unsettled?", "author": "Steven E. Koonin", "categories": ["Science", "Politics"] },
+  { "title": "Veganomicon", "author": "Isa Chandra Moskowitz & Terry Hope Romero", "categories": ["Food & cooking"] },
+  { "title": "Wagamama Cookbook", "author": "Hugo Arnold", "categories": ["Food & cooking"] },
+  { "title": "Web Audio API", "author": "Boris Smus", "categories": ["Technology"] },
+  { "title": "What Does It All Mean?", "author": "Thomas Nagel", "categories": ["Philosophy"] },
+  { "title": "What Would Arnie Do?", "author": "Pop Press", "categories": ["Personal growth"] },
+  { "title": "Where Is My Flying Car?", "author": "J. Storrs Hall", "categories": ["Technology", "Economics"] },
+  { "title": "White Heat 25", "author": "Marco Pierre White", "categories": ["Food & cooking", "Biography"] },
+  { "title": "Why We Sleep", "author": "Matthew Walker", "categories": ["Health", "Science"] },
+  { "title": "Words of Radiance", "author": "Brandon Sanderson", "categories": ["Fantasy"] },
+  {
+    "title": "Yay! You're Gay! Now What?",
+    "author": "Riyadh Khalaf & Melissa McFeeters",
+    "categories": ["Personal growth"]
+  },
+  {
+    "title": "Zen and the Art of Motorcycle Maintenance",
+    "author": "Robert M. Pirsig",
+    "categories": ["Philosophy", "General fiction"]
+  },
+  { "title": "Zero to One", "author": "Peter Thiel & Blake Masters", "categories": ["Business"] }
+]

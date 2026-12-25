@@ -147,6 +147,10 @@ describe("metadata presented on the note", () => {
     expect(merged?.pages).toBe("256");
     expect(merged?.sources).toEqual(["https://example.com/book", "https://openlibrary.org/works/OL1W"]);
     expect(mergeDetails([], entries, [])).toEqual([]);
+    const reviewed = [{ ...book, categories: ["Science fiction"] }];
+    const guessed = [{ ...book, sources: [], categories: ["Business"] }];
+    expect(mergeDetails([book], [], guessed, reviewed)[0]?.categories).toEqual(["Science fiction"]);
+    expect(mergeDetails([book], [], [], reviewed)).toEqual([{ ...book, categories: ["Science fiction"], sources: [] }]);
     expect(metadataKey(book)).toBe(metadataKey({ title: "FOUNDATION", author: "Isaac  Asimov" }));
   });
 });

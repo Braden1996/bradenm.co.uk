@@ -263,6 +263,7 @@ export function mergeDetails(
   books: CatalogueBook[],
   entries: MetadataEntry[],
   overrides: BookDetails[],
+  reviewed: (CatalogueBook & { categories: string[] })[] = [],
 ): {
   title: string;
   author: string;
@@ -277,13 +278,17 @@ export function mergeDetails(
 }[] {
   const cache = new Map(entries.map((entry) => [metadataKey(entry), entry.details]));
   const curated = new Map(overrides.map((entry) => [metadataKey(entry), entry]));
+  const categories = new Map(reviewed.map((entry) => [metadataKey(entry), entry.categories]));
   return books.flatMap((book) => {
+    const shelved = categories.get(metadataKey(book));
     const fetched = cache.get(metadataKey(book));
     const override = curated.get(metadataKey(book));
-    if (!fetched && !override) return [];
+    if (!fetched && !override && !shelved) return [];
     const result = { sources: [], ...fetched, ...override, ...book };
     result.sources = [...new Set([...(override?.sources ?? []), ...(fetched?.sources ?? [])])];
     if (override?.description) delete result.excerptSource;
+    // A person's reading of the book beats labels guessed from a library's subject headings.
+    if (shelved) result.categories = shelved;
     return [result];
   });
 }

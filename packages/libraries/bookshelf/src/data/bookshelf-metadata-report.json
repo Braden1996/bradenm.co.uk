@@ -3,7 +3,7 @@
   "matched": 216,
   "coverage": {
     "description": 120,
-    "categories": 158,
+    "categories": 250,
     "firstPublished": 201,
     "publisher": 138,
     "pages": 135
@@ -15,7 +15,6 @@
       "status": "unmatched",
       "missing": [
         "description",
-        "categories",
         "firstPublished",
         "publisher",
         "pages"
@@ -28,7 +27,6 @@
       "status": "unmatched",
       "missing": [
         "description",
-        "categories",
         "firstPublished",
         "publisher",
         "pages"
@@ -50,7 +48,6 @@
       "status": "unmatched",
       "missing": [
         "description",
-        "categories",
         "firstPublished",
         "publisher",
         "pages"
@@ -73,7 +70,6 @@
       "status": "matched",
       "missing": [
         "description",
-        "categories",
         "publisher",
         "pages"
       ],
@@ -94,7 +90,6 @@
       "status": "unmatched",
       "missing": [
         "description",
-        "categories",
         "firstPublished",
         "publisher",
         "pages"
@@ -116,7 +111,6 @@
       "status": "unmatched",
       "missing": [
         "description",
-        "categories",
         "firstPublished",
         "publisher",
         "pages"
@@ -129,7 +123,6 @@
       "status": "unmatched",
       "missing": [
         "description",
-        "categories",
         "firstPublished",
         "publisher",
         "pages"
@@ -153,7 +146,6 @@
       "status": "error",
       "missing": [
         "description",
-        "categories",
         "firstPublished",
         "publisher",
         "pages"
@@ -177,7 +169,6 @@
       "status": "unmatched",
       "missing": [
         "description",
-        "categories",
         "firstPublished"
       ],
       "reason": "No confident title and author match"
@@ -188,7 +179,6 @@
       "status": "matched",
       "missing": [
         "description",
-        "categories",
         "publisher",
         "pages"
       ],
@@ -200,7 +190,6 @@
       "status": "unmatched",
       "missing": [
         "description",
-        "categories",
         "firstPublished",
         "publisher",
         "pages"
@@ -212,8 +201,7 @@
       "author": "Tom Hougaard",
       "status": "matched",
       "missing": [
-        "description",
-        "categories"
+        "description"
       ],
       "reason": "Not provided by the matched catalogue record"
     },
@@ -223,7 +211,6 @@
       "status": "matched",
       "missing": [
         "description",
-        "categories",
         "publisher",
         "pages"
       ],
@@ -255,7 +242,6 @@
       "status": "matched",
       "missing": [
         "description",
-        "categories",
         "publisher",
         "pages"
       ],
@@ -287,7 +273,6 @@
       "status": "matched",
       "missing": [
         "description",
-        "categories",
         "pages"
       ],
       "reason": "Not provided by the matched catalogue record"
@@ -338,7 +323,6 @@
       "status": "matched",
       "missing": [
         "description",
-        "categories",
         "publisher",
         "pages"
       ],
@@ -361,7 +345,6 @@
       "status": "unmatched",
       "missing": [
         "description",
-        "categories",
         "firstPublished"
       ],
       "reason": "No confident title and author match"
@@ -372,7 +355,6 @@
       "status": "unmatched",
       "missing": [
         "description",
-        "categories",
         "firstPublished",
         "publisher",
         "pages"
@@ -403,8 +385,7 @@
       "author": "Alexander Starritt",
       "status": "matched",
       "missing": [
-        "description",
-        "categories"
+        "description"
       ],
       "reason": "Not provided by the matched catalogue record"
     },
@@ -414,7 +395,6 @@
       "status": "matched",
       "missing": [
         "description",
-        "categories",
         "publisher",
         "pages"
       ],
@@ -435,7 +415,6 @@
       "status": "unmatched",
       "missing": [
         "description",
-        "categories",
         "firstPublished",
         "publisher",
         "pages"
@@ -457,7 +436,6 @@
       "author": "Joshua Fields Millburn",
       "status": "matched",
       "missing": [
-        "categories",
         "publisher"
       ],
       "reason": "Not provided by the matched catalogue record"
@@ -467,8 +445,7 @@
       "author": "Chris Aceto",
       "status": "matched",
       "missing": [
-        "description",
-        "categories"
+        "description"
       ],
       "reason": "Not provided by the matched catalogue record"
     },
@@ -478,7 +455,6 @@
       "status": "matched",
       "missing": [
         "description",
-        "categories",
         "publisher",
         "pages"
       ],
@@ -489,7 +465,6 @@
       "author": "Graham McNeill",
       "status": "matched",
       "missing": [
-        "categories",
         "publisher",
         "pages"
       ],
@@ -519,21 +494,11 @@
       "status": "unmatched",
       "missing": [
         "description",
-        "categories",
         "firstPublished",
         "publisher",
         "pages"
       ],
       "reason": "No confident title and author match"
-    },
-    {
-      "title": "Freedom Evolves",
-      "author": "Daniel C. Dennett",
-      "status": "matched",
-      "missing": [
-        "categories"
-      ],
-      "reason": "Not provided by the matched catalogue record"
     },
     {
       "title": "From Third World to First",
@@ -549,7 +514,6 @@
       "author": "Ben Counter",
       "status": "matched",
       "missing": [
-        "categories",
         "publisher",
         "pages"
       ],
@@ -590,7 +554,6 @@
       "status": "unmatched",
       "missing": [
         "description",
-        "categories",
         "firstPublished",
         "publisher",
         "pages"
@@ -623,8 +586,7 @@
       "author": "Stephen Fry",
       "status": "matched",
       "missing": [
-        "description",
-        "categories"
+        "description"
       ],
       "reason": "Not provided by the matched catalogue record"
     },
@@ -635,15 +597,6 @@
       "missing": [
         "publisher",
         "pages"
-      ],
-      "reason": "Not provided by the matched catalogue record"
-    },
-    {
-      "title": "Horus Rising",
-      "author": "Dan Abnett",
-      "status": "matched",
-      "missing": [
-        "categories"
       ],
       "reason": "Not provided by the matched catalogue record"
     },
@@ -679,7 +632,6 @@
       "author": "Marty Cagan",
       "status": "matched",
       "missing": [
-        "categories",
         "publisher",
         "pages"
       ],
@@ -702,7 +654,6 @@
       "status": "matched",
       "missing": [
         "description",
-        "categories",
         "publisher",
         "pages"
       ],
@@ -714,7 +665,6 @@
       "status": "unmatched",
       "missing": [
         "description",
-        "categories",
         "firstPublished",
         "publisher",
         "pages"
@@ -727,7 +677,6 @@
       "status": "unmatched",
       "missing": [
         "description",
-        "categories",
         "firstPublished",
         "publisher",
         "pages"
@@ -740,7 +689,6 @@
       "status": "matched",
       "missing": [
         "description",
-        "categories",
         "publisher",
         "pages"
       ],
@@ -763,7 +711,6 @@
       "status": "unmatched",
       "missing": [
         "description",
-        "categories",
         "firstPublished"
       ],
       "reason": "No confident title and author match"
@@ -815,7 +762,6 @@
       "status": "error",
       "missing": [
         "description",
-        "categories",
         "firstPublished",
         "publisher",
         "pages"
@@ -838,7 +784,6 @@
       "status": "matched",
       "missing": [
         "description",
-        "categories",
         "publisher",
         "pages"
       ],
@@ -855,21 +800,11 @@
       "reason": "Not provided by the matched catalogue record"
     },
     {
-      "title": "Mythos",
-      "author": "Stephen Fry",
-      "status": "matched",
-      "missing": [
-        "categories"
-      ],
-      "reason": "Not provided by the matched catalogue record"
-    },
-    {
       "title": "Nib + Ink",
       "author": "Chiara Perano",
       "status": "matched",
       "missing": [
         "description",
-        "categories",
         "publisher",
         "pages"
       ],
@@ -900,7 +835,6 @@
       "status": "matched",
       "missing": [
         "description",
-        "categories",
         "publisher",
         "pages"
       ],
@@ -911,8 +845,7 @@
       "author": "Charles Darwin",
       "status": "matched",
       "missing": [
-        "description",
-        "categories"
+        "description"
       ],
       "reason": "Not provided by the matched catalogue record"
     },
@@ -933,8 +866,7 @@
       "author": "Alex Berenson",
       "status": "matched",
       "missing": [
-        "description",
-        "categories"
+        "description"
       ],
       "reason": "Not provided by the matched catalogue record"
     },
@@ -973,7 +905,6 @@
       "status": "matched",
       "missing": [
         "description",
-        "categories",
         "publisher",
         "pages"
       ],
@@ -985,7 +916,6 @@
       "status": "unmatched",
       "missing": [
         "description",
-        "categories",
         "firstPublished",
         "publisher",
         "pages"
@@ -1025,7 +955,6 @@
       "status": "matched",
       "missing": [
         "description",
-        "categories",
         "publisher",
         "pages"
       ],
@@ -1047,7 +976,6 @@
       "status": "matched",
       "missing": [
         "description",
-        "categories",
         "publisher",
         "pages"
       ],
@@ -1078,7 +1006,6 @@
       "author": "Conn Iggulden",
       "status": "matched",
       "missing": [
-        "categories",
         "publisher",
         "pages"
       ],
@@ -1109,7 +1036,6 @@
       "status": "matched",
       "missing": [
         "description",
-        "categories",
         "publisher",
         "pages"
       ],
@@ -1121,7 +1047,6 @@
       "status": "unmatched",
       "missing": [
         "description",
-        "categories",
         "firstPublished",
         "publisher",
         "pages"
@@ -1182,7 +1107,6 @@
       "status": "matched",
       "missing": [
         "description",
-        "categories",
         "publisher",
         "pages"
       ],
@@ -1194,7 +1118,6 @@
       "status": "unmatched",
       "missing": [
         "description",
-        "categories",
         "firstPublished",
         "publisher",
         "pages"
@@ -1207,7 +1130,6 @@
       "status": "matched",
       "missing": [
         "description",
-        "categories",
         "publisher",
         "pages"
       ],
@@ -1219,15 +1141,6 @@
       "status": "matched",
       "missing": [
         "description"
-      ],
-      "reason": "Not provided by the matched catalogue record"
-    },
-    {
-      "title": "The Creative Act",
-      "author": "Rick Rubin",
-      "status": "matched",
-      "missing": [
-        "categories"
       ],
       "reason": "Not provided by the matched catalogue record"
     },
@@ -1257,8 +1170,7 @@
       "author": "Ryan Holiday & Stephen Hanselman",
       "status": "matched",
       "missing": [
-        "description",
-        "categories"
+        "description"
       ],
       "reason": "Not provided by the matched catalogue record"
     },
@@ -1268,7 +1180,6 @@
       "status": "matched",
       "missing": [
         "description",
-        "categories",
         "publisher",
         "pages"
       ],
@@ -1280,7 +1191,6 @@
       "status": "unmatched",
       "missing": [
         "description",
-        "categories",
         "firstPublished",
         "publisher",
         "pages"
@@ -1293,7 +1203,6 @@
       "status": "unmatched",
       "missing": [
         "description",
-        "categories",
         "firstPublished",
         "publisher",
         "pages"
@@ -1316,7 +1225,6 @@
       "status": "matched",
       "missing": [
         "description",
-        "categories",
         "publisher",
         "pages"
       ],
@@ -1337,7 +1245,6 @@
       "status": "unmatched",
       "missing": [
         "description",
-        "categories",
         "firstPublished"
       ],
       "reason": "No confident title and author match"
@@ -1348,7 +1255,6 @@
       "status": "error",
       "missing": [
         "description",
-        "categories",
         "firstPublished"
       ],
       "reason": "The operation timed out."
@@ -1358,8 +1264,7 @@
       "author": "Hermann Hesse",
       "status": "matched",
       "missing": [
-        "description",
-        "categories"
+        "description"
       ],
       "reason": "Not provided by the matched catalogue record"
     },
@@ -1369,7 +1274,6 @@
       "status": "unmatched",
       "missing": [
         "description",
-        "categories",
         "firstPublished"
       ],
       "reason": "No confident title and author match"
@@ -1380,7 +1284,6 @@
       "status": "unmatched",
       "missing": [
         "description",
-        "categories",
         "firstPublished",
         "publisher",
         "pages"
@@ -1414,7 +1317,6 @@
       "status": "unmatched",
       "missing": [
         "description",
-        "categories",
         "firstPublished"
       ],
       "reason": "No confident title and author match"
@@ -1433,8 +1335,7 @@
       "author": "Oliver Morton",
       "status": "matched",
       "missing": [
-        "description",
-        "categories"
+        "description"
       ],
       "reason": "Not provided by the matched catalogue record"
     },
@@ -1444,7 +1345,6 @@
       "status": "unmatched",
       "missing": [
         "description",
-        "categories",
         "firstPublished",
         "publisher",
         "pages"
@@ -1457,7 +1357,6 @@
       "status": "unmatched",
       "missing": [
         "description",
-        "categories",
         "firstPublished",
         "publisher",
         "pages"
@@ -1470,7 +1369,6 @@
       "status": "matched",
       "missing": [
         "description",
-        "categories",
         "publisher",
         "pages"
       ],
@@ -1511,8 +1409,7 @@
       "author": "David Day",
       "status": "matched",
       "missing": [
-        "description",
-        "categories"
+        "description"
       ],
       "reason": "Not provided by the matched catalogue record"
     },
@@ -1522,7 +1419,6 @@
       "status": "unmatched",
       "missing": [
         "description",
-        "categories",
         "firstPublished",
         "publisher",
         "pages"
@@ -1535,7 +1431,6 @@
       "status": "matched",
       "missing": [
         "description",
-        "categories",
         "publisher",
         "pages"
       ],
@@ -1557,7 +1452,6 @@
       "status": "matched",
       "missing": [
         "description",
-        "categories",
         "publisher",
         "pages"
       ],
@@ -1569,7 +1463,6 @@
       "status": "unmatched",
       "missing": [
         "description",
-        "categories",
         "firstPublished",
         "publisher",
         "pages"
@@ -1582,7 +1475,6 @@
       "status": "unmatched",
       "missing": [
         "description",
-        "categories",
         "firstPublished",
         "publisher",
         "pages"
@@ -1595,7 +1487,6 @@
       "status": "unmatched",
       "missing": [
         "description",
-        "categories",
         "firstPublished",
         "publisher",
         "pages"
@@ -1628,7 +1519,6 @@
       "status": "unmatched",
       "missing": [
         "description",
-        "categories",
         "firstPublished",
         "publisher",
         "pages"
@@ -1661,7 +1551,6 @@
       "status": "unmatched",
       "missing": [
         "description",
-        "categories",
         "firstPublished"
       ],
       "reason": "No confident title and author match"
@@ -1692,7 +1581,6 @@
       "status": "unmatched",
       "missing": [
         "description",
-        "categories",
         "firstPublished",
         "publisher",
         "pages"
@@ -1705,7 +1593,6 @@
       "status": "unmatched",
       "missing": [
         "description",
-        "categories",
         "firstPublished"
       ],
       "reason": "No confident title and author match"
@@ -1716,7 +1603,6 @@
       "status": "unmatched",
       "missing": [
         "description",
-        "categories",
         "firstPublished",
         "publisher",
         "pages"
@@ -1724,21 +1610,11 @@
       "reason": "No confident title and author match"
     },
     {
-      "title": "There Is No Antimemetics Division",
-      "author": "qntm",
-      "status": "matched",
-      "missing": [
-        "categories"
-      ],
-      "reason": "Not provided by the matched catalogue record"
-    },
-    {
       "title": "This is Not a Maths Book",
       "author": "Anna Weltman",
       "status": "unmatched",
       "missing": [
         "description",
-        "categories",
         "firstPublished",
         "publisher",
         "pages"
@@ -1751,7 +1627,6 @@
       "status": "unmatched",
       "missing": [
         "description",
-        "categories",
         "firstPublished",
         "publisher",
         "pages"
@@ -1763,7 +1638,6 @@
       "author": "James Oroc",
       "status": "matched",
       "missing": [
-        "categories",
         "publisher",
         "pages"
       ],
@@ -1775,7 +1649,6 @@
       "status": "matched",
       "missing": [
         "description",
-        "categories",
         "publisher",
         "pages"
       ],
@@ -1805,7 +1678,6 @@
       "status": "unmatched",
       "missing": [
         "description",
-        "categories",
         "firstPublished"
       ],
       "reason": "No confident title and author match"
@@ -1855,7 +1727,6 @@
       "status": "unmatched",
       "missing": [
         "description",
-        "categories",
         "firstPublished",
         "publisher",
         "pages"
@@ -1867,7 +1738,6 @@
       "author": "J. Storrs Hall",
       "status": "matched",
       "missing": [
-        "categories",
         "publisher",
         "pages"
       ],
@@ -1879,7 +1749,6 @@
       "status": "unmatched",
       "missing": [
         "description",
-        "categories",
         "firstPublished",
         "publisher",
         "pages"
@@ -1892,7 +1761,6 @@
       "status": "matched",
       "missing": [
         "description",
-        "categories",
         "publisher",
         "pages"
       ],

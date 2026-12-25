@@ -3,6 +3,7 @@ import { readFile, rename, writeFile } from "node:fs/promises";
 import { array, literal, nullish, object, optional, parse, picklist, string } from "valibot";
 
 import { bookDetailsRecordSchema } from "@bradenm/bookshelf/book-details";
+import categories from "@bradenm/bookshelf/data/bookshelf-categories.json" with { type: "json" };
 import covers from "@bradenm/bookshelf/data/bookshelf-covers.json" with { type: "json" };
 import overrides from "@bradenm/bookshelf/data/bookshelf-details.json" with { type: "json" };
 import catalogue from "@bradenm/bookshelf/data/bookshelf.json" with { type: "json" };
@@ -196,12 +197,12 @@ for (const entry of entries) {
     else delete entry.details.categories;
   }
 }
-const details = mergeDetails(books, entries, parse(array(bookDetailsRecordSchema), overrides));
+const details = mergeDetails(books, entries, parse(array(bookDetailsRecordSchema), overrides), categories);
 const detailsMap = new Map(details.map((detail) => [metadataKey(detail), detail]));
 const fields = ["description", "categories", "firstPublished", "publisher", "pages"] as const;
 const report = {
   total: books.length,
-  matched: details.length,
+  matched: details.filter((detail) => detail.sources.length).length,
   coverage: Object.fromEntries(
     fields.map((field) => [field, details.filter((detail) => detail[field]?.length).length]),
   ),
@@ -237,5 +238,5 @@ await Promise.all(
   }),
 );
 console.log(
-  `Metadata: ${details.length}/${books.length} books; ${report.coverage["description"]} descriptions; ${requests} requests. See packages/libraries/bookshelf/src/data/bookshelf-metadata-report.json.`,
+  `Metadata: ${report.matched}/${books.length} books; ${report.coverage["description"]} descriptions; ${requests} requests. See packages/libraries/bookshelf/src/data/bookshelf-metadata-report.json.`,
 );

@@ -34,8 +34,14 @@ copy owned. First publication is a separate work-level field.
 
 Descriptions are short catalogue excerpts, capped at 24 words;
 their source attribution stays in the metadata rather than a link on the note. HTML, links and obvious catalogue-maintenance
-text are stripped. Categories are a small set of readable labels derived from
-the catalogue's subjects. Missing or uncertain fields remain absent.
+text are stripped. Missing or uncertain fields remain absent.
+
+Categories are chosen by hand, because labels guessed from the catalogue's subjects are often wrong:
+a database textbook filed under “management” came out as Business. Each book has one to three, with
+what it is mostly about first, since the back cover prints that one. Novels take their genre, or
+“General fiction”, and add a subject only when they are really about it, as _Flatland_ is about
+mathematics. A new book shows the guess until it is given an entry, and a test fails until it has
+one that search understands.
 
 - `packages/libraries/bookshelf/src/data/bookshelf-metadata-cache.json` saves matches, source work/edition IDs,
   timestamps, failure reasons, source subjects and fetched details.
@@ -44,6 +50,8 @@ the catalogue's subjects. Missing or uncertain fields remain absent.
   An empty string suppresses a known incorrect field. For example, the catalogue
   year for _Meditations_ refers to a later edition, so it is not shown as the
   work's first publication date.
+- `packages/libraries/bookshelf/src/data/bookshelf-categories.json` contains the reviewed categories of every
+  book. They win over both the overrides and the fetched values.
 - `packages/libraries/bookshelf/src/data/bookshelf-metadata.json` is the merged, generated public payload.
 - `packages/libraries/bookshelf/src/data/bookshelf-metadata-report.json` records coverage and missing fields for
   every incomplete title.
