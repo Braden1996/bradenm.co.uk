@@ -11,9 +11,10 @@ import {
 } from "@bradenm/bookshelf/atlas-camera";
 import { ATLAS, atlasFixed, type AtlasBook } from "@bradenm/bookshelf/atlas-layout";
 import { parseAtlasPayload } from "@bradenm/bookshelf/atlas-payload";
+import { raisedBounds } from "@bradenm/bookshelf/atlas-raise";
 import { atlasTransition } from "@bradenm/bookshelf/atlas-transition";
 import type { BookDetails } from "@bradenm/bookshelf/book-details";
-import { placeBookTooltip } from "@bradenm/bookshelf/book-tooltip";
+import { drawBookTooltip, placeBookTooltip } from "@bradenm/bookshelf/book-tooltip";
 import { formatBookshelfResultsCount, normalizeNeedle, type BookshelfPayload } from "@bradenm/bookshelf/bookshelf-data";
 import { findBookshelfMatchIndexes } from "@bradenm/bookshelf/bookshelf-search";
 import { detach } from "@bradenm/browser-kit/detach";
@@ -89,6 +90,8 @@ export function mountBookshelf(root: HTMLElement) {
   const searchCount = search?.closest("[data-overlay-search]")?.querySelector<HTMLElement>("[data-search-count]");
   const tooltip = root.querySelector<HTMLElement>("[data-atlas-tooltip]");
   const tooltipArrow = root.querySelector<SVGSVGElement>("[data-atlas-tooltip-arrow]");
+  const veil = root.querySelector<HTMLElement>("[data-atlas-veil]");
+  const print = root.querySelector<HTMLElement>("[data-atlas-print]");
   let tooltipAnimations: Animation[] = [];
   const track = root.querySelector<HTMLElement>("[data-book-grid]");
   const title = dialog.querySelector<HTMLElement>("[data-inspect-title]");
@@ -389,29 +392,76 @@ export function mountBookshelf(root: HTMLElement) {
     hovered = null;
     if (tooltip) tooltip.hidden = true;
     tooltipArrow?.setAttribute("hidden", "");
+    veil?.removeAttribute("data-drawn");
+    if (print) print.hidden = true;
+    renderer?.raise(null);
   }
-  function positionTooltip(entry: BookCard) {
-    if (!tooltip || tooltip.hidden) return;
-    const bounds = entry.button.getBoundingClientRect();
+  /**
+   * Pick a book up off the shelf. Its printed cover stands in, lying where it was,
+   * until the live one is ready or when there is no live one.
+   */
+  function raiseBook(entry: BookCard) {
+    const preview = entry.button.querySelector(".atlas-book__preview");
+    if (print && preview) {
+      const table = elements.stage.getBoundingClientRect();
+      const bounds = entry.button.getBoundingClientRect();
+      const { backgroundPosition } = getComputedStyle(preview);
+      const size = ATLAS.sprite * view.unit * camera.zoom;
+      Object.assign(print.style, {
+        left: `${bounds.x - table.x + bounds.width / 2 - size / 2}px`,
+        top: `${bounds.y - table.y + bounds.height / 2 - size / 2}px`,
+        width: `${size}px`,
+        height: `${size}px`,
+        backgroundPosition,
+        transform: entry.card.style.getPropertyValue("--book-preview-transform"),
+      });
+      print.hidden = false;
+    }
+    renderer?.raise(entry.book.id);
+  }
+  /** Place the label, draw its stroke and return how far the pen travels. */
+  function positionTooltip(entry: BookCard): number {
+    if (!tooltip || tooltip.hidden) return 0;
     const table = elements.stage.getBoundingClientRect();
-    const placed = placeBookTooltip(
-      { x: bounds.x - table.x, y: bounds.y - table.y, width: bounds.width, height: bounds.height },
-      { width: tooltip.offsetWidth, height: tooltip.offsetHeight },
+    const onTable = (element: Element) => {
+      const bounds = element.getBoundingClientRect();
+      return { x: bounds.x - table.x, y: bounds.y - table.y, width: bounds.width, height: bounds.height };
+    };
+    const lying = onTable(entry.button);
+    const book = raisedBounds(
+      { x: lying.x + lying.width / 2, y: lying.y + lying.height / 2 },
+      entry.book.profile,
+      view.unit * camera.zoom,
+    );
+    const note = { width: tooltip.offsetWidth, height: tooltip.offsetHeight };
+    const neighbours = visible.filter((other) => other !== entry).map((other) => onTable(other.button));
+    const label = { ...placeBookTooltip(book, note, table, neighbours), ...note };
+    tooltip.style.left = `${label.x}px`;
+    tooltip.style.top = `${label.y}px`;
+    const name = tooltip.querySelector<HTMLElement>("[data-tooltip-title]");
+    if (!tooltipArrow || !name) return 0;
+    const words = document.createRange();
+    words.selectNodeContents(name);
+    const left = tooltip.getBoundingClientRect().x;
+    const width = Math.max(0, ...Array.from(words.getClientRects(), (line) => line.right - left));
+    const stroke = drawBookTooltip(
+      book,
+      label,
+      { width, y: name.offsetTop + name.offsetHeight - 5 },
       table,
       entry.book.id,
     );
-    tooltip.style.left = `${placed.x}px`;
-    tooltip.style.top = `${placed.y}px`;
-    tooltip.dataset["placement"] = placed.side;
-    tooltipArrow?.setAttribute("viewBox", `0 0 ${table.width} ${table.height}`);
-    tooltipArrow?.querySelector("[data-tooltip-arrow-line]")?.setAttribute("d", placed.line);
-    tooltipArrow?.querySelector("[data-tooltip-arrow-head]")?.setAttribute("d", placed.head);
-    const gradient = tooltipArrow?.querySelector("linearGradient");
-    gradient?.setAttribute("gradientUnits", "userSpaceOnUse");
-    gradient?.setAttribute("x1", String(placed.tip.x));
-    gradient?.setAttribute("y1", String(placed.tip.y));
-    gradient?.setAttribute("x2", String(placed.x + tooltip.offsetWidth / 2));
-    gradient?.setAttribute("y2", String(placed.y + tooltip.offsetHeight / 2));
+    const mask = tooltipArrow.querySelector("mask");
+    mask?.setAttribute("width", String(table.width));
+    mask?.setAttribute("height", String(table.height));
+    for (const [part, path] of [
+      ["line", stroke.line],
+      ["halo", stroke.line],
+      ["ink", stroke.ink],
+      ["head", stroke.head],
+    ])
+      tooltipArrow.querySelector(`[data-tooltip-arrow-${part}]`)?.setAttribute("d", path ?? "");
+    return stroke.length;
   }
   function showTooltip(entry: BookCard) {
     if (!desktop.matches || selected || pointer || restoringFocus || arrangementTarget || entry === dismissedTooltip)
@@ -421,6 +471,7 @@ export function mountBookshelf(root: HTMLElement) {
     hovered = entry;
     entry.card.dataset["hovered"] = "true";
     prepareInspection(entry);
+    raiseBook(entry);
     if (!tooltip) return;
     const fields = ["[data-tooltip-title]", "[data-tooltip-author]", "[data-tooltip-date]", "[data-tooltip-pages]"];
     const values = [
@@ -438,34 +489,33 @@ export function mountBookshelf(root: HTMLElement) {
     }
     writeInInk(elements.stage, entry);
     entry.button.setAttribute("aria-describedby", tooltip.id);
+    tooltip.toggleAttribute("data-long", entry.book.title.length > 44);
     tooltip.hidden = false;
-    positionTooltip(entry);
+    if (veil) veil.dataset["drawn"] = "true";
+    const travel = positionTooltip(entry);
     tooltipArrow?.removeAttribute("hidden");
     if (changed && motion() && tooltipArrow) {
+      // A longer line takes longer to draw, but never keeps anyone waiting.
+      const drawn = Math.min(620, 240 + travel);
       const line = tooltipArrow.querySelector("[data-tooltip-arrow-line]");
       const head = tooltipArrow.querySelector("[data-tooltip-arrow-head]");
       if (line && head)
         tooltipAnimations = [
-          // Opens out from the side its arrow leaves by.
           tooltip.animate(
             [
-              { opacity: 0, transform: "scale(0.94)", filter: "blur(4px)" },
-              { opacity: 1, transform: "scale(1)", filter: "blur(0)" },
+              { opacity: 0, transform: "translateY(3px)" },
+              { opacity: 1, transform: "none" },
             ],
-            { duration: 320, easing: "cubic-bezier(0.22, 1, 0.36, 1)" },
+            { duration: 220, easing: "ease-out" },
           ),
           line.animate(
             [
               { strokeDasharray: "1", strokeDashoffset: 1 },
               { strokeDasharray: "1", strokeDashoffset: 0 },
             ],
-            { duration: 260, delay: 40, fill: "backwards", easing: "cubic-bezier(0.3, 0, 0.2, 1)" },
+            { duration: drawn, easing: "cubic-bezier(0.3, 0, 0.15, 1)" },
           ),
-          head.animate([{ opacity: 0 }, { opacity: 0.85 }], {
-            delay: 230,
-            duration: 80,
-            fill: "backwards",
-          }),
+          head.animate([{ opacity: 0 }, { opacity: 1 }], { delay: drawn * 0.8, duration: 90, fill: "backwards" }),
         ];
     }
   }
@@ -545,6 +595,7 @@ export function mountBookshelf(root: HTMLElement) {
           rendererFailed,
         );
         paintCategory();
+        if (hovered) renderer.raise(hovered.book.id);
         if (selected) renderer.describe(selected.book.id, blurb);
         if (selected && elements.dialog.open)
           await renderer.inspect(selected.book.id, selected.button.getBoundingClientRect(), coverShown);
