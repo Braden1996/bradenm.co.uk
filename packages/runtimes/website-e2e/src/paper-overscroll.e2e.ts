@@ -293,8 +293,14 @@ function replayWheel(page: Page, events: [gap: number, deltaY: number][]) {
     const duration = gesture.reduce((total, [gap]) => total + gap, 0);
     let due = start;
     let next = 0;
+    const resting = () => getComputedStyle(sheet).transform === "none";
     // Frames set the pace, so slow machines deliver late events together, as a browser does.
-    while (performance.now() - start < duration + 1200) {
+    // The sheet also returns more slowly there, so keep watching until it comes to rest.
+    for (
+      let elapsed = 0;
+      elapsed < duration + 300 || (!resting() && elapsed < duration + 10_000);
+      elapsed = performance.now() - start
+    ) {
       const now = await new Promise<number>((resolve) => {
         requestAnimationFrame(resolve);
       });
@@ -357,8 +363,10 @@ for (const { name, from } of [
     flick.push([90, 1], [110, 1], [130, 1]);
     const samples = await replayWheel(page, flick);
     const lifted = samples.filter((sample) => sample.lift > 0);
-    expect(Math.max(...samples.map((sample) => sample.lift))).toBeGreaterThan(20);
-    expect((lifted.at(-1)?.time ?? 0) - (lifted[0]?.time ?? 0)).toBeLessThan(1500);
+    // The momentum runs on for well over a second, but the sheet is on its way back long before.
+    const highest = samples.reduce((best, sample) => (sample.lift > best.lift ? sample : best));
+    expect(highest.lift).toBeGreaterThan(20);
+    expect(highest.time - (lifted[0]?.time ?? 0)).toBeLessThan(700);
     expect(fastestFall(samples)).toBeLessThan(12);
     // Up once and down once: nothing holds the sheet, drops it, and lifts it again.
     expect(turningPoints(samples)).toBe(2);
