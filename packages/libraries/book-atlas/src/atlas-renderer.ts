@@ -13,12 +13,13 @@ import {
 } from "three";
 
 import type { AtlasView } from "@bradenm/bookshelf/atlas-camera";
-import { AtlasHold } from "@bradenm/bookshelf/atlas-hold";
+import { AtlasHold, heldScale } from "@bradenm/bookshelf/atlas-hold";
 import { ATLAS, atlasCoverSource, type AtlasBook } from "@bradenm/bookshelf/atlas-layout";
 import { AtlasRaise } from "@bradenm/bookshelf/atlas-raise";
 import { atlasCoverRegion } from "@bradenm/bookshelf/atlas-sheet";
 import { detach } from "@bradenm/browser-kit/detach";
 
+import { facing, holdBook } from "./atlas-hand";
 import { sampleBinding, type AtlasBlurb } from "./atlas-lettering";
 import { AtlasScene, loadAtlasTexture, type AtlasTexture, type AtlasVolume } from "./atlas-scene";
 
@@ -76,12 +77,16 @@ const MAX_STEP = 34;
  * machine larger steps beat dragging on. Being put down keeps to the clock, so the table is soon still.
  */
 const RAISE_STEP = 80;
-/** How much of the space it is given a held book fills, leaving room for the nearer edge as it turns. */
-const HELD_SIZE = 0.93;
 /** How far a drag as wide as the cover turns the book, in radians. */
 const DRAG_TURN = 2.7;
 /** The most pixels a held book is drawn with, so a very large window does not cost more than it shows. */
 const HELD_PIXELS = 9_000_000;
+/** Pixels to a world unit on a phone, where there is no table to set it. */
+const STANDING_UNIT = 60;
+/** The most pixels to a point a phone draws a held book with. */
+const STANDING_DENSITY = 3;
+/** Room above and below a held book for it to turn in and cast its shadow, as a fraction of its space. */
+const STANDING_ROOM = 0.16;
 /** A frame is slow past this many milliseconds. After this long of nothing else, a held book stops drifting. */
 const SLOW_FRAME = 45;
 const SLOW_SPELL = 1200;
@@ -153,27 +158,42 @@ export class AtlasRenderer {
   private view: AtlasView;
   private readonly lightTier: boolean;
   private readonly failed: () => void;
+  /**
+   * On a phone the shelf is printed and stays so. Only an open book is ever drawn live, in the
+   * space it is held in, with no table behind it to load.
+   */
+  private readonly standing: boolean;
+  /** The last book held from a printed shelf. A shader with no user is thrown away, so it is kept. */
+  private kept: AtlasVolume | null = null;
+  /** The part of the window a held book is drawn in. */
+  private window = { x: 0, y: 0, width: innerWidth, height: innerHeight };
 
-  constructor(elements: AtlasElements, books: AtlasBook[], view: AtlasView, lightTier: boolean, failed: () => void) {
+  constructor(
+    elements: AtlasElements,
+    books: AtlasBook[],
+    view: AtlasView,
+    lightTier: boolean,
+    failed: () => void,
+    standing = false,
+  ) {
     this.elements = elements;
     this.books = books;
     this.view = view;
     this.lightTier = lightTier;
     this.failed = failed;
+    this.standing = standing;
     for (const card of elements.atlas.querySelectorAll<HTMLElement>("[data-book-card]"))
       this.cards.set(card.dataset["bookId"] ?? "", card);
     this.scene = new AtlasScene(elements.canvas, lightTier);
-    this.sheetPromise = loadAtlasTexture(elements.sheet).then((sheet) => {
-      if (this.disposed) {
-        sheet.texture.dispose();
-        return;
-      }
-      this.sheet = sheet;
-      return;
-    });
+    this.sheetPromise = standing ? Promise.resolve() : this.loadSheet();
     this.resize();
   }
 
+  private async loadSheet() {
+    const sheet = await loadAtlasTexture(this.elements.sheet);
+    if (this.disposed) sheet.texture.dispose();
+    else this.sheet = sheet;
+  }
   private baseTexture(book: AtlasBook): AtlasTexture | null {
     const existing = this.baseTextures.get(book.id);
     if (existing) return existing;
@@ -258,7 +278,7 @@ export class AtlasRenderer {
     // Three's async compiler continues polling the original materials. Keep them
     // alive until it finishes, including when search or pickup changes the scene.
     if (this.preparing) await this.preparing;
-    if (this.inspection || this.disposed || !this.active) return;
+    if (this.standing || this.inspection || this.disposed || !this.active) return;
     const indexes = this.visibleIndexes();
     const upgrades = this.upgradeIndexes(indexes);
     const sources = upgrades.map((index) => {
@@ -394,6 +414,10 @@ export class AtlasRenderer {
   }
   resize(origin?: DOMRect): void {
     if (this.disposed) return;
+    if (this.standing) {
+      this.resizeStanding();
+      return;
+    }
     const oldUnit = this.unit;
     this.unit = this.view.unit * this.view.camera.zoom;
     if (!Number.isFinite(this.unit) || this.unit <= 0 || this.view.width <= 0) return;
@@ -408,7 +432,8 @@ export class AtlasRenderer {
         this.inspection.table.y = origin.y + origin.height / 2;
       }
       // One book is cheap to draw, so it is drawn at twice the size on an ordinary screen too.
-      const { innerWidth: width, innerHeight: height } = window;
+      this.window = { x: 0, y: 0, width: innerWidth, height: innerHeight };
+      const { width, height } = this.window;
       const fine = this.lightTier ? dpr : Math.min(2, Math.max(dpr, Math.sqrt(HELD_PIXELS / (width * height))));
       this.scene.resize(width, height, this.unit, fine, true);
       this.invalidate();
@@ -419,6 +444,22 @@ export class AtlasRenderer {
     void this.updateVisible().catch(() => {
       if (!this.disposed) this.failed();
     });
+    this.invalidate();
+  }
+  /** Fit the canvas round the space the book is held in, so a phone draws no more than it shows. */
+  private resizeStanding() {
+    if (!this.inspection) return;
+    const { anchor, inspectorCanvas } = this.elements;
+    const bounds = anchor.getBoundingClientRect();
+    if (bounds.width <= 0 || bounds.height <= 0) return;
+    const room = Math.ceil(bounds.height * STANDING_ROOM);
+    const top = Math.floor(bounds.y) - room;
+    const height = Math.ceil(bounds.height) + room * 2;
+    this.window = { x: 0, y: top, width: innerWidth, height };
+    inspectorCanvas.style.inset = `${top}px 0 auto`;
+    inspectorCanvas.style.height = `${height}px`;
+    this.unit = STANDING_UNIT;
+    this.scene.resize(innerWidth, height, this.unit, Math.min(devicePixelRatio, STANDING_DENSITY), true);
     this.invalidate();
   }
   /**
@@ -435,6 +476,7 @@ export class AtlasRenderer {
     this.request();
   }
   private request() {
+    if (this.standing && this.inspection?.phase !== "open") return;
     if ((!this.ready && !this.inspection) || this.frame || this.disposed || !this.active) return;
     this.frame = requestAnimationFrame((time) => this.draw(time));
   }
@@ -607,6 +649,7 @@ export class AtlasRenderer {
   async inspect(id: string, origin: DOMRect, coverShown: () => boolean): Promise<void> {
     if (this.disposed || this.inspection) return;
     const request = ++this.inspectionGeneration;
+    if (this.standing) throw new Error("A printed shelf presents its books");
     await this.sheetPromise;
     if (this.preparing) await this.preparing;
     if (this.disposed || request !== this.inspectionGeneration || !this.elements.dialog.open) return;
@@ -689,6 +732,78 @@ export class AtlasRenderer {
       this.invalidate();
     }
   }
+  /**
+   * Take over from the picture of a standing book, once it has `arrived` where it is held. The
+   * live book is made ready behind it and first shown in the same pose.
+   */
+  async present(id: string, arrived: Promise<unknown>): Promise<void> {
+    const book = this.books.find((candidate) => candidate.id === id);
+    if (this.disposed || this.inspection || !book) return;
+    const request = ++this.inspectionGeneration;
+    const wanted = () => !this.disposed && request === this.inspectionGeneration && this.elements.dialog.open;
+    const texture = (await this.texture(book.cover.src)) ?? (await this.texture(atlasCoverSource(book.cover, 256)));
+    if (this.preparing) await this.preparing;
+    if (!texture || !wanted()) return;
+    const volume = this.standUp(book, texture);
+    if (this.blurb?.id === id) volume.setBlurb(this.blurb.words);
+    this.scene.showGround(false);
+    this.preparing = this.scene.renderer.compileAsync(this.scene.scene, this.scene.camera);
+    await this.preparing;
+    this.preparing = null;
+    if (!wanted()) return;
+    const still: Pose = { x: 0, y: 0, scale: 1, centered: 1, rotation: new Quaternion() };
+    const inspection: Inspection = {
+      volume,
+      browsingTexture: texture,
+      from: still,
+      current: { ...still, rotation: new Quaternion() },
+      table: still,
+      phase: "open",
+      elapsed: 0,
+      drawn: null,
+      hold: new AtlasHold(this.slowFor >= SLOW_SPELL),
+      resolve: null,
+    };
+    this.inspection = inspection;
+    const { inspectorCanvas, canvas, dialog } = this.elements;
+    this.resizeStanding();
+    // Its first picture is drawn out of sight, where preparing it holds nothing up.
+    this.drawInspection(performance.now());
+    this.renderHeld(inspection);
+    await arrived;
+    if (!wanted()) {
+      if (this.inspection === inspection) this.finishInspection();
+      return;
+    }
+    inspection.hold = new AtlasHold(this.slowFor >= SLOW_SPELL);
+    inspectorCanvas.append(canvas);
+    this.resizeStanding();
+    this.drawInspection(performance.now());
+    this.renderHeld(inspection);
+    this.publishFrame();
+    inspection.drawn = null;
+    dialog.toggleAttribute("data-inspector-presented", true);
+    dialog.dataset["inspectorReady"] = "true";
+    this.invalidate();
+  }
+  /** Only the last book opened is kept, ready to be opened again. */
+  private standUp(book: AtlasBook, texture: AtlasTexture) {
+    const { kept } = this;
+    if (kept?.print === texture.texture) {
+      kept.group.visible = true;
+      return kept;
+    }
+    // Made before the last one goes, so that the shaders they share are never without a user.
+    const volume = this.scene.createVolume(book, texture);
+    this.kept = volume;
+    if (kept) {
+      const { print } = kept;
+      kept.dispose();
+      print?.dispose();
+      for (const [source, entry] of this.textures) if (entry.value?.texture === print) this.textures.delete(source);
+    }
+    return volume;
+  }
   /** Print what the catalogue knows about a book on its back, now or when it is picked up. */
   describe(id: string, words: AtlasBlurb): void {
     this.blurb = { id, words };
@@ -696,15 +811,9 @@ export class AtlasRenderer {
     this.inspection.volume.setBlurb(words);
     this.invalidate();
   }
-  private facing({ yaw, pitch }: { yaw: number; pitch: number }) {
-    const rotation = new Quaternion().setFromEuler(new Euler(Math.PI / 2 - ATLAS.pitch + pitch, 0, 0));
-    rotation.premultiply(
-      new Quaternion().setFromAxisAngle(new Vector3(0, Math.cos(ATLAS.pitch), -Math.sin(ATLAS.pitch)), yaw),
-    );
-    return rotation;
-  }
   private renderHeld({ volume, current }: Inspection) {
-    this.scene.renderHeld(volume, current.centered, current);
+    const { x, y } = this.window;
+    this.scene.renderHeld(volume, current.centered, { x: current.x - x, y: current.y - y });
   }
   /** An idle drift is only worth drawing on a machine that can draw it smoothly. */
   private watchPace({ drawn, hold }: Inspection, time: number) {
@@ -732,8 +841,8 @@ export class AtlasRenderer {
             x: bounds.x + bounds.width / 2,
             y: bounds.y + bounds.height * (0.5 - held.float),
             centered: 1,
-            scale: (Math.min(bounds.width / profile.width, bounds.height / profile.height) / this.unit) * HELD_SIZE,
-            rotation: this.facing(held),
+            scale: heldScale(profile, bounds) / this.unit,
+            rotation: facing(held),
           };
     const progress =
       state.phase === "open" || state.phase === "landed" ? 1 : Math.min(1, state.elapsed / ATLAS.pickupDuration);
@@ -744,22 +853,15 @@ export class AtlasRenderer {
     pose.scale = state.from.scale + (target.scale - state.from.scale) * eased;
     pose.centered = state.from.centered + (target.centered - state.from.centered) * eased;
     pose.rotation.copy(state.from.rotation).slerp(target.rotation, eased);
-    const group = state.volume.group;
-    group.scale.setScalar(pose.scale);
-    group.quaternion.copy(pose.rotation);
-    // Moving in the plane of the screen keeps every book the same distance from the reader.
-    const rise = (innerHeight / 2 - pose.y) / this.unit;
-    group.position.set(
-      (pose.x - innerWidth / 2) / this.unit,
-      rise * Math.cos(ATLAS.pitch),
-      -rise * Math.sin(ATLAS.pitch),
-    );
-    // Table models pivot at the bottom board. Inspection centers the physical
-    // volume, including its thickness, and blends back to the table's pivot.
-    group.position.sub(
-      new Vector3(0, (profile.depth + 0.006) / 2, 0)
-        .applyQuaternion(pose.rotation)
-        .multiplyScalar(pose.scale * pose.centered),
+    holdBook(
+      state.volume.group,
+      profile,
+      {
+        ...pose,
+        x: pose.x - this.window.x - this.window.width / 2,
+        y: pose.y - this.window.y - this.window.height / 2,
+      },
+      this.unit,
     );
     if (progress === 1) {
       if (state.phase === "closing") {
@@ -802,7 +904,8 @@ export class AtlasRenderer {
     this.invalidate();
   }
   refreshInspection(): void {
-    if (this.inspection) this.invalidate();
+    if (this.standing) this.resizeStanding();
+    else if (this.inspection) this.invalidate();
   }
   resetRotation(): void {
     this.hold?.home();
@@ -812,6 +915,14 @@ export class AtlasRenderer {
     this.inspectionGeneration++;
     const state = this.inspection;
     if (!state) return Promise.resolve();
+    if (this.standing) {
+      // The last picture stays on the canvas while the page puts the book back.
+      cancelAnimationFrame(this.frame);
+      this.frame = 0;
+      state.phase = "landed";
+      if (!animate || !this.active) this.finishInspection();
+      return Promise.resolve();
+    }
     if (!animate || !this.active) {
       this.finishInspection();
       return Promise.resolve();
@@ -841,6 +952,12 @@ export class AtlasRenderer {
     stage.append(canvas);
     delete dialog.dataset["inspectorReady"];
     dialog.removeAttribute("data-inspector-presented");
+    if (this.standing) {
+      state.volume.group.visible = false;
+      // Nothing is drawn until the next book, so nothing is held for it either.
+      if (!this.disposed) this.scene.resize(1, 1, 1, 1);
+      return;
+    }
     // Inspection geometry is temporary; repeated pickup must not make the fitted table heavier.
     if (!this.disposed) {
       const restored = this.scene.createVolume(state.volume.book, state.browsingTexture, true);
@@ -895,6 +1012,7 @@ export class AtlasRenderer {
     const release = () => {
       for (const volume of this.volumes.values()) volume.dispose();
       this.rehearsal?.dispose();
+      this.kept?.dispose();
       for (const texture of this.textures.values()) texture.value?.texture.dispose();
       this.sheet?.texture.dispose();
       this.volumes.clear();

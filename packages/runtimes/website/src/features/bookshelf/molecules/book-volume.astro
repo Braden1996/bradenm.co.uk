@@ -1,7 +1,8 @@
 ---
 import { atlasCoverSource, atlasFixed, type AtlasBook } from "@bradenm/bookshelf/atlas-layout";
-import { atlasSheets } from "@bradenm/bookshelf/atlas-previews";
+import { atlasSheets, atlasStanding } from "@bradenm/bookshelf/atlas-previews";
 import { ATLAS_SHEET } from "@bradenm/bookshelf/atlas-sheet";
+import { SHELF } from "@bradenm/bookshelf/atlas-shelf";
 import PopoverKit from "../../../components/popover-kit/popover-kit.astro";
 import PopoverHeader from "../../../components/popover-kit/popover-header.astro";
 import PopoverBody from "../../../components/popover-kit/popover-body.astro";
@@ -23,8 +24,6 @@ const label = `${book.title} — ${book.author}`;
 const columns = ATLAS_SHEET.columns;
 const rows = Math.ceil(atlasSheets.count / columns);
 const cover = atlasCoverSource(book.cover, 256);
-// The slot is two by three; a wider or taller cover is fitted inside it.
-const coverFit = Math.min(100, (book.cover.width / book.cover.height) * 150);
 const blank = "data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=";
 ---
 
@@ -46,11 +45,11 @@ const blank = "data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=";
     <span class="atlas-book__preview" aria-hidden="true"></span>
     <picture class="atlas-book__mobile">
       <source media="(min-width: 761px)" srcset={blank} />
+      <source type="image/avif" srcset={atlasStanding.get(book.id)} />
       <img
         src={cover}
-        width={book.cover.width}
-        height={book.cover.height}
-        style={`aspect-ratio:${book.cover.width}/${book.cover.height}${coverFit < 100 ? `;--cover-fit:${coverFit.toFixed(1)}%` : ""}`}
+        width={SHELF.pixels.width}
+        height={SHELF.pixels.height}
         alt=""
         loading={eager ? "eager" : "lazy"}
         fetchpriority={priority ? "high" : "low"}

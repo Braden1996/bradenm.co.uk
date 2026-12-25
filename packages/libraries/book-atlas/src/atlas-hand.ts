@@ -1,5 +1,6 @@
 import {
   type DirectionalLight,
+  Euler,
   Mesh,
   type Object3D,
   type OrthographicCamera,
@@ -11,7 +12,7 @@ import {
   Vector3,
 } from "three";
 
-import type { AtlasBook } from "@bradenm/bookshelf/atlas-layout";
+import { ATLAS, type AtlasBook } from "@bradenm/bookshelf/atlas-layout";
 
 /** How far away a held book is viewed from, as a multiple of its height. */
 const VIEW_DISTANCE = 3.4;
@@ -23,6 +24,37 @@ const TABLE_KEY = new Vector3(-9, 13, -12);
 const HAND_KEY = new Vector3(-8.5, 11, 12.5);
 
 const OUTWARD = new Vector3(0, 0, 1);
+
+/** The way a book faces a reader looking straight at it, turned and tipped by this much. */
+export function facing({ yaw, pitch }: { yaw: number; pitch: number }): Quaternion {
+  const rotation = new Quaternion().setFromEuler(new Euler(Math.PI / 2 - ATLAS.pitch + pitch, 0, 0));
+  rotation.premultiply(
+    new Quaternion().setFromAxisAngle(new Vector3(0, Math.cos(ATLAS.pitch), -Math.sin(ATLAS.pitch)), yaw),
+  );
+  return rotation;
+}
+
+/** Where a book is held: its middle in pixels from the middle of the view, and world units to one of its own. */
+export interface AtlasGrip {
+  x: number;
+  y: number;
+  scale: number;
+  centered: number;
+  rotation: Quaternion;
+}
+
+export function holdBook(book: Object3D, { depth }: AtlasBook["profile"], grip: AtlasGrip, unit: number): void {
+  book.scale.setScalar(grip.scale);
+  book.quaternion.copy(grip.rotation);
+  // Moving in the plane of the screen keeps every book the same distance from the reader.
+  const rise = -grip.y / unit;
+  book.position.set(grip.x / unit, rise * Math.cos(ATLAS.pitch), -rise * Math.sin(ATLAS.pitch));
+  // Table models pivot at the bottom board. Held ones are centred on the physical
+  // volume, including its thickness, and blend back to the table's pivot.
+  book.position.sub(
+    new Vector3(0, (depth + 0.006) / 2, 0).applyQuaternion(grip.rotation).multiplyScalar(grip.scale * grip.centered),
+  );
+}
 
 const shadowVertex = `uniform float span; varying vec2 at;
 void main(){at=position.xy*span;gl_Position=projectionMatrix*modelViewMatrix*vec4(position.xy,0.0,1.0);}`;

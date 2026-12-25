@@ -130,7 +130,9 @@ for (const profile of [
           await expect(page.locator("[data-atlas-canvas]")).toHaveCSS("opacity", "1");
         } else {
           await expect(atlas).toHaveAttribute("data-atlas-mode", "grid");
-          expect(requests.filter((url) => /atlas-renderer|\/bookshelf\/atlas\//.test(url))).toEqual([]);
+          expect(
+            requests.filter((url) => /atlas-renderer|\/bookshelf\/atlas\/(?:covers|previews)\./.test(url)),
+          ).toEqual([]);
         }
         await page.screenshot({ path: `artifacts/atlas/${profile.name}-live.png` });
         const after = await first.boundingBox();

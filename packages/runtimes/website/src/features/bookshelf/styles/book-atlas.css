@@ -393,18 +393,17 @@
   }
   .atlas-book__mobile img {
     display: block;
-    /* The box is exactly the cover, so its shadow needs no filter pass while
-       scrolling, and holds a paper tone until the artwork arrives. Its ratio is set in the markup,
-       because a smaller file's own is rounded to whole pixels and would nudge every row below. */
-    width: var(--cover-fit, 100%);
+    flex: none;
+    /* Every book is pictured standing in the same frame, which runs past its slot for the shadow.
+       These are the bleeds in atlas-shelf.ts. */
+    width: 116%;
     height: auto;
-    margin-inline: auto;
-    border-radius: 1px;
-    background: var(--color-surface-elevated);
-    box-shadow:
-      0 0 0 0.5px #55442d1f,
-      1px 1px 1px #55442d1f,
-      2px 5px 7px -1px #55442d3d;
+    aspect-ratio: 384 / 544;
+    margin: 0 -8% -11%;
+    /* The flat cover an older browser gets instead is stood on the same foot. */
+    object-fit: contain;
+    object-position: bottom;
+    transform-origin: 50% 90%;
     transition: transform 160ms var(--ease-emphasised);
   }
   .atlas-book__button:active .atlas-book__mobile img {
@@ -808,8 +807,30 @@
   .book-inspector[data-closing] .book-inspector__cover {
     visibility: visible;
   }
-  .book-inspector__rotation {
-    display: none;
+  /* A book carried off the shelf moves by itself (standing-cover.ts), and the room with it. */
+  .book-inspector[data-standing] .book-inspector__visual {
+    animation: none;
+    /* It passes in front of the words on its way. */
+    z-index: 1;
+  }
+  .book-inspector[data-standing][data-closing]::backdrop {
+    animation-duration: 240ms;
+  }
+  .book-inspector[data-standing] .book-inspector__cover {
+    inset: auto;
+    max-width: none;
+    transform-origin: 0 0;
+    filter: none;
+  }
+  .book-inspector[data-standing][data-inspector-presented]:not([data-closing]) .book-inspector__cover {
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      opacity 180ms linear,
+      visibility 0s 180ms;
+  }
+  .book-inspector[data-standing] .book-inspector__canvas canvas {
+    animation: none;
   }
   .book-inspector__layout {
     padding: max(20px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom));

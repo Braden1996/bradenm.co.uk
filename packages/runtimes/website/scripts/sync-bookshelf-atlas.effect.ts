@@ -7,6 +7,7 @@ import sharp, { type OverlayOptions } from "sharp";
 import { array, number, object, parse, string } from "valibot";
 
 import { ATLAS_SHEET, atlasCoverRegion } from "@bradenm/bookshelf/atlas-sheet";
+import { SHELF, SHELF_SLOT } from "@bradenm/bookshelf/atlas-shelf";
 import { loadBookshelfSource } from "@bradenm/bookshelf/bookshelf-source";
 
 import { atlasFingerprint } from "./lib/atlas-fingerprint";
@@ -15,7 +16,32 @@ interface PreviewManifest {
   version: number;
   fingerprint: string;
   sheets?: { covers: string; previews: string; count: number };
-  books: { id: string; src: string; width: number; height: number }[];
+  /** `standing` is the book as it stands on a phone's shelf. */
+  books: { id: string; src: string; standing: string; width: number; height: number }[];
+}
+
+/** The shadow runs on further than the picture does, so it is let fade out at the picture's edges. */
+async function feather(png: Buffer) {
+  const { width, height } = SHELF.pixels;
+  const { data } = await sharp(png)
+    .resize(width, height, { kernel: "lanczos3" })
+    .ensureAlpha()
+    .raw()
+    .toBuffer({ resolveWithObject: true });
+  const side = SHELF.bleed.side * SHELF_SLOT;
+  const foot = SHELF.bleed.bottom * SHELF_SLOT;
+  const ease = (distance: number, over: number) => {
+    const at = Math.min(1, Math.max(0, distance / over));
+    return at * at * (3 - 2 * at);
+  };
+  for (let y = 0; y < height; y++)
+    for (let x = 0; x < width; x++) {
+      const alpha = (y * width + x) * 4 + 3;
+      const kept = ease(Math.min(x, width - 1 - x), side * 0.8) * ease(height - 1 - y, foot * 0.8);
+      // The book itself is solid and is never thinned.
+      if ((data[alpha] ?? 0) < 250) data[alpha] = Math.round((data[alpha] ?? 0) * kept);
+    }
+  return sharp(data, { raw: { width, height, channels: 4 } });
 }
 
 const fingerprint = await atlasFingerprint();
@@ -28,7 +54,7 @@ if (process.argv.includes("--check")) {
       version: number(),
       fingerprint: string(),
       sheets: object({ covers: string(), previews: string(), count: number() }),
-      books: array(object({ id: string(), src: string(), width: number(), height: number() })),
+      books: array(object({ id: string(), src: string(), standing: string(), width: number(), height: number() })),
     }),
     JSON.parse(await readFile(manifestPath, "utf8")),
   );
@@ -40,9 +66,11 @@ if (process.argv.includes("--check")) {
     throw new Error("Atlas previews are stale. Run bun run bookshelf:atlas-assets.");
   }
   await Promise.all(
-    [...manifest.books.map((book) => book.src), manifest.sheets.covers, manifest.sheets.previews].map((src) =>
-      access(path.join("public", src)),
-    ),
+    [
+      ...manifest.books.flatMap((book) => [book.src, book.standing]),
+      manifest.sheets.covers,
+      manifest.sheets.previews,
+    ].map((src) => access(path.join("public", src))),
   );
   console.log(`Atlas previews match all ${books.length} books.`);
 } else {
@@ -87,20 +115,35 @@ if (process.argv.includes("--check")) {
       if (message.type() === "error") console.error(message.text());
     });
     await page.goto(`http://127.0.0.1:${server.port}`);
-    await page.waitForFunction(() => Boolean(window.renderAtlasPreview));
-    const encode = async (index: number, book: (typeof books)[number], data: string) => {
-      const png = Buffer.from(data.split(",")[1] ?? "", "base64");
-      const webp = await sharp(png).webp({ quality: 82, alphaQuality: 90, effort: 6 }).toBuffer();
-      const hash = createHash("sha256").update(webp).digest("hex").slice(0, 12);
-      const filename = `${book.id}.${hash}.webp`;
-      await writeFile(path.join(output, filename), webp);
-      manifest.books[index] = { id: book.id, src: `/bookshelf/atlas/${filename}`, width: 640, height: 640 };
+    await page.waitForFunction(() => Boolean(window.renderShelfPrint));
+    const keep = async (name: string, extension: string, bytes: Buffer) => {
+      const hash = createHash("sha256").update(bytes).digest("hex").slice(0, 12);
+      const filename = `${name}.${hash}.${extension}`;
+      await writeFile(path.join(output, filename), bytes);
+      return `/bookshelf/atlas/${filename}`;
+    };
+    const pixels = (data: string) => Buffer.from(data.split(",")[1] ?? "", "base64");
+    const encode = async (index: number, book: (typeof books)[number], lying: string, standing: string) => {
+      const [src, print] = await Promise.all([
+        sharp(pixels(lying)).webp({ quality: 82, alphaQuality: 90, effort: 6 }).toBuffer(),
+        feather(pixels(standing)).then((image) => image.avif({ quality: 50, effort: 6 }).toBuffer()),
+      ]);
+      manifest.books[index] = {
+        id: book.id,
+        src: await keep(book.id, "webp", src),
+        standing: await keep(`${book.id}-standing`, "avif", print),
+        width: 640,
+        height: 640,
+      };
     };
     // Books are drawn one at a time, and compressed a few at a time behind the drawing.
     const encoding: Promise<void>[] = [];
     for (const [index, book] of books.slice(0, limit).entries()) {
-      const data = await page.evaluate((entry) => window.renderAtlasPreview(entry), book);
-      encoding.push(encode(index, book, data));
+      const [lying, standing] = await page.evaluate(
+        async (entry) => [await window.renderAtlasPreview(entry), await window.renderShelfPrint(entry)] as const,
+        book,
+      );
+      encoding.push(encode(index, book, lying, standing));
       if (index >= 8) await encoding[index - 8];
       if (index % 12 === 0 || index === limit - 1) console.log(`Rendered ${index + 1}/${limit}: ${book.title}`);
     }
@@ -158,12 +201,14 @@ if (process.argv.includes("--check")) {
     await writeFile(partial ? `${output}/manifest.json` : manifestPath, `${JSON.stringify(manifest, null, 2)}\n`);
     if (!partial) {
       const current = new Set(
-        [...manifest.books.map((book) => book.src), manifest.sheets?.covers ?? "", manifest.sheets?.previews ?? ""].map(
-          (src) => path.basename(src),
-        ),
+        [
+          ...manifest.books.flatMap((book) => [book.src, book.standing]),
+          manifest.sheets?.covers ?? "",
+          manifest.sheets?.previews ?? "",
+        ].map((src) => path.basename(src)),
       );
       const stale = (await readdir(output)).filter(
-        (file) => /^(?:book-[\w-]+|covers|previews)\.[a-f0-9]{12}\.webp$/.test(file) && !current.has(file),
+        (file) => /^(?:book-[\w-]+|covers|previews)\.[a-f0-9]{12}\.(?:webp|avif)$/.test(file) && !current.has(file),
       );
       await Promise.all(stale.map((file) => unlink(path.join(output, file))));
     }
