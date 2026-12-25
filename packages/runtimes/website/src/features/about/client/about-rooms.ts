@@ -9,7 +9,7 @@ import { initScrollFades } from "../../../scripts/scroll-fade";
 import { aboutRoomForPath, aboutRoomPaths, aboutRoomTitles, type AboutRoom } from "../lib/about-room";
 import { firstCoversShown } from "./first-covers";
 import { type Glide, glideRooms, paleRoom } from "./room-glide";
-import { mountRoomRuntime } from "./room-runtime";
+import { loadRoomRuntime, mountRoomRuntime } from "./room-runtime";
 
 const STAGE = "[data-about-rooms]";
 const MENU_LINK = "[data-site-menu-path]";
@@ -20,10 +20,15 @@ const LOAD_TIMEOUT_MS = 10000;
 // past it the room comes up and its pictures finish arriving in place.
 const PAINT_WAIT_MS = 2500;
 // A glide is over in a moment, and covers have a paper tone to stand on until they arrive.
-const GLIDE_PAINT_WAIT_MS = 160;
-// Without a touch to go by, a phone prepares the other room once this one has been up for a
-// while: well clear of its own first load, whose budget the shelf's document would break.
+const GLIDE_PAINT_WAIT_MS = 80;
+// A phone's first tap is often on the other tab. Its document follows this room's own load at once;
+// its pictures and scripts, which are most of the weight, leave the first load's budget alone.
+const PLACE_DELAY_MS = 300;
 const WARM_DELAY_MS = 4000;
+// How far a finger may slide between landing on a tab and lifting off it.
+const TAP_SLOP = 12;
+// The click a tap leaves behind arrives within this long of it.
+const CLICK_ECHO_MS = 700;
 // Four rows of three fill a tall phone; the last row is a glimpse.
 const PHONE_COVERS = 12;
 // While the destination is still arriving, the room being left starts to give
@@ -78,6 +83,8 @@ let soaking = false;
 let drain = 0;
 let heading: AboutRoom = "letter";
 let requestRevision = 0;
+// The room last asked for, which `heading` only catches up with once it is on its way in.
+let wanted: AboutRoom = "letter";
 let statusTimer = 0;
 let bound = false;
 
@@ -432,14 +439,14 @@ async function prepareStyles(doc: Document) {
   }
 }
 
-function fetchRoom(room: AboutRoom): Promise<RoomDocument> {
+function fetchRoom(room: AboutRoom, priority: RequestPriority = "auto"): Promise<RoomDocument> {
   const cached = rooms.get(room);
   if (cached) return Promise.resolve(cached);
   const existing = pendingRooms.get(room);
   if (existing) return existing.promise;
   const controller = new AbortController();
   const timeout = window.setTimeout(() => controller.abort(), LOAD_TIMEOUT_MS);
-  const promise = fetch(aboutRoomPaths[room], { signal: controller.signal })
+  const promise = fetch(aboutRoomPaths[room], { priority, signal: controller.signal })
     .then(async (response) => {
       if (!response.ok || !response.headers.get("content-type")?.includes("text/html")) {
         throw new Error("The requested room could not load.");
@@ -448,6 +455,11 @@ function fetchRoom(room: AboutRoom): Promise<RoomDocument> {
       await popoverAtRest();
       const doc = new DOMParser().parseFromString(html, "text/html");
       const page = readRoom(doc, room);
+      // The native dialogs are for a page without scripts, and are most of what there is to style.
+      for (const spare of page.element.querySelectorAll("[data-book-card] [popover]")) spare.remove();
+      if (phone.matches) {
+        for (const cover of coversOf(page)) cover.loading = "lazy";
+      }
       await prepareStyles(doc);
       if (controller.signal.aborted) throw new DOMException("Room request cancelled.", "AbortError");
       rooms.set(room, page);
@@ -459,6 +471,11 @@ function fetchRoom(room: AboutRoom): Promise<RoomDocument> {
     });
   pendingRooms.set(room, { controller, promise });
   return promise;
+}
+
+/** The covers a phone's shelf opens on. A shelf waiting out of sight does not fetch them until told to. */
+function coversOf(page: RoomDocument) {
+  return Array.from(page.element.querySelectorAll<HTMLImageElement>("[data-book-card] img")).slice(0, PHONE_COVERS);
 }
 
 /** Put a fetched room on the sheet, out of sight, with the search that goes with it. */
@@ -484,31 +501,39 @@ const idle = async () => {
 };
 
 /**
- * Do a phone's slow work before the tap: the room's document, its first covers, its controllers,
- * and one layout, which `content-visibility: hidden` then keeps. The tap is left with the glide.
+ * Do a phone's slow work before the tap, in pieces a tap can slip between. First the room itself,
+ * laid out once: `content-visibility: hidden` then keeps that layout, so a tap is left with the glide.
  */
-async function prepareRoom(stage: HTMLElement, room: AboutRoom) {
-  const revision = requestRevision;
-  const current = () => revision === requestRevision && phone.matches && !scrubs();
-  const page = await fetchRoom(room);
+async function layOutRoom(stage: HTMLElement, room: AboutRoom) {
+  const current = stillPreparing();
+  const page = await fetchRoom(room, "low");
+  await idle();
+  if (!current() || stage.contains(page.element)) return;
+  placeRoom(stage, page);
   await idle();
   if (!current()) return;
-  if (room === "bookshelf") {
-    for (const image of Array.from(page.element.querySelectorAll("img")).slice(0, PHONE_COVERS)) {
-      image.loading = "eager";
-    }
-  }
-  placeRoom(stage, page);
-  // The letter's controllers watch for a reader, and wait until it has one.
-  if (room === "bookshelf") {
-    await mountRoomRuntime(room, page.element, current);
-    await idle();
-    if (!current()) return;
-  }
   page.element.style.contentVisibility = "visible";
   page.element.getBoundingClientRect();
   page.element.style.removeProperty("content-visibility");
+}
+
+/** Then what the room opens with: its first pictures, and the shelf's controllers. */
+async function prepareRoom(stage: HTMLElement, room: AboutRoom) {
+  const current = stillPreparing();
+  await layOutRoom(stage, room);
+  if (!current()) return;
+  const page = await fetchRoom(room);
+  for (const cover of coversOf(page)) cover.loading = "eager";
   await preparePaint(page.element);
+  await idle();
+  // The letter's controllers watch for a reader, and wait until it has one.
+  if (room === "bookshelf" && current()) await mountRoomRuntime(room, page.element, current);
+}
+
+/** Preparing stops where it is once the reader asks for a room, which then sees to the rest. */
+function stillPreparing() {
+  const revision = requestRevision;
+  return () => revision === requestRevision && phone.matches && !scrubs();
 }
 
 function clearStatus(stage: HTMLElement) {
@@ -526,6 +551,7 @@ async function requestRoom(room: AboutRoom, animate: boolean, replaceAddress = t
   const stage = stageElement();
   if (!stage) return;
   const revision = ++requestRevision;
+  wanted = room;
   clearStatus(stage);
   dropWait();
   for (const [otherRoom, pending] of pendingRooms) {
@@ -551,6 +577,7 @@ async function requestRoom(room: AboutRoom, animate: boolean, replaceAddress = t
     const mount = () => mountRoomRuntime(room, page.element, () => revision === requestRevision);
     // A room is complete as served, so on a phone its controllers can follow it in.
     const glides = phone.matches && !scrubs();
+    if (glides) for (const cover of coversOf(page)) cover.loading = "eager";
     await Promise.all(
       glides
         ? [preparePaint(page.element, GLIDE_PAINT_WAIT_MS)]
@@ -591,6 +618,7 @@ export function bindAboutRooms() {
   if (!stage || bound) return;
   bound = true;
   heading = stage.dataset["room"] === "bookshelf" ? "bookshelf" : "letter";
+  wanted = heading;
   drain = heading === "bookshelf" ? 1 : 0;
   const initial = readRoom(document, heading);
   rooms.set(heading, initial);
@@ -633,15 +661,34 @@ export function bindAboutRooms() {
   };
   document.addEventListener("pointerover", preload, { passive: true });
   document.addEventListener("focusin", preload);
-  // A finger gives no warning but its own landing, some way ahead of the click.
+  // A tab answers the finger, not the click. Safari sends the click late, and not at all for a tap
+  // that also stops the page scrolling, which is when a reader reaches for the header.
+  let press: { id: number; room: AboutRoom; x: number; y: number } | undefined;
+  let answered: { at: number; room: AboutRoom } | undefined;
   document.addEventListener(
     "pointerdown",
     (event) => {
       const room = menuRoom(event.target);
-      if (room && room !== heading) void fetchRoom(room).catch(() => undefined);
+      if (!room || event.pointerType !== "touch" || !event.isPrimary) return;
+      press = { id: event.pointerId, room, x: event.clientX, y: event.clientY };
+      answered = undefined;
+      markMenuPath(aboutRoomPaths[room]);
+      if (room === heading || readEnhancementTier() === "static") return;
+      void Promise.all([fetchRoom(room), loadRoomRuntime(room)]).catch(() => undefined);
     },
     { passive: true },
   );
+  const release = (event: PointerEvent) => {
+    if (!press || event.pointerId !== press.id) return;
+    const { room, x, y } = press;
+    press = undefined;
+    if (event.type === "pointerup" && Math.hypot(event.clientX - x, event.clientY - y) <= TAP_SLOP) {
+      answered = { at: event.timeStamp, room };
+      detach(requestRoom(room, true));
+    } else markMenuPath(aboutRoomPaths[wanted]);
+  };
+  document.addEventListener("pointerup", release);
+  document.addEventListener("pointercancel", release);
   // The first sign of a person — a mouse moving or a touch — fetches the other
   // room's document and the scrub's three small masks while the reader is
   // still reading. Pictures wait for intent; touch devices have no hover, so
@@ -656,9 +703,12 @@ export function bindAboutRooms() {
       await Promise.all([prepareTransition(stage), fetchRoom(room).then((page) => prepareTransition(page.element))]);
     }
   };
-  // A phone's first touch is often the tab itself, which is too late to begin.
   if (phone.matches && window.matchMedia("(pointer: coarse)").matches) {
     const warmSoon = () => {
+      window.setTimeout(() => {
+        if (presence.signal.aborted || !readAllowsWarmup() || document.hidden || scrubs()) return;
+        void layOutRoom(stage, heading === "letter" ? "bookshelf" : "letter").catch(() => undefined);
+      }, PLACE_DELAY_MS);
       window.setTimeout(() => {
         if (presence.signal.aborted) return;
         presence.abort();
@@ -693,7 +743,9 @@ export function bindAboutRooms() {
     const room = menuRoom(event.target);
     if (!room) return;
     event.preventDefault();
-    detach(requestRoom(room, true));
+    const echo = answered?.room === room && event.timeStamp - answered.at < CLICK_ECHO_MS;
+    answered = undefined;
+    if (!echo) detach(requestRoom(room, true));
   });
   window.addEventListener("popstate", () => {
     detach(requestRoom(aboutRoomForPath(location.pathname), false, false));
