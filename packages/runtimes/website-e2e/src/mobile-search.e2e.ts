@@ -74,6 +74,21 @@ test("the floating search clears a keyboard-sized visual viewport and returns af
   expect(blurred.viewportBottom - blurred.bottom).toBe(16);
 });
 
+test("a tapped suggestion fits above the search, answers and puts the keyboard away", async ({ page }) => {
+  await page.goto("/bookshelf");
+  await expect(page.locator("[data-bookshelf-root]")).toHaveAttribute("data-bookshelf-initialized", "true");
+  const input = page.getByRole("searchbox", { name: "Search the shelf" });
+  await input.tap();
+  const suggestion = page.getByRole("button", { name: "the 1960s" });
+  const bounds = await suggestion.boundingBox();
+  expect(bounds?.height).toBeGreaterThanOrEqual(44);
+  await suggestion.tap();
+  await expect(input).toHaveValue("the 1960s");
+  await expect(input).not.toBeFocused();
+  await expect(page.locator("[data-shelf-answer]")).toHaveText(/books from the 1960s$/);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});
+
 test("a narrow mobile search fits the viewport and stays hidden in the about room", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 740 });
   await page.goto("/bookshelf");

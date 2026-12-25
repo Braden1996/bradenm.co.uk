@@ -98,6 +98,64 @@
 .atlas-book__caption {
   display: none;
 }
+/* Found books are named where they lie. Each caption hangs from the line its row stands on. */
+@media (min-width: 761px) {
+  [data-atlas-captioned] .atlas-book__caption {
+    position: absolute;
+    top: calc(100% + 1.05rem);
+    left: 50%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: var(--atlas-caption-width);
+    translate: -50% 0;
+    text-align: center;
+    animation: atlas-caption-in 260ms ease both;
+  }
+  .atlas-book__caption strong {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+    font: 600 0.78rem/1.2 var(--font-display);
+    letter-spacing: var(--tracking-tight);
+    text-wrap: balance;
+  }
+  .atlas-book__caption > span {
+    max-width: 100%;
+    overflow: hidden;
+    font:
+      500 1rem/1.25 "Caveat",
+      var(--font-text);
+    color: var(--book-ink, var(--color-text-muted));
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  /* Out of the way while the books are being moved. */
+  [data-atlas-arranging] .atlas-book__caption {
+    animation: none;
+    opacity: 0;
+  }
+}
+@keyframes atlas-caption-in {
+  from {
+    opacity: 0;
+  }
+}
+/* What a book was found for, when that is not written on its cover. */
+.atlas-book__caption[data-found-for]::after {
+  content: attr(data-found-for);
+  display: block;
+  font: italic 0.72rem/1.35 var(--font-text);
+  font-variant-numeric: lining-nums tabular-nums;
+  color: var(--color-text-muted);
+}
+/* The words that were asked for, underlined with the site's own green wash. */
+::highlight(shelf-match) {
+  text-decoration: underline 0.2em #96b6a8b3;
+  text-underline-offset: 0.08em;
+  text-decoration-skip-ink: none;
+}
 .atlas-book[data-category-muted] .atlas-book__preview,
 .atlas-book[data-category-muted] .atlas-book__mobile {
   filter: grayscale(1);

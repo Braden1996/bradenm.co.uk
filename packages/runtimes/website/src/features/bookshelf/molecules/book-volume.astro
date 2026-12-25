@@ -11,11 +11,14 @@ interface Props {
   index: number;
   /** The colour of this cover, for whatever is written about it. */
   ink?: string | undefined;
+  /** What somebody would call its colour, and where that falls in the whole shelf's spectrum. */
+  colours?: string[] | undefined;
+  colourOrder?: number | undefined;
   placement: string;
   eager?: boolean;
   priority?: boolean;
 }
-const { book, index, ink, placement, eager = false, priority = false } = Astro.props;
+const { book, index, ink, colours, colourOrder, placement, eager = false, priority = false } = Astro.props;
 const label = `${book.title} — ${book.author}`;
 const columns = ATLAS_SHEET.columns;
 const rows = Math.ceil(atlasSheets.count / columns);
@@ -29,6 +32,8 @@ const blank = "data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=";
   class="book atlas-book"
   data-book-card
   data-book-id={book.id}
+  data-book-colours={colours?.join(" ")}
+  data-book-colour-order={colourOrder}
   style={`--sprite-x:${atlasFixed(((index % columns) / (columns - 1)) * 100)}%;--sprite-y:${atlasFixed((Math.floor(index / columns) / (rows - 1)) * 100)}%;${ink ? `--book-ink:${ink};` : ""}${placement}`}
 >
   <button

@@ -34,6 +34,12 @@ caption ahead of the book; reduced motion skips the effect.
 Arrow keys move through the collection; Home and End reach its boundaries and bring the focused
 book into view. Focusing search gathers the desktop books into straight rows over 480ms. Typing
 orders matches by fuzzy-search relevance, left to right and then down, and fits them in view.
+Search also understands cover colours, subjects, dates, page counts, formats and orders such as
+"oldest" or "every colour", alone or together with a name (`bookshelf-ask.ts`). Cover colours are
+read from the artwork at build time (`cover-colours.ts`). The letterhead offers examples while an
+empty search has focus, then says what was found. Up to 40 results are captioned where the table
+leaves room to read them; captioned books show no tooltip. Enter opens a lone result and otherwise
+moves to the first one, as Down does.
 Up and Down move between rows. Retyping redirects the animation from each book's current pose.
 Rows remain while a query is present; clearing restores every book, and leaving an empty search
 returns to the original scatter. Reduced motion applies these changes immediately. Mobile keeps
