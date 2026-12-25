@@ -79,7 +79,7 @@ const length = (label: string, from: number, to: number): Facet => ({
   rank: from > 0 ? backwards(byPages) : byPages,
 });
 
-const fiction = ["Fantasy", "Science fiction", "Mystery"];
+const fiction = ["General fiction", "Fantasy", "Science fiction", "Mystery"];
 let phrasebook: Map<string, Facet> | undefined;
 /** Every phrase the shelf understands, in the words somebody would type. Written out at the first request. */
 function readPhrasebook(): Map<string, Facet> {
@@ -106,17 +106,21 @@ function readPhrasebook(): Map<string, Facet> {
   teach(subject("Communication"), "communication");
   teach(subject("Art & design"), "art", "art design", "design");
   teach(subject("Travel"), "travel");
-  teach(subject("Mystery"), "mystery", "mysteries", "crime");
+  teach(subject("Mystery"), "mystery", "mysteries");
+  teach(subject("True crime"), "true crime");
   teach(
     {
       kind: "subject",
-      label: "personal growth",
-      test: (book) => book.subjects.includes("Personal growth") || book.subjects.includes("Personal development"),
+      label: "crime",
+      test: (book) => book.subjects.includes("Mystery") || book.subjects.includes("True crime"),
     },
-    "personal growth",
-    "personal development",
-    "self help",
+    "crime",
   );
+  teach(subject("Personal growth"), "personal growth", "personal development", "self help");
+  teach(subject("General fiction"), "general fiction", "literary fiction");
+  teach(subject("Mythology"), "mythology", "myth", "myths");
+  teach(subject("Religion"), "religion", "religious");
+  teach(subject("Games"), "games", "gaming");
   teach(
     { kind: "subject", label: "fiction", test: (book) => fiction.some((name) => book.subjects.includes(name)) },
     "fiction",

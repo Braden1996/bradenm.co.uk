@@ -13,9 +13,27 @@
     "pages": "448",
     "categories": [
       "Psychology",
-      "Philosophy"
+      "Philosophy",
+      "Personal growth"
     ],
     "description": "Twelve essays on responsibility, meaning and everyday conduct, drawing on psychology, philosophy and stories."
+  },
+  {
+    "sources": [],
+    "title": "2015 Guide to the Night Sky",
+    "author": "Storm Dunlop & Wil Tirion",
+    "categories": [
+      "Science",
+      "Nature"
+    ]
+  },
+  {
+    "sources": [],
+    "title": "3,000 Solved Problems in Linear Algebra",
+    "author": "Seymour Lipschutz",
+    "categories": [
+      "Mathematics"
+    ]
   },
   {
     "sources": [
@@ -32,9 +50,7 @@
     "released": "December 23, 2010",
     "pages": "833",
     "categories": [
-      "Science fiction",
-      "Fantasy",
-      "Politics"
+      "Fantasy"
     ]
   },
   {
@@ -50,8 +66,8 @@
     "released": "May 20, 2014",
     "pages": "153",
     "categories": [
-      "Technology",
-      "Mathematics"
+      "Mathematics",
+      "Technology"
     ]
   },
   {
@@ -68,11 +84,18 @@
     "publisher": "Random House",
     "released": "March 2, 2010",
     "categories": [
-      "Philosophy",
-      "History",
-      "Science"
+      "Science",
+      "History"
     ],
     "pages": "676"
+  },
+  {
+    "sources": [],
+    "title": "A2 Core Mathematics for OCR",
+    "author": "John R. Wood",
+    "categories": [
+      "Mathematics"
+    ]
   },
   {
     "sources": [
@@ -84,8 +107,8 @@
     "excerptSource": "https://openlibrary.org/works/OL20834083W",
     "firstPublished": "2020",
     "categories": [
-      "Psychology",
-      "Health"
+      "Health",
+      "Science"
     ]
   },
   {
@@ -94,7 +117,11 @@
     ],
     "title": "Alpha Trader",
     "author": "Brent Donnelly",
-    "firstPublished": "2021"
+    "firstPublished": "2021",
+    "categories": [
+      "Finance",
+      "Psychology"
+    ]
   },
   {
     "sources": [
@@ -108,7 +135,15 @@
     "released": "July 22, 2003",
     "pages": "1024",
     "categories": [
-      "Business"
+      "Technology"
+    ]
+  },
+  {
+    "sources": [],
+    "title": "Anabolics 11th Edition",
+    "author": "William Llewellyn",
+    "categories": [
+      "Health"
     ]
   },
   {
@@ -123,6 +158,24 @@
     "released": "May 13, 2025",
     "pages": "448",
     "categories": [
+      "Business",
+      "Technology",
+      "Politics"
+    ]
+  },
+  {
+    "sources": [],
+    "title": "AQA Additional Science Workbook",
+    "author": "Andrew Catterall",
+    "categories": [
+      "Science"
+    ]
+  },
+  {
+    "sources": [],
+    "title": "AQA Computing A2",
+    "author": "Sylvia Langfield",
+    "categories": [
       "Technology"
     ]
   },
@@ -136,6 +189,16 @@
     "categories": [
       "Psychology",
       "Technology"
+    ]
+  },
+  {
+    "sources": [],
+    "title": "Aroused: The History of Hormones and How They Control Just About Everything",
+    "author": "Randi Hutter Epstein",
+    "categories": [
+      "Science",
+      "Health",
+      "History"
     ]
   },
   {
@@ -163,8 +226,8 @@
     "released": "2016",
     "pages": "470",
     "categories": [
-      "History",
-      "Travel"
+      "Travel",
+      "History"
     ]
   },
   {
@@ -175,7 +238,11 @@
     "author": "Ayn Rand",
     "publisher": "Penguin",
     "released": "April 21, 2005",
-    "pages": "1121"
+    "pages": "1121",
+    "categories": [
+      "General fiction",
+      "Philosophy"
+    ]
   },
   {
     "sources": [
@@ -183,7 +250,11 @@
     ],
     "title": "Balancing Acts",
     "author": "Lamarre",
-    "firstPublished": "2022"
+    "firstPublished": "2022",
+    "categories": [
+      "Business",
+      "Personal growth"
+    ]
   },
   {
     "sources": [
@@ -203,6 +274,15 @@
     ]
   },
   {
+    "sources": [],
+    "title": "Bertrand Russell Autobiography",
+    "author": "Bertrand Russell",
+    "categories": [
+      "Biography",
+      "Philosophy"
+    ]
+  },
+  {
     "sources": [
       "https://openlibrary.org/works/OL27938101W",
       "https://openlibrary.org/books/OL38184258M"
@@ -212,7 +292,11 @@
     "firstPublished": "2022",
     "publisher": "Harriman House Publishing",
     "released": "2022",
-    "pages": "264"
+    "pages": "264",
+    "categories": [
+      "Finance",
+      "Psychology"
+    ]
   },
   {
     "sources": [
@@ -220,7 +304,12 @@
     ],
     "title": "Beyond Order",
     "author": "Jordan B. Peterson",
-    "firstPublished": "2021"
+    "firstPublished": "2021",
+    "categories": [
+      "Psychology",
+      "Philosophy",
+      "Personal growth"
+    ]
   },
   {
     "sources": [
@@ -254,7 +343,11 @@
     ],
     "title": "Blindsight",
     "author": "Matt Johnson & Prince Ghuman",
-    "firstPublished": "2020"
+    "firstPublished": "2020",
+    "categories": [
+      "Psychology",
+      "Business"
+    ]
   },
   {
     "sources": [
@@ -264,8 +357,8 @@
     "author": "Hobart & Huber",
     "firstPublished": "2024",
     "categories": [
-      "History",
-      "Economics"
+      "Economics",
+      "Technology"
     ]
   },
   {
@@ -300,7 +393,8 @@
     "released": "May 26, 2020",
     "pages": "304",
     "categories": [
-      "Health"
+      "Health",
+      "Science"
     ]
   },
   {
@@ -312,7 +406,8 @@
     "author": "Steven Brindle",
     "firstPublished": "2005",
     "categories": [
-      "Biography"
+      "Biography",
+      "History"
     ],
     "publisher": "Weidenfeld & Nicolson",
     "released": "May 23, 2013",
@@ -327,7 +422,10 @@
     "author": "Kelly Starrett & Juliet Starrett",
     "firstPublished": "2023",
     "publisher": "Knopf Doubleday Publishing Group",
-    "released": "2023"
+    "released": "2023",
+    "categories": [
+      "Health"
+    ]
   },
   {
     "sources": [
@@ -350,8 +448,7 @@
     "excerptSource": "https://openlibrary.org/works/OL1972516W",
     "firstPublished": "1999",
     "categories": [
-      "Technology",
-      "Science"
+      "Technology"
     ]
   },
   {
@@ -368,7 +465,6 @@
     "released": "2005",
     "pages": "575",
     "categories": [
-      "Philosophy",
       "History",
       "Nature"
     ]
@@ -382,8 +478,7 @@
     "author": "James F. Kurose & Keith W. Ross",
     "firstPublished": "1900",
     "categories": [
-      "Technology",
-      "Communication"
+      "Technology"
     ],
     "publisher": "Pearson Higher Ed",
     "released": "June 7, 2021",
@@ -416,8 +511,7 @@
     "released": "2012",
     "pages": "500",
     "categories": [
-      "Technology",
-      "Health"
+      "Technology"
     ]
   },
   {
@@ -426,7 +520,10 @@
     ],
     "title": "Craft Pizza",
     "author": "Maxine Clark",
-    "firstPublished": "2016"
+    "firstPublished": "2016",
+    "categories": [
+      "Food & cooking"
+    ]
   },
   {
     "sources": [
@@ -443,8 +540,8 @@
     "released": "June 26, 2012",
     "pages": "501",
     "categories": [
-      "History",
-      "Mystery"
+      "Mystery",
+      "History"
     ]
   },
   {
@@ -466,7 +563,18 @@
     "author": "Cixin Liu",
     "publisher": "Macmillan",
     "released": "September 20, 2016",
-    "pages": "605"
+    "pages": "605",
+    "categories": [
+      "Science fiction"
+    ]
+  },
+  {
+    "sources": [],
+    "title": "Decision 1 for OCR",
+    "author": "Stan Dolan",
+    "categories": [
+      "Mathematics"
+    ]
   },
   {
     "sources": [
@@ -492,8 +600,8 @@
     "excerptSource": "https://openlibrary.org/works/OL5734168W",
     "firstPublished": "2001",
     "categories": [
-      "History",
-      "Mystery"
+      "Mystery",
+      "History"
     ],
     "publisher": "Pan Macmillan",
     "released": "September 4, 2008",
@@ -512,7 +620,8 @@
     "publisher": "Little, Brown and Company",
     "released": "2019",
     "categories": [
-      "History"
+      "History",
+      "Religion"
     ]
   },
   {
@@ -525,7 +634,10 @@
     "firstPublished": "2025",
     "publisher": "Swift Press",
     "released": "July 3, 2025",
-    "pages": "622"
+    "pages": "622",
+    "categories": [
+      "General fiction"
+    ]
   },
   {
     "sources": [
@@ -542,9 +654,7 @@
     "released": "December 30, 2010",
     "pages": "743",
     "categories": [
-      "Science fiction",
-      "Fantasy",
-      "History"
+      "Science fiction"
     ]
   },
   {
@@ -553,7 +663,10 @@
     ],
     "title": "Eat That Frog!",
     "author": "Brian Tracy",
-    "firstPublished": "2002"
+    "firstPublished": "2002",
+    "categories": [
+      "Personal growth"
+    ]
   },
   {
     "sources": [
@@ -568,6 +681,14 @@
     "pages": "362",
     "categories": [
       "Economics"
+    ]
+  },
+  {
+    "sources": [],
+    "title": "Essentials of AQA Additional Science Workbook Answers",
+    "author": "Sylvia Newton",
+    "categories": [
+      "Science"
     ]
   },
   {
@@ -596,7 +717,11 @@
     "excerptSource": "https://openlibrary.org/works/OL19975602W",
     "firstPublished": "2014",
     "released": "",
-    "pages": "216"
+    "pages": "216",
+    "categories": [
+      "Personal growth",
+      "Biography"
+    ]
   },
   {
     "sources": [
@@ -608,7 +733,10 @@
     "firstPublished": "1997",
     "publisher": "Nutramedia",
     "released": "June 2, 2001",
-    "pages": "170"
+    "pages": "170",
+    "categories": [
+      "Health"
+    ]
   },
   {
     "sources": [
@@ -616,7 +744,10 @@
     ],
     "title": "Faithless",
     "author": "Graham Austin-King",
-    "firstPublished": "2017"
+    "firstPublished": "2017",
+    "categories": [
+      "Fantasy"
+    ]
   },
   {
     "sources": [
@@ -626,7 +757,10 @@
     "author": "Graham McNeill",
     "description": "The Great Crusade that has taken humanity into the stars continues. The Emperor of mankind has handed the reins of command to his favoured…",
     "excerptSource": "https://openlibrary.org/works/OL3990207W",
-    "firstPublished": "2006"
+    "firstPublished": "2006",
+    "categories": [
+      "Science fiction"
+    ]
   },
   {
     "sources": [
@@ -656,7 +790,17 @@
     "released": "May 14, 2020",
     "pages": "291",
     "categories": [
-      "Finance"
+      "Finance",
+      "True crime"
+    ]
+  },
+  {
+    "sources": [],
+    "title": "Flash Game Programming For Dummies",
+    "author": "Andy Harris",
+    "categories": [
+      "Technology",
+      "Games"
     ]
   },
   {
@@ -671,8 +815,7 @@
     "firstPublished": "1884",
     "categories": [
       "Science fiction",
-      "Fantasy",
-      "History"
+      "Mathematics"
     ],
     "publisher": "Penguin",
     "released": "June 1, 1998",
@@ -694,7 +837,7 @@
     "pages": "331",
     "categories": [
       "Finance",
-      "Business",
+      "Philosophy",
       "Mathematics"
     ]
   },
@@ -730,9 +873,8 @@
     "released": "Aug 09, 2022",
     "pages": "288",
     "categories": [
-      "Psychology",
-      "Economics",
-      "Business"
+      "Personal growth",
+      "Philosophy"
     ]
   },
   {
@@ -747,7 +889,11 @@
     "firstPublished": "2002",
     "publisher": "Viking",
     "released": "2002",
-    "pages": "347"
+    "pages": "347",
+    "categories": [
+      "Philosophy",
+      "Science"
+    ]
   },
   {
     "sources": [
@@ -764,7 +910,6 @@
     "pages": "428",
     "categories": [
       "History",
-      "Economics",
       "Business"
     ]
   },
@@ -780,8 +925,9 @@
     "released": "October 1, 2000",
     "pages": "752",
     "categories": [
+      "Politics",
       "History",
-      "Economics"
+      "Biography"
     ]
   },
   {
@@ -792,7 +938,10 @@
     "author": "Ben Counter",
     "description": "Warmaster Horus leads the Imperial forces against the rebel world of Isstvan III, but the victory is tainted after Horus's treachery is revealed when…",
     "excerptSource": "https://openlibrary.org/works/OL20773550W",
-    "firstPublished": "2012"
+    "firstPublished": "2012",
+    "categories": [
+      "Science fiction"
+    ]
   },
   {
     "sources": [
@@ -803,7 +952,7 @@
     "firstPublished": "2009",
     "categories": [
       "Technology",
-      "Art & design"
+      "Games"
     ]
   },
   {
@@ -818,8 +967,8 @@
     "released": "Aug 20, 2019",
     "pages": "192",
     "categories": [
-      "History",
-      "Science"
+      "Business",
+      "Communication"
     ]
   },
   {
@@ -839,6 +988,14 @@
     ]
   },
   {
+    "sources": [],
+    "title": "Great British Bake Off: Everyday",
+    "author": "Linda Collister",
+    "categories": [
+      "Food & cooking"
+    ]
+  },
+  {
     "sources": [
       "https://openlibrary.org/works/OL20600W"
     ],
@@ -848,9 +1005,8 @@
     "excerptSource": "https://openlibrary.org/works/OL20600W",
     "firstPublished": "1726",
     "categories": [
-      "Fantasy",
-      "Biography",
-      "History"
+      "General fiction",
+      "Fantasy"
     ]
   },
   {
@@ -861,8 +1017,7 @@
     "author": "Kathy Sierra & Bert Bates",
     "firstPublished": "2005",
     "categories": [
-      "Technology",
-      "Science"
+      "Technology"
     ]
   },
   {
@@ -875,7 +1030,10 @@
     "firstPublished": "2018",
     "publisher": "Penguin",
     "released": "Jun 27, 2019",
-    "pages": "496"
+    "pages": "496",
+    "categories": [
+      "Mythology"
+    ]
   },
   {
     "sources": [
@@ -891,7 +1049,6 @@
     "released": "Jul 17, 2018",
     "pages": "344",
     "categories": [
-      "History",
       "Business"
     ]
   },
@@ -905,9 +1062,8 @@
     "excerptSource": "https://openlibrary.org/works/OL19728389W",
     "firstPublished": "2017",
     "categories": [
-      "Psychology",
-      "Business",
-      "Personal growth"
+      "Personal growth",
+      "Psychology"
     ]
   },
   {
@@ -941,7 +1097,10 @@
     "firstPublished": "2006",
     "publisher": "Black Library",
     "released": "2006-04-25",
-    "pages": "416"
+    "pages": "416",
+    "categories": [
+      "Science fiction"
+    ]
   },
   {
     "sources": [
@@ -975,8 +1134,7 @@
     "released": "March 30, 2023",
     "pages": "113",
     "categories": [
-      "Mathematics",
-      "Science"
+      "Mathematics"
     ]
   },
   {
@@ -994,7 +1152,7 @@
     "released": "March 11, 2022",
     "pages": "212",
     "categories": [
-      "Science"
+      "Personal growth"
     ]
   },
   {
@@ -1009,7 +1167,7 @@
     "firstPublished": "1936",
     "categories": [
       "Communication",
-      "Personal development"
+      "Personal growth"
     ],
     "publisher": "Simon and Schuster",
     "released": "May 17, 2022",
@@ -1029,8 +1187,7 @@
     "released": "",
     "pages": "265",
     "categories": [
-      "History",
-      "Science"
+      "History"
     ]
   },
   {
@@ -1049,8 +1206,8 @@
     "pages": "338",
     "categories": [
       "Psychology",
-      "History",
-      "Communication"
+      "Communication",
+      "Business"
     ]
   },
   {
@@ -1079,7 +1236,11 @@
     "author": "Marty Cagan",
     "description": "Why do some products make the leap to greatness while others don’t? Creating inspiring products begins with discovering a product that is valuable, usable…",
     "excerptSource": "https://openlibrary.org/works/OL16803591W",
-    "firstPublished": "2008"
+    "firstPublished": "2008",
+    "categories": [
+      "Business",
+      "Technology"
+    ]
   },
   {
     "sources": [
@@ -1089,7 +1250,8 @@
     "author": "Julius Evola",
     "firstPublished": "2018",
     "categories": [
-      "Fantasy"
+      "Religion",
+      "Philosophy"
     ]
   },
   {
@@ -1098,7 +1260,11 @@
     ],
     "title": "Introduction to the Theory of Computation",
     "author": "Michael Sipser",
-    "firstPublished": "2013"
+    "firstPublished": "2013",
+    "categories": [
+      "Technology",
+      "Mathematics"
+    ]
   },
   {
     "sources": [
@@ -1115,8 +1281,15 @@
     "pages": "256",
     "categories": [
       "Psychology",
-      "Health",
-      "Personal growth"
+      "Health"
+    ]
+  },
+  {
+    "sources": [],
+    "title": "Killer Bodybuilder",
+    "author": "Ana Benson",
+    "categories": [
+      "True crime"
     ]
   },
   {
@@ -1138,6 +1311,14 @@
     ]
   },
   {
+    "sources": [],
+    "title": "Las Vegas Travel Guide",
+    "author": "Hungry Passport",
+    "categories": [
+      "Travel"
+    ]
+  },
+  {
     "sources": [
       "https://openlibrary.org/works/OL15981107W",
       "https://openlibrary.org/books/OL24886191M"
@@ -1151,9 +1332,7 @@
     "released": "2011",
     "pages": "222",
     "categories": [
-      "Economics",
-      "Finance",
-      "Business"
+      "Finance"
     ]
   },
   {
@@ -1162,7 +1341,11 @@
     ],
     "title": "Life on Svalbard",
     "author": "Cecilia Blomdahl",
-    "firstPublished": "2024"
+    "firstPublished": "2024",
+    "categories": [
+      "Travel",
+      "Biography"
+    ]
   },
   {
     "sources": [
@@ -1175,9 +1358,7 @@
     "excerptSource": "https://openlibrary.org/works/OL47604W",
     "firstPublished": "1994",
     "categories": [
-      "Mathematics",
-      "Science",
-      "Health"
+      "Mathematics"
     ],
     "publisher": "Pearson Higher Ed",
     "released": "August 24, 2021",
@@ -1202,7 +1383,11 @@
     "author": "Michael Huth & Mark Ryan",
     "publisher": "Cambridge University Press",
     "released": "August 26, 2004",
-    "pages": "366"
+    "pages": "366",
+    "categories": [
+      "Technology",
+      "Mathematics"
+    ]
   },
   {
     "sources": [
@@ -1212,8 +1397,8 @@
     "author": "Sarah Guy",
     "firstPublished": "2017",
     "categories": [
-      "Nature",
-      "Travel"
+      "Travel",
+      "Nature"
     ]
   },
   {
@@ -1231,9 +1416,7 @@
     "released": "November 15, 2016",
     "pages": "250",
     "categories": [
-      "Philosophy",
-      "Psychology",
-      "History"
+      "General fiction"
     ]
   },
   {
@@ -1251,7 +1434,8 @@
     "released": "2008",
     "pages": "466",
     "categories": [
-      "Politics"
+      "Politics",
+      "Communication"
     ]
   },
   {
@@ -1268,7 +1452,9 @@
     "released": "1999",
     "pages": "563",
     "categories": [
-      "Psychology"
+      "Psychology",
+      "Philosophy",
+      "Mythology"
     ]
   },
   {
@@ -1283,8 +1469,8 @@
     "released": "2023",
     "categories": [
       "History",
-      "Politics",
-      "Economics"
+      "Economics",
+      "Science"
     ]
   },
   {
@@ -1295,8 +1481,9 @@
     "author": "Eric Lengyel",
     "firstPublished": "2002",
     "categories": [
+      "Mathematics",
       "Technology",
-      "Mathematics"
+      "Games"
     ]
   },
   {
@@ -1314,8 +1501,16 @@
     "released": "May 14, 2002",
     "pages": "258",
     "categories": [
-      "Philosophy",
-      "Personal growth"
+      "Philosophy"
+    ]
+  },
+  {
+    "sources": [],
+    "title": "Mighty Monty",
+    "author": "M.T. Sanders",
+    "categories": [
+      "General fiction",
+      "Nature"
     ]
   },
   {
@@ -1339,7 +1534,10 @@
     ],
     "title": "My Dog's First Year: A Journal",
     "author": "Pop Press",
-    "firstPublished": "2023"
+    "firstPublished": "2023",
+    "categories": [
+      "Nature"
+    ]
   },
   {
     "sources": [
@@ -1351,7 +1549,7 @@
     "excerptSource": "https://openlibrary.org/works/OL17356810W",
     "firstPublished": "2015",
     "categories": [
-      "Communication"
+      "General fiction"
     ]
   },
   {
@@ -1366,7 +1564,10 @@
     "firstPublished": "2017",
     "publisher": "Penguin Books",
     "released": "2018",
-    "pages": "441"
+    "pages": "441",
+    "categories": [
+      "Mythology"
+    ]
   },
   {
     "sources": [
@@ -1383,9 +1584,7 @@
     "released": "July 1, 2000",
     "pages": "337",
     "categories": [
-      "Science fiction",
-      "History",
-      "Business"
+      "Science fiction"
     ]
   },
   {
@@ -1394,7 +1593,10 @@
     ],
     "title": "Nib + Ink",
     "author": "Chiara Perano",
-    "firstPublished": "2016"
+    "firstPublished": "2016",
+    "categories": [
+      "Art & design"
+    ]
   },
   {
     "sources": [
@@ -1412,8 +1614,7 @@
     "pages": "321",
     "categories": [
       "Science fiction",
-      "Fantasy",
-      "Psychology"
+      "Politics"
     ]
   },
   {
@@ -1426,7 +1627,7 @@
     "excerptSource": "https://openlibrary.org/works/OL17619634W",
     "firstPublished": "2016",
     "categories": [
-      "Fantasy"
+      "Mythology"
     ]
   },
   {
@@ -1441,8 +1642,8 @@
     "released": "1971",
     "pages": "216",
     "categories": [
-      "Philosophy",
-      "Art & design"
+      "Art & design",
+      "Philosophy"
     ]
   },
   {
@@ -1468,7 +1669,10 @@
     ],
     "title": "Obviously Awesome",
     "author": "April Dunford",
-    "firstPublished": "2019"
+    "firstPublished": "2019",
+    "categories": [
+      "Business"
+    ]
   },
   {
     "sources": [
@@ -1481,9 +1685,7 @@
     "excerptSource": "https://openlibrary.org/works/OL23204W",
     "firstPublished": "1937",
     "categories": [
-      "Fantasy",
-      "Psychology",
-      "Travel"
+      "General fiction"
     ],
     "publisher": "Penguin",
     "released": "September 1, 1993",
@@ -1503,6 +1705,8 @@
     "released": "2024",
     "pages": "559",
     "categories": [
+      "Games",
+      "Business",
       "Mathematics"
     ]
   },
@@ -1517,7 +1721,11 @@
     "firstPublished": "2013",
     "publisher": "OUP Oxford",
     "released": "November 13, 2008",
-    "pages": "433"
+    "pages": "433",
+    "categories": [
+      "Science",
+      "Nature"
+    ]
   },
   {
     "sources": [
@@ -1526,7 +1734,8 @@
     "title": "Option Volatility and Pricing",
     "author": "Sheldon Natenberg",
     "categories": [
-      "Finance"
+      "Finance",
+      "Mathematics"
     ]
   },
   {
@@ -1539,7 +1748,11 @@
     "firstPublished": "2021",
     "publisher": "Regnery Publishing",
     "released": "Nov 30, 2021",
-    "pages": "350"
+    "pages": "350",
+    "categories": [
+      "Politics",
+      "Health"
+    ]
   },
   {
     "sources": [
@@ -1566,7 +1779,9 @@
     "author": "Peter D. Kaufman (ed.)",
     "firstPublished": "2010",
     "categories": [
-      "History"
+      "Finance",
+      "Business",
+      "Personal growth"
     ]
   },
   {
@@ -1582,8 +1797,7 @@
     "released": "February 10, 2011",
     "pages": "888",
     "categories": [
-      "Economics",
-      "Business"
+      "Economics"
     ]
   },
   {
@@ -1600,9 +1814,9 @@
     "released": "Sep 19, 2017",
     "pages": "592",
     "categories": [
-      "Philosophy",
-      "Biography",
-      "History"
+      "Business",
+      "Personal growth",
+      "Biography"
     ]
   },
   {
@@ -1618,7 +1832,7 @@
     "pages": "500",
     "categories": [
       "Technology",
-      "Art & design"
+      "Games"
     ]
   },
   {
@@ -1627,7 +1841,11 @@
     ],
     "title": "Rather Splendid London Walks",
     "author": "Julian McDonnell",
-    "firstPublished": "2023"
+    "firstPublished": "2023",
+    "categories": [
+      "Travel",
+      "History"
+    ]
   },
   {
     "sources": [
@@ -1646,7 +1864,7 @@
     "categories": [
       "Biography",
       "Politics",
-      "Finance"
+      "True crime"
     ]
   },
   {
@@ -1660,9 +1878,7 @@
     "excerptSource": "https://openlibrary.org/works/OL465952W",
     "firstPublished": "1986",
     "categories": [
-      "Science fiction",
-      "Fantasy",
-      "Nature"
+      "Fantasy"
     ],
     "publisher": "Random House",
     "released": "June 26, 2014",
@@ -1684,7 +1900,15 @@
     "pages": "295",
     "categories": [
       "Finance",
-      "Business"
+      "General fiction"
+    ]
+  },
+  {
+    "sources": [],
+    "title": "Revision Plus GCSE AQA Additional Science",
+    "author": "Andrew Catterall",
+    "categories": [
+      "Science"
     ]
   },
   {
@@ -1716,7 +1940,7 @@
     "released": "January 1, 2007",
     "pages": "96",
     "categories": [
-      "Technology"
+      "Games"
     ]
   },
   {
@@ -1733,9 +1957,8 @@
     "released": "2015-04-30",
     "pages": "498",
     "categories": [
-      "Psychology",
       "History",
-      "Economics"
+      "Science"
     ]
   },
   {
@@ -1750,7 +1973,6 @@
     "released": "2022",
     "pages": "480",
     "categories": [
-      "History",
       "Business"
     ]
   },
@@ -1767,7 +1989,6 @@
     "released": "September 10, 2020",
     "pages": "187",
     "categories": [
-      "History",
       "Science"
     ]
   },
@@ -1777,7 +1998,11 @@
     ],
     "title": "Shardlake: The Complete BBC Radio Collection",
     "author": "C.J. Sansom",
-    "firstPublished": "2016"
+    "firstPublished": "2016",
+    "categories": [
+      "Mystery",
+      "History"
+    ]
   },
   {
     "sources": [
@@ -1799,7 +2024,10 @@
     ],
     "title": "Sketching for Architecture and Interior Design",
     "author": "Stephanie Travis",
-    "firstPublished": "2015"
+    "firstPublished": "2015",
+    "categories": [
+      "Art & design"
+    ]
   },
   {
     "sources": [
@@ -1811,8 +2039,9 @@
     "excerptSource": "https://openlibrary.org/works/OL3466236W",
     "firstPublished": "1994",
     "categories": [
-      "Biography",
-      "History"
+      "History",
+      "Technology",
+      "Biography"
     ]
   },
   {
@@ -1843,7 +2072,7 @@
     "excerptSource": "https://openlibrary.org/works/OL3511459W",
     "firstPublished": "1965",
     "categories": [
-      "Psychology"
+      "General fiction"
     ]
   },
   {
@@ -1854,7 +2083,11 @@
     "author": "Conn Iggulden",
     "description": "King Henry V - the great Lion of England - is long dead. In 1437, after years of regency, the pious and gentle Henry…",
     "excerptSource": "https://openlibrary.org/works/OL21073936W",
-    "firstPublished": "2014"
+    "firstPublished": "2014",
+    "categories": [
+      "General fiction",
+      "History"
+    ]
   },
   {
     "sources": [
@@ -1866,7 +2099,6 @@
     "excerptSource": "https://openlibrary.org/works/OL17778974W",
     "firstPublished": "2013",
     "categories": [
-      "History",
       "Science"
     ]
   },
@@ -1886,8 +2118,7 @@
     "pages": "354",
     "categories": [
       "Psychology",
-      "Economics",
-      "Business"
+      "Mathematics"
     ]
   },
   {
@@ -1903,9 +2134,8 @@
     "publisher": "Oxford University Press",
     "released": "2016",
     "categories": [
-      "Philosophy",
-      "Psychology",
-      "History"
+      "Technology",
+      "Philosophy"
     ]
   },
   {
@@ -1914,7 +2144,10 @@
     ],
     "title": "Taliesin's Map: The Comparative Guide to Celtic Mythology",
     "author": "J. Dolan",
-    "firstPublished": "2022"
+    "firstPublished": "2022",
+    "categories": [
+      "Mythology"
+    ]
   },
   {
     "sources": [
@@ -1936,6 +2169,16 @@
     ]
   },
   {
+    "sources": [],
+    "title": "Technological Slavery",
+    "author": "Theodore John Kaczynski",
+    "categories": [
+      "Philosophy",
+      "Politics",
+      "Technology"
+    ]
+  },
+  {
     "sources": [
       "https://books.google.com/books?id=_m-7AAAAQBAJ",
       "https://openlibrary.org/works/OL60357W"
@@ -1947,8 +2190,7 @@
     "firstPublished": "1794",
     "categories": [
       "Philosophy",
-      "Politics",
-      "Science"
+      "Religion"
     ],
     "publisher": "Broadview Press",
     "released": "July 14, 2011",
@@ -1964,9 +2206,8 @@
     "excerptSource": "https://openlibrary.org/works/OL20781447W",
     "firstPublished": "2020",
     "categories": [
-      "Philosophy",
-      "Psychology",
-      "Technology"
+      "Technology",
+      "Philosophy"
     ]
   },
   {
@@ -1981,8 +2222,7 @@
     "released": "2019",
     "categories": [
       "History",
-      "Politics",
-      "Economics"
+      "Business"
     ]
   },
   {
@@ -1997,8 +2237,7 @@
     "released": "1997",
     "pages": "364",
     "categories": [
-      "Philosophy",
-      "History",
+      "Science",
       "Technology"
     ]
   },
@@ -2014,7 +2253,6 @@
     "firstPublished": "1900",
     "categories": [
       "Philosophy",
-      "Psychology",
       "History"
     ],
     "publisher": "Aegitas",
@@ -2031,8 +2269,9 @@
     "excerptSource": "https://openlibrary.org/works/OL1881367W",
     "firstPublished": "1985",
     "categories": [
+      "Technology",
       "Business",
-      "Technology"
+      "History"
     ]
   },
   {
@@ -2049,7 +2288,7 @@
     "released": "2018",
     "pages": "286",
     "categories": [
-      "Politics",
+      "Economics",
       "Finance"
     ]
   },
@@ -2078,7 +2317,20 @@
     ],
     "title": "The Castle",
     "author": "Franz Kafka",
-    "firstPublished": "1946"
+    "firstPublished": "1946",
+    "categories": [
+      "General fiction"
+    ]
+  },
+  {
+    "sources": [],
+    "title": "The Changing World Order",
+    "author": "Ray Dalio",
+    "categories": [
+      "Economics",
+      "History",
+      "Politics"
+    ]
   },
   {
     "sources": [
@@ -2086,7 +2338,11 @@
     ],
     "title": "The Circadian Code",
     "author": "Dr. Satchin Panda",
-    "firstPublished": "2018"
+    "firstPublished": "2018",
+    "categories": [
+      "Health",
+      "Science"
+    ]
   },
   {
     "sources": [
@@ -2133,7 +2389,11 @@
     "firstPublished": "2023",
     "publisher": "Penguin Publishing Group",
     "released": "Jan 17 2023",
-    "pages": "432"
+    "pages": "432",
+    "categories": [
+      "Art & design",
+      "Personal growth"
+    ]
   },
   {
     "sources": [
@@ -2171,7 +2431,11 @@
     "firstPublished": "2017",
     "publisher": "Profile Books",
     "released": "Nov 02, 2017",
-    "pages": "384"
+    "pages": "384",
+    "categories": [
+      "Philosophy",
+      "Personal growth"
+    ]
   },
   {
     "sources": [
@@ -2179,7 +2443,27 @@
     ],
     "title": "The Daily Stoic",
     "author": "Ryan Holiday & Stephen Hanselman",
-    "firstPublished": "2016"
+    "firstPublished": "2016",
+    "categories": [
+      "Philosophy",
+      "Personal growth"
+    ]
+  },
+  {
+    "sources": [],
+    "title": "The Dark Forest",
+    "author": "Cixin Liu",
+    "categories": [
+      "Science fiction"
+    ]
+  },
+  {
+    "sources": [],
+    "title": "The Dog Encyclopedia",
+    "author": "DK",
+    "categories": [
+      "Nature"
+    ]
   },
   {
     "sources": [
@@ -2196,9 +2480,9 @@
     "released": "September 25, 2018",
     "pages": "584",
     "categories": [
-      "Biography",
+      "Technology",
       "History",
-      "Technology"
+      "Biography"
     ]
   },
   {
@@ -2216,8 +2500,8 @@
     "released": "2018",
     "pages": "417",
     "categories": [
-      "Philosophy",
-      "Psychology"
+      "Psychology",
+      "Economics"
     ]
   },
   {
@@ -2230,7 +2514,6 @@
     "excerptSource": "https://openlibrary.org/works/OL7924103W",
     "firstPublished": "1990",
     "categories": [
-      "Science fiction",
       "Fantasy"
     ]
   },
@@ -2249,8 +2532,7 @@
     "released": "April 20, 2009",
     "pages": "442",
     "categories": [
-      "Fantasy",
-      "History"
+      "Fantasy"
     ]
   },
   {
@@ -2259,7 +2541,10 @@
     ],
     "title": "The Five Minute Journal",
     "author": "Intelligent Change",
-    "firstPublished": "2013"
+    "firstPublished": "2013",
+    "categories": [
+      "Personal growth"
+    ]
   },
   {
     "sources": [
@@ -2284,7 +2569,10 @@
     "author": "Fyodor Dostoyevsky",
     "publisher": "Penguin Books Limited",
     "released": "July 1, 2010",
-    "pages": "490"
+    "pages": "490",
+    "categories": [
+      "General fiction"
+    ]
   },
   {
     "sources": [
@@ -2294,7 +2582,11 @@
     "author": "Brian Hare & Vanessa Woods",
     "publisher": "Penguin",
     "released": "October 29, 2013",
-    "pages": "386"
+    "pages": "386",
+    "categories": [
+      "Nature",
+      "Science"
+    ]
   },
   {
     "sources": [
@@ -2307,7 +2599,11 @@
     "firstPublished": "1972",
     "publisher": "Random House",
     "released": "July 31, 2014",
-    "pages": "544"
+    "pages": "544",
+    "categories": [
+      "General fiction",
+      "Science fiction"
+    ]
   },
   {
     "sources": [
@@ -2317,7 +2613,12 @@
     "author": "Aleksandr Solzhenitsyn",
     "publisher": "Random House",
     "released": "November 1, 2018",
-    "pages": "691"
+    "pages": "691",
+    "categories": [
+      "History",
+      "Politics",
+      "Biography"
+    ]
   },
   {
     "sources": [
@@ -2335,7 +2636,6 @@
     "pages": "273",
     "categories": [
       "Psychology",
-      "Business",
       "Personal growth"
     ]
   },
@@ -2354,8 +2654,16 @@
     "released": "April 20, 2009",
     "pages": "329",
     "categories": [
-      "Science fiction",
       "Fantasy"
+    ]
+  },
+  {
+    "sources": [],
+    "title": "The Immortality Key",
+    "author": "Brian C. Muraresku & Graham Hancock",
+    "categories": [
+      "Religion",
+      "History"
     ]
   },
   {
@@ -2366,8 +2674,8 @@
     "author": "Michio Kaku",
     "firstPublished": "2011",
     "categories": [
-      "History",
-      "Science"
+      "Science",
+      "Technology"
     ]
   },
   {
@@ -2380,8 +2688,7 @@
     "excerptSource": "https://openlibrary.org/works/OL24138848W",
     "firstPublished": "2007",
     "categories": [
-      "Science fiction",
-      "Fantasy"
+      "Science fiction"
     ]
   },
   {
@@ -2392,7 +2699,10 @@
     "author": "Andrzej Sapkowski",
     "publisher": "Gollancz",
     "released": "August 19, 2010",
-    "pages": "285"
+    "pages": "285",
+    "categories": [
+      "Fantasy"
+    ]
   },
   {
     "sources": [
@@ -2408,7 +2718,6 @@
     "released": "September 13, 2011",
     "pages": "336",
     "categories": [
-      "History",
       "Business"
     ]
   },
@@ -2424,7 +2733,6 @@
     "released": "Sep 17, 2019",
     "pages": "288",
     "categories": [
-      "Philosophy",
       "Politics"
     ]
   },
@@ -2443,9 +2751,7 @@
     "released": "July 31, 2018",
     "pages": "401",
     "categories": [
-      "Science fiction",
-      "History",
-      "Technology"
+      "Science fiction"
     ]
   },
   {
@@ -2458,7 +2764,19 @@
     "firstPublished": "2019",
     "publisher": "The Economist",
     "released": "Jun 04, 2019",
-    "pages": "352"
+    "pages": "352",
+    "categories": [
+      "Science",
+      "History"
+    ]
+  },
+  {
+    "sources": [],
+    "title": "The Morning Star",
+    "author": "Karl Ove Knausgård",
+    "categories": [
+      "General fiction"
+    ]
   },
   {
     "sources": [
@@ -2478,12 +2796,25 @@
     ]
   },
   {
+    "sources": [],
+    "title": "The Pragmatic Programmer",
+    "author": "David Thomas & Andrew Hunt",
+    "categories": [
+      "Technology"
+    ]
+  },
+  {
     "sources": [
       "https://openlibrary.org/works/OL29247621W"
     ],
     "title": "The Price of Time",
     "author": "Edward Chancellor",
-    "firstPublished": "2023"
+    "firstPublished": "2023",
+    "categories": [
+      "Economics",
+      "Finance",
+      "History"
+    ]
   },
   {
     "sources": [
@@ -2495,9 +2826,8 @@
     "excerptSource": "https://openlibrary.org/works/OL1089297W",
     "firstPublished": "1515",
     "categories": [
-      "Fantasy",
-      "Philosophy",
-      "Psychology"
+      "Politics",
+      "Philosophy"
     ]
   },
   {
@@ -2510,9 +2840,7 @@
     "excerptSource": "https://openlibrary.org/works/OL1088577W",
     "firstPublished": "1900",
     "categories": [
-      "Philosophy",
-      "Psychology",
-      "Politics"
+      "Philosophy"
     ]
   },
   {
@@ -2529,9 +2857,8 @@
     "released": "Sep 08, 2020",
     "pages": "256",
     "categories": [
-      "Philosophy",
-      "Psychology",
-      "Economics"
+      "Finance",
+      "Psychology"
     ]
   },
   {
@@ -2545,7 +2872,7 @@
     "excerptSource": "https://openlibrary.org/works/OL59048W",
     "firstPublished": "1989",
     "categories": [
-      "History"
+      "General fiction"
     ],
     "publisher": "Faber & Faber",
     "released": "January 8, 2009",
@@ -2583,9 +2910,8 @@
     "released": "2019",
     "pages": "246",
     "categories": [
-      "Biography",
-      "History",
-      "Economics"
+      "Business",
+      "Biography"
     ]
   },
   {
@@ -2598,9 +2924,9 @@
     "excerptSource": "https://openlibrary.org/works/OL16568840W",
     "firstPublished": "2012",
     "categories": [
-      "Philosophy",
       "Psychology",
-      "Politics"
+      "Politics",
+      "Philosophy"
     ]
   },
   {
@@ -2613,7 +2939,11 @@
     "firstPublished": "2020",
     "publisher": "Octopus Publishing Group",
     "released": "2020",
-    "pages": "304"
+    "pages": "304",
+    "categories": [
+      "Fantasy",
+      "Mythology"
+    ]
   },
   {
     "sources": [
@@ -2629,7 +2959,17 @@
     "released": "1960",
     "pages": "1245",
     "categories": [
-      "History"
+      "History",
+      "Politics"
+    ]
+  },
+  {
+    "sources": [],
+    "title": "The Rise of Carry",
+    "author": "Tim Lee & Jamie Lee & Kevin Coldiron",
+    "categories": [
+      "Finance",
+      "Economics"
     ]
   },
   {
@@ -2656,7 +2996,10 @@
     ],
     "title": "The Status Game",
     "author": "Will Storr",
-    "firstPublished": "2021"
+    "firstPublished": "2021",
+    "categories": [
+      "Psychology"
+    ]
   },
   {
     "sources": [
@@ -2668,7 +3011,7 @@
     "excerptSource": "https://openlibrary.org/works/OL17590212W",
     "firstPublished": "2016",
     "categories": [
-      "History"
+      "Personal growth"
     ]
   },
   {
@@ -2685,8 +3028,7 @@
     "released": "Aug 16, 2011",
     "pages": "464",
     "categories": [
-      "History",
-      "Economics"
+      "History"
     ]
   },
   {
@@ -2695,7 +3037,36 @@
     ],
     "title": "The System of the World",
     "author": "Isaac Newton",
-    "firstPublished": "1740"
+    "firstPublished": "1740",
+    "categories": [
+      "Science",
+      "Mathematics"
+    ]
+  },
+  {
+    "sources": [],
+    "title": "The Technological Republic",
+    "author": "Alexander C. Karp & Nicholas W. Zamiska",
+    "categories": [
+      "Politics",
+      "Technology"
+    ]
+  },
+  {
+    "sources": [],
+    "title": "The Third Realm",
+    "author": "Karl Ove Knausgård",
+    "categories": [
+      "General fiction"
+    ]
+  },
+  {
+    "sources": [],
+    "title": "The Three-Body Problem",
+    "author": "Cixin Liu",
+    "categories": [
+      "Science fiction"
+    ]
   },
   {
     "sources": [
@@ -2707,8 +3078,8 @@
     "excerptSource": "https://openlibrary.org/works/OL17431345W",
     "firstPublished": "1979",
     "categories": [
-      "History",
-      "Art & design"
+      "Art & design",
+      "Philosophy"
     ]
   },
   {
@@ -2727,7 +3098,6 @@
     "pages": "204",
     "categories": [
       "Psychology",
-      "Economics",
       "Business"
     ]
   },
@@ -2741,7 +3111,16 @@
     "excerptSource": "https://openlibrary.org/works/OL2350186W",
     "firstPublished": "1994",
     "categories": [
-      "Economics"
+      "Economics",
+      "Politics"
+    ]
+  },
+  {
+    "sources": [],
+    "title": "The Trouble With Being Born",
+    "author": "Emil Michel Cioran",
+    "categories": [
+      "Philosophy"
     ]
   },
   {
@@ -2759,8 +3138,7 @@
     "released": "April 20, 2009",
     "pages": "344",
     "categories": [
-      "Fantasy",
-      "Science"
+      "Fantasy"
     ]
   },
   {
@@ -2788,7 +3166,7 @@
     "released": "2000",
     "pages": "305",
     "categories": [
-      "Science"
+      "Politics"
     ]
   },
   {
@@ -2806,7 +3184,6 @@
     "pages": "832",
     "categories": [
       "History",
-      "Politics",
       "Economics"
     ]
   },
@@ -2818,7 +3195,10 @@
     "author": "Cixin Liu",
     "publisher": "Bloomsbury Publishing",
     "released": "November 3, 2016",
-    "pages": "470"
+    "pages": "470",
+    "categories": [
+      "Science fiction"
+    ]
   },
   {
     "sources": [
@@ -2851,9 +3231,8 @@
     "released": "",
     "pages": "692",
     "categories": [
-      "Philosophy",
-      "History",
-      "Politics"
+      "Economics",
+      "Philosophy"
     ]
   },
   {
@@ -2864,7 +3243,15 @@
     "author": "Wim Hof",
     "firstPublished": "2020",
     "categories": [
-      "Psychology"
+      "Health"
+    ]
+  },
+  {
+    "sources": [],
+    "title": "The Wolves of Eternity",
+    "author": "Karl Ove Knausgård",
+    "categories": [
+      "General fiction"
     ]
   },
   {
@@ -2875,7 +3262,19 @@
     "author": "Simon Sebag Montefiore",
     "publisher": "Knopf Doubleday Publishing Group",
     "released": "May 16, 2023",
-    "pages": "1345"
+    "pages": "1345",
+    "categories": [
+      "History"
+    ]
+  },
+  {
+    "sources": [],
+    "title": "The X-Files: Cold Cases",
+    "author": "Joe Harris & Chris Carter & Dirk Maggs",
+    "categories": [
+      "Science fiction",
+      "Mystery"
+    ]
   },
   {
     "sources": [
@@ -2889,7 +3288,10 @@
     "firstPublished": "2008",
     "publisher": "Independently published",
     "released": "Mar 26, 2021",
-    "pages": "234"
+    "pages": "234",
+    "categories": [
+      "Science fiction"
+    ]
   },
   {
     "sources": [
@@ -2906,7 +3308,25 @@
     "pages": "230",
     "categories": [
       "Psychology",
-      "History"
+      "Economics"
+    ]
+  },
+  {
+    "sources": [],
+    "title": "This is Not a Maths Book",
+    "author": "Anna Weltman",
+    "categories": [
+      "Mathematics",
+      "Art & design"
+    ]
+  },
+  {
+    "sources": [],
+    "title": "Time Out Country Walks: 52 Walks Near London",
+    "author": "Peter Conway & David Cooke",
+    "categories": [
+      "Travel",
+      "Nature"
     ]
   },
   {
@@ -2924,8 +3344,7 @@
     "released": "October 1, 2012",
     "pages": "656",
     "categories": [
-      "Biography",
-      "Politics"
+      "Biography"
     ]
   },
   {
@@ -2936,7 +3355,11 @@
     "author": "James Oroc",
     "description": "\"A journey from Burning Man to the Akashic Field that suggests how 5-MeO-DMT triggers the human capacity for higher knowledge through direct contact with…",
     "excerptSource": "https://openlibrary.org/works/OL13765085W",
-    "firstPublished": "2009"
+    "firstPublished": "2009",
+    "categories": [
+      "Religion",
+      "Philosophy"
+    ]
   },
   {
     "sources": [
@@ -2944,7 +3367,10 @@
     ],
     "title": "Unbreakable",
     "author": "Ronnie O'Sullivan",
-    "firstPublished": "2023"
+    "firstPublished": "2023",
+    "categories": [
+      "Biography"
+    ]
   },
   {
     "sources": [
@@ -2975,7 +3401,6 @@
     "released": "",
     "pages": "256",
     "categories": [
-      "History",
       "Science"
     ]
   },
@@ -2987,7 +3412,10 @@
     "author": "DK & Martin Rees",
     "publisher": "DK Publishing",
     "released": "September 17, 2012",
-    "pages": "530"
+    "pages": "530",
+    "categories": [
+      "Science"
+    ]
   },
   {
     "sources": [
@@ -3017,8 +3445,8 @@
     "released": "April 27, 2021",
     "pages": "320",
     "categories": [
-      "Mathematics",
-      "Science"
+      "Science",
+      "Politics"
     ]
   },
   {
@@ -3080,6 +3508,14 @@
     "pages": "108"
   },
   {
+    "sources": [],
+    "title": "What Would Arnie Do?",
+    "author": "Pop Press",
+    "categories": [
+      "Personal growth"
+    ]
+  },
+  {
     "sources": [
       "https://openlibrary.org/works/OL25190572W"
     ],
@@ -3087,7 +3523,20 @@
     "author": "J. Storrs Hall",
     "description": "Back in the 60s we were all sure there would be flying cars in our future. Were the futurists and SF writers of the…",
     "excerptSource": "https://openlibrary.org/works/OL25190572W",
-    "firstPublished": "2018"
+    "firstPublished": "2018",
+    "categories": [
+      "Technology",
+      "Economics"
+    ]
+  },
+  {
+    "sources": [],
+    "title": "White Heat 25",
+    "author": "Marco Pierre White",
+    "categories": [
+      "Food & cooking",
+      "Biography"
+    ]
   },
   {
     "sources": [
@@ -3103,9 +3552,8 @@
     "released": "Jun 19, 2018",
     "pages": "368",
     "categories": [
-      "Psychology",
-      "Science",
-      "Health"
+      "Health",
+      "Science"
     ]
   },
   {
@@ -3131,7 +3579,10 @@
     ],
     "title": "Yay! You're Gay! Now What?",
     "author": "Riyadh Khalaf & Melissa McFeeters",
-    "firstPublished": "2019"
+    "firstPublished": "2019",
+    "categories": [
+      "Personal growth"
+    ]
   },
   {
     "sources": [
@@ -3145,8 +3596,7 @@
     "firstPublished": "1974",
     "categories": [
       "Philosophy",
-      "Psychology",
-      "Biography"
+      "General fiction"
     ],
     "publisher": "Perennial Classics",
     "released": "October 1, 2000",
@@ -3165,8 +3615,6 @@
     "publisher": "Random House Audio",
     "released": "Sep 16, 2014",
     "categories": [
-      "Politics",
-      "Economics",
       "Business"
     ]
   }
