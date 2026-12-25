@@ -1,0 +1,95 @@
+# Kept apart from CI because CD waits for all of CI, and these tests are slow: GitHub's runners draw
+# WebGL without a GPU. A failure here is reported but does not hold back a deployment.
+name: Browser tests
+
+on:
+  push:
+    branches:
+      - master
+  pull_request: {}
+  workflow_dispatch: {}
+
+concurrency:
+  group: browser-tests-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  BOOKSHELF_METADATA_OFFLINE: "1"
+  # Each runner is thrown away and shares no cache. The strict sandbox also hides the types
+  # Astro generates and the package folder where Vite keeps its cache.
+  SGT_SEALED: "0"
+
+jobs:
+  build:
+    name: Build for browser tests
+    timeout-minutes: 15
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up the repository
+        uses: ./.github/actions/setup
+        with:
+          tools: bun node
+
+      - name: Build
+        run: bun run build
+
+      - name: Share the output with the test jobs
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: site-dist-${{ github.sha }}
+          path: .sergeant/out/bradenm/website/
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 1
+          overwrite: true
+
+  browser:
+    name: Browser behavior (${{ matrix.shard }}/3)
+    needs: build
+    timeout-minutes: 20
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
+
+    steps:
+      - name: Check out code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up the repository
+        uses: ./.github/actions/setup
+        with:
+          tools: bun node
+
+      - name: Install Chromium
+        run: bunx playwright install --with-deps chromium
+
+      - name: Download production output
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: site-dist-${{ github.sha }}
+          path: .sergeant/out/bradenm/website/
+
+      - name: Browser behavior
+        run: bun run check:browser --shard=${{ matrix.shard }}/3
+
+      - name: Save browser evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: browser-${{ matrix.shard }}
+          path: packages/runtimes/website-e2e/artifacts/
+          retention-days: 14
+          overwrite: true

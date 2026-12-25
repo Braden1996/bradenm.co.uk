@@ -39,10 +39,16 @@ separately when changing the bookshelf; see [bookshelf metadata](bookshelf-metad
 
 [CI](../.github/workflows/ci.yml) runs for pull requests, pushes to `master`, and manual runs. It
 runs repository checks and produces one static build. The `site-dist-<commit SHA>` artifact contains
-`.sergeant/out/bradenm/website/`; browser behaviour and performance checks download and test that exact output. Build output
-and browser/performance evidence are retained for 14 days. Lighthouse runs separately from three
-browser shards, each with one browser worker on its own machine. All jobs must succeed before
-deployment. Diagnostic artifacts are named `lighthouse` and `browser-1` through `browser-3`.
+`.sergeant/out/bradenm/website/`; the Lighthouse performance check downloads and tests that exact output. Build output
+and performance evidence, in the `lighthouse` artifact, are retained for 14 days. All CI jobs must
+succeed before deployment.
+
+[Browser tests](../.github/workflows/browser-tests.yml) run for the same events in their own workflow,
+which deployment does not wait for. They are slow because GitHub's runners draw WebGL without a GPU,
+so run `bun run check:browser` locally before merging a change they cover. The workflow makes its own
+build and tests it in three shards, each with one browser worker on its own machine. A failure is
+reported on the commit but does not hold back or undo a deployment. Evidence is kept for 14 days in
+`browser-1` through `browser-3`.
 
 The deployment output check verifies required pages and headers, rejects non-regular files, and
 enforces the [Pages Free plan asset limits](https://developers.cloudflare.com/pages/platform/limits/)
@@ -87,13 +93,13 @@ are not required. Do not enable a second automatic Cloudflare build alongside th
 ## Redeploy and recover
 
 For a fresh deployment of the current source, open **GitHub Actions → CI → Run workflow**, select
-`master`, and run it. All checks run again before CD uploads the new artifact. This also works after
+`master`, and run it. All CI checks run again before CD uploads the new artifact. This also works after
 the previous artifact expires. An older commit is intentionally skipped when it is no longer the
 latest `master` commit.
 
 If CD fails because of an expired token or account configuration, fix the setting and rerun CI on
 `master`. Review the failing job log first: an authentication failure is separate from a build or
-browser test failure. A skipped CD job usually means CI failed, the run was ineligible, or a newer
+performance failure. A skipped CD job usually means CI failed, the run was ineligible, or a newer
 commit reached `master`.
 
 For an immediate rollback, open **Workers & Pages → bradenm-co-uk → Deployments**. Find a known good
