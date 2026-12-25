@@ -42,6 +42,7 @@ uniform float sceneInset;
 uniform float stage; // the canvas's own top edge in the window
 uniform float veil; // how far down the letterhead's paper reaches
 uniform float light;
+uniform float tint;
 uniform float ground; // how much of the bare page the shoulder may cover
 uniform vec3 press; // x, y on the canvas, and how firmly
 in vec2 at;
@@ -73,10 +74,10 @@ vec4 under(vec2 p){
   vec2 uv=(p+sceneInset)/sceneSize;
   // As soft as the body's own blur beside it, or a cover's corners would show as blocks along
   // the edge: a ring of taps from a small copy of the scene, wide enough to hide its texels.
-  vec4 c=.16*textureLod(scene,uv,3.5);
+  vec4 c=.16*textureLod(scene,uv,2.);
   for(int i=0;i<12;i++){
     float a=float(i)*2.39996;
-    c+=.07*textureLod(scene,uv+vec2(cos(a),sin(a))*(5.+1.6*float(i))/sceneSize,3.5);
+    c+=.07*textureLod(scene,uv+vec2(cos(a),sin(a))*(2.+.75*float(i))/sceneSize,2.);
   }
   float y=(p.y+stage)/max(veil,1.);
   float pale=y<.4?mix(1.,.7,y/.4):mix(.7,0.,clamp((y-.4)/.6,0.,1.));
@@ -87,18 +88,18 @@ void main(){
   float d=edge(at);
   float inside=clamp(.5-d,0.,1.);
   // Nothing is drawn past the shoulder, so the flat middle is not worth working out.
-  if(inside<=0.||(d<-18.&&press.z<=0.)){ink=vec4(0.);return;}
+  if(inside<=0.||(d<-24.&&press.z<=0.)){ink=vec4(0.);return;}
   vec2 e=vec2(.5,0.);
   vec2 slope=vec2(edge(at+e.xy)-edge(at-e.xy),edge(at+e.yx)-edge(at-e.yx));
   vec2 n=slope/max(length(slope),1e-4);
 
   // A squircle shoulder: steep at the very edge, flat before it meets the middle.
-  float bezel=min(9.,radius);
+  float bezel=min(16.,radius);
   float t=clamp(-d/bezel,0.,1.);
   float k=1.-t;
   float rise=min(k*k*k/pow(max(1.-k*k*k*k,.02),.75),3.2);
   vec3 bent=refract(vec3(0.,0.,-1.),normalize(vec3(n*rise,1.)),1./1.5);
-  vec2 shift=bent.xy/-bent.z*(5.+9.*pow(max(1.-k*k*k*k,0.),.25));
+  vec2 shift=bent.xy/-bent.z*(6.+18.*pow(max(1.-k*k*k*k,0.),.25));
 
   // A finger warms the glass and swells it a little.
   vec2 away=at-press.xy;
@@ -107,10 +108,11 @@ void main(){
 
   vec4 c=under(at+shift);
   vec3 seen=min(c.rgb,vec3(1.))+PAPER*(1.-c.a);
+  // The body's own recipe (liquid-glass.css), so the edge is the same glass and only bends more.
   float luma=dot(seen,vec3(.2126,.7152,.0722));
-  seen=clamp(mix(vec3(luma),seen,1.18),0.,1.);
-  // The same tint as the body, a little thinner, so the edge is clearer but never a second colour.
-  seen=mix(seen,vec3(.973,.957,.915),.72);
+  seen=clamp(mix(vec3(luma),seen,2.2),0.,1.);
+  seen=clamp(((seen-.5)*.38+.5)*1.43,0.,1.);
+  seen=mix(seen,vec3(.973,.957,.915),tint);
 
   float shoulder=1.-smoothstep(0.,1.,t);
   float cover=shoulder*mix(ground,1.,clamp(c.a*1.4,0.,1.));

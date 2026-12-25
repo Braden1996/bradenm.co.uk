@@ -29,6 +29,7 @@ interface LensView {
   scrollY: number;
   veil: number;
   light: number;
+  tint: number;
   ground: number;
   press: { x: number; y: number; strength: number };
 }
@@ -213,6 +214,7 @@ export function createGlassRenderer(events: { ready: () => void; lost: () => voi
       gl.uniform1f(onLens("stage"), view.canvas.y);
       gl.uniform1f(onLens("veil"), view.veil);
       gl.uniform1f(onLens("light"), view.light);
+      gl.uniform1f(onLens("tint"), view.tint);
       gl.uniform1f(onLens("ground"), view.ground);
       gl.uniform3f(onLens("press"), view.press.x, view.press.y, view.press.strength);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
