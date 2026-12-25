@@ -7,11 +7,7 @@ async function inspectFirst(page: Page) {
   await expect(page.locator("[data-bookshelf-root]")).toHaveAttribute("data-bookshelf-initialized", "true");
   await bookButton(page, "12 Rules for Life").click();
   const dialog = page.locator("[data-book-inspector]");
-  if ((page.viewportSize()?.width ?? 1350) > 760) await expect(dialog).toHaveAttribute("data-inspector-ready", "true");
-  else {
-    await expect(dialog.locator("[data-inspect-cover]")).toBeVisible();
-    await expect(dialog).not.toHaveAttribute("data-inspector-ready");
-  }
+  await expect(dialog).toHaveAttribute("data-inspector-ready", "true");
   await expect(dialog.locator("[data-inspect-description]")).not.toBeEmpty();
   // Every line of the caption has settled.
   await page.waitForTimeout(1700);
@@ -82,7 +78,7 @@ for (const mobile of [false, true]) {
   }) => {
     // Every key press and screenshot waits for a frame, and CI draws those without a GPU. This
     // took 1.9 of the usual 2 minutes there.
-    if (process.env["CI"] && !mobile) test.setTimeout(240_000);
+    if (process.env["CI"]) test.setTimeout(240_000);
     await page.setViewportSize(mobile ? { width: 390, height: 844 } : { width: 1350, height: 940 });
     const errors: string[] = [];
     page.on("pageerror", (error) => errors.push(error.message));
@@ -90,11 +86,8 @@ for (const mobile of [false, true]) {
     const note = dialog.locator("[data-inspect-details]");
     const rotation = dialog.locator("[data-inspect-rotation]");
     const canvas = dialog.locator("canvas");
-    if (mobile) await expect(canvas).toHaveCount(0);
-    else {
-      await expect(canvas).toBeVisible();
-      await expect(canvas).toHaveCSS("display", "block");
-    }
+    await expect(canvas).toBeVisible();
+    await expect(canvas).toHaveCSS("display", "block");
     await expect(dialog).not.toContainText("Drag the book to turn it");
     await expect(dialog.locator("[data-inspect-reset]")).toHaveCount(0);
     const box = await note.boundingBox();
@@ -138,30 +131,26 @@ for (const mobile of [false, true]) {
     );
     expect(lines.map(({ delay }) => delay)).toEqual(lines.map(({ delay }) => delay).toSorted((a, b) => a - b));
     for (const { travel } of lines) expect(travel).toBeGreaterThan(10);
-    if (!mobile) {
-      const before = await canvas.screenshot();
-      // Only the object rotates; its caption remains upright in the CSS composition.
-      await page.mouse.move(bookBox.x + bookBox.width / 2, bookBox.y + bookBox.height / 2);
-      await page.mouse.down();
-      await page.mouse.move(bookBox.x + bookBox.width / 2 + 65, bookBox.y + bookBox.height / 2 + 12, {
-        steps: 10,
-      });
-      await page.mouse.up();
-      await expect(dialog).toBeVisible();
-      expect((await canvas.screenshot()).equals(before)).toBe(false);
-    } else await expect(rotation).not.toBeVisible();
+    const before = await canvas.screenshot();
+    // Only the object rotates; its caption remains upright in the CSS composition.
+    await page.mouse.move(bookBox.x + bookBox.width / 2, bookBox.y + bookBox.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(bookBox.x + bookBox.width / 2 + 65, bookBox.y + bookBox.height / 2 + 12, {
+      steps: 10,
+    });
+    await page.mouse.up();
+    await expect(dialog).toBeVisible();
+    expect((await canvas.screenshot()).equals(before)).toBe(false);
     expect(await note.boundingBox()).toEqual(box);
     await page.screenshot({
       path: `artifacts/atlas/caption-${mobile ? "mobile" : "desktop"}.png`,
     });
-    if (!mobile) {
-      await rotation.focus();
-      for (let i = 0; i < 29; i++) {
-        // Key presses must reach the focused book in sequence.
-        await page.keyboard.press("ArrowRight");
-      }
-      await page.keyboard.press("Home");
+    await rotation.focus();
+    for (let i = 0; i < 29; i++) {
+      // Key presses must reach the focused book in sequence.
+      await page.keyboard.press("ArrowRight");
     }
+    await page.keyboard.press("Home");
     await expect(note).toHaveCSS("opacity", "1");
     expect(await note.boundingBox()).toEqual(box);
     await page.keyboard.press("Escape");
@@ -171,8 +160,7 @@ for (const mobile of [false, true]) {
     expect(errors).toEqual([]);
     await page.keyboard.press("Enter");
     await expect(dialog).toBeVisible();
-    if (!mobile) await expect(dialog).toHaveAttribute("data-inspector-ready", "true");
-    else await expect(canvas).toHaveCount(0);
+    await expect(dialog).toHaveAttribute("data-inspector-ready", "true");
     await page.mouse.click(4, 4);
     await expect(dialog).not.toBeVisible();
   });
@@ -203,8 +191,10 @@ test("a full desktop inspection adapts to mobile and back without losing the boo
   await page.screenshot({ path: "artifacts/atlas/inspection-centered-curry.png" });
 
   await page.setViewportSize({ width: 390, height: 844 });
-  await expect(dialog).not.toHaveAttribute("data-inspector-ready");
-  await expect(dialog.locator("[data-inspect-cover]")).toBeVisible();
+  // The phone's own live book takes over from the table's.
+  await expect(page.locator("[data-atlas]")).toHaveAttribute("data-atlas-mode", "grid");
+  await expect(dialog).toHaveAttribute("data-inspector-ready", "true");
+  await expect(dialog.locator("canvas")).toBeVisible();
   await expect
     .poll(async () => {
       const above = await book.boundingBox();
@@ -390,7 +380,8 @@ for (const largeText of [false, true]) {
     const dialog = page.locator("[data-book-inspector]");
     const note = dialog.locator("[data-inspect-details]");
     await expect(note.locator("[data-inspect-description]")).toContainText("A practical guide");
-    await expect(dialog).not.toHaveAttribute("data-inspector-ready");
+    if (largeText) await expect(dialog).not.toHaveAttribute("data-inspector-ready");
+    else await expect(dialog).toHaveAttribute("data-inspector-ready", "true");
     await dialog.locator(".book-inspector__details-home").evaluate(async (element) => {
       await Promise.all(element.getAnimations({ subtree: true }).map((animation) => animation.finished));
     });

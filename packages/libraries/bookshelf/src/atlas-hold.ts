@@ -1,3 +1,5 @@
+import type { AtlasBook } from "./atlas-layout";
+
 /** Where a held book faces, in radians, and how far it floats, as a fraction of its height. */
 interface AtlasHoldPose {
   yaw: number;
@@ -7,6 +9,14 @@ interface AtlasHoldPose {
 
 /** A book at rest is turned a little, so its spine and the light across its cover both show. */
 const ATLAS_REST = { yaw: 0.3, pitch: 0.05 };
+
+/** How much of the space it is given a held book fills, leaving room for the nearer edge as it turns. */
+const HELD_SIZE = 0.93;
+
+/** World units to pixels, for a book held in a space of this size. */
+export function heldScale(profile: AtlasBook["profile"], space: { width: number; height: number }): number {
+  return Math.min(space.width / profile.width, space.height / profile.height) * HELD_SIZE;
+}
 
 const TURN = Math.PI * 2;
 /** How far a book can be tipped towards or away from the reader. */

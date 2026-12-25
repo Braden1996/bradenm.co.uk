@@ -62,7 +62,6 @@ test("mobile inspection shows cached artwork and metadata while details are dela
     ).toBe(true);
     await expect(dialog.locator("[data-inspect-facts]")).toContainText("448");
     await expect(dialog.getByRole("button", { name: "Show books in Psychology" })).toBeVisible();
-    await expect(dialog.locator("[data-inspect-rotation]")).not.toBeVisible();
     await page.touchscreen.tap(8, 8);
     await expect(dialog).not.toBeVisible();
     response.resolve();
@@ -71,4 +70,29 @@ test("mobile inspection shows cached artwork and metadata while details are dela
   } finally {
     response.resolve();
   }
+});
+
+test("a lifted book whose 3D cannot load is read from its full flat cover", async ({ page }) => {
+  await page.route(/atlas-renderer[^?]*\.(?:js|ts)(?:\?|$)/, (route) => route.abort());
+  await page.goto("/bookshelf");
+  await expect(page.locator("[data-bookshelf-root]")).toHaveAttribute("data-bookshelf-initialized", "true");
+  const book = bookButton(page, "12 Rules for Life");
+  const dialog = page.locator("[data-book-inspector]");
+  await book.tap();
+  await expect(page.locator("[data-atlas]")).toHaveAttribute("data-atlas-unavailable", "true", { timeout: 25_000 });
+  const cover = dialog.locator("[data-inspect-cover]");
+  await expect(cover).toBeVisible();
+  await expect(cover).toHaveAttribute("src", /\/bookshelf\/covers\//);
+  await page.touchscreen.tap(8, 8);
+  await expect(dialog).toBeHidden();
+  await expect(book).toBeFocused();
+});
+
+test("a browser that cannot show the shelf's pictures is given flat covers", async ({ page }) => {
+  await page.route("**/bookshelf/atlas/*-standing.*", (route) => route.abort());
+  await page.goto("/bookshelf");
+  await expect(page.locator("[data-bookshelf-root]")).toHaveAttribute("data-bookshelf-initialized", "true");
+  const picture = bookButton(page, "12 Rules for Life").locator("img");
+  await expect(picture).toHaveAttribute("src", /\/bookshelf\/covers\//);
+  await expect.poll(() => picture.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0);
 });

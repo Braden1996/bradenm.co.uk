@@ -270,7 +270,7 @@ without presenting them as network performance or optional GPU readiness.
 ## Atlas update — 8 September 2026
 
 Desktop now opens with every book fitted to the viewport, with wheel zoom and two-axis panning.
-Mobile uses a server-rendered grid and does not download Three.js. See
+Mobile uses a server-rendered grid and did not then download Three.js. See
 [Book Atlas](book-atlas.md) for rendering, shared texture sheets, fallback behaviour and current
 review evidence. Exact audit results are retained in `artifacts/performance/budgets.json`.
 The 7 September measurements below describe the preceding bookshelf.
@@ -346,11 +346,11 @@ The generated reports are intentionally ignored by Git and uploaded by CI.
 
 ## Enhancement policy
 
-| Mode   | Selection                                                 | Behaviour                                                                                   |
-| ------ | --------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
-| Static | Reduced motion, Save-Data, or unavailable WebGL context   | Complete printed artwork; static dog poses                                                  |
-| Light  | Coarse pointer, slow connection, or reported low capacity | Desktop 3D with reduced resolution; mobile grid; intent-triggered artwork, short room glide |
-| Full   | Remaining devices                                         | Desktop 3D; mobile grid; intent-triggered artwork and the original scrub transition         |
+| Mode   | Selection                                                 | Behaviour                                                                           |
+| ------ | --------------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| Static | Reduced motion, Save-Data, or unavailable WebGL context   | Complete printed artwork; static dog poses                                          |
+| Light  | Coarse pointer, slow connection, or reported low capacity | Desktop 3D with reduced resolution; mobile grid, 3D open book; short room glide     |
+| Full   | Remaining devices                                         | Desktop 3D; mobile grid; intent-triggered artwork and the original scrub transition |
 
 Missing connection, memory, or processor information is treated as unknown. Vertical touch
 scrolling does not start the portrait. Its printed image remains until the first canvas frame is

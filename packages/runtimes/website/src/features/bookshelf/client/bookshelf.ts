@@ -9,7 +9,7 @@ import {
   type AtlasCamera,
   type AtlasView,
 } from "@bradenm/bookshelf/atlas-camera";
-import { ATLAS, atlasFixed, type AtlasBook } from "@bradenm/bookshelf/atlas-layout";
+import { ATLAS, atlasCoverSource, atlasFixed, type AtlasBook } from "@bradenm/bookshelf/atlas-layout";
 import { parseAtlasPayload } from "@bradenm/bookshelf/atlas-payload";
 import { raisedBounds } from "@bradenm/bookshelf/atlas-raise";
 import { atlasTransition } from "@bradenm/bookshelf/atlas-transition";
@@ -19,6 +19,7 @@ import { askBookshelf } from "@bradenm/bookshelf/bookshelf-ask";
 import { formatBookshelfResultsCount, normalizeNeedle, type BookshelfPayload } from "@bradenm/bookshelf/bookshelf-data";
 import { detach } from "@bradenm/browser-kit/detach";
 import {
+  readAllowsWarmup,
   readEnhancementTier,
   reportWebGLFailure,
   watchEnhancementPolicy,
@@ -27,6 +28,7 @@ import {
 import { fitBookDetails, loadBookDetails, paintBookDetails } from "./book-details";
 import { dismissCaption } from "./caption-exit";
 import { connectShelfSearch, shelfRecord } from "./shelf-search";
+import { liftCover } from "./standing-cover";
 
 interface BookCard {
   card: HTMLElement;
@@ -43,9 +45,18 @@ const COAST = 170;
 const COAST_FLOOR = 0.02;
 /** How long a flat cover can wait for its book before the reader has taken it in, in milliseconds. */
 const COVER_PRESENTED = 120;
+/** A touch this short and this still is a tap, in milliseconds and pixels. */
+const TAP = { time: 300, travel: 8 };
+
+const loadRenderer = () => import("@bradenm/book-atlas/atlas-renderer");
 
 function onScreen(rect?: DOMRect) {
   return !!rect && rect.bottom > 0 && rect.top < innerHeight;
+}
+
+/** Whether a shelf is showing the picture of a standing book, not the flat cover older browsers get. */
+function isStanding(source: string) {
+  return source.endsWith(".avif");
 }
 
 function motion() {
@@ -129,6 +140,16 @@ export function mountBookshelf(root: HTMLElement) {
     button.removeAttribute("popovertarget");
     card.querySelector("[popover]")?.remove();
   }
+  // A browser too old for the shelf's pictures gets the flat covers. Offering both in the page would
+  // cost every phone another element a book. Only the first is asked: a lazy one may not have loaded.
+  const sample = cards[0]?.button.querySelector("img");
+  sample?.decode().catch(() => {
+    if (disposed || !sample.complete || sample.naturalWidth > 0) return;
+    for (const { button, book } of cards) {
+      const picture = button.querySelector("img");
+      if (picture) picture.src = atlasCoverSource(book.cover, 256);
+    }
+  });
   const shelf = cards.map(({ card, book, text, details }) => shelfRecord(card, book, text, details));
   const shelfSearch = search
     ? connectShelfSearch(search, shelf, signal, { changed: scheduleSearch, enter: enterResults })
@@ -148,6 +169,8 @@ export function mountBookshelf(root: HTMLElement) {
   /** When the open book's flat cover came into view; zero until it has. */
   let coverShownAt = 0;
   let preparedCover: HTMLImageElement | null = null;
+  /** On a phone, the picture of the open book that was carried off the shelf. */
+  let standing: ReturnType<typeof liftCover> | null = null;
   let closing = false;
   let captionExit: ReturnType<typeof dismissCaption> | null = null;
   let searchFrame = 0;
@@ -158,7 +181,7 @@ export function mountBookshelf(root: HTMLElement) {
   let restoringFocus = false;
   let hovered: BookCard | null = null;
   let dismissedTooltip: BookCard | null = null;
-  let rotatePointer: { x: number; y: number; id: number } | null = null;
+  let rotatePointer: { x: number; y: number; id: number; at: number; travel: number } | null = null;
   /** Let go of the open book, wherever the pointer went. */
   const releaseBook = () => {
     if (!rotatePointer) return;
@@ -578,15 +601,26 @@ export function mountBookshelf(root: HTMLElement) {
     delete elements.atlas.dataset["atlasReady"];
     delete elements.dialog.dataset["inspectorReady"];
   }
+  /** The picture off the shelf only ever stands in for a live book. Without one, show the full cover. */
+  function layCoverFlat() {
+    if (!selected || !standing || !cover) return;
+    standing.clear();
+    standing = null;
+    delete elements.dialog.dataset["standing"];
+    cover.src = selected.book.cover.src;
+  }
   function rendererFailed() {
     failed = true;
     stopRenderer();
+    if (!closing) layCoverFlat();
     elements.atlas.dataset["atlasUnavailable"] = "true";
     reportWebGLFailure();
   }
   function requestRenderer() {
     if (!active()) return;
     rendererRequested = true;
+    // A phone's shelf is a set of pictures. It only fetches what an open book will be drawn with.
+    if (!desktop.matches && readAllowsWarmup()) void loadRenderer().catch(() => undefined);
     detach(ensureRenderer());
   }
   function requestRendererFromPointerMove() {
@@ -600,8 +634,7 @@ export function mountBookshelf(root: HTMLElement) {
       loading ||
       failed ||
       !active() ||
-      (!rendererRequested && !selected) ||
-      !desktop.matches ||
+      !(selected || (rendererRequested && desktop.matches)) ||
       !motion() ||
       forcedColors.matches
     )
@@ -609,20 +642,22 @@ export function mountBookshelf(root: HTMLElement) {
     const request = ++generation;
     loading = (async () => {
       try {
-        const { AtlasRenderer: Renderer } = await import("@bradenm/book-atlas/atlas-renderer");
-        if (request !== generation || !active() || !desktop.matches || !motion()) return;
+        const { AtlasRenderer: Renderer } = await loadRenderer();
+        if (request !== generation || !active() || !motion()) return;
+        // Setting up would hold up a book already on its way back to a phone's shelf.
+        if (!desktop.matches && (closing || !selected)) return;
         renderer = new Renderer(
           elements,
           visible.map((entry) => entry.book),
           view,
           readEnhancementTier() === "light",
           rendererFailed,
+          !desktop.matches,
         );
         paintCategory();
         if (hovered) renderer.raise(hovered.book.id);
         if (selected) renderer.describe(selected.book.id, blurb);
-        if (selected && elements.dialog.open)
-          await renderer.inspect(selected.book.id, selected.button.getBoundingClientRect(), coverShown);
+        if (selected && !closing && elements.dialog.open) await presentBook(renderer, selected);
       } catch (error) {
         console.warn("The book atlas will use its printed view.", error);
         rendererFailed();
@@ -632,6 +667,11 @@ export function mountBookshelf(root: HTMLElement) {
       }
     })();
     await loading;
+  }
+  function presentBook(live: AtlasRenderer, { book, button }: BookCard) {
+    return desktop.matches
+      ? live.inspect(book.id, button.getBoundingClientRect(), coverShown)
+      : live.present(book.id, standing?.arrived ?? Promise.resolve());
   }
   /** What is written about a book is written in the colour of its cover. */
   function writeInInk(surface: HTMLElement, entry: BookCard) {
@@ -679,13 +719,15 @@ export function mountBookshelf(root: HTMLElement) {
       }),
     );
     delete elements.dialog.dataset["closing"];
-    const origin = entry.button.getBoundingClientRect();
     writeInInk(elements.dialog, entry);
+    const slot = entry.button.querySelector<HTMLElement>(".atlas-book__mobile");
+    const preview = slot?.querySelector("img");
+    const cachedCover = !desktop.matches && !!preview?.complete && preview.naturalWidth > 0;
+    const lifted = cachedCover && !failed && motion() && !forcedColors.matches && isStanding(preview.currentSrc);
+    elements.dialog.toggleAttribute("data-standing", lifted);
     if (title) title.textContent = entry.book.title;
     if (author) author.textContent = entry.book.author;
     if (cover) {
-      const preview = entry.button.querySelector<HTMLImageElement>(".atlas-book__mobile img");
-      const cachedCover = !desktop.matches && preview?.complete && preview.naturalWidth > 0;
       cover.src = cachedCover ? preview.currentSrc : entry.book.cover.src;
       cover.alt = entry.book.title;
       coverShownAt = 0;
@@ -700,7 +742,7 @@ export function mountBookshelf(root: HTMLElement) {
         () => undefined,
       );
       // Keep the decoded grid cover visible while a sharper image loads, without a second entrance.
-      if (cachedCover) {
+      if (cachedCover && !lifted) {
         const image = new Image();
         image.src = entry.book.cover.src;
         void image.decode().then(
@@ -716,9 +758,15 @@ export function mountBookshelf(root: HTMLElement) {
     elements.dialog.showModal();
     fitBookDetails(elements.dialog);
     elements.dialog.scrollTop = 0;
+    if (lifted && slot && cover)
+      standing = liftCover(
+        { cover, canvas: elements.inspectorCanvas, anchor: elements.anchor },
+        slot,
+        entry.book.profile,
+      );
     entry.card.dataset["picked"] = "true";
     renderer?.describe(entry.book.id, blurb);
-    if (renderer) void renderer.inspect(entry.book.id, origin, coverShown).catch(rendererFailed);
+    if (renderer) void presentBook(renderer, entry).catch(rendererFailed);
     else detach(ensureRenderer());
   }
   async function closeBook(animate = true) {
@@ -730,13 +778,15 @@ export function mountBookshelf(root: HTMLElement) {
     captionExit = effect;
     elements.dialog.dataset["closing"] = "true";
     const entry = selected;
-    await Promise.all([renderer?.closeInspection(animate && motion()), effect?.finished]);
+    const moving = animate && motion();
+    await Promise.all([renderer?.closeInspection(moving), standing?.putBack(moving), effect?.finished]);
     effect?.cancel();
     renderer?.settleInspection();
     if (captionExit === effect) captionExit = null;
     if (selected !== entry) return;
     elements.dialog.close();
-    if (!desktop.matches) stopRenderer();
+    standing?.clear();
+    standing = null;
     delete entry.card.dataset["picked"];
     selected = null;
     closing = false;
@@ -1119,7 +1169,7 @@ export function mountBookshelf(root: HTMLElement) {
       if (rotatePointer || closing || !renderer?.grab()) return;
       event.target.closest<HTMLElement>("[data-inspect-rotation]")?.setPointerCapture(event.pointerId);
       rotation?.setAttribute("data-held", "");
-      rotatePointer = { x: event.clientX, y: event.clientY, id: event.pointerId };
+      rotatePointer = { x: event.clientX, y: event.clientY, id: event.pointerId, at: event.timeStamp, travel: 0 };
     },
     { signal },
   );
@@ -1127,14 +1177,22 @@ export function mountBookshelf(root: HTMLElement) {
     "pointermove",
     (event) => {
       if (!rotatePointer || rotatePointer.id !== event.pointerId) return;
-      renderer?.drag(event.clientX - rotatePointer.x, event.clientY - rotatePointer.y);
+      const x = event.clientX - rotatePointer.x;
+      const y = event.clientY - rotatePointer.y;
+      rotatePointer.travel += Math.hypot(x, y);
+      renderer?.drag(x, y);
       rotatePointer.x = event.clientX;
       rotatePointer.y = event.clientY;
     },
     { signal },
   );
   const pointerReleased = (event: PointerEvent) => {
-    if (rotatePointer?.id === event.pointerId) releaseBook();
+    if (rotatePointer?.id !== event.pointerId) return;
+    const { at, travel } = rotatePointer;
+    releaseBook();
+    // A phone has little room beside the book to tap, so tapping the book itself puts it back too.
+    const tapped = event.type === "pointerup" && event.timeStamp - at < TAP.time && travel < TAP.travel;
+    if (tapped && !desktop.matches) detach(closeBook());
   };
   dialog.addEventListener("pointerup", pointerReleased, { signal });
   dialog.addEventListener("pointercancel", pointerReleased, { signal });
@@ -1162,7 +1220,9 @@ export function mountBookshelf(root: HTMLElement) {
     "webglcontextlost",
     (event) => {
       event.preventDefault();
-      rendererFailed();
+      // A phone takes back what nothing is using. The next book asks for it again.
+      if (!desktop.matches && !selected) stopRenderer();
+      else rendererFailed();
     },
     { signal },
   );
@@ -1204,6 +1264,7 @@ export function mountBookshelf(root: HTMLElement) {
     captionExit?.cancel();
     stopArrangement();
     stopRenderer();
+    if (!closing) layCoverFlat();
     resetCamera();
     if (active()) detach(ensureRenderer());
   };
@@ -1216,6 +1277,7 @@ export function mountBookshelf(root: HTMLElement) {
       hideTooltip();
       camera = { zoom: 1, x: 0, y: 0 };
       stopRenderer();
+      layCoverFlat();
       wasDesktop = desktop.matches;
     }
     applyLayout();
@@ -1225,7 +1287,10 @@ export function mountBookshelf(root: HTMLElement) {
   });
   resize.observe(stage);
   // The live book follows the CSS composition when fonts or late details resize the note.
-  const inspectionLayout = new ResizeObserver(() => renderer?.refreshInspection());
+  const inspectionLayout = new ResizeObserver(() => {
+    if (!closing) standing?.fit();
+    renderer?.refreshInspection();
+  });
   inspectionLayout.observe(elements.anchor);
   if (note) inspectionLayout.observe(note);
   const tooltipResize = new ResizeObserver(() => {
