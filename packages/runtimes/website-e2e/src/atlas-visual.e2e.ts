@@ -230,9 +230,9 @@ for (const live of [false, true]) {
     }
     // Once picked up it is still, and costs nothing more to draw.
     const drawn = async () => {
-      const before = await atlas.getAttribute("data-atlas-frames");
+      const frames = await atlas.getAttribute("data-atlas-frames");
       await page.waitForTimeout(500);
-      return before !== (await atlas.getAttribute("data-atlas-frames"));
+      return frames !== (await atlas.getAttribute("data-atlas-frames"));
     };
     await expect.poll(drawn).toBe(false);
     expect(await drawn()).toBe(false);

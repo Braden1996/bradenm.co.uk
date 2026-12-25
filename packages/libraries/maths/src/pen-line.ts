@@ -31,7 +31,7 @@ export function sampleCurve(from: PenPoint, first: PenPoint, second: PenPoint, t
 }
 
 /** Space the points of a line evenly, `step` apart, keeping both of its ends. */
-export function evenPoints(points: PenPoint[], step = 2): PenPoint[] {
+function evenPoints(points: PenPoint[], step = 2): PenPoint[] {
   const first = points[0];
   const last = points.at(-1);
   if (!first || !last) return [];

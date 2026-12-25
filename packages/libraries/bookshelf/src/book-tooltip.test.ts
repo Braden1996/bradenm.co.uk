@@ -47,6 +47,7 @@ describe("book tooltip placement", () => {
 describe("book tooltip stroke", () => {
   const book = { x: 300, y: 200, width: 80, height: 60 };
   const right = { x: 420, y: 190, ...note };
+  const draw = (name: string) => drawBookTooltip(book, right, underline, viewport, name).line;
 
   test("underlines the title, then ends just off the book", () => {
     for (const label of [right, { ...right, x: 40 }, { ...right, y: 60 }, { ...right, y: 340 }]) {
@@ -68,7 +69,6 @@ describe("book tooltip stroke", () => {
   });
 
   test("gives each book its own stroke and draws it the same way every time", () => {
-    const draw = (name: string) => drawBookTooltip(book, right, underline, viewport, name).line;
     expect(new Set(["Dune", "Emma", "Ulysses", "Sapiens"].map(draw)).size).toBe(4);
     expect(draw("Dune")).toBe(draw("Dune"));
   });

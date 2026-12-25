@@ -433,9 +433,9 @@ export function mountBookshelf(root: HTMLElement) {
       entry.book.profile,
       view.unit * camera.zoom,
     );
-    const note = { width: tooltip.offsetWidth, height: tooltip.offsetHeight };
-    const neighbours = visible.filter((other) => other !== entry).map((other) => onTable(other.button));
-    const label = { ...placeBookTooltip(book, note, table, neighbours), ...note };
+    const size = { width: tooltip.offsetWidth, height: tooltip.offsetHeight };
+    const neighbours = visible.flatMap((other) => (other === entry ? [] : [onTable(other.button)]));
+    const label = { ...placeBookTooltip(book, size, table, neighbours), ...size };
     tooltip.style.left = `${label.x}px`;
     tooltip.style.top = `${label.y}px`;
     const name = tooltip.querySelector<HTMLElement>("[data-tooltip-title]");
