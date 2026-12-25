@@ -1,0 +1,5 @@
+rules:
+  dangerous-triggers:
+    ignore:
+      # Deploys only what CI built from a push to master in this repository, never a fork's code.
+      - cd.yml

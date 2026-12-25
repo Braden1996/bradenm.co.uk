@@ -1,0 +1,27 @@
+name: Set up the repository
+description: Install the pinned tools, Sergeant and its plugins, and the packages.
+
+inputs:
+  tools:
+    description: The tools from mise.toml to install, separated by spaces. Every one of them when empty.
+    default: ""
+
+runs:
+  using: composite
+  steps:
+    - name: Install pinned tools
+      uses: jdx/mise-action@c722c743dbd892aaee8cd40b27c07c71f159aa28 # v5.7.0
+      with:
+        version: 2026.12.18
+        install_args: ${{ inputs.tools }}
+
+    # The release here, its commit, sergeant.lock and the Dockerfile's SGT_VERSION move together.
+    - name: Install Sergeant
+      uses: Braden1996/sergeant-releases/actions/setup@5c32b41ff51a1c714007957d4c4d39690ce86236 # v0.31.0
+      with:
+        version: v0.31.0
+        seal-sysctl: "true"
+
+    - name: Install packages
+      shell: bash
+      run: sgt install --frozen

@@ -50,8 +50,8 @@ loads a light 3D inspection on demand. The mobile grid itself still needs no 3D 
 
 ## Rendering and ownership
 
-The catalogue, layout, camera and transitions live in `packages/libraries/bookshelf`; the WebGL scene
-in `packages/libraries/book-atlas`; and the page's input and dialog in the website's bookshelf feature.
+The catalogue, layout, camera and transitions live in `packages/libraries/pure/bookshelf`; the WebGL scene
+in `packages/libraries/dom/book-atlas`; and the page's input and dialog in the website's bookshelf feature.
 
 - `atlas-layout.ts` defines deterministic visual profiles and a packing pass with continuous
   positions, rotated footprints and gaps. Title order follows the horizontal axis without
@@ -131,17 +131,17 @@ long-lived server module or served through a separate generated CSS endpoint.
 bun run bookshelf:covers:upgrade
 bunx playwright install chromium
 bun run bookshelf:atlas-assets
-bun run check:atlas-assets
+bun run bookshelf:atlas-assets --check
 ```
 
 The atlas command renders transparent 640px previews using the same scene and lighting, then
 builds content-hashed preview and cover sheets. It records provenance and dimensions in
-`packages/libraries/bookshelf/src/data/bookshelf-atlas.json`; the freshness check covers rendering and sheet-generation inputs.
+`packages/libraries/pure/bookshelf/src/data/bookshelf-atlas.json`; the freshness check covers rendering and sheet-generation inputs.
 `--limit 12` produces a representative proof without replacing the public manifest.
 
 Most covers are the publisher's own artwork at print size, from Google Books and Apple Books. Of
 the 250, 205 reach 1000px on the longest edge; the other 45 are listed in
-`packages/libraries/bookshelf/src/data/bookshelf-cover-quality.json`. When looking for a better one:
+`packages/libraries/pure/bookshelf/src/data/bookshelf-cover-quality.json`. When looking for a better one:
 
 - Open Library lists the ISBNs of a book's editions. Apple's `itunes.apple.com/lookup?isbn=` takes
   about a hundred at a time. Its title search allows only about one request a minute.
@@ -159,7 +159,7 @@ stays soft. Run `bun run bookshelf:covers` after it to cut the smaller sizes, th
 
 Cover candidates use 256/512/768px widths where originals permit; inspection masters are capped
 at 1536px on the longest edge. Recorded source URLs and edition matches remain
-in `packages/libraries/bookshelf/src/data/bookshelf-covers.json`.
+in `packages/libraries/pure/bookshelf/src/data/bookshelf-covers.json`.
 
 ## Verification
 

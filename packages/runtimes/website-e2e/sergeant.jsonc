@@ -1,5 +1,6 @@
 {
   "name": "@bradenm/website-e2e",
   "kind": "ts:dom",
-  "dependencies": ["@bradenm/bookshelf", "@bradenm/browser-kit"],
+  "dependencies": ["@bradenm/bookshelf"],
+  "devDependencies": ["@bradenm/browser-kit"],
 }

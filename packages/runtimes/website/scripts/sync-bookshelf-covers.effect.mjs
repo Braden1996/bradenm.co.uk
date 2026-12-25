@@ -7,7 +7,7 @@ import path from "node:path";
 import sharp from "sharp";
 
 const projectRoot = path.resolve(import.meta.dirname, "..");
-const catalogueDir = path.resolve(projectRoot, "../../libraries/bookshelf/src/data");
+const catalogueDir = path.resolve(projectRoot, "../../libraries/pure/bookshelf/src/data");
 const csvPath = path.join(catalogueDir, "bookshelf.csv");
 const manifestPath = path.join(catalogueDir, "bookshelf-covers.json");
 const coverDir = path.join(projectRoot, "public", "bookshelf", "covers");

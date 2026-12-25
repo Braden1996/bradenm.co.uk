@@ -19,7 +19,7 @@ interface PreviewManifest {
 }
 
 const fingerprint = await atlasFingerprint();
-const manifestPath = "../../libraries/bookshelf/src/data/bookshelf-atlas.json";
+const manifestPath = "../../libraries/pure/bookshelf/src/data/bookshelf-atlas.json";
 const books = loadBookshelfSource().payload.atlas;
 
 if (process.argv.includes("--check")) {
@@ -52,7 +52,7 @@ if (process.argv.includes("--check")) {
   const output = partial ? "artifacts/atlas-proof" : "public/bookshelf/atlas";
   await mkdir(output, { recursive: true });
   const bundle = await Bun.build({
-    entrypoints: ["../../libraries/book-atlas/src/atlas-preview.effect.ts"],
+    entrypoints: ["../../libraries/dom/book-atlas/src/atlas-preview.effect.ts"],
     target: "browser",
     minify: true,
   });

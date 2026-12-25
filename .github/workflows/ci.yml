@@ -16,7 +16,6 @@ permissions:
 
 env:
   BOOKSHELF_METADATA_OFFLINE: "1"
-  SGT_VERSION: v0.29.2
   # Each runner is thrown away and shares no cache. The strict sandbox also hides the types
   # Astro generates and the package folder where Vite keeps its cache.
   SGT_SEALED: "0"
@@ -29,30 +28,12 @@ jobs:
 
     steps:
       - name: Check out code
-        uses: actions/checkout@v7.0.1
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          node-version-file: .node-version
+          persist-credentials: false
 
-      - name: Setup Bun package manager
-        uses: oven-sh/setup-bun@v2.2.0
-        with:
-          bun-version-file: package.json
-
-      - name: Install Sergeant
-        run: |
-          curl -fsSL "https://github.com/Braden1996/sergeant-releases/releases/download/$SGT_VERSION/install.sh" | sh
-          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
-
-      - name: Let Sergeant isolate its runs
-        run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
-
-      - name: Install dependencies
-        run: |
-          sgt providers install --frozen
-          sgt install
+      - name: Set up the repository
+        uses: ./.github/actions/setup
 
       - name: Check
         run: bun run check
@@ -64,33 +45,14 @@ jobs:
 
     steps:
       - name: Check out code
-        uses: actions/checkout@v7.0.1
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          node-version-file: .node-version
+          persist-credentials: false
 
-      - name: Setup Bun package manager
-        uses: oven-sh/setup-bun@v2.2.0
+      - name: Set up the repository
+        uses: ./.github/actions/setup
         with:
-          bun-version-file: package.json
-
-      - name: Install Sergeant
-        run: |
-          curl -fsSL "https://github.com/Braden1996/sergeant-releases/releases/download/$SGT_VERSION/install.sh" | sh
-          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
-
-      - name: Let Sergeant isolate its runs
-        run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
-
-      - name: Install dependencies
-        run: |
-          sgt providers install --frozen
-          sgt install
-
-      - name: Verify Rulesync outputs
-        run: bun run check:rulesync
+          tools: bun node
 
       - name: Build
         run: bun run build
@@ -99,7 +61,7 @@ jobs:
         run: bun run check:deployment
 
       - name: Save production output
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: site-dist-${{ github.sha }}
           path: .sergeant/out/bradenm/website/
@@ -116,33 +78,20 @@ jobs:
 
     steps:
       - name: Check out code
-        uses: actions/checkout@v7.0.1
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          node-version-file: .node-version
+          persist-credentials: false
 
-      - name: Setup Bun package manager
-        uses: oven-sh/setup-bun@v2.2.0
+      - name: Set up the repository
+        uses: ./.github/actions/setup
         with:
-          bun-version-file: package.json
-
-      - name: Install Sergeant
-        run: |
-          curl -fsSL "https://github.com/Braden1996/sergeant-releases/releases/download/$SGT_VERSION/install.sh" | sh
-          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
-
-      - name: Install dependencies
-        run: |
-          sgt providers install --frozen
-          sgt install
+          tools: bun node
 
       - name: Install Chromium
         run: bunx playwright install --with-deps chromium
 
       - name: Download production output
-        uses: actions/download-artifact@v8
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: site-dist-${{ github.sha }}
           path: .sergeant/out/bradenm/website/
@@ -152,7 +101,7 @@ jobs:
 
       - name: Save performance evidence
         if: always()
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: lighthouse
           path: packages/runtimes/website-e2e/artifacts/
@@ -171,33 +120,20 @@ jobs:
 
     steps:
       - name: Check out code
-        uses: actions/checkout@v7.0.1
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          node-version-file: .node-version
+          persist-credentials: false
 
-      - name: Setup Bun package manager
-        uses: oven-sh/setup-bun@v2.2.0
+      - name: Set up the repository
+        uses: ./.github/actions/setup
         with:
-          bun-version-file: package.json
-
-      - name: Install Sergeant
-        run: |
-          curl -fsSL "https://github.com/Braden1996/sergeant-releases/releases/download/$SGT_VERSION/install.sh" | sh
-          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
-
-      - name: Install dependencies
-        run: |
-          sgt providers install --frozen
-          sgt install
+          tools: bun node
 
       - name: Install Chromium
         run: bunx playwright install --with-deps chromium
 
       - name: Download production output
-        uses: actions/download-artifact@v8
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: site-dist-${{ github.sha }}
           path: .sergeant/out/bradenm/website/
@@ -207,7 +143,7 @@ jobs:
 
       - name: Save browser evidence
         if: always()
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: browser-${{ matrix.shard }}
           path: packages/runtimes/website-e2e/artifacts/

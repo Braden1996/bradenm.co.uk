@@ -5,18 +5,17 @@ function displacedDots(page: Page) {
     const canvas = document.querySelector<HTMLCanvasElement>("[data-about-portrait-canvas]");
     const gl = canvas?.getContext("webgl2");
     if (!gl) throw new Error("Portrait context is unavailable");
-    // SAFETY: WebGL documents what each of these parameters returns.
-    const activeTexture = gl.getParameter(gl.ACTIVE_TEXTURE) as number;
-    // SAFETY: as above.
-    const readFramebuffer = gl.getParameter(gl.READ_FRAMEBUFFER_BINDING) as WebGLFramebuffer | null;
-    // SAFETY: as above.
-    const drawFramebuffer = gl.getParameter(gl.DRAW_FRAMEBUFFER_BINDING) as WebGLFramebuffer | null;
+    const activeTexture = Number(gl.getParameter(gl.ACTIVE_TEXTURE));
+    const readBinding: unknown = gl.getParameter(gl.READ_FRAMEBUFFER_BINDING);
+    const readFramebuffer = readBinding instanceof WebGLFramebuffer ? readBinding : null;
+    const drawBinding: unknown = gl.getParameter(gl.DRAW_FRAMEBUFFER_BINDING);
+    const drawFramebuffer = drawBinding instanceof WebGLFramebuffer ? drawBinding : null;
     const framebuffer = gl.createFramebuffer();
     try {
       // Unit five holds the actual per-dot positions, encoded around 32767.
       gl.activeTexture(gl.TEXTURE5);
-      // SAFETY: as above.
-      const positions = gl.getParameter(gl.TEXTURE_BINDING_2D) as WebGLTexture | null;
+      const positionBinding: unknown = gl.getParameter(gl.TEXTURE_BINDING_2D);
+      const positions = positionBinding instanceof WebGLTexture ? positionBinding : null;
       gl.bindFramebuffer(gl.FRAMEBUFFER, framebuffer);
       gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, positions, 0);
       if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE)

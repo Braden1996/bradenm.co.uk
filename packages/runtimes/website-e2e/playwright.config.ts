@@ -1,4 +1,5 @@
 import { chromium, defineConfig, type PlaywrightTestConfig } from "@playwright/test";
+import { sergeant } from "@sgt-build/playwright";
 
 const externalPreview = process.env["BROWSER_TEST_BASE_URL"];
 
@@ -6,7 +7,7 @@ const externalPreview = process.env["BROWSER_TEST_BASE_URL"];
 // judged by the performance budgets, so these limits only need to catch something that is stuck.
 const softwareRendered = Boolean(process.env["CI"]);
 
-const config: PlaywrightTestConfig = defineConfig({
+const options: PlaywrightTestConfig & Record<string, unknown> = {
   testDir: "./src",
   testMatch: "**/*.e2e.ts",
   fullyParallel: false,
@@ -31,6 +32,9 @@ const config: PlaywrightTestConfig = defineConfig({
         reuseExistingServer: !process.env["CI"],
         timeout: 10000,
       },
-});
+};
+
+// Under `sgt test`, Sergeant picks the test files and where their results go.
+const config: PlaywrightTestConfig = defineConfig(sergeant(options));
 
 export default config;

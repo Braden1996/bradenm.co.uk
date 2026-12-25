@@ -23,11 +23,7 @@
     "build:offline": "bun run bookshelf:metadata --offline && sgt build website",
     "build:docker": "docker build --output .sergeant/out/bradenm/website .",
     "build:fonts": "docker build --target fonts-out --output packages/runtimes/website/public/fonts .",
-    "check": "bun run check:rulesync && bun run check:atlas-assets && bun run check:metadata && bun run sync && sgt check && bun run check:tests",
-    "check:rulesync": "rulesync doctor --strict && rulesync generate --check",
-    "check:atlas-assets": "bun run --cwd packages/runtimes/website bookshelf:atlas-assets --check",
-    "check:metadata": "bun run bookshelf:metadata --check",
-    "check:tests": "bun test packages",
+    "check": "bun run sync && sgt check && sgt test",
     "check:deployment": "bun run --cwd packages/runtimes/website check:deployment",
     "check:browser": "bun run --cwd packages/runtimes/website-e2e browser",
     "check:performance": "bun run --cwd packages/runtimes/website-e2e performance",
@@ -59,11 +55,12 @@
     "typescript": "6.0.3"
   },
   "workspaces": {
-    "packages": ["packages/libraries/*", "packages/runtimes/*"],
+    "packages": ["packages/libraries/*/*", "packages/runtimes/*"],
     "catalog": {
       "@astrojs/check": "0.9.10",
       "@leeoniya/ufuzzy": "1.0.19",
       "@playwright/test": "1.63.0",
+      "@sgt-build/playwright": "0.27.0",
       "@sgt-build/tsconfig": "0.27.0",
       "@types/bun": "1.3.14",
       "@types/node": "26.2.0",

@@ -18,10 +18,12 @@ with the tested artifact. See the [Web Analytics CSP guidance](https://developer
 
 ## Build and CI
 
-Use Node 24 from `.node-version` and the Bun version pinned in `package.json`. Install [Sergeant](https://github.com/Braden1996/sergeant-releases)
-at the version in `.github/workflows/ci.yml`, then the dependencies with `sgt install`. Reproduce the CI build with:
+`mise.toml` pins Bun, Node and the programs Sergeant's plugins run. Install [Sergeant](https://github.com/Braden1996/sergeant-releases)
+at the version in `.github/actions/setup/action.yml`; that file, `sergeant.lock` and the `Dockerfile` change version together.
+Reproduce the CI build with:
 
 ```sh
+mise install
 sgt providers install --frozen
 sgt install
 BOOKSHELF_METADATA_OFFLINE=1 bun run check

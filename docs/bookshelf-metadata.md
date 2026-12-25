@@ -2,7 +2,7 @@
 
 `bun run build` starts with a small catalogue sync, then builds the static Astro
 site. Previously checked titles use the committed cache, so an unchanged build
-makes no external metadata requests. Adding a title to `packages/libraries/bookshelf/src/data/bookshelf.json`
+makes no external metadata requests. Adding a title to `packages/libraries/pure/bookshelf/src/data/bookshelf.json`
 automatically queues a lookup on the next build.
 
 ```sh
@@ -10,7 +10,7 @@ bun run bookshelf:metadata           # Look up titles not yet checked
 bun run bookshelf:metadata --retry   # Retry failed or unmatched titles
 bun run bookshelf:metadata --refresh # Revisit the whole catalogue
 bun run bookshelf:metadata --offline # Regenerate output using saved data only
-bun run check:metadata               # Check generated output without network access
+bun run bookshelf:metadata --check   # Check generated output without network access
 bun run build:offline                # Entire site build using saved metadata
 ```
 
@@ -43,17 +43,17 @@ what it is mostly about first, since the back cover prints that one. Novels take
 mathematics. A new book shows the guess until it is given an entry, and a test fails until it has
 one that search understands.
 
-- `packages/libraries/bookshelf/src/data/bookshelf-metadata-cache.json` saves matches, source work/edition IDs,
+- `packages/libraries/pure/bookshelf/src/data/bookshelf-metadata-cache.json` saves matches, source work/edition IDs,
   timestamps, failure reasons, source subjects and fetched details.
-- `packages/libraries/bookshelf/src/data/bookshelf-details.json` contains hand-curated overrides. Its fields win
+- `packages/libraries/pure/bookshelf/src/data/bookshelf-details.json` contains hand-curated overrides. Its fields win
   over fetched values, and curated descriptions replace excerpt attribution.
   An empty string suppresses a known incorrect field. For example, the catalogue
   year for _Meditations_ refers to a later edition, so it is not shown as the
   work's first publication date.
-- `packages/libraries/bookshelf/src/data/bookshelf-categories.json` contains the reviewed categories of every
+- `packages/libraries/pure/bookshelf/src/data/bookshelf-categories.json` contains the reviewed categories of every
   book. They win over both the overrides and the fetched values.
-- `packages/libraries/bookshelf/src/data/bookshelf-metadata.json` is the merged, generated public payload.
-- `packages/libraries/bookshelf/src/data/bookshelf-metadata-report.json` records coverage and missing fields for
+- `packages/libraries/pure/bookshelf/src/data/bookshelf-metadata.json` is the merged, generated public payload.
+- `packages/libraries/pure/bookshelf/src/data/bookshelf-metadata-report.json` records coverage and missing fields for
   every incomplete title.
 
 Failed refreshes retain previously successful details. Unmatched and failed

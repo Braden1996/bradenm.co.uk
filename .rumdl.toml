@@ -1,0 +1,7 @@
+[global]
+disable = [
+  # oxfmt lays Markdown out, so the length of a line is its business.
+  "MD013",
+  # lychee checks links. rumdl sees only the Markdown files, so it calls every folder missing.
+  "MD057",
+]

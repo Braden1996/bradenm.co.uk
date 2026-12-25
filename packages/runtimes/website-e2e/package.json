@@ -12,14 +12,15 @@
   },
   "dependencies": {
     "@bradenm/bookshelf": "workspace:*",
-    "@bradenm/browser-kit": "workspace:*",
-    "@playwright/test": "catalog:",
-    "sharp": "catalog:",
-    "valibot": "catalog:"
+    "@playwright/test": "catalog:"
   },
   "devDependencies": {
+    "@bradenm/browser-kit": "workspace:*",
+    "@sgt-build/playwright": "catalog:",
     "@types/bun": "catalog:",
     "@types/node": "catalog:",
-    "lighthouse": "catalog:"
+    "lighthouse": "catalog:",
+    "sharp": "catalog:",
+    "valibot": "catalog:"
   }
 }
