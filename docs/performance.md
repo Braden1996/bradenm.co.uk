@@ -436,10 +436,10 @@ blocked scripts and delayed fonts, breakpoints and DPR 1/2/3, reduced motion, Sa
 WebGL, context loss, hidden-tab resume, native touch scrolling, stable listener counts, and no
 recurring animation work before intent.
 
-CI builds one production artifact, runs browser behaviour and performance budgets against that
-artifact, and retains output and evidence for 14 days. Lighthouse and three browser shards run on
-separate machines; each browser shard keeps one worker so its GPU checks do not compete. Every
-check must pass. Cloudflare deployment uses the same artifact
+CI builds one production artifact, runs the performance budgets against that artifact, and retains
+output and evidence for 14 days. Every CI check must pass. Browser tests run in a separate workflow
+that does not hold back deployment, in three shards on separate machines; each shard keeps one
+worker so its GPU checks do not compete. Cloudflare deployment uses the CI artifact
 after successful CI on the latest `master` commit. Manual redeployment runs CI again; see
 [deployment](deployment.md) for the pipeline and recovery steps.
 
