@@ -52,9 +52,9 @@ function paintedDisplacement(before: number[], after: number[]) {
   return bestOffset;
 }
 
-for (const { name, viewport, travel } of [
-  { name: "desktop", viewport: { width: 1350, height: 640 }, travel: 480 },
-  { name: "mobile", viewport: { width: 390, height: 844 }, travel: 0 },
+for (const { name, viewport } of [
+  { name: "desktop", viewport: { width: 1350, height: 640 } },
+  { name: "mobile", viewport: { width: 390, height: 700 } },
 ]) {
   test(`${name} paper texture stays attached through scrolling, pulling, and release`, async ({ page }) => {
     await page.setViewportSize(viewport);
@@ -74,7 +74,7 @@ for (const { name, viewport, travel } of [
       content: `
         :root, .page-wrap { --paper-sheet: url("${tile}") !important; }
         .panel-shell__body, .about-template__letterhead,
-        [data-paper-foot-wash], [data-paper-overscroll], [data-paper-occlusion] {
+        [data-paper-foot-wash], [data-paper-foot-edge], [data-paper-overscroll], [data-paper-occlusion] {
           visibility: hidden !important;
         }
       `,
@@ -95,12 +95,12 @@ for (const { name, viewport, travel } of [
     expect(paintedDisplacement(beforeRows, boundaryRows)).toBeCloseTo(-80, 0);
     expect(boundary.attachments).toEqual(["local"]);
 
-    for (const distance of travel ? [8, 64, travel, 64, 8] : [0]) {
+    for (const distance of [8, 64, 480, 64, 8]) {
       await holdPull(page, distance);
       const frame = await paperGeometry(page);
       const rows = await textureRows(page);
       expect(frame.scrollTop).toBe(boundary.scrollTop);
-      if (distance) expect(frame.sheetTop).toBeLessThan(boundary.sheetTop - 1);
+      expect(frame.sheetTop).toBeLessThan(boundary.sheetTop - 1);
       expect(frame.scrollHeight).toBe(initial.scrollHeight);
       expect(frame.attachments).toEqual(boundary.attachments);
       expect(
