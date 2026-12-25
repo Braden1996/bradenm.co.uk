@@ -33,7 +33,9 @@ const HIGHLIGHT = "shelf-match";
 /** Go over the words that were asked for, wherever a caption begins one with them. */
 function markMatches(cards: HTMLElement[], sought: string[]) {
   if (!("highlights" in CSS)) return;
+  const grid = cards[0]?.closest("[data-book-grid]");
   CSS.highlights.delete(HIGHLIGHT);
+  grid?.removeAttribute("data-marked");
   const asked = sought.filter((word) => word.length > 1);
   if (!asked.length) return;
   const ranges: Range[] = [];
@@ -54,7 +56,9 @@ function markMatches(cards: HTMLElement[], sought: string[]) {
       }
     }
   }
-  if (ranges.length) CSS.highlights.set(HIGHLIGHT, new Highlight(...ranges));
+  if (!ranges.length) return;
+  CSS.highlights.set(HIGHLIGHT, new Highlight(...ranges));
+  grid?.setAttribute("data-marked", "");
 }
 
 interface ShelfSearch {

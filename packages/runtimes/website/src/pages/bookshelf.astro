@@ -16,6 +16,8 @@ const { books, payload } = loadBookshelfSource();
 const firstCover = books.find(
   (book) => book.cover.src && book.cover.width > 0 && book.cover.height > 0,
 );
+// A phone opens on three rows of three. A cover left out of these waits behind the lazy ones.
+const firstScreen = 9;
 const pageDescription =
   "Search Braden Marshall's personal bookshelf across physical, audiobook, and Kindle editions.";
 ---
@@ -43,7 +45,7 @@ const pageDescription =
       <BookshelfTemplate
         books={books}
         payloadJson={serializeAtlasPayload(payload)}
-        eagerCoverCount={6}
+        eagerCoverCount={firstScreen}
       />
     </div>
   </AboutTemplate>
