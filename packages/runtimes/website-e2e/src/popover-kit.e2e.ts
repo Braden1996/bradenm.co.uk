@@ -7,11 +7,7 @@ async function inspectFirst(page: Page) {
   await expect(page.locator("[data-bookshelf-root]")).toHaveAttribute("data-bookshelf-initialized", "true");
   await bookButton(page, "12 Rules for Life").click();
   const dialog = page.locator("[data-book-inspector]");
-  if ((page.viewportSize()?.width ?? 1350) > 760) await expect(dialog).toHaveAttribute("data-inspector-ready", "true");
-  else {
-    await expect(dialog.locator("[data-inspect-cover]")).toBeVisible();
-    await expect(dialog).not.toHaveAttribute("data-inspector-ready");
-  }
+  await expect(dialog).toHaveAttribute("data-inspector-ready", "true");
   await expect(dialog.locator("[data-inspect-description]")).not.toBeEmpty();
   // Every line of the caption has settled.
   await page.waitForTimeout(1700);
@@ -90,7 +86,6 @@ for (const mobile of [false, true]) {
     const note = dialog.locator("[data-inspect-details]");
     const rotation = dialog.locator("[data-inspect-rotation]");
     const canvas = dialog.locator("canvas");
-    await expect(dialog).toHaveAttribute("data-inspector-ready", "true");
     await expect(canvas).toBeVisible();
     await expect(canvas).toHaveCSS("display", "block");
     await expect(dialog).not.toContainText("Drag the book to turn it");
@@ -196,8 +191,10 @@ test("a full desktop inspection adapts to mobile and back without losing the boo
   await page.screenshot({ path: "artifacts/atlas/inspection-centered-curry.png" });
 
   await page.setViewportSize({ width: 390, height: 844 });
-  await expect(dialog).not.toHaveAttribute("data-inspector-ready");
-  await expect(dialog.locator("[data-inspect-cover]")).toBeVisible();
+  // The phone's own live book takes over from the table's.
+  await expect(page.locator("[data-atlas]")).toHaveAttribute("data-atlas-mode", "grid");
+  await expect(dialog).toHaveAttribute("data-inspector-ready", "true");
+  await expect(dialog.locator("canvas")).toBeVisible();
   await expect
     .poll(async () => {
       const above = await book.boundingBox();
@@ -383,7 +380,8 @@ for (const largeText of [false, true]) {
     const dialog = page.locator("[data-book-inspector]");
     const note = dialog.locator("[data-inspect-details]");
     await expect(note.locator("[data-inspect-description]")).toContainText("A practical guide");
-    await expect(dialog).not.toHaveAttribute("data-inspector-ready");
+    if (largeText) await expect(dialog).not.toHaveAttribute("data-inspector-ready");
+    else await expect(dialog).toHaveAttribute("data-inspector-ready", "true");
     await dialog.locator(".book-inspector__details-home").evaluate(async (element) => {
       await Promise.all(element.getAnimations({ subtree: true }).map((animation) => animation.finished));
     });
