@@ -302,6 +302,9 @@ const suggestions = [
       content: none;
     }
     .shelf-search :global(.overlay-search-bar) {
+      /* On an iPhone it sits 6px above the window's edge, and nothing fixed is painted past that.
+         A shadow any deeper is cut off in a straight line, so this one is spent by then. */
+      --glass-shadow: 0 0 0 0.5px #5145302e, 0 1px 4px #51453026, 0 0 14px -8px #51453059;
       /* It springs up to be typed in, and settles back without dipping below its size. */
       transition: transform 220ms ease-out;
     }
