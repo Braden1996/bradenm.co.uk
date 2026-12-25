@@ -4,7 +4,17 @@ import { heldScale } from "./atlas-hold";
 import { SHELF, SHELF_SLOT, shelfStance } from "./atlas-shelf";
 import { printInHand, printInSlot } from "./atlas-standing";
 
-const profile = { width: 3, height: 4.6, depth: 0.5, rotation: 0.1 };
+const profile = {
+  width: 3,
+  height: 4.6,
+  depth: 0.5,
+  rotation: 0.1,
+  offsetX: 0,
+  offsetZ: 0,
+  hardback: true,
+  coated: true,
+  seed: 1,
+};
 
 describe("a book's shelf picture", () => {
   test("stands on the foot of its slot, with the same bleed on both sides", () => {

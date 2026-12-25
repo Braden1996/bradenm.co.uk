@@ -20,6 +20,15 @@ interface PreviewManifest {
   books: { id: string; src: string; standing: string; width: number; height: number }[];
 }
 
+function ease(distance: number, over: number) {
+  const at = Math.min(1, Math.max(0, distance / over));
+  return at * at * (3 - 2 * at);
+}
+
+function pixels(data: string) {
+  return Buffer.from(data.split(",")[1] ?? "", "base64");
+}
+
 /** The shadow runs on further than the picture does, so it is let fade out at the picture's edges. */
 async function feather(png: Buffer) {
   const { width, height } = SHELF.pixels;
@@ -30,10 +39,6 @@ async function feather(png: Buffer) {
     .toBuffer({ resolveWithObject: true });
   const side = SHELF.bleed.side * SHELF_SLOT;
   const foot = SHELF.bleed.bottom * SHELF_SLOT;
-  const ease = (distance: number, over: number) => {
-    const at = Math.min(1, Math.max(0, distance / over));
-    return at * at * (3 - 2 * at);
-  };
   for (let y = 0; y < height; y++)
     for (let x = 0; x < width; x++) {
       const alpha = (y * width + x) * 4 + 3;
@@ -122,7 +127,6 @@ if (process.argv.includes("--check")) {
       await writeFile(path.join(output, filename), bytes);
       return `/bookshelf/atlas/${filename}`;
     };
-    const pixels = (data: string) => Buffer.from(data.split(",")[1] ?? "", "base64");
     const encode = async (index: number, book: (typeof books)[number], lying: string, standing: string) => {
       const [src, print] = await Promise.all([
         sharp(pixels(lying)).webp({ quality: 82, alphaQuality: 90, effort: 6 }).toBuffer(),

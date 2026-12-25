@@ -7,7 +7,6 @@ import {
   Quaternion,
   Euler,
   SrcAlphaFactor,
-  Vector3,
   ZeroFactor,
   type Object3D,
 } from "three";

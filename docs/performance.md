@@ -319,11 +319,11 @@ The generated reports are intentionally ignored by Git and uploaded by CI.
 
 ## Enhancement policy
 
-| Mode   | Selection                                                 | Behaviour                                                                                   |
-| ------ | --------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
-| Static | Reduced motion, Save-Data, or unavailable WebGL context   | Complete printed artwork; static dog poses                                                  |
-| Light  | Coarse pointer, slow connection, or reported low capacity | Desktop 3D with reduced resolution; mobile grid, 3D open book; short room glide             |
-| Full   | Remaining devices                                         | Desktop 3D; mobile grid; intent-triggered artwork and the original scrub transition         |
+| Mode   | Selection                                                 | Behaviour                                                                           |
+| ------ | --------------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| Static | Reduced motion, Save-Data, or unavailable WebGL context   | Complete printed artwork; static dog poses                                          |
+| Light  | Coarse pointer, slow connection, or reported low capacity | Desktop 3D with reduced resolution; mobile grid, 3D open book; short room glide     |
+| Full   | Remaining devices                                         | Desktop 3D; mobile grid; intent-triggered artwork and the original scrub transition |
 
 Missing connection, memory, or processor information is treated as unknown. Vertical touch
 scrolling does not start the portrait. Its printed image remains until the first canvas frame is

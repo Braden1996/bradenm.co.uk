@@ -72,16 +72,8 @@ test("mobile inspection shows cached artwork and metadata while details are dela
   }
 });
 
-test("without WebGL a lifted book is read from its full flat cover", async ({ page }) => {
-  await page.addInitScript(() => {
-    // SAFETY: only WebGL is refused; every other kind of context still comes from the browser.
-    const original = HTMLCanvasElement.prototype.getContext as (this: HTMLCanvasElement, ...args: unknown[]) => unknown;
-    Object.defineProperty(HTMLCanvasElement.prototype, "getContext", {
-      value(this: HTMLCanvasElement, ...args: unknown[]) {
-        return String(args[0]).startsWith("webgl") ? null : original.apply(this, args);
-      },
-    });
-  });
+test("a lifted book whose 3D cannot load is read from its full flat cover", async ({ page }) => {
+  await page.route(/atlas-renderer[^?]*\.(?:js|ts)(?:\?|$)/, (route) => route.abort());
   await page.goto("/bookshelf");
   await expect(page.locator("[data-bookshelf-root]")).toHaveAttribute("data-bookshelf-initialized", "true");
   const book = bookButton(page, "12 Rules for Life");

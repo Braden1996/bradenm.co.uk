@@ -31,7 +31,7 @@ export function liftCover(
   profile: AtlasBook["profile"],
 ): StandingCover {
   let animations: Animation[] = [];
-  const fit = () => {
+  const place = () => {
     const space = anchor.getBoundingClientRect();
     const held = printInHand(profile, space);
     Object.assign(cover.style, {
@@ -43,20 +43,22 @@ export function liftCover(
     return held;
   };
   /** The picture in the reader's hands, moved to stand in its slot. */
-  const inSlot = (held: ReturnType<typeof fit>) => {
+  const inSlot = (held: ReturnType<typeof place>) => {
     const standing = printInSlot(slot.getBoundingClientRect());
     return `translate(${standing.x - held.x}px, ${standing.y - held.y}px) scale(${standing.width / held.width})`;
   };
-  animations = [cover.animate([{ transform: inSlot(fit()) }, { transform: "none" }], { ...LIFT, fill: "backwards" })];
+  animations = [cover.animate([{ transform: inSlot(place()) }, { transform: "none" }], { ...LIFT, fill: "backwards" })];
   return {
     arrived: settled(animations),
-    fit,
+    fit() {
+      place();
+    },
     async putBack(animate) {
       const from = getComputedStyle(cover).transform;
       const live = canvas.childElementCount > 0;
       for (const animation of animations) animation.cancel();
       if (!animate) return;
-      const held = fit();
+      const held = place();
       const path = [{ transform: from }, { transform: inSlot(held) }];
       const timing = { ...RETURN, fill: "forwards" } as const;
       animations = [cover.animate(path, timing)];

@@ -35,7 +35,7 @@ export function facing({ yaw, pitch }: { yaw: number; pitch: number }): Quaterni
 }
 
 /** Where a book is held: its middle in pixels from the middle of the view, and world units to one of its own. */
-export interface AtlasGrip {
+interface AtlasGrip {
   x: number;
   y: number;
   scale: number;
