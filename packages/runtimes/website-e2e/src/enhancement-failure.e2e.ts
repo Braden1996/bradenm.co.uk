@@ -78,6 +78,8 @@ test("a late portrait import waits for its cached room to become active again", 
   });
   try {
     await page.goto("/");
+    // It becomes a button once the page is listening for keys; one pressed before that goes nowhere.
+    await expect(page.locator(".about-portrait")).toHaveAttribute("role", "button");
     await page.locator(".about-portrait").focus();
     await page.keyboard.press("Enter");
     await expect.poll(() => heldImports).toBe(1);

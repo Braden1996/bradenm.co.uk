@@ -101,7 +101,7 @@ for (const width of [1100, 1350, 1600]) {
       await page.setViewportSize({ width, height: 940 });
       await page.goto(direction === "to Bookshelf" ? "/" : "/bookshelf");
       await page.locator(`[data-site-menu-path="${target}"]`).hover();
-      const frames = await page.evaluate(async (path) => {
+      const { frames, phases } = await page.evaluate(async (path) => {
         const samples: {
           x: number;
           y: number;
@@ -162,6 +162,15 @@ for (const width of [1100, 1350, 1600]) {
             phase: stage?.dataset["scrub"] ?? "settled",
           });
         };
+        // The fade is shorter than a slow machine's longest frame, so it can pass without one being
+        // drawn. Its phases are read as they are set; every frame that is drawn is still measured.
+        const seen: string[] = [];
+        const rooms = document.querySelector<HTMLElement>("[data-about-rooms]");
+        if (!rooms) throw new Error("Missing rooms");
+        const observer = new MutationObserver(() => {
+          seen.push(rooms.dataset["scrub"] ?? "settled");
+        });
+        observer.observe(rooms, { attributeFilter: ["data-scrub"] });
         sample();
         document.querySelector<HTMLAnchorElement>(`[data-site-menu-path="${path}"]`)?.click();
         const start = performance.now();
@@ -173,9 +182,11 @@ for (const width of [1100, 1350, 1600]) {
           };
           requestAnimationFrame(frame);
         });
-        return samples;
+        observer.disconnect();
+        return { frames: samples, phases: seen };
       }, target);
-      expect(frames.some((sample) => sample.phase === (target === "/bookshelf" ? "out" : "in"))).toBe(true);
+      expect(phases).toContain(target === "/bookshelf" ? "out" : "in");
+      expect(phases.at(-1)).toBe("settled");
       expect(frames.some((sample) => sample.phase === "settled")).toBe(true);
       for (const key of [
         "x",

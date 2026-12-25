@@ -141,7 +141,8 @@ if (process.argv.includes("--check")) {
           ATLAS_SHEET.columns * ATLAS_SHEET.coverWidth,
           rows * ATLAS_SHEET.coverHeight,
           coverParts,
-          75,
+          // Part of the shelf's first download, which the browser tests hold to 1.5 MB.
+          71,
         ),
         previews: await sheet(
           "previews",

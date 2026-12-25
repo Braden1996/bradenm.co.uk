@@ -50,7 +50,7 @@ const blank = "data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=";
         src={cover}
         width={book.cover.width}
         height={book.cover.height}
-        style={coverFit < 100 ? `--cover-fit:${coverFit.toFixed(1)}%` : undefined}
+        style={`aspect-ratio:${book.cover.width}/${book.cover.height}${coverFit < 100 ? `;--cover-fit:${coverFit.toFixed(1)}%` : ""}`}
         alt=""
         loading={eager ? "eager" : "lazy"}
         fetchpriority={priority ? "high" : "low"}

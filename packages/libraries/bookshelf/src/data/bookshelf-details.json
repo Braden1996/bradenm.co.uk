@@ -16,20 +16,555 @@
     "firstPublished": "1936",
     "categories": ["Communication", "Personal development"],
     "sources": [
-      "https://www.simonandschuster.com/books/How-to-Win-Friends-and-Influence-People/Dale-Carnegie/Dale-Carnegie-Books/9781982171452"
-    ]
+      "https://www.simonandschuster.com/books/How-to-Win-Friends-and-Influence-People/Dale-Carnegie/Dale-Carnegie-Books/9781982171452",
+      "https://books.google.com/books?id=GZBOEAAAQBAJ"
+    ],
+    "publisher": "Simon and Schuster",
+    "released": "May 17, 2022",
+    "pages": "320"
   },
   {
     "title": "Foundation",
     "author": "Isaac Asimov",
     "description": "As a galactic empire declines, a mathematician's plan to preserve knowledge becomes a struggle over the shape of the future.",
     "categories": ["Science fiction"],
-    "sources": ["https://www.penguinrandomhouse.com/books/5655/foundation-by-isaac-asimov/"]
+    "sources": [
+      "https://www.penguinrandomhouse.com/books/5655/foundation-by-isaac-asimov/",
+      "https://books.google.com/books?id=fopm15fLHTIC"
+    ],
+    "publisher": "HarperCollins UK",
+    "released": "",
+    "pages": "242"
   },
   {
     "title": "Meditations",
     "author": "Marcus Aurelius",
     "firstPublished": "",
-    "sources": ["https://openlibrary.org/works/OL1317211W"]
+    "sources": [
+      "https://openlibrary.org/works/OL1317211W",
+      "https://books.google.com/books?id=24a_o-VJvGsC"
+    ],
+    "publisher": "Random House Publishing Group",
+    "released": "May 14, 2002",
+    "pages": "258"
+  },
+  {
+    "title": "The Dream Machine",
+    "author": "M. Mitchell Waldrop",
+    "sources": ["https://books.google.com/books?id=eRnBEAAAQBAJ"],
+    "publisher": "Stripe Press",
+    "released": "September 25, 2018",
+    "pages": "584"
+  },
+  {
+    "title": "The Moon is a Harsh Mistress",
+    "author": "Robert A. Heinlein",
+    "sources": ["https://books.google.com/books?id=cMZiDwAAQBAJ"],
+    "publisher": "Penguin",
+    "released": "July 31, 2018",
+    "pages": "401"
+  },
+  {
+    "title": "Fooled by Randomness",
+    "author": "Nassim Nicholas Taleb",
+    "sources": ["https://books.google.com/books?id=uzkX3Vpj3ywC"],
+    "publisher": "Penguin UK",
+    "released": "May 3, 2007",
+    "pages": "331"
+  },
+  {
+    "title": "Neuromancer",
+    "author": "William Gibson",
+    "sources": ["https://books.google.com/books?id=Bd_UZAdvUDIC"],
+    "publisher": "Penguin",
+    "released": "July 1, 2000",
+    "pages": "337"
+  },
+  {
+    "title": "The Fellowship of the Ring",
+    "author": "J.R.R. Tolkien",
+    "sources": ["https://books.google.com/books?id=xFr92V2k3PIC"],
+    "publisher": "HarperCollins Publishers",
+    "released": "April 20, 2009",
+    "pages": "442"
+  },
+  {
+    "title": "Computer Networking: A Top-Down Approach",
+    "author": "James F. Kurose & Keith W. Ross",
+    "sources": ["https://books.google.com/books?id=374zEAAAQBAJ"],
+    "publisher": "Pearson Higher Ed",
+    "released": "June 7, 2021",
+    "pages": "797"
+  },
+  {
+    "title": "Zen and the Art of Motorcycle Maintenance",
+    "author": "Robert M. Pirsig",
+    "sources": ["https://books.google.com/books?id=zD3JwAEACAAJ"],
+    "publisher": "Perennial Classics",
+    "released": "October 1, 2000",
+    "pages": "464"
+  },
+  {
+    "title": "Dissolution",
+    "author": "C.J. Sansom",
+    "sources": ["https://books.google.com/books?id=3E_qyvEYytcC"],
+    "publisher": "Pan Macmillan",
+    "released": "September 4, 2008",
+    "pages": "481"
+  },
+  {
+    "title": "A Game of Thrones",
+    "author": "George R.R. Martin",
+    "sources": ["https://books.google.com/books?id=JPDOSzE7Bo0C"],
+    "publisher": "HarperCollins UK",
+    "released": "December 23, 2010",
+    "pages": "833"
+  },
+  {
+    "title": "The Remains of the Day",
+    "author": "Kazuo Ishiguro",
+    "sources": ["https://books.google.com/books?id=MSurBex2xcUC"],
+    "publisher": "Faber & Faber",
+    "released": "January 8, 2009",
+    "pages": "281"
+  },
+  {
+    "title": "Talking to Strangers",
+    "author": "Malcolm Gladwell",
+    "sources": ["https://books.google.com/books?id=FTiGDwAAQBAJ"],
+    "publisher": "Penguin UK",
+    "released": "September 10, 2019",
+    "pages": "217"
+  },
+  {
+    "title": "Manufacturing Consent",
+    "author": "Edward S. Herman & Noam Chomsky",
+    "sources": ["https://books.google.com/books?id=QFwqnp-0EDoC"],
+    "publisher": "Random House",
+    "released": "2008",
+    "pages": "466"
+  },
+  {
+    "title": "The Wages of Destruction: The Making & Breaking of the Nazi Economy",
+    "author": "Adam Tooze",
+    "sources": [],
+    "publisher": "",
+    "released": "",
+    "pages": "832"
+  },
+  {
+    "title": "A Short History of Nearly Everything",
+    "author": "Bill Bryson",
+    "sources": ["https://books.google.com/books?id=m3Yfj-KWgCEC"],
+    "publisher": "Random House",
+    "released": "March 2, 2010",
+    "pages": "676"
+  },
+  {
+    "title": "Millennium",
+    "author": "Tom Holland",
+    "sources": [],
+    "publisher": "",
+    "released": "",
+    "pages": "464"
+  },
+  {
+    "title": "Nineteen Eighty-Four",
+    "author": "George Orwell",
+    "sources": ["https://books.google.com/books?id=0vQCEAAAQBAJ"],
+    "publisher": "Birlinn Ltd",
+    "released": "January 14, 2021",
+    "pages": "321"
+  },
+  {
+    "title": "The Wealth of Nations",
+    "author": "Adam Smith",
+    "sources": [],
+    "publisher": "",
+    "released": "",
+    "pages": "692"
+  },
+  {
+    "title": "Superforecasting: The Art and Science of Prediction",
+    "author": "Philip Tetlock & Dan Gardner",
+    "sources": ["https://books.google.com/books?id=45OmCQAAQBAJ"],
+    "publisher": "Random House",
+    "released": "September 24, 2015",
+    "pages": "354"
+  },
+  {
+    "title": "How to Take Smart Notes",
+    "author": "Sönke Ahrens",
+    "sources": ["https://books.google.com/books?id=QmBjEAAAQBAJ"],
+    "publisher": "Sönke Ahrens",
+    "released": "March 11, 2022",
+    "pages": "212"
+  },
+  {
+    "title": "On the Origin of Species",
+    "author": "Charles Darwin",
+    "sources": ["https://books.google.com/books?id=3zen-DG8uDMC"],
+    "publisher": "OUP Oxford",
+    "released": "November 13, 2008",
+    "pages": "433"
+  },
+  {
+    "title": "Flash Crash",
+    "author": "Liam Vaughan",
+    "sources": ["https://books.google.com/books?id=XCGwDwAAQBAJ"],
+    "publisher": "HarperCollins UK",
+    "released": "May 14, 2020",
+    "pages": "291"
+  },
+  {
+    "title": "Redwall",
+    "author": "Brian Jacques",
+    "sources": ["https://books.google.com/books?id=RErLAwAAQBAJ"],
+    "publisher": "Random House",
+    "released": "June 26, 2014",
+    "pages": "438"
+  },
+  {
+    "title": "Scientific Freedom: The Elixir of Civilization",
+    "author": "Donald W. Braben",
+    "sources": ["https://books.google.com/books?id=yRjBEAAAQBAJ"],
+    "publisher": "Stripe Press",
+    "released": "September 10, 2020",
+    "pages": "187"
+  },
+  {
+    "title": "Ethics",
+    "author": "Benedict Spinoza",
+    "sources": ["https://books.google.com/books?id=KV0wEAAAQBAJ"],
+    "publisher": "Penguin",
+    "released": "July 26, 2005",
+    "pages": "209"
+  },
+  {
+    "title": "Atlas Shrugged",
+    "author": "Ayn Rand",
+    "sources": ["https://books.google.com/books?id=bVyCd7da8OcC"],
+    "publisher": "Penguin",
+    "released": "April 21, 2005",
+    "pages": "1121"
+  },
+  {
+    "title": "The Last Wish",
+    "author": "Andrzej Sapkowski",
+    "sources": ["https://books.google.com/books?id=XK2aDwAAQBAJ"],
+    "publisher": "Gollancz",
+    "released": "August 19, 2010",
+    "pages": "285"
+  },
+  {
+    "title": "The Two Towers",
+    "author": "J.R.R. Tolkien",
+    "sources": ["https://books.google.com/books?id=UraJfjMXYV0C"],
+    "publisher": "HarperCollins UK",
+    "released": "April 20, 2009",
+    "pages": "344"
+  },
+  {
+    "title": "Dune",
+    "author": "Frank Herbert",
+    "sources": ["https://books.google.com/books?id=rXYdGATpigsC"],
+    "publisher": "Hachette UK",
+    "released": "December 30, 2010",
+    "pages": "743"
+  },
+  {
+    "title": "The Elephant in the Brain",
+    "author": "Kevin Simler & Robin Hanson",
+    "sources": ["https://books.google.com/books?id=mcM9DwAAQBAJ"],
+    "publisher": "Oxford University Press",
+    "released": "2018",
+    "pages": "417"
+  },
+  {
+    "title": "The Gulag Archipelago",
+    "author": "Aleksandr Solzhenitsyn",
+    "sources": ["https://books.google.com/books?id=34lzDwAAQBAJ"],
+    "publisher": "Random House",
+    "released": "November 1, 2018",
+    "pages": "691"
+  },
+  {
+    "title": "The Wandering Earth",
+    "author": "Cixin Liu",
+    "sources": ["https://books.google.com/books?id=gbKfEAAAQBAJ"],
+    "publisher": "Bloomsbury Publishing",
+    "released": "November 3, 2016",
+    "pages": "470"
+  },
+  {
+    "title": "Dark Fire",
+    "author": "C.J. Sansom",
+    "sources": ["https://books.google.com/books?id=3pFL4UcoNhkC"],
+    "publisher": "Random House of Canada",
+    "released": "June 26, 2012",
+    "pages": "501"
+  },
+  {
+    "title": "Linear Algebra and Its Applications",
+    "author": "David C. Lay",
+    "sources": ["https://books.google.com/books?id=3eY3EAAAQBAJ"],
+    "publisher": "Pearson Higher Ed",
+    "released": "August 24, 2021",
+    "pages": "670"
+  },
+  {
+    "title": "Drayton and Mackenzie",
+    "author": "Alexander Starritt",
+    "sources": ["https://books.google.com/books?id=zIFCEQAAQBAJ"],
+    "publisher": "Swift Press",
+    "released": "July 3, 2025",
+    "pages": "622"
+  },
+  {
+    "title": "Logic in Computer Science: Modelling and Reasoning about Systems",
+    "author": "Michael Huth & Mark Ryan",
+    "sources": ["https://books.google.com/books?id=eUggAwAAQBAJ"],
+    "publisher": "Cambridge University Press",
+    "released": "August 26, 2004",
+    "pages": "366"
+  },
+  {
+    "title": "What Does It All Mean?",
+    "author": "Thomas Nagel",
+    "sources": ["https://books.google.com/books?id=Nz_XMrjBQEUC"],
+    "publisher": "Oxford University Press",
+    "released": "October 15, 1987",
+    "pages": "108"
+  },
+  {
+    "title": "Infantry Attacks",
+    "author": "Erwin Rommel",
+    "sources": [],
+    "publisher": "",
+    "released": "",
+    "pages": "265"
+  },
+  {
+    "title": "The World: A Family History",
+    "author": "Simon Sebag Montefiore",
+    "sources": ["https://books.google.com/books?id=ZqxWEAAAQBAJ"],
+    "publisher": "Knopf Doubleday Publishing Group",
+    "released": "May 16, 2023",
+    "pages": "1345"
+  },
+  {
+    "title": "Lord of the Flies",
+    "author": "William Golding",
+    "sources": ["https://books.google.com/books?id=r6eoCwAAQBAJ"],
+    "publisher": "Penguin",
+    "released": "November 15, 2016",
+    "pages": "250"
+  },
+  {
+    "title": "Death's End",
+    "author": "Cixin Liu",
+    "sources": ["https://books.google.com/books?id=gebBDAAAQBAJ"],
+    "publisher": "Macmillan",
+    "released": "September 20, 2016",
+    "pages": "605"
+  },
+  {
+    "title": "Flatland",
+    "author": "Edwin A. Abbott",
+    "sources": ["https://books.google.com/books?id=BHsezXR7aQAC"],
+    "publisher": "Penguin",
+    "released": "June 1, 1998",
+    "pages": "145"
+  },
+  {
+    "title": "Universal: A Guide to the Cosmos",
+    "author": "Brian Cox & Jeff Forshaw",
+    "sources": [],
+    "publisher": "",
+    "released": "",
+    "pages": "256"
+  },
+  {
+    "title": "A Programmer's Geometry",
+    "author": "Bowyer & Woodwark",
+    "sources": ["https://books.google.com/books?id=D_PiBQAAQBAJ"],
+    "publisher": "Butterworth-Heinemann",
+    "released": "May 20, 2014",
+    "pages": "153"
+  },
+  {
+    "title": "The Age of Reason",
+    "author": "Thomas Paine",
+    "sources": ["https://books.google.com/books?id=_m-7AAAAQBAJ"],
+    "publisher": "Broadview Press",
+    "released": "July 14, 2011",
+    "pages": "191"
+  },
+  {
+    "title": "The Book of Tea",
+    "author": "Okakura Kakuzō",
+    "sources": [],
+    "publisher": "",
+    "released": "",
+    "pages": "160"
+  },
+  {
+    "title": "Total Recall",
+    "author": "Arnold Schwarzenegger",
+    "sources": ["https://books.google.com/books?id=qYijfgz4acgC"],
+    "publisher": "Simon and Schuster",
+    "released": "October 1, 2012",
+    "pages": "656"
+  },
+  {
+    "title": "The Art of War",
+    "author": "Sun Tzu",
+    "sources": ["https://books.google.com/books?id=P5FoDgAAQBAJ"],
+    "publisher": "Aegitas",
+    "released": "March 19, 2017",
+    "pages": "205"
+  },
+  {
+    "title": "Brunel: The Man Who Built the World",
+    "author": "Steven Brindle",
+    "sources": ["https://books.google.com/books?id=s6Y6AgAAQBAJ"],
+    "publisher": "Weidenfeld & Nicolson",
+    "released": "May 23, 2013",
+    "pages": "236"
+  },
+  {
+    "title": "How to Lie with Statistics",
+    "author": "Darrell Huff",
+    "sources": ["https://books.google.com/books?id=2oZGEAAAQBAJ"],
+    "publisher": "Penguin UK",
+    "released": "March 30, 2023",
+    "pages": "113"
+  },
+  {
+    "title": "The Genius of Dogs",
+    "author": "Brian Hare & Vanessa Woods",
+    "sources": ["https://books.google.com/books?id=FpmJDQAAQBAJ"],
+    "publisher": "Penguin",
+    "released": "October 29, 2013",
+    "pages": "386"
+  },
+  {
+    "title": "The Hobbit",
+    "author": "J.R.R. Tolkien",
+    "sources": ["https://books.google.com/books?id=U799AY3yfqcC"],
+    "publisher": "HarperCollins UK",
+    "released": "April 20, 2009",
+    "pages": "329"
+  },
+  {
+    "title": "The Tipping Point",
+    "author": "Malcolm Gladwell",
+    "sources": ["https://books.google.com/books?id=yBDBEGBIUmgC"],
+    "publisher": "Little, Brown",
+    "released": "November 1, 2006",
+    "pages": "204"
+  },
+  {
+    "title": "Universe: The Definitive Visual Guide",
+    "author": "DK & Martin Rees",
+    "sources": ["https://books.google.com/books?id=CqrWEBWPfYoC"],
+    "publisher": "DK Publishing",
+    "released": "September 17, 2012",
+    "pages": "530"
+  },
+  {
+    "title": "Red Notice",
+    "author": "Bill Browder",
+    "sources": ["https://books.google.com/books?id=MgCrBAAAQBAJ"],
+    "publisher": "Random House",
+    "released": "February 5, 2015",
+    "pages": "486"
+  },
+  {
+    "title": "Of Mice and Men",
+    "author": "John Steinbeck",
+    "sources": ["https://books.google.com/books?id=v3yqHR7keCcC"],
+    "publisher": "Penguin",
+    "released": "September 1, 1993",
+    "pages": "113"
+  },
+  {
+    "title": "The Silmarillion",
+    "author": "J.R.R. Tolkien",
+    "sources": ["https://books.google.com/books?id=05Cj67qkoaoC"],
+    "publisher": "HarperCollins UK",
+    "released": "February 3, 2011",
+    "pages": "363"
+  },
+  {
+    "title": "The Glass Bead Game",
+    "author": "Hermann Hesse",
+    "sources": ["https://books.google.com/books?id=5Zv1AwAAQBAJ"],
+    "publisher": "Random House",
+    "released": "July 31, 2014",
+    "pages": "544"
+  },
+  {
+    "title": "Everything That Remains",
+    "author": "Joshua Fields Millburn",
+    "sources": [],
+    "released": "",
+    "pages": "216"
+  },
+  {
+    "title": "Unfinished Tales",
+    "author": "J.R.R. Tolkien",
+    "sources": ["https://books.google.com/books?id=rYoOsP-1llEC"],
+    "publisher": "HarperCollins UK",
+    "released": "May 5, 2009",
+    "pages": "490"
+  },
+  {
+    "title": "Principles of Economics",
+    "author": "N. Gregory Mankiw",
+    "sources": ["https://books.google.com/books?id=6l1hzgEACAAJ"],
+    "publisher": "Cengage Learning",
+    "released": "February 10, 2011",
+    "pages": "888"
+  },
+  {
+    "title": "The Gambler",
+    "author": "Fyodor Dostoyevsky",
+    "sources": ["https://books.google.com/books?id=mxih5Zz3zZcC"],
+    "publisher": "Penguin Books Limited",
+    "released": "July 1, 2010",
+    "pages": "490"
+  },
+  {
+    "title": "The Return of the King",
+    "author": "J.R.R. Tolkien",
+    "sources": ["https://books.google.com/books?id=dQkFLM8_5ZEC"],
+    "publisher": "HarperCollins UK",
+    "released": "April 20, 2009",
+    "pages": "416"
+  },
+  {
+    "title": "The Highly Sensitive Person",
+    "author": "Elaine N. Aron",
+    "sources": ["https://books.google.com/books?id=4q7MgCcbXRkC"],
+    "publisher": "HarperCollins UK",
+    "released": "1999",
+    "pages": "273"
+  },
+  {
+    "title": "Reminiscences of a Stock Operator",
+    "author": "Edwin Lefèvre",
+    "sources": ["https://books.google.com/books?id=YrtRTNGH_g4C"],
+    "publisher": "John Wiley & Sons",
+    "released": "September 15, 2011",
+    "pages": "295"
+  },
+  {
+    "title": "Influence",
+    "author": "Robert B. Cialdini",
+    "sources": ["https://books.google.com/books?id=5dfv0HJ1TEoC"],
+    "publisher": "HarperCollins e-books",
+    "released": "June 2, 2009",
+    "pages": "338"
   }
 ]

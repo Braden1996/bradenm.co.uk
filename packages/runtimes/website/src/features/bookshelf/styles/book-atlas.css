@@ -394,7 +394,8 @@
   .atlas-book__mobile img {
     display: block;
     /* The box is exactly the cover, so its shadow needs no filter pass while
-       scrolling, and holds a paper tone until the artwork arrives. */
+       scrolling, and holds a paper tone until the artwork arrives. Its ratio is set in the markup,
+       because a smaller file's own is rounded to whole pixels and would nudge every row below. */
     width: var(--cover-fit, 100%);
     height: auto;
     margin-inline: auto;
