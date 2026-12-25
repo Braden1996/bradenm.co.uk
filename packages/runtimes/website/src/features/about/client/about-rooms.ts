@@ -4,6 +4,7 @@ import { scrollPageToTop } from "@bradenm/browser-kit/scroll-content";
 
 import { initOverlayScrollbars } from "../../../components/client/overlay-scrollbar";
 import { markMenuPath } from "../../../components/client/site-menu";
+import { clearOfOpening, popoverAtRest } from "../../../components/popover-kit/popover-motion";
 import { initScrollFades } from "../../../scripts/scroll-fade";
 import { aboutRoomForPath, aboutRoomPaths, aboutRoomTitles, type AboutRoom } from "../lib/about-room";
 import { firstCoversShown } from "./first-covers";
@@ -450,7 +451,9 @@ function fetchRoom(room: AboutRoom, priority: RequestPriority = "auto"): Promise
       if (!response.ok || !response.headers.get("content-type")?.includes("text/html")) {
         throw new Error("The requested room could not load.");
       }
-      const doc = new DOMParser().parseFromString(await response.text(), "text/html");
+      const html = await response.text();
+      await popoverAtRest();
+      const doc = new DOMParser().parseFromString(html, "text/html");
       const page = readRoom(doc, room);
       // The native dialogs are for a page without scripts, and are most of what there is to style.
       for (const spare of page.element.querySelectorAll("[data-book-card] [popover]")) spare.remove();
@@ -489,11 +492,13 @@ function placeRoom(stage: HTMLElement, page: RoomDocument) {
   }
 }
 
-const idle = () =>
-  new Promise<void>((resolve) => {
+const idle = async () => {
+  await new Promise<void>((resolve) => {
     if (window.requestIdleCallback) window.requestIdleCallback(() => resolve(), { timeout: 1000 });
     else window.setTimeout(resolve, 100);
   });
+  await popoverAtRest();
+};
 
 /**
  * Do a phone's slow work before the tap, in pieces a tap can slip between. First the room itself,
@@ -717,7 +722,8 @@ export function bindAboutRooms() {
   const warm = (event: PointerEvent) => {
     if (event.type === "pointermove" && event.pointerType === "touch") return;
     presence.abort();
-    void idle()
+    void clearOfOpening(event)
+      .then(idle)
       .then(warmOtherRoom)
       .catch(() => undefined);
   };

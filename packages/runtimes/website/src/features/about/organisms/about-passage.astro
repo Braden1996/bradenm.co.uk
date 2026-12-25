@@ -1,4 +1,5 @@
 ---
+import { getPopoverAsset } from "../../../components/popover-kit/popover-assets";
 import { careerCardId } from "../lib/career-card-index";
 import { CAREER_RULE_HEIGHT } from "../lib/career-rule";
 import { loadCareerEntries, requireCareerEntry } from "../lib/career-data";
@@ -7,9 +8,10 @@ import CareerCard from "../molecules/career-card.astro";
 import CareerEntity from "../molecules/career-entity.astro";
 import AboutSignature from "../molecules/about-signature.astro";
 
-const [careerEntries, { paintedCards, strokes, signatureTooth, careerRule }] = await Promise.all([
+const [careerEntries, { paintedCards, strokes, signatureTooth, careerRule }, divider] = await Promise.all([
   loadCareerEntries(),
   getLetterGeneratedAssets(),
+  getPopoverAsset(),
 ]);
 const careerRuleStyle = [
   `--career-card-rule:url("${careerRule.url}")`,
@@ -133,7 +135,7 @@ const careerRuleStyle = [
   }
 </div>
 
-<dialog class="about-passage__modal" data-career-modal>
+<dialog class="about-passage__modal" data-career-modal data-career-divider={divider.url}>
   <div data-career-modal-mount></div>
 </dialog>
 
@@ -405,7 +407,7 @@ const careerRuleStyle = [
   }
 
   .about-passage__modal:is([data-state="opening"], [data-state="open"])::backdrop {
-    animation: career-modal-backdrop-in 240ms ease both;
+    animation: career-modal-backdrop-in 200ms ease both;
   }
 
   .about-passage__modal[data-state="closing"]::backdrop {
