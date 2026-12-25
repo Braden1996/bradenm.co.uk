@@ -9,7 +9,7 @@ interface Props {
   books: AtlasBook[];
   eagerCoverCount?: number;
 }
-const { books, eagerCoverCount = 6 } = Astro.props;
+const { books, eagerCoverCount = 9 } = Astro.props;
 const layout = atlasTableLayout(books);
 const covers = await Promise.all(
   books.map(async (book) => {
