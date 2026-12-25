@@ -31,6 +31,8 @@ const connectMark = await siteMarkStrokeStyle([paperWashAccents.orange, paperWas
 }
 <nav class="site-menu liquid-glass" aria-label="Site" data-unfold={unfold}>
   <span class="site-menu__shadow" aria-hidden="true"></span>
+  <span class="site-menu__rim" aria-hidden="true"></span>
+  <span class="site-menu__foot" aria-hidden="true"></span>
   <ul class="site-menu__group">
     {
       rooms.map((room) => {
@@ -324,6 +326,8 @@ const connectMark = await siteMarkStrokeStyle([paperWashAccents.orange, paperWas
 
   /* On the glass a place is its mark, and the letterbox its address; elsewhere each is its name. */
   .site-menu__shadow,
+  .site-menu__rim,
+  .site-menu__foot,
   .site-menu__place-icon,
   .site-menu__place-address {
     display: none;
@@ -615,35 +619,74 @@ const connectMark = await siteMarkStrokeStyle([paperWashAccents.orange, paperWas
         clip-path: polygon(0 0, 100% 0, 100% 50%, var(--join) 50%, var(--join) 100%, 0 100%);
       }
 
-      /* ...and a finer line of the same two paints runs round the drop. */
+      /* ...and is carried down with it. This is the very length of edge that lay under the tab,
+         let down on the drop and stretched as it spreads, so the ink is drawn out and not wiped
+         away. The slices leave the 100px between the bar's second tab and its end. */
+      .site-menu__foot {
+        display: block;
+        position: absolute;
+        z-index: -1;
+        top: calc(var(--foot) - var(--drop-toe));
+        right: var(--drop-toe);
+        width: calc(var(--drop-width) - var(--drop-toe) - var(--drop-heel));
+        height: var(--drop-toe);
+        border: 0 solid transparent;
+        border-image: var(--glass-paint-bar) 50% 6.95% 50% 66.3% / 0 0 var(--drop-toe) stretch;
+        /* It comes up out of the honey of the corner beside it. */
+        mask-image: linear-gradient(90deg, transparent, #000 28px);
+        opacity: min(1, var(--run) * 60);
+        pointer-events: none;
+      }
+
+      /* The drop's round corners are the bar's two ends, and its sides the middle of those ends
+         drawn out, so the paint runs on without a seam. */
+      .site-menu__rim {
+        --blend: 28px;
+        --shoulder-end: calc(var(--cap) + var(--drop-shoulder));
+        display: block;
+        position: absolute;
+        z-index: -1;
+        top: var(--cap);
+        right: 0;
+        width: var(--drop-width);
+        height: calc(var(--foot) - var(--cap));
+        border: 0 solid transparent;
+        border-image: var(--glass-paint-bar) 49% 6.95% / 0 var(--drop-toe) var(--drop-toe) var(--drop-heel) stretch;
+        clip-path: polygon(
+          0 var(--shoulder-end),
+          var(--drop-heel) var(--shoulder-end),
+          var(--drop-heel) calc(100% - 6px),
+          calc(var(--drop-heel) + var(--blend)) calc(100% - 6px),
+          calc(var(--drop-heel) + var(--blend)) 100%,
+          calc(100% - var(--drop-toe)) 100%,
+          calc(100% - var(--drop-toe)) 0,
+          100% 0,
+          100% 100%,
+          0 100%
+        );
+        opacity: min(1, var(--run) * 60);
+        pointer-events: none;
+      }
+
+      /* The shoulder curves the other way from anything on the bar, so it is drawn to match. */
       .site-menu__group::before {
-        --line: 1.2px;
+        --arc: calc(var(--drop-shoulder) + 4px);
         content: "";
         position: absolute;
         z-index: -1;
-        inset: calc(-1 * var(--bar-pad)) calc(-1 * var(--bar-pad)) calc(var(--reach) - var(--bar-pad));
-        background: linear-gradient(205deg, #d8a4478c, #e3bd6e73 30%, #8fb3a380 68%, #cfa85680);
-        opacity: min(1, var(--run) * 12);
-        clip-path: shape(
-          from calc(var(--side) - var(--drop-shoulder)) var(--bar),
-          arc to var(--side) calc(var(--bar) + var(--drop-shoulder)) of var(--drop-shoulder) cw,
-          vline to calc(var(--foot) - var(--drop-heel)),
-          arc to calc(var(--side) + var(--drop-heel)) var(--foot) of var(--drop-heel) ccw,
-          hline to calc(100% - var(--drop-toe)),
-          arc to 100% calc(var(--foot) - var(--drop-toe)) of var(--drop-toe) ccw,
-          vline to var(--cap),
-          hline to calc(100% - var(--line)),
-          vline to calc(var(--foot) - var(--drop-toe)),
-          arc to calc(100% - var(--drop-toe)) calc(var(--foot) - var(--line)) of
-            max(0px, var(--drop-toe) - var(--line)) cw,
-          hline to calc(var(--side) + var(--drop-heel)),
-          arc to calc(var(--side) + var(--line)) calc(var(--foot) - var(--drop-heel)) of
-            max(0px, var(--drop-heel) - var(--line)) cw,
-          vline to calc(var(--bar) + var(--drop-shoulder)),
-          arc to calc(var(--side) - var(--drop-shoulder)) calc(var(--bar) - var(--line)) of
-            calc(var(--drop-shoulder) + var(--line)) ccw,
-          close
+        top: calc(var(--bar) - var(--bar-pad) - 4px);
+        right: calc(var(--drop-width) - var(--bar-pad) - 4px);
+        width: var(--arc);
+        height: var(--arc);
+        background: radial-gradient(
+          circle at 0 100%,
+          transparent calc(var(--drop-shoulder) - 0.5px),
+          #dfeee2d9 var(--drop-shoulder),
+          #a9cdbca6 calc(var(--drop-shoulder) + 1.2px),
+          #8fb3a355 calc(var(--drop-shoulder) + 2.2px),
+          transparent calc(var(--drop-shoulder) + 4px)
         );
+        opacity: min(1, var(--run) * 60);
         pointer-events: none;
       }
 
