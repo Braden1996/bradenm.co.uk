@@ -422,8 +422,8 @@ const connectMark = await siteMarkStrokeStyle([paperWashAccents.orange, paperWas
   }
 
   /*
-   * On a phone: a bar of painted glass, three equal places to press, and a clearer
-   * drop inside it that runs to the room the reader is in.
+   * On a phone: a bar of painted glass and three equal places to press. The painted
+   * line alone says which room the reader is in; nothing is laid behind the words.
    */
   @media (max-width: 760px) {
     .site-menu {
@@ -471,36 +471,6 @@ const connectMark = await siteMarkStrokeStyle([paperWashAccents.orange, paperWas
       width: 100%;
     }
 
-    /* The drop. Its two ends travel separately, the leading one sooner, so it is drawn
-       out along the bar and gathers itself again where it stops. */
-    .site-menu__group::before {
-      content: "";
-      position: absolute;
-      z-index: -1;
-      inset: 0 calc(200% / 3) 0 0;
-      border-radius: var(--radius-pill);
-      background: linear-gradient(180deg, #51453021, #51453012 60%, #51453008);
-      box-shadow:
-        inset 0 1px 2px #51453024,
-        inset 0 -1px 1px #ffffff8c,
-        0 0.5px 0 #fffc;
-      transition:
-        left 300ms cubic-bezier(0.3, 0, 0.2, 1),
-        right 520ms var(--spring);
-    }
-
-    .site-menu__group:has(.site-menu__item:nth-child(2) [aria-current="page"])::before {
-      right: calc(100% / 3);
-      left: calc(100% / 3);
-      transition:
-        right 300ms cubic-bezier(0.3, 0, 0.2, 1),
-        left 520ms var(--spring);
-    }
-
-    .site-menu__group:not(:has([aria-current="page"]))::before {
-      content: none;
-    }
-
     .site-menu__item > .site-menu__link {
       justify-content: center;
       align-items: center;
@@ -540,8 +510,8 @@ const connectMark = await siteMarkStrokeStyle([paperWashAccents.orange, paperWas
     .site-menu__unfold {
       --drop: 10px;
       --glass-radius: 26px;
-      --glass-tint: 0.76;
-      --glass-blur: 16px;
+      --glass-tint: 0.86;
+      --glass-blur: 24px;
       --glass-paint: none;
       position: absolute;
       top: calc(100% + var(--bar-pad) + var(--drop));
@@ -686,7 +656,6 @@ const connectMark = await siteMarkStrokeStyle([paperWashAccents.orange, paperWas
   @media (prefers-reduced-motion: reduce) {
     .site-menu__link::after,
     .site-menu__link:is(:hover, :focus-visible, [aria-current="page"], [aria-expanded="true"])::after,
-    .site-menu__group::before,
     .site-menu__places,
     .site-menu__place,
     .site-menu__unfold,

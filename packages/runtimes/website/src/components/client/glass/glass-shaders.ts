@@ -56,7 +56,7 @@ float edge(vec2 p,vec2 halfSize,float r){
 vec4 under(vec2 p){
   vec2 uv=(p+sceneInset)/sceneSize;
   // Four taps between texels are enough: the shoulder is narrow and always moving.
-  vec2 s=.55/sceneSize;
+  vec2 s=1.6/sceneSize;
   vec4 c=.25*(texture(scene,uv+vec2(s.x,s.y))+texture(scene,uv+vec2(-s.x,s.y))
     +texture(scene,uv+vec2(s.x,-s.y))+texture(scene,uv+vec2(-s.x,-s.y)));
   float y=(p.y+stage)/max(veil,1.);
@@ -76,12 +76,12 @@ void main(){
   vec2 n=slope/max(length(slope),1e-4);
 
   // A squircle shoulder: steep at the very edge, flat before it meets the middle.
-  float bezel=min(16.,r);
+  float bezel=min(9.,r);
   float t=clamp(-d/bezel,0.,1.);
   float k=1.-t;
   float rise=min(k*k*k/pow(max(1.-k*k*k*k,.02),.75),3.2);
   vec3 bent=refract(vec3(0.,0.,-1.),normalize(vec3(n*rise,1.)),1./1.5);
-  vec2 shift=bent.xy/-bent.z*(8.+14.*pow(max(1.-k*k*k*k,0.),.25));
+  vec2 shift=bent.xy/-bent.z*(5.+9.*pow(max(1.-k*k*k*k,0.),.25));
 
   // A finger warms the glass and swells it a little.
   vec2 away=at-press.xy;
@@ -95,9 +95,10 @@ void main(){
   vec3 seen=min(c.rgb,vec3(1.))+PAPER*(1.-c.a);
   float luma=dot(seen,vec3(.2126,.7152,.0722));
   seen=clamp(mix(vec3(luma),seen,1.18),0.,1.);
-  seen=mix(seen,vec3(.985,.955,.875),.24);
+  // The same tint as the body, a little thinner, so the edge is clearer but never a second colour.
+  seen=mix(seen,vec3(.973,.957,.915),.72);
 
-  float shoulder=1.-smoothstep(.5,1.,t);
+  float shoulder=1.-smoothstep(0.,1.,t);
   float cover=shoulder*mix(ground,1.,clamp(c.a*1.4,0.,1.));
 
   // One lamp, up and to the left; the far edge answers it. Scrolling walks it along the rim.
@@ -105,14 +106,14 @@ void main(){
   float facing=dot(n,lamp);
   float glint=pow(max(facing,0.),5.)+.55*pow(max(-facing,0.),6.);
   float hair=exp(-max(-d-.4,0.)*.75);
-  float sheen=exp(-pow((-d-5.5)/3.2,2.))*.34;
+  float sheen=exp(-pow((-d-5.5)/3.2,2.))*.12;
   float shine=clamp(glint*(hair*.95+sheen),0.,1.);
   // And the shadow the shoulder keeps on the side turned from it.
-  float shade=.13*shoulder*exp(-max(-d,0.)*.3)*(1.-abs(facing));
+  float shade=.05*shoulder*exp(-max(-d,0.)*.3)*(1.-abs(facing));
 
   vec4 o=vec4(seen*cover,cover);
   o=vec4(o.rgb*(1.-shade),o.a+shade*(1.-o.a));
-  float glow=.42*warm;
+  float glow=.2*warm;
   o=vec4(mix(o.rgb,HONEY,glow),mix(o.a,1.,glow));
   o=vec4(mix(o.rgb,vec3(1.),shine),mix(o.a,1.,shine));
   ink=o*inside;

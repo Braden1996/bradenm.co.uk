@@ -57,18 +57,18 @@ export function renderGlassRim(spec: GlassRimSpec): PaintedBitmap {
       // How wet the brush was here, how far in it reached, and which hairs were still carrying paint.
       const load = periodicFbm2(along * loads, 0.5, 2, loads, 8, seed);
       const pooled = 0.5 + 0.5 * normalY;
-      const reach = 2.2 + 6.5 * smoothstep(0.3, 0.72, load) + 3 * pooled;
+      const reach = 1.6 + 2.2 * smoothstep(0.35, 0.72, load) + 0.8 * pooled;
       const hair = periodicFbm2(along * hairs, depth * 1.5, 3, hairs, 64, seed + 7);
       const body = 1 - smoothstep(reach * 0.25, reach, depth);
       const dry = smoothstep(0.32, 0.62, hair + body * 0.42 - 0.12);
-      const paint = body * dry * (0.4 + 0.42 * load + 0.14 * pooled);
+      const paint = body * dry * (0.3 + 0.5 * load + 0.08 * pooled);
 
       // Patina gathers in patches, more of it on the left and towards the foot.
       const age = periodicFbm2(along * loads, 3.5, 3, loads, 8, seed + 19) + (0.5 - x / width) * 0.22 + pooled * 0.05;
       const aged = smoothstep(0.46, 0.62, age);
       const warm = mixPigments(honey, amber, smoothstep(0.45, 0.8, hair));
       const cool = mixPigments(patina, verdigris, smoothstep(0.35, 0.7, hair));
-      let pixel: [Rgb, number] = [mixPigments(warm, cool, aged), Math.min(0.86, paint)];
+      let pixel: [Rgb, number] = [mixPigments(warm, cool, aged), Math.min(0.72, paint)];
 
       // Where the edge turns away it catches the light: above, and its answer below.
       const facing = -(normalX * 0.5 + normalY * 0.866);

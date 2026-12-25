@@ -13,7 +13,7 @@ describe("renderGlassRim", () => {
     expect(alpha(60, 30)).toBe(0);
     let edge = 0;
     for (let x = 20; x < 100; x += 1) edge += alpha(x, 58);
-    expect(edge / 80).toBeGreaterThan(90);
+    expect(edge / 80).toBeGreaterThan(60);
   });
 
   test("bakes the same paint every time", () => {
