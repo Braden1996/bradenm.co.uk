@@ -638,54 +638,55 @@ const connectMark = await siteMarkStrokeStyle([paperWashAccents.orange, paperWas
         pointer-events: none;
       }
 
-      /* The drop's round corners are the bar's two ends, and its sides the middle of those ends
+      /* The right-hand corner is the bar's own end, and the side above it the middle of that end
          drawn out, so the paint runs on without a seam. */
       .site-menu__rim {
-        --blend: 28px;
-        --shoulder-end: calc(var(--cap) + var(--drop-shoulder));
         display: block;
         position: absolute;
         z-index: -1;
         top: var(--cap);
         right: 0;
-        width: var(--drop-width);
+        width: calc(2 * var(--drop-toe));
         height: calc(var(--foot) - var(--cap));
         border: 0 solid transparent;
-        border-image: var(--glass-paint-bar) 49% 6.95% / 0 var(--drop-toe) var(--drop-toe) var(--drop-heel) stretch;
-        clip-path: polygon(
-          0 var(--shoulder-end),
-          var(--drop-heel) var(--shoulder-end),
-          var(--drop-heel) calc(100% - 6px),
-          calc(var(--drop-heel) + var(--blend)) calc(100% - 6px),
-          calc(var(--drop-heel) + var(--blend)) 100%,
-          calc(100% - var(--drop-toe)) 100%,
-          calc(100% - var(--drop-toe)) 0,
-          100% 0,
-          100% 100%,
-          0 100%
-        );
+        border-image: var(--glass-paint-bar) 49% 6.95% / 0 var(--drop-toe) var(--drop-toe) 0 stretch;
+        clip-path: inset(0 0 0 50%);
         opacity: min(1, var(--run) * 60);
         pointer-events: none;
       }
 
-      /* The shoulder curves the other way from anything on the bar, so it is drawn to match. */
+      /* On the left the outline turns both ways and its two curves grow at their own rates, so
+         no stretched picture can keep to it. This line is cut from the outline itself, in the
+         colours and width the paint has where it leaves the bar and where it meets the foot. */
       .site-menu__group::before {
-        --arc: calc(var(--drop-shoulder) + 4px);
+        --line: 1.7px;
+        --wet: min(2.4px, var(--drop-heel));
+        --blend: 28px;
+        --turn: calc(var(--side) + var(--drop-heel));
         content: "";
         position: absolute;
         z-index: -1;
-        top: calc(var(--bar) - var(--bar-pad) - 4px);
-        right: calc(var(--drop-width) - var(--bar-pad) - 4px);
-        width: var(--arc);
-        height: var(--arc);
-        background: radial-gradient(
-          circle at 0 100%,
-          transparent calc(var(--drop-shoulder) - 0.5px),
-          #dfeee2d9 var(--drop-shoulder),
-          #a9cdbca6 calc(var(--drop-shoulder) + 1.2px),
-          #8fb3a355 calc(var(--drop-shoulder) + 2.2px),
-          transparent calc(var(--drop-shoulder) + 4px)
+        inset: calc(-1 * var(--bar-pad)) calc(-1 * var(--bar-pad)) calc(var(--reach) - var(--bar-pad));
+        background: linear-gradient(
+          #dee6e3bf calc(var(--foot) - var(--drop-heel) * 1.1),
+          #ecc79bbf calc(var(--foot) - var(--drop-heel) * 0.35)
         );
+        clip-path: shape(
+          from calc(var(--side) - var(--drop-shoulder)) var(--bar),
+          arc to var(--side) calc(var(--bar) + var(--drop-shoulder)) of var(--drop-shoulder) cw,
+          vline to calc(var(--foot) - var(--drop-heel)),
+          arc to var(--turn) var(--foot) of var(--drop-heel) ccw,
+          hline by var(--blend),
+          vline by calc(-1 * var(--line)),
+          line to var(--turn) calc(var(--foot) - var(--wet)),
+          arc to calc(var(--side) + var(--line)) calc(var(--foot) - var(--drop-heel)) of
+            max(0px, var(--drop-heel) - var(--line)) max(0px, var(--drop-heel) - var(--wet)) cw,
+          vline to calc(var(--bar) + var(--drop-shoulder)),
+          arc to calc(var(--side) - var(--drop-shoulder)) calc(var(--bar) - var(--line)) of
+            calc(var(--drop-shoulder) + var(--line)) ccw,
+          close
+        );
+        mask-image: linear-gradient(90deg, #000 var(--turn), transparent calc(var(--turn) + var(--blend)));
         opacity: min(1, var(--run) * 60);
         pointer-events: none;
       }
