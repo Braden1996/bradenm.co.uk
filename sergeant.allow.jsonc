@@ -5,13 +5,13 @@
   "allow": [
     {
       "rule": "unused/test-only/enhancementTier",
-      "file": "packages/libraries/browser-kit/src/enhancement-policy.ts",
+      "file": "packages/libraries/dom/browser-kit/src/enhancement-policy.ts",
       "count": 1,
       "reason": "Exported so a unit test can reach one piece of the module.",
     },
     {
       "rule": "unused/test-only/paperOverscrollColumnHeight",
-      "file": "packages/libraries/browser-kit/src/paper-overscroll-renderer.ts",
+      "file": "packages/libraries/dom/browser-kit/src/paper-overscroll-renderer.ts",
       "count": 1,
       "reason": "Exported so a unit test can reach one piece of the module.",
     },
@@ -43,12 +43,6 @@
       "rule": "lint/typescript/unbound-method",
       "file": "packages/runtimes/website-e2e/src/paper-overscroll.e2e.ts",
       "count": 1,
-      "reason": "Playwright runs this callback in the page, so its helpers must be inside it, and prototype methods are stubbed on purpose.",
-    },
-    {
-      "rule": "lint/typescript/no-unsafe-type-assertion",
-      "file": "packages/runtimes/website-e2e/src/portrait-hover.e2e.ts",
-      "count": 4,
       "reason": "Playwright runs this callback in the page, so its helpers must be inside it, and prototype methods are stubbed on purpose.",
     },
     {
@@ -103,7 +97,7 @@
       "rule": "types/TS2698",
       "file": "packages/runtimes/website/src/features/about/lib/about-page-assets.effect.ts",
       "count": 1,
-      "reason": "Sergeant 0.29.2 types an imported PNG as its address. Astro gives an ImageMetadata, as `tsc` sees.",
+      "reason": "Sergeant 0.31.0 types an imported PNG as its address. Astro gives an ImageMetadata, as `tsc` sees.",
     },
     {
       "rule": "unused/test-only/createSmearTrail",

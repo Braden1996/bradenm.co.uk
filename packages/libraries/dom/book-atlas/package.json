@@ -5,6 +5,7 @@
   "description": "Draws the table of books in WebGL.",
   "type": "module",
   "exports": {
+    "./types/*": "./types/*.d.ts",
     "./*": "./src/*.ts"
   },
   "dependencies": {

@@ -5,15 +5,23 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    # A week lets a bad release be found and withdrawn first.
+    cooldown:
+      default-days: 7
     groups:
       dependencies:
         patterns:
           - "*"
 
   - package-ecosystem: github-actions
-    directory: /
+    directories:
+      - /
+      - /.github/actions/setup
     schedule:
       interval: weekly
+    # A week lets a bad release be found and withdrawn first.
+    cooldown:
+      default-days: 7
     groups:
       actions:
         patterns:
@@ -23,6 +31,9 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    # A week lets a bad release be found and withdrawn first.
+    cooldown:
+      default-days: 7
     groups:
       images:
         patterns:

@@ -1,15 +1,73 @@
 {
   "$schema": "./.sergeant/schema.json",
-  "plugins": ["ts", "bun", "oxlint", "astro", "playwright", "syncpack"],
-  "packages": ["packages/libraries/*", "packages/runtimes/*"],
-  "boundaries": { "noUnitCycles": true },
+  "plugins": [
+    "ts",
+    "bun",
+    "oxlint",
+    "astro",
+    "playwright",
+    "syncpack",
+    "actionlint",
+    "zizmor",
+    "secrets",
+    "shellcheck",
+    "rumdl",
+    "lychee",
+  ],
+  "workspace": {
+    "libraries": ["packages/libraries/*/*"],
+    "runtimes": ["packages/runtimes/*"],
+    "manager": "bun",
+  },
+  "boundaries": {
+    // A library's folder names where it runs: `pure` anywhere, `dom` in a browser, `node` on a server.
+    // Sergeant then keeps pure code away from the other two, however long the chain of imports.
+    "classify": [{ "match": "packages/libraries/{env}/*" }],
+    "noUnitCycles": true,
+  },
   // A test that reads a file by a path it works out, or loads a native module, runs where it
   // is and is not kept. A sandbox could not know what to hold, nor a cached pass vouch for it.
   "cache": { "untrackable": "degrade" },
+  // What a linter only warns of still has to be settled, so it cannot pile up unread.
+  "lint": { "warnings": "error" },
   // Nothing outside this repository imports these packages, so an export nobody here uses is unused.
   "unused": {
     "enabled": true,
     "entryExports": "internal",
     "rules": { "dependencies": "error", "testOnly": "error" },
+  },
+  // These read files that Sergeant cannot trace from an import, so they run in place each time.
+  "check": {
+    "rulesync": {
+      "description": "The agent guides match their sources in .rulesync.",
+      "mode": "live",
+      "run": "bunx rulesync doctor --strict && bunx rulesync generate --check",
+    },
+    // Sergeant 0.31.0's own zizmor and lychee plugins run but report nothing, so both run here.
+    "workflow-security": {
+      "description": "The GitHub workflows give away no secrets and run only pinned actions.",
+      "mode": "live",
+      "run": "zizmor --offline --quiet --min-severity medium .github",
+    },
+    "links": {
+      "description": "Every link between documents leads somewhere.",
+      "mode": "live",
+      "run": "lychee --offline --include-fragments --no-progress --quiet --exclude-path node_modules '**/*.md'",
+    },
+    "atlas-assets": {
+      "description": "The drawn books match the catalogue and the code that draws them.",
+      "mode": "live",
+      "run": "bun run bookshelf:atlas-assets --check",
+    },
+    "book-metadata": {
+      "description": "The published book details match their saved sources.",
+      "mode": "live",
+      "run": "bun run bookshelf:metadata --check",
+    },
+    "artwork": {
+      "description": "The signature and dog drawings still line up with the artwork they came from.",
+      "mode": "live",
+      "run": "bun test .int.test",
+    },
   },
 }

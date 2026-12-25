@@ -1,1 +1,1 @@
-/// <reference path="../../../libraries/book-atlas/types/atlas-preview.d.ts" />
+import type {} from "@bradenm/book-atlas/types/atlas-preview";

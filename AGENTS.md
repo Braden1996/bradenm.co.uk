@@ -4,10 +4,11 @@ This repository is a static Astro site for `bradenm.co.uk`.
 
 ## Stack and Workflow
 
-- [Sergeant](https://github.com/Braden1996/sergeant-releases) (`sgt`, version pinned in `.github/workflows/ci.yml`) builds, checks and tests the repository. Install its pinned plugins with `sgt providers install --frozen`, then packages with `sgt install`, which uses Bun and the committed `bun.lock`.
-- Runtimes live in `packages/runtimes/*` and shared code in `packages/libraries/*`. A library never imports a runtime, and units never form a cycle.
+- [Sergeant](https://github.com/Braden1996/sergeant-releases) (`sgt`, version pinned in `.github/actions/setup/action.yml`) builds, checks and tests the repository. `mise install` provides the pinned Bun, Node and the programs its plugins run. Install its plugins with `sgt providers install --frozen`, then packages with `sgt install`, which uses Bun and the committed `bun.lock`.
+- Runtimes live in `packages/runtimes/*` and shared code in `packages/libraries/<platform>/*`. The platform is where the library can run: `pure` anywhere, `dom` in a browser, `node` on a server. Put a new library in the least demanding folder that fits, and split one that mixes platforms.
+- A library never imports a runtime, pure code never reaches `dom` or `node` code, those two never import each other, and units never form a cycle. `sgt check` enforces the platforms from the folder names.
 - Prefer Astro-native patterns before introducing new frameworks or client-side abstractions.
-- Keep the site buildable with `bun run build` and keep checks passing with `bun run check`. `sgt check` covers formatting, lint, types, spelling, boundaries, unused code and, through Syncpack, version drift. Shared versions belong in the `catalog` in `package.json`.
+- Keep the site buildable with `bun run build` and keep checks passing with `bun run check`. `sgt check` covers formatting, lint, types, spelling, boundaries, unused code, secrets, workflows, Markdown and links and, through Syncpack, version drift. `sgt test` runs the unit tests; a test that reads artwork from disk is named `*.int.test.ts` and runs with `sgt check`. Shared versions belong in the `catalog` in `package.json`.
 - Cloudflare Pages deploys from the generated static output.
 
 ## Code Style

@@ -46,7 +46,7 @@ surface at all. The kit's `bare` root still serves the bookshelf's popovers with
 
 ## Book information
 
-`packages/libraries/bookshelf/src/data/bookshelf-details.json` contains optional, reviewed records matched by both title and author.
+`packages/libraries/pure/bookshelf/src/data/bookshelf-details.json` contains optional, reviewed records matched by both title and author.
 The static `/bookshelf/details.json` endpoint is requested only on first inspection. Failed requests,
 missing records and invalid JSON keep the available title, author and owned formats. A late response
 cannot replace the information for a different selected book.

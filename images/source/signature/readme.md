@@ -32,7 +32,7 @@ nose's projection instead of squeezing the muzzle into the reference dog's neck.
 Matching those contours avoids a cut shoulder
 edge or a translucent strip of fur at the join. Paws, lower body, grass, and the lying
 dog's back remain identical as the gaze changes. Lossless WebP export preserves those pixels.
-`tests/signature-assets.test.ts` checks the decoded atlases for this stability, checks the neck
+`packages/runtimes/website/src/features/about/lib/signature-assets.int.test.ts` checks the decoded atlases for this stability, checks the neck
 outline for abrupt steps, and verifies that all 35 head drawings remain distinct. A synthetic
 projecting muzzle also guards against either side being pulled inward by collar registration.
 

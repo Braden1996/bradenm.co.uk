@@ -29,7 +29,7 @@ from onnx import TensorProto, helper, numpy_helper
 from PIL import Image
 
 WEBSITE = Path(__file__).resolve().parent.parent
-MANIFEST = WEBSITE / "../../libraries/bookshelf/src/data/bookshelf-covers.json"
+MANIFEST = WEBSITE / "../../libraries/pure/bookshelf/src/data/bookshelf-covers.json"
 COVERS = WEBSITE / "public/bookshelf/covers"
 RELEASE = "https://github.com/xinntao/Real-ESRGAN/releases/download/v0.2.5.0/"
 # The sharp model and its noise-keeping twin, mixed evenly: sharper lettering without waxy paper.

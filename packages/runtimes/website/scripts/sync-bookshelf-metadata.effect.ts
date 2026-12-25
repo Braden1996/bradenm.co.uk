@@ -23,9 +23,12 @@ import {
   type MetadataEntry,
 } from "./lib/bookshelf-metadata";
 
-const cachePath = new URL("../../../libraries/bookshelf/src/data/bookshelf-metadata-cache.json", import.meta.url);
-const outputPath = new URL("../../../libraries/bookshelf/src/data/bookshelf-metadata.json", import.meta.url);
-const reportPath = new URL("../../../libraries/bookshelf/src/data/bookshelf-metadata-report.json", import.meta.url);
+const cachePath = new URL("../../../libraries/pure/bookshelf/src/data/bookshelf-metadata-cache.json", import.meta.url);
+const outputPath = new URL("../../../libraries/pure/bookshelf/src/data/bookshelf-metadata.json", import.meta.url);
+const reportPath = new URL(
+  "../../../libraries/pure/bookshelf/src/data/bookshelf-metadata-report.json",
+  import.meta.url,
+);
 const cacheSchema = object({
   version: literal(1),
   entries: array(
@@ -238,5 +241,5 @@ await Promise.all(
   }),
 );
 console.log(
-  `Metadata: ${report.matched}/${books.length} books; ${report.coverage["description"]} descriptions; ${requests} requests. See packages/libraries/bookshelf/src/data/bookshelf-metadata-report.json.`,
+  `Metadata: ${report.matched}/${books.length} books; ${report.coverage["description"]} descriptions; ${requests} requests. See packages/libraries/pure/bookshelf/src/data/bookshelf-metadata-report.json.`,
 );

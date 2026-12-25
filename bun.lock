@@ -20,7 +20,7 @@
         "typescript": "6.0.3",
       },
     },
-    "packages/libraries/book-atlas": {
+    "packages/libraries/dom/book-atlas": {
       "name": "@bradenm/book-atlas",
       "version": "0.0.0",
       "dependencies": {
@@ -33,7 +33,27 @@
         "@types/three": "catalog:",
       },
     },
-    "packages/libraries/bookshelf": {
+    "packages/libraries/dom/browser-kit": {
+      "name": "@bradenm/browser-kit",
+      "version": "0.0.0",
+      "devDependencies": {
+        "@types/bun": "catalog:",
+      },
+    },
+    "packages/libraries/node/paper-images": {
+      "name": "@bradenm/paper-images",
+      "version": "0.0.0",
+      "dependencies": {
+        "@bradenm/paper": "workspace:*",
+        "helmlab": "catalog:",
+        "sharp": "catalog:",
+      },
+      "devDependencies": {
+        "@types/bun": "catalog:",
+        "@types/node": "catalog:",
+      },
+    },
+    "packages/libraries/pure/bookshelf": {
       "name": "@bradenm/bookshelf",
       "version": "0.0.0",
       "dependencies": {
@@ -45,38 +65,18 @@
         "@types/bun": "catalog:",
       },
     },
-    "packages/libraries/browser-kit": {
-      "name": "@bradenm/browser-kit",
-      "version": "0.0.0",
-      "devDependencies": {
-        "@types/bun": "catalog:",
-      },
-    },
-    "packages/libraries/maths": {
+    "packages/libraries/pure/maths": {
       "name": "@bradenm/maths",
       "version": "0.0.0",
       "devDependencies": {
         "@types/bun": "catalog:",
       },
     },
-    "packages/libraries/paper": {
+    "packages/libraries/pure/paper": {
       "name": "@bradenm/paper",
       "version": "0.0.0",
       "devDependencies": {
         "@types/bun": "catalog:",
-      },
-    },
-    "packages/libraries/paper-images": {
-      "name": "@bradenm/paper-images",
-      "version": "0.0.0",
-      "dependencies": {
-        "@bradenm/paper": "workspace:*",
-        "helmlab": "catalog:",
-        "sharp": "catalog:",
-      },
-      "devDependencies": {
-        "@types/bun": "catalog:",
-        "@types/node": "catalog:",
       },
     },
     "packages/runtimes/website": {
@@ -105,15 +105,16 @@
       "version": "0.0.0",
       "dependencies": {
         "@bradenm/bookshelf": "workspace:*",
-        "@bradenm/browser-kit": "workspace:*",
         "@playwright/test": "catalog:",
-        "sharp": "catalog:",
-        "valibot": "catalog:",
       },
       "devDependencies": {
+        "@bradenm/browser-kit": "workspace:*",
+        "@sgt-build/playwright": "catalog:",
         "@types/bun": "catalog:",
         "@types/node": "catalog:",
         "lighthouse": "catalog:",
+        "sharp": "catalog:",
+        "valibot": "catalog:",
       },
     },
   },
@@ -121,6 +122,7 @@
     "@astrojs/check": "0.9.10",
     "@leeoniya/ufuzzy": "1.0.19",
     "@playwright/test": "1.63.0",
+    "@sgt-build/playwright": "0.27.0",
     "@sgt-build/tsconfig": "0.27.0",
     "@types/bun": "1.3.14",
     "@types/node": "26.2.0",
@@ -181,17 +183,17 @@
 
     "@borewit/text-codec": ["@borewit/text-codec@0.2.2", "", {}, "sha512-DDaRehssg1aNrH4+2hnj1B7vnUGEjU6OIlyRdkMd0aUdIUvKXrJfXsy8LVtXAy7DRvYVluWbMspsRhz2lcW0mQ=="],
 
-    "@bradenm/book-atlas": ["@bradenm/book-atlas@workspace:packages/libraries/book-atlas"],
+    "@bradenm/book-atlas": ["@bradenm/book-atlas@workspace:packages/libraries/dom/book-atlas"],
 
-    "@bradenm/bookshelf": ["@bradenm/bookshelf@workspace:packages/libraries/bookshelf"],
+    "@bradenm/bookshelf": ["@bradenm/bookshelf@workspace:packages/libraries/pure/bookshelf"],
 
-    "@bradenm/browser-kit": ["@bradenm/browser-kit@workspace:packages/libraries/browser-kit"],
+    "@bradenm/browser-kit": ["@bradenm/browser-kit@workspace:packages/libraries/dom/browser-kit"],
 
-    "@bradenm/maths": ["@bradenm/maths@workspace:packages/libraries/maths"],
+    "@bradenm/maths": ["@bradenm/maths@workspace:packages/libraries/pure/maths"],
 
-    "@bradenm/paper": ["@bradenm/paper@workspace:packages/libraries/paper"],
+    "@bradenm/paper": ["@bradenm/paper@workspace:packages/libraries/pure/paper"],
 
-    "@bradenm/paper-images": ["@bradenm/paper-images@workspace:packages/libraries/paper-images"],
+    "@bradenm/paper-images": ["@bradenm/paper-images@workspace:packages/libraries/node/paper-images"],
 
     "@bradenm/website": ["@bradenm/website@workspace:packages/runtimes/website"],
 
@@ -538,6 +540,8 @@
     "@sgt-build/oxfmt-config": ["@sgt-build/oxfmt-config@0.27.0", "", {}, "sha512-QnDQpSEYuf528+96KqvhdVQF/2Mim3IueNHjrmGDjSQjU/X2VOVT3Yd9Dtd0Yeh2S8OEVbuaFy9O5ACyOr17Bw=="],
 
     "@sgt-build/oxlint-config": ["@sgt-build/oxlint-config@0.27.0", "", { "peerDependencies": { "oxlint": ">=1.0.0", "oxlint-tsgolint": ">=0.16.0" } }, "sha512-YW+UkSm27HfRH59Ib0dXc0ZZESlB5+IGWpH4+fIaqmVZv8haEQpo8/yFDMn9mQAJyleQXt1nsguP499RpSj4Xg=="],
+
+    "@sgt-build/playwright": ["@sgt-build/playwright@0.27.0", "", { "peerDependencies": { "@playwright/test": ">=1.40.0" } }, "sha512-CznD4l04XVyA5US6YcJjzLvFrmXQBqfQ+J3BPkmo3AmxlIPahEA6ZpYLLzhrP8lMQeqfCflJBesPdT0proM+SA=="],
 
     "@sgt-build/syncpack-config": ["@sgt-build/syncpack-config@0.27.0", "", { "peerDependencies": { "syncpack": ">=14.0.0-alpha.0" } }, "sha512-gV1gIweDDZRsJHwqQQGP9QMs1D6Jdnl3qp/v2GzwxD+U9nM0P/TUT7T4iQXbISCAkbPc4UEgp2zmC24FsesATw=="],
 
