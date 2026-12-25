@@ -78,7 +78,7 @@ for (const { name, viewport } of [
     await ready(page);
     const scroller = page.locator("[data-atlas-scroll]");
     const books = page.locator("[data-book-open]");
-    const header = await page.locator(".about-template__letterhead").boundingBox();
+    const header = await page.locator(".site-menu").boundingBox();
     await scroller.hover({ position: { x: viewport.width / 2, y: 100 } });
     if (viewport.width > 760) {
       await page.mouse.wheel(0, -150);
@@ -89,7 +89,7 @@ for (const { name, viewport } of [
     await expect(books.last()).toBeFocused();
     await expect(books.last()).toBeInViewport();
     await expect(page.locator("[data-atlas-range]")).toHaveCount(0);
-    const after = await page.locator(".about-template__letterhead").boundingBox();
+    const after = await page.locator(".site-menu").boundingBox();
     expect(Math.abs((after?.y ?? 0) - (header?.y ?? 0))).toBeLessThanOrEqual(1);
     await page.keyboard.press("Home");
     await expect(books.first()).toBeFocused();

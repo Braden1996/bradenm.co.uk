@@ -30,6 +30,7 @@ const connectMark = await siteMarkStrokeStyle([paperWashAccents.orange, paperWas
     line. On a phone the whole strip becomes a bar of glass. */
 }
 <nav class="site-menu liquid-glass" aria-label="Site" data-unfold={unfold}>
+  <span class="site-menu__shadow" aria-hidden="true"></span>
   <ul class="site-menu__group">
     {
       rooms.map((room) => {
@@ -70,31 +71,33 @@ const connectMark = await siteMarkStrokeStyle([paperWashAccents.orange, paperWas
           nothing. It stays in the tab order while closed: tabbing to a place is
           what opens the list for a reader with no pointer. */
       }
-      <div class="site-menu__unfold liquid-glass">
+      <div class="site-menu__unfold">
         <ul class="site-menu__places">
           {
             siteMenuPlaces.map((place) => {
-              const isEmail = place.href.startsWith("mailto:");
+              const address = place.href.startsWith("mailto:") ? place.href.slice("mailto:".length) : undefined;
 
               return (
                 <li class="site-menu__place">
                   <a
                     class="site-menu__link site-menu__link--place"
                     href={place.href}
-                    aria-label={
-                      isEmail
-                        ? `${place.label} ${place.href.slice("mailto:".length)}`
-                        : `${place.label} (opens in a new tab)`
-                    }
-                    rel={isEmail ? undefined : "noopener noreferrer"}
-                    target={isEmail ? undefined : "_blank"}
+                    aria-label={address ? `${place.label} ${address}` : `${place.label} (opens in a new tab)`}
+                    rel={address ? undefined : "noopener noreferrer"}
+                    target={address ? undefined : "_blank"}
                   >
-                    <span class="site-menu__place-icon" aria-hidden="true">
-                      <IconicIcon name={place.icon} />
-                    </span>
+                    {place.icon && (
+                      <span class="site-menu__place-icon" aria-hidden="true">
+                        <IconicIcon name={place.icon} />
+                      </span>
+                    )}
                     <span class="site-menu__place-label">{place.label}</span>
-                    <span class="site-menu__place-handle" aria-hidden="true">{place.handle}</span>
-                    {!isEmail && (
+                    {address && (
+                      <span class="site-menu__place-address" aria-hidden="true">
+                        {address}
+                      </span>
+                    )}
+                    {!address && (
                       <span class="site-menu__away" aria-hidden="true">
                         <IconicIcon name="external" />
                       </span>
@@ -317,9 +320,10 @@ const connectMark = await siteMarkStrokeStyle([paperWashAccents.orange, paperWas
     white-space: nowrap;
   }
 
-  /* Only the glass has the room to say who he is in each place. */
+  /* On the glass a place is its mark, and the letterbox its address; elsewhere each is its name. */
+  .site-menu__shadow,
   .site-menu__place-icon,
-  .site-menu__place-handle {
+  .site-menu__place-address {
     display: none;
   }
 
@@ -429,7 +433,14 @@ const connectMark = await siteMarkStrokeStyle([paperWashAccents.orange, paperWas
     .site-menu {
       --bar-pad: 4px;
       --bar-row: 44px;
-      --tab: calc((var(--glass-bar-width) - 2 * var(--bar-pad)) / 3);
+      --bar: calc(var(--bar-row) + 2 * var(--bar-pad));
+      --cap: calc(var(--bar) / 2);
+      --pane-head: 3px;
+      --marks-row: 44px;
+      --address-row: 44px;
+      --pane-foot: 12px;
+      --pane-width: 12.4em;
+      --pane-height: calc(var(--pane-head) + var(--marks-row) + var(--address-row) + var(--pane-foot));
       --spring: cubic-bezier(0.25, 1.25, 0.4, 1);
       width: var(--glass-bar-width);
       margin-inline: auto;
@@ -472,6 +483,7 @@ const connectMark = await siteMarkStrokeStyle([paperWashAccents.orange, paperWas
     }
 
     .site-menu__item > .site-menu__link {
+      display: flex;
       justify-content: center;
       align-items: center;
       width: 100%;
@@ -494,51 +506,68 @@ const connectMark = await siteMarkStrokeStyle([paperWashAccents.orange, paperWas
 
     .site-menu__item--connect {
       position: static;
-      --sweep: 120ms;
-    }
-
-    .site-menu__item--connect:is([data-open], :focus-within):not([data-dismissed]) {
-      --sweep: 320ms;
-      --beat: 28ms;
     }
 
     /*
-     * The menu is poured out of its button. The list has its size from the start; only the
-     * glass behind it moves, from the shape of the Connect tab to the whole pane, and the
-     * places come up through it from the top.
+     * Connect is poured out of the bar rather than laid under it. The bar and the menu are one
+     * body of glass with one outline: a drop swells below the tab, runs down and spreads, and stays
+     * joined to the bar by a round shoulder. One number, --pour, says how far it has run, and every
+     * length of the outline follows it (the lens reads the same ones).
      */
+    .site-menu:has(.site-menu__item--connect:is([data-open], :focus-within):not([data-dismissed])) {
+      --pour: 1;
+      transition: --pour 620ms var(--spring);
+    }
+
+    /* A finger leaves :hover behind it, which must not hold the menu half open. */
+    @media (hover: hover) {
+      .site-menu:has(.site-menu__item--connect:hover:not([data-dismissed])) {
+        --pour: 1;
+        transition: --pour 620ms var(--spring);
+      }
+    }
+
+    .site-menu {
+      --run: max(0, var(--pour));
+      --drop-depth: calc(var(--pane-height) * var(--run));
+      /* It spreads sooner than it falls, so there is room for each line by the time it surfaces. */
+      --spread: calc(1 - (1 - var(--run)) * (1 - var(--run)));
+      --drop-width: calc(
+        var(--bar-pad) + (var(--glass-bar-width) - 2 * var(--bar-pad)) / 3 * (1 - var(--spread)) +
+          (var(--pane-width) - var(--bar-pad)) * var(--spread)
+      );
+      --drop-shoulder: min(20px, var(--drop-depth) / 2);
+      /* Rounder while it is falling, as a drop is. */
+      --drop-round: calc(26px + 56px * max(0, var(--run) * (1 - var(--run))));
+      --drop-heel: min(var(--drop-round), var(--drop-depth) - var(--drop-shoulder));
+      --drop-toe: min(var(--drop-round), var(--cap) + var(--drop-depth));
+      --foot: calc(var(--bar) + var(--drop-depth));
+      --side: calc(100% - var(--drop-width));
+      /* The glass itself reaches below the bar only while there is something down there. */
+      --reach: calc(-1 * min(1, var(--run) * 9999) * (var(--pane-height) + 24px));
+      --outline:
+        hline to calc(100% - var(--cap)), arc to 100% var(--cap) of var(--cap) cw,
+        vline to calc(var(--foot) - var(--drop-toe)),
+        arc to calc(100% - var(--drop-toe)) var(--foot) of var(--drop-toe) cw,
+        hline to calc(var(--side) + var(--drop-heel)),
+        arc to var(--side) calc(var(--foot) - var(--drop-heel)) of var(--drop-heel) cw,
+        vline to calc(var(--bar) + var(--drop-shoulder)),
+        arc to calc(var(--side) - var(--drop-shoulder)) var(--bar) of var(--drop-shoulder) ccw,
+        hline to var(--cap), arc to 0px var(--cap) of var(--cap) cw, arc to var(--cap) 0px of var(--cap) cw,
+        close;
+      --glass-tint: calc(0.78 + 0.08 * min(1, var(--run)));
+      transition: --pour 300ms cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
     .site-menu__unfold {
-      --drop: 10px;
-      --glass-radius: 26px;
-      --glass-tint: 0.86;
-      --glass-blur: 24px;
-      --glass-paint: none;
       position: absolute;
-      top: calc(100% + var(--bar-pad) + var(--drop));
+      top: calc(100% + var(--bar-pad));
       right: calc(-1 * var(--bar-pad));
       left: auto;
-      width: min(15rem, var(--glass-bar-width));
-      padding: 7px;
+      width: var(--pane-width);
+      padding-top: var(--pane-head);
       visibility: hidden;
-      transition: visibility 0s 240ms;
-    }
-
-    .site-menu__unfold::before,
-    .site-menu__unfold::after {
-      top: calc(-1 * (var(--bar-row) + var(--bar-pad) + var(--drop)));
-      right: var(--bar-pad);
-      bottom: calc(100% + var(--bar-pad) + var(--drop));
-      left: calc(100% - var(--bar-pad) - var(--tab));
-      opacity: 0;
-      transition:
-        inset 240ms cubic-bezier(0.4, 0, 0.3, 1),
-        opacity 110ms ease-in 120ms;
-    }
-
-    /* Fetched at the first touch rather than with the page (wake-glass). */
-    :global([data-glass-awake]) .site-menu__unfold,
-    .site-menu__item--connect:is([data-open], :hover, :focus-within) .site-menu__unfold {
-      --glass-paint: var(--glass-paint-pane);
+      transition: visibility 0s 260ms;
     }
 
     .site-menu__item--connect:is([data-open], :focus-within):not([data-dismissed]) .site-menu__unfold {
@@ -546,110 +575,217 @@ const connectMark = await siteMarkStrokeStyle([paperWashAccents.orange, paperWas
       transition: visibility 0s;
     }
 
-    .site-menu__item--connect:is([data-open], :focus-within):not([data-dismissed]) .site-menu__unfold::before,
-    .site-menu__item--connect:is([data-open], :focus-within):not([data-dismissed]) .site-menu__unfold::after {
-      inset: 0;
-      opacity: 1;
-      transition:
-        inset 560ms var(--spring),
-        opacity 90ms ease-out;
-    }
-
-    /* A finger leaves :hover behind it, which must not hold the sheet half open. */
     @media (hover: hover) {
       .site-menu__item--connect:hover:not([data-dismissed]) .site-menu__unfold {
         visibility: visible;
         transition: visibility 0s;
       }
+    }
 
-      .site-menu__item--connect:hover:not([data-dismissed]) .site-menu__unfold::before,
-      .site-menu__item--connect:hover:not([data-dismissed]) .site-menu__unfold::after {
-        inset: 0;
-        opacity: 1;
-        transition:
-          inset 560ms var(--spring),
-          opacity 90ms ease-out;
+    @supports (clip-path: shape(from 0px 0px, line to 1px 1px, close)) {
+      .site-menu::before {
+        bottom: var(--reach);
+        border-radius: 0;
+        box-shadow: none;
+        clip-path: shape(from var(--cap) 0px, var(--outline));
+      }
+
+      /* The same margin round the outline as round any other glass (liquid-glass.css). */
+      @supports not (-webkit-touch-callout: none) {
+        .site-menu::before {
+          --spill: 72px;
+          inset: calc(-1 * var(--spill)) calc(-1 * var(--spill)) calc(var(--reach) - var(--spill));
+          padding: var(--spill);
+          clip-path: shape(from var(--cap) 0px, var(--outline)) content-box;
+        }
+      }
+
+      /* The bar's painted rim gives way where the drop leaves it... */
+      .site-menu::after {
+        box-shadow: none;
+        --join: calc(100% - (var(--drop-width) + var(--drop-shoulder)) * min(1, var(--run) * 40));
+        clip-path: polygon(0 0, 100% 0, 100% 50%, var(--join) 50%, var(--join) 100%, 0 100%);
+      }
+
+      /* ...and a finer line of the same two paints runs round the drop. */
+      .site-menu__group::before {
+        --line: 1.2px;
+        content: "";
+        position: absolute;
+        z-index: -1;
+        inset: calc(-1 * var(--bar-pad)) calc(-1 * var(--bar-pad)) calc(var(--reach) - var(--bar-pad));
+        background: linear-gradient(205deg, #d8a4478c, #e3bd6e73 30%, #8fb3a380 68%, #cfa85680);
+        opacity: min(1, var(--run) * 12);
+        clip-path: shape(
+          from calc(var(--side) - var(--drop-shoulder)) var(--bar),
+          arc to var(--side) calc(var(--bar) + var(--drop-shoulder)) of var(--drop-shoulder) cw,
+          vline to calc(var(--foot) - var(--drop-heel)),
+          arc to calc(var(--side) + var(--drop-heel)) var(--foot) of var(--drop-heel) ccw,
+          hline to calc(100% - var(--drop-toe)),
+          arc to 100% calc(var(--foot) - var(--drop-toe)) of var(--drop-toe) ccw,
+          vline to var(--cap),
+          hline to calc(100% - var(--line)),
+          vline to calc(var(--foot) - var(--drop-toe)),
+          arc to calc(100% - var(--drop-toe)) calc(var(--foot) - var(--line)) of
+            max(0px, var(--drop-toe) - var(--line)) cw,
+          hline to calc(var(--side) + var(--drop-heel)),
+          arc to calc(var(--side) + var(--line)) calc(var(--foot) - var(--drop-heel)) of
+            max(0px, var(--drop-heel) - var(--line)) cw,
+          vline to calc(var(--bar) + var(--drop-shoulder)),
+          arc to calc(var(--side) - var(--drop-shoulder)) calc(var(--bar) - var(--line)) of
+            calc(var(--drop-shoulder) + var(--line)) ccw,
+          close
+        );
+        pointer-events: none;
+      }
+
+      /* The words stay inside the glass while it is still on its way to them. */
+      .site-menu__unfold {
+        clip-path: inset(
+          0 0 calc(100% - var(--drop-depth)) calc(100% - var(--drop-width)) round 0 0 max(0px, var(--drop-toe))
+            max(0px, var(--drop-heel))
+        );
+      }
+
+      /* The shadow falls outside the outline only: under clear glass it would read as dirt. */
+      .site-menu__shadow {
+        display: block;
+        position: absolute;
+        z-index: -4;
+        inset: 0 0 var(--reach);
+        clip-path: shape(
+          evenodd from -60px -60px,
+          hline to calc(100% + 60px),
+          vline to calc(100% + 60px),
+          hline to -60px,
+          close,
+          move to var(--cap) 0px,
+          var(--outline)
+        );
+        pointer-events: none;
+      }
+
+      .site-menu__shadow::before,
+      .site-menu__shadow::after {
+        content: "";
+        position: absolute;
+        box-shadow:
+          0 0 0 0.5px #5145302e,
+          0 1px 2px #5145301f,
+          0 10px 28px -6px #51453040;
+      }
+
+      .site-menu__shadow::before {
+        inset: 0 0 auto;
+        height: var(--bar);
+        border-radius: var(--cap);
+      }
+
+      .site-menu__shadow::after {
+        top: var(--cap);
+        right: 0;
+        width: var(--drop-width);
+        height: calc(var(--foot) - var(--cap));
+        border-radius: 0 0 var(--drop-toe) var(--drop-heel);
+        opacity: min(1, var(--run) * 4);
       }
     }
 
+    /* A browser that cannot draw the outline hangs a plain pane of the glass below the bar. */
+    @supports not (clip-path: shape(from 0px 0px, line to 1px 1px, close)) {
+      .site-menu__unfold::before {
+        content: "";
+        position: absolute;
+        z-index: -1;
+        inset: 8px 0 -8px;
+        border-radius: 26px;
+        background: oklch(97% 0.022 89 / 0.9);
+        box-shadow:
+          0 0 0 0.5px #5145302e,
+          0 10px 28px -6px #51453040;
+        opacity: var(--open);
+        -webkit-backdrop-filter: blur(24px) saturate(1.5);
+        backdrop-filter: blur(24px) saturate(1.5);
+      }
+
+      .site-menu__places {
+        translate: 0 8px;
+      }
+
+      .site-menu__item--connect .site-menu__place {
+        transform: none;
+      }
+    }
+
+    /* Two lines of one width: the marks spread to the ends of the address below them. */
     .site-menu__places {
-      flex-direction: column;
+      display: grid;
+      grid-template: var(--marks-row) var(--address-row) / repeat(4, 2.6em);
+      justify-content: center;
       align-items: stretch;
       margin: 0;
       padding: 0;
       mask-image: none;
+      /* They stay in the middle of the glass as it spreads. */
+      transform: translateX(max(0px, (var(--pane-width) - var(--drop-width)) / 2));
     }
 
+    /* Each place surfaces as the glass runs past it, and sinks again as it is drawn back. */
     .site-menu__place {
+      --shown: clamp(0, (var(--run) - 0.4 - 0.05 * var(--turn, 0)) * 3.6, 1);
       padding: 0;
+      opacity: var(--shown);
       filter: none;
-      transform: translateY(calc((1 - var(--open)) * -14px)) scale(calc(0.96 + 0.04 * var(--open)));
-      transform-origin: 80% 0;
-      transition:
-        opacity var(--sweep) ease-out calc(var(--beat) * (var(--turn, 0) + 4) * var(--open)),
-        transform calc(var(--sweep) * 1.4) var(--spring) calc(var(--beat) * (var(--turn, 0) + 4) * var(--open));
+      transform: translateY(calc((1 - var(--shown)) * -10px));
+      transition: none;
     }
 
-    /* The letterbox is a different kind of door from the rest, so a stroke of paint lies between. */
     .site-menu__place:last-child {
-      position: relative;
-      margin-top: 11px;
-    }
-
-    .site-menu__place:last-child::before {
-      content: "";
-      position: absolute;
-      inset: -8px 14px auto;
-      height: 5px;
-      background: var(--site-mark-stroke) center / 100% 100% no-repeat;
-      opacity: 0.7;
+      grid-column: 1 / -1;
     }
 
     .site-menu__link--place {
       display: flex;
+      justify-content: center;
       align-items: center;
-      gap: 12px;
-      min-height: 46px;
-      padding: 0 14px 0 12px;
-      border-radius: 19px;
+      width: 100%;
+      height: 100%;
+      padding: 0;
+      border-radius: 14px;
       color: var(--color-text-primary);
-      font-weight: 600;
-      transition: background-color 260ms ease;
+      transition: opacity 260ms ease;
     }
 
     .site-menu__link--place:active {
-      background: linear-gradient(90deg, #e3ae4552, #96b6a83d);
+      opacity: 0.45;
       transition-duration: 0s;
     }
 
     .site-menu__link--place::after,
+    .site-menu__place-label,
     .site-menu__away {
       display: none;
     }
 
     .site-menu__place-icon {
-      display: grid;
-      flex: none;
-      place-items: center;
-      width: 22px;
-      color: var(--color-text-muted);
-      font-size: 21px;
-    }
-
-    /* X's mark fills its box where the drawn ones keep a margin inside theirs. */
-    .site-menu__place:nth-child(2) .site-menu__place-icon {
-      font-size: 16px;
-    }
-
-    .site-menu__place-handle {
       display: block;
-      min-width: 0;
-      margin-inline-start: auto;
-      overflow: hidden;
-      color: var(--color-text-muted);
-      font-size: 0.86em;
-      font-weight: 400;
-      text-overflow: ellipsis;
+      font-size: 27px;
+      line-height: 0;
+    }
+
+    /* X's mark fills its box where the others keep a margin inside theirs. */
+    .site-menu__place:nth-child(2) .site-menu__place-icon {
+      transform: scale(0.67);
+    }
+
+    .site-menu__place-address {
+      display: block;
+      font-size: 1.05em;
+      font-weight: 500;
+      text-decoration: underline;
+      text-decoration-color: color-mix(in oklab, currentColor 24%, transparent);
+      text-decoration-thickness: 1px;
+      text-underline-offset: 0.2em;
     }
   }
 
@@ -659,8 +795,7 @@ const connectMark = await siteMarkStrokeStyle([paperWashAccents.orange, paperWas
     .site-menu__places,
     .site-menu__place,
     .site-menu__unfold,
-    .site-menu__unfold::before,
-    .site-menu__unfold::after {
+    .site-menu {
       transition-duration: 0s;
       transition-delay: 0s;
     }
@@ -673,8 +808,20 @@ const connectMark = await siteMarkStrokeStyle([paperWashAccents.orange, paperWas
       text-underline-offset: 0.25em;
     }
 
-    .site-menu__link::after {
+    .site-menu__link::after,
+    .site-menu__group::before {
       content: none;
+    }
+
+    .site-menu .site-menu__shadow {
+      display: none;
+    }
+  }
+
+  @media (forced-colors: active) and (max-width: 760px) {
+    .site-menu__unfold {
+      border: 1px solid ButtonText;
+      background: Canvas;
     }
   }
 

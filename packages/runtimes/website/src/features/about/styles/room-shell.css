@@ -407,18 +407,32 @@ body .page-wrap.page-wrap--about {
     overflow: visible;
   }
 
-  /* The bar of glass floats a little way down the page, clear of the notch, and
-     keeps its real height in the flow so the sheet starts beneath it. */
+  /* The bars are each fixed to the window themselves. A sticky header is carried off by the
+     page's own bounce, and one fixed box inside another is moved twice while Safari scrolls.
+     The letterhead stays behind in the flow only to keep their room at the top of the sheet. */
   .about-template__letterhead {
-    position: sticky;
+    --bar-top: max(10px, env(safe-area-inset-top));
+    position: static;
+    height: calc(var(--bar-top) + 52px + var(--space-8));
     min-height: 0;
-    padding-block: max(10px, env(safe-area-inset-top)) var(--space-8);
+    padding: 0;
+  }
+
+  .about-template__letterhead > .site-menu {
+    position: fixed;
+    top: var(--bar-top);
+    right: 0;
+    left: 0;
+    z-index: 6;
   }
 
   /* What goes under the glass stays in view through it, and only then pales
      into the paper on its way off the top. */
   .about-template__veil {
-    bottom: 0;
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 5;
+    height: calc(max(10px, env(safe-area-inset-top)) + 52px + var(--space-8));
   }
 
   /* A plain wash of the paper's colour: its grain cannot be seen through the glass,
@@ -447,11 +461,26 @@ body .page-wrap.page-wrap--about {
   }
 
   .about-template__letterhead > .about-template__search {
+    --search-gap: max(16px, env(safe-area-inset-bottom));
     position: fixed;
-    inset: auto 16px max(16px, env(safe-area-inset-bottom));
-    bottom: calc(max(16px, env(safe-area-inset-bottom)) + var(--search-keyboard-inset, 0px));
+    z-index: 5;
+    inset: auto 16px calc(var(--search-gap) + var(--search-keyboard-inset, 0px));
     width: var(--glass-bar-width);
     margin-inline: auto;
+  }
+
+  /* On an iPhone the bottom of the window drops as Safari's toolbar shrinks, and takes anything
+     hung from it along. Measured down to where the toolbar stands at its tallest, the search
+     keeps one place on the screen; only a keyboard lifts it. */
+  @supports (-webkit-touch-callout: none) {
+    .about-template__letterhead > .about-template__search {
+      display: flex;
+      /* A category chip stacks upwards, out of the top of the box. */
+      align-items: flex-end;
+      top: calc(min(100svh, 100dvh - var(--search-keyboard-inset, 0px)) - var(--search-gap) - 52px);
+      bottom: auto;
+      height: 52px;
+    }
   }
 
   .about-template__stage[data-room="bookshelf"] {

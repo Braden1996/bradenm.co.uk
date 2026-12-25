@@ -1,5 +1,8 @@
 import { registerShortcut } from "@bradenm/browser-kit/hotkeys";
 
+/** Smaller than any keyboard, larger than what iOS 26 leaves in the visual viewport after one has gone. */
+const LEAST_KEYBOARD = 100;
+
 const controllers = new Map<HTMLElement, AbortController>();
 
 export function initializeSearchBars() {
@@ -30,6 +33,8 @@ export function initializeSearchBars() {
         mobile.matches && (root.contains(document.activeElement) || keyboardInset > 0) && viewport?.scale === 1
           ? Math.max(0, innerHeight - viewport.height - viewport.offsetTop)
           : 0;
+      // Following that leftover would move the search up and down with the page.
+      if (!root.contains(document.activeElement) && keyboardInset < LEAST_KEYBOARD) keyboardInset = 0;
       if (keyboardInset > 0) toolbar.style.setProperty("--search-keyboard-inset", `${keyboardInset}px`);
       else toolbar.style.removeProperty("--search-keyboard-inset");
     };

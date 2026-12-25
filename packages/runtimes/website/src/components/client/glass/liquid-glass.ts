@@ -1,13 +1,11 @@
-import { createGlassRenderer, type GlassRenderer, SCENE_REACH } from "./glass-renderer";
-import { type Box, coversUnder, type PlacedCover, type Spring, stepSpring } from "./glass-scene";
+import { createGlassRenderer, type Drop, type GlassRenderer, SCENE_REACH } from "./glass-renderer";
+import { coversUnder, type PlacedCover, type Spring, stepSpring } from "./glass-scene";
 
 /*
  * Lays a lens in every piece of glass on a phone and keeps it true while the page moves under it.
  * It draws only when something has changed: a scroll, a finger, a menu opening. At rest it does nothing.
  */
 
-/** Room around the glass for a menu that springs a little past its size. */
-const MARGIN = 10;
 const MAX_DENSITY = 3;
 /** Long enough for any opening; a pseudo-element that is interrupted does not always say so. */
 const LONGEST_MOVE = 1200;
@@ -46,17 +44,16 @@ function measureCovers() {
 
 const pixels = (value: string) => Number.parseFloat(value) || 0;
 
-/** The glass as it stands this moment, in from the edges of its element: a menu opens by moving these. */
-function paneOf(element: HTMLElement): Box & { opacity: string } {
-  const style = getComputedStyle(element, "::before");
-  const x = pixels(style.left);
-  const y = pixels(style.top);
+/** What has poured out of the glass this moment; the stylesheet works out the shape. */
+function dropOf(style: CSSStyleDeclaration, width: number): Drop {
+  const length = (name: string) => pixels(style.getPropertyValue(`--drop-${name}`));
   return {
-    height: element.offsetHeight - y - pixels(style.bottom),
-    opacity: style.opacity,
-    width: element.offsetWidth - x - pixels(style.right),
-    x,
-    y,
+    depth: length("depth"),
+    heel: Math.max(0, length("heel")),
+    left: width - length("width"),
+    right: width,
+    shoulder: length("shoulder"),
+    toe: length("toe"),
   };
 }
 
@@ -66,25 +63,25 @@ function drawLens(lens: Lens, renderWith: GlassRenderer, veil: number) {
   if (canvas.hidden === visible) canvas.hidden = !visible;
   if (!visible) return;
 
-  const { opacity, ...pane } = paneOf(element);
-  // While it opens, a menu can reach outside itself, up to the button it came from.
-  const above = Math.max(0, Math.ceil(-pane.y)) + MARGIN;
-  const width = element.offsetWidth + 2 * MARGIN;
-  const height = element.offsetHeight + above + MARGIN;
+  const style = getComputedStyle(element);
+  const width = element.offsetWidth;
+  const pane = { height: element.offsetHeight, width, x: 0, y: 0 };
+  const drop = dropOf(style, width);
+  const height = pane.height + Math.ceil(drop.depth);
   const density = Math.min(MAX_DENSITY, devicePixelRatio);
   const columns = Math.round(width * density);
   const rows = Math.round(height * density);
   if (canvas.width !== columns) canvas.width = columns;
   if (canvas.height !== rows) canvas.height = rows;
   // Written only when it differs: a style set again still costs the next lens a layout to read past.
-  const place = `left:${-MARGIN}px;top:${-above}px;width:${width}px;height:${height}px;opacity:${opacity}`;
+  const place = `left:0;top:0;width:${width}px;height:${height}px`;
   if (lens.place !== place) {
     lens.place = place;
     canvas.style.cssText = place;
   }
 
   const box = element.getBoundingClientRect();
-  const stage = { height, width, x: box.left - MARGIN, y: box.top - above };
+  const stage = { height, width, x: box.left, y: box.top };
   const near = coversUnder(covers, stage, scrollY, SCENE_REACH);
   renderWith.draw(context, {
     canvas: stage,
@@ -92,9 +89,10 @@ function drawLens(lens: Lens, renderWith: GlassRenderer, veil: number) {
     // Over the shelf the shoulder hides the page it is bending. Over writing it lets the words through.
     ground: covers.length > 0 ? 0.92 : 0.3,
     light: -2.2 + 0.7 * Math.sin(scrollY / 420),
-    pane: { ...pane, x: pane.x + MARGIN, y: pane.y + above },
+    drop,
+    pane,
     press: { strength: press.value, x: press.x - stage.x, y: press.y - stage.y },
-    radius: pixels(getComputedStyle(element).borderTopLeftRadius),
+    radius: Math.min(pane.height / 2, pixels(style.borderTopLeftRadius)),
     scrollY,
     veil,
   });

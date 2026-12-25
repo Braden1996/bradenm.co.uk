@@ -4,7 +4,7 @@ import { generatedAsset } from "@bradenm/paper-images/generated-asset";
 import { createPaperWashImage } from "@bradenm/paper-images/gradient";
 import { type GlassRimSpec, renderGlassRim } from "@bradenm/paper/glass-rim";
 
-/** The brushed edge of the site's glass, for a bar and for the pane that opens out of it. */
+/** The brushed edge of the site's glass bars. */
 async function glassRim(name: string, spec: GlassRimSpec) {
   const { width, height, pixels } = renderGlassRim(spec);
   const image = sharp(Buffer.from(pixels), { raw: { channels: 4, height, width } });
@@ -14,13 +14,8 @@ async function glassRim(name: string, spec: GlassRimSpec) {
 async function buildAssets() {
   const wash = createPaperWashImage({ opacity: 0.65 });
   const washBytes = Buffer.from(wash.slice(wash.indexOf(",") + 1), "base64");
-  const [glassBar, glassPane] = await Promise.all([
-    glassRim("glass-bar.webp", { height: 52, radius: 26, scale: 2.5, seed: 77, width: 374 }),
-    glassRim("glass-pane.webp", { height: 254, radius: 26, scale: 2, seed: 41, width: 288 }),
-  ]);
   return {
-    glassBar,
-    glassPane,
+    glassBar: await glassRim("glass-bar.webp", { height: 52, radius: 26, scale: 2.5, seed: 77, width: 374 }),
     wash: generatedAsset("paper-wash.webp", await sharp(washBytes).webp({ lossless: true }).toBuffer(), "image/webp"),
   };
 }
