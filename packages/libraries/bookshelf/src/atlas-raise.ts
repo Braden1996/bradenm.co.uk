@@ -2,7 +2,10 @@ import { ATLAS, type AtlasBook } from "./atlas-layout";
 
 /** How far a book is picked up off the table, in world units, and how much nearer that brings it. */
 const LIFT = 0.42;
-const NEARER = 0.08;
+const NEARER = 0.07;
+/** Close up, the same small movement on screen is enough. This is the most it rises, in pixels. */
+const HIGHEST = 13;
+const liftAt = (unit: number) => Math.min(LIFT, HIGHEST / unit);
 
 /** Springs, as a natural frequency and a damping ratio: up with a little life, down without a bounce. */
 const UP = { speed: 15, damping: 0.72 };
@@ -72,11 +75,15 @@ export class AtlasRaise {
     }
     return moving;
   }
-  /** What being raised does to a book lying at `rotation`. Null when it is on the table. */
-  pose(id: string, rotation: number): { lift: number; scale: number; rotation: number } | null {
+  /** What being raised does to a book lying at `rotation`, `unit` pixels to a world unit. Null on the table. */
+  pose(id: string, rotation: number, unit: number): { lift: number; scale: number; rotation: number } | null {
     const book = this.front?.id === id ? this.front : this.behind.find((other) => other.id === id);
     if (!book) return null;
-    return { lift: LIFT * book.height, scale: 1 + NEARER * book.height, rotation: rotation * (1 - book.height) };
+    return {
+      lift: liftAt(unit) * book.height,
+      scale: 1 + NEARER * book.height,
+      rotation: rotation * (1 - book.height),
+    };
   }
 }
 
@@ -98,7 +105,7 @@ export function raisedBounds(
   unit: number,
 ): { x: number; y: number; width: number; height: number } {
   const scale = unit * (1 + NEARER);
-  const near = middle.y - LIFT * unit * Math.cos(ATLAS.pitch) + (height / 2) * Math.sin(ATLAS.pitch) * scale;
+  const near = middle.y - liftAt(unit) * unit * Math.cos(ATLAS.pitch) + (height / 2) * Math.sin(ATLAS.pitch) * scale;
   const tall = (height * Math.sin(ATLAS.pitch) + depth * Math.cos(ATLAS.pitch)) * scale;
   return { x: middle.x - (width * scale) / 2, y: near - tall, width: width * scale, height: tall };
 }

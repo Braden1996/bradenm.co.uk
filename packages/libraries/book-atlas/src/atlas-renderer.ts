@@ -229,7 +229,7 @@ export class AtlasRenderer {
     volume.group.visible = !!position && (!this.categoryMatches || this.categoryMatches.has(volume.book.id));
   }
   private poseRaised({ book, group }: AtlasVolume) {
-    const pose = this.raised.pose(book.id, group.rotation.y);
+    const pose = this.raised.pose(book.id, group.rotation.y, this.unit);
     if (!pose) return;
     group.position.y += pose.lift;
     group.scale.multiplyScalar(pose.scale);
