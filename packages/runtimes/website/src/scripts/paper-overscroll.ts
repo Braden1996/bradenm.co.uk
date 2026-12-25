@@ -28,7 +28,8 @@ function noteIsOpen() {
  *
  * The page itself never scrolls further than its content. The pull is separate
  * from the scroll position, so momentum and the returning spring cannot fight
- * over it, and the scrollbar reaches the end when the page does.
+ * over it, and the scrollbar reaches the end when the page does. On a phone the
+ * document is the scroller, and its own bounce is given up only near the end.
  */
 export function initPaperOverscroll() {
   if (!lifecycleBound) {
@@ -72,7 +73,7 @@ export function initPaperOverscroll() {
     void image.decode().then(
       () => {
         if (signal.aborted) return;
-        renderer = createPaperOverscrollRenderer(decoration, image, occlusion);
+        renderer = createPaperOverscrollRenderer(decoration, image, occlusion, foot);
         if (!renderer) return;
         decorationReadyAt = performance.now();
         return schedule();
@@ -108,22 +109,39 @@ export function initPaperOverscroll() {
   let previousScrollTime = 0;
   let eligibleTargets = new WeakMap<Element, boolean>();
 
-  // Phones bounce the document themselves, so only the page wrapper is pulled.
-  // The desktop bookshelf clips the wrapper and keeps its table still.
+  const canHoldEnd = CSS.supports("overscroll-behavior-y", "none");
+  const isShelf = page.querySelector('[data-room="bookshelf"]') !== null;
+  let viewportWidth = window.innerWidth;
+
+  // The desktop bookshelf clips the wrapper and keeps its table still. A phone's
+  // shelf and a pinched page keep the browser's own bounce.
   function enabled() {
-    return (
-      !mobile.matches &&
-      !reducedMotion.matches &&
-      !forcedColors.matches &&
-      !document.hidden &&
-      getComputedStyle(page).overflowY === "auto"
-    );
+    if (reducedMotion.matches || forcedColors.matches || document.hidden) return false;
+    if (mobile.matches) return canHoldEnd && !isShelf && (window.visualViewport?.scale ?? 1) < 1.01;
+    return getComputedStyle(page).overflowY === "auto";
+  }
+
+  function scrollPosition() {
+    return mobile.matches ? window.scrollY : page.scrollTop;
   }
 
   /** Scroll sizes are rounded, so the last pixel already counts as the end. */
   function remainingScroll() {
-    const remaining = page.scrollHeight - page.clientHeight - page.scrollTop;
+    // Safari's window grows as its toolbar shrinks; only innerHeight follows it.
+    const range = mobile.matches ? root.scrollHeight - window.innerHeight : page.scrollHeight - page.clientHeight;
+    const remaining = range - scrollPosition();
     return remaining > 1 ? remaining : 0;
+  }
+
+  /** Take over a phone's bounce in the half of the page that leads to its end. */
+  function holdEnd() {
+    const holds = mobile.matches && enabled() && scrollPosition() > remainingScroll();
+    if (holds !== root.hasAttribute("data-paper-holds-end")) root.toggleAttribute("data-paper-holds-end", holds);
+  }
+
+  /** Whether the end of the page is ours to stretch rather than the browser's. */
+  function ownsEnd() {
+    return enabled() && (!mobile.matches || root.hasAttribute("data-paper-holds-end"));
   }
 
   function accepts(eventTarget: EventTarget | null) {
@@ -268,14 +286,16 @@ export function initPaperOverscroll() {
   }
 
   function onScroll(event: Event) {
-    if (event.target !== page) return;
+    if (event.target !== (mobile.matches ? document : page)) return;
 
     const now = performance.now();
-    const distance = page.scrollTop - previousScrollTop;
+    const scrollTop = scrollPosition();
+    const distance = scrollTop - previousScrollTop;
     const elapsed = Math.max(now - previousScrollTime, 8);
-    previousScrollTop = page.scrollTop;
+    previousScrollTop = scrollTop;
     previousScrollTime = now;
-    if (!enabled()) return;
+    holdEnd();
+    if (!ownsEnd()) return;
 
     const remaining = remainingScroll();
     if (remaining < 240) prepareDecoration();
@@ -297,7 +317,7 @@ export function initPaperOverscroll() {
       event.ctrlKey ||
       event.shiftKey ||
       Math.abs(event.deltaX) >= Math.abs(event.deltaY) ||
-      !enabled() ||
+      !ownsEnd() ||
       !accepts(event.target)
     ) {
       return;
@@ -346,7 +366,7 @@ export function initPaperOverscroll() {
     const delta = touchY - touch.clientY;
     touchY = touch.clientY;
     const change = delta > 0 ? Math.max(0, delta - remainingScroll()) : delta;
-    if (change > 0 || target > 0) pullTo(grip() + change);
+    if ((change > 0 && ownsEnd()) || target > 0) pullTo(grip() + change);
   }
 
   function endTouch() {
@@ -354,6 +374,14 @@ export function initPaperOverscroll() {
     touchY = undefined;
     touchEndedAt = performance.now();
     release();
+  }
+
+  function onResize() {
+    // A phone's toolbar resizes the window in the middle of a pull.
+    if (mobile.matches && window.innerWidth === viewportWidth) return;
+    viewportWidth = window.innerWidth;
+    reset();
+    holdEnd();
   }
 
   // Pointing at a page that is near its end is early enough to have the wash
@@ -366,13 +394,14 @@ export function initPaperOverscroll() {
     { once: true, passive: true, signal },
   );
   page.addEventListener("scroll", onScroll, { passive: true, signal });
+  document.addEventListener("scroll", onScroll, { passive: true, signal });
   window.addEventListener("wheel", onWheel, { passive: true, signal });
   window.addEventListener("touchstart", onTouchStart, { passive: true, signal });
   window.addEventListener("touchmove", onTouchMove, { passive: true, signal });
   window.addEventListener("touchend", endTouch, { passive: true, signal });
   window.addEventListener("touchcancel", endTouch, { passive: true, signal });
   window.addEventListener("blur", reset, { signal });
-  window.addEventListener("resize", reset, { passive: true, signal });
+  window.addEventListener("resize", onResize, { passive: true, signal });
   document.addEventListener("visibilitychange", reset, { signal });
   reducedMotion.addEventListener("change", reset, { signal });
   forcedColors.addEventListener("change", reset, { signal });
@@ -383,7 +412,8 @@ export function initPaperOverscroll() {
   });
   resizeObserver.observe(content);
 
-  previousScrollTop = page.scrollTop;
+  previousScrollTop = scrollPosition();
+  holdEnd();
   root.dataset["paperOverscrollReady"] = "true";
   paint(true);
 
@@ -392,6 +422,7 @@ export function initPaperOverscroll() {
     controller.abort();
     resizeObserver.disconnect();
     delete root.dataset["paperOverscrollReady"];
+    delete root.dataset["paperHoldsEnd"];
     destroyCurrent = undefined;
   };
 }
