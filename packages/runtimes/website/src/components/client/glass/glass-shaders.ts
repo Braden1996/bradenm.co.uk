@@ -62,9 +62,10 @@ float edge(vec2 p){
   float bar=box(p-pane.xy-halfSize,halfSize,min(radius,min(halfSize.x,halfSize.y)));
   if(drop.z<=0.)return bar;
   float top=pane.y+halfSize.y;
-  vec2 size=vec2(drop.y-drop.x,halfSize.y+drop.z)*.5;
-  vec2 q=p-vec2(drop.x,top)-size;
-  float fall=box(q,size,q.y<0.?0.:q.x<0.?dropCorners.x:dropCorners.y);
+  // Twice as tall as the drop and cut off at the bar, so its corners can be as round as it is deep.
+  vec2 size=vec2((drop.y-drop.x)*.5,halfSize.y+drop.z);
+  vec2 q=p-vec2(drop.x+size.x,top);
+  float fall=max(box(q,size,q.x<0.?dropCorners.x:dropCorners.y),-q.y);
   // Only on the left: down the right side the two edges are one line, with nothing to round.
   float s=p.x<drop.x+dropCorners.x?drop.w:0.;
   return max(s,min(bar,fall))-length(max(vec2(s-bar,s-fall),0.));
