@@ -11,7 +11,7 @@ interface Props {
   eagerCoverCount?: number;
   instanceId?: string;
 }
-const { books, eagerCoverCount = 6, instanceId = "bookshelf" } = Astro.props;
+const { books, eagerCoverCount = 9, instanceId = "bookshelf" } = Astro.props;
 const worldStyle = `--atlas-sprite:${ATLAS.sprite};--atlas-preview-sheet:url(${atlasSheets.previews});--atlas-sheet-columns:${ATLAS_SHEET.columns};--atlas-sheet-rows:${Math.ceil(atlasSheets.count / ATLAS_SHEET.columns)};${await siteMarkStrokeStyle()}`;
 ---
 

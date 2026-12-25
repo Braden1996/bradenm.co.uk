@@ -7,9 +7,10 @@ import { coverPixels, inkFromPixels } from "../lib/cover-ink";
 import BookVolume from "../molecules/book-volume.astro";
 interface Props {
   books: AtlasBook[];
+  /** Three rows of three, a phone's first screen. A lazy cover there is the last thing painted. */
   eagerCoverCount?: number;
 }
-const { books, eagerCoverCount = 6 } = Astro.props;
+const { books, eagerCoverCount = 9 } = Astro.props;
 const layout = atlasTableLayout(books);
 const covers = await Promise.all(
   books.map(async (book) => {
