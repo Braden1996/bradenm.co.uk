@@ -5,8 +5,10 @@ import { createWheelMomentum } from "@bradenm/browser-kit/wheel-momentum";
 /** How far a hand can drag the sheet, and how far the sheet lifts for it. */
 const travel = 480;
 const maximumLift = 133;
-/** The furthest that momentum alone carries the sheet when it meets the end. */
-const maximumBounce = 160;
+/** The fastest that momentum can carry the sheet past the end, in pixels a second. */
+const maximumBounceSpeed = 5000;
+/** A late frame continues the motion instead of catching up in one leap. */
+const longestStep = 1 / 30;
 /** Let go once a wheel or trackpad has been quiet for this long. A slowly
  *  turned wheel gets longer, so the sheet does not pump between its notches. */
 const shortestReleaseDelay = 80;
@@ -57,7 +59,7 @@ export function initPaperOverscroll() {
   let renderer: ReturnType<typeof createPaperOverscrollRenderer>;
   let preparingDecoration = false;
   let decorationReadyAt = Number.POSITIVE_INFINITY;
-  const revealDuration = 80;
+  const revealDuration = 160;
 
   function prepareDecoration() {
     if (preparingDecoration) return;
@@ -215,11 +217,11 @@ export function initPaperOverscroll() {
 
     if (touchY === undefined && now - lastInput >= releaseDelay) target = 0;
 
-    const next = advancePaperPull(position, velocity, target, (now - previousFrame) / 1000);
+    const next = advancePaperPull(position, velocity, target, Math.min(longestStep, (now - previousFrame) / 1000));
     previousFrame = now;
     position = Math.min(travel, Math.max(0, next.position));
     velocity = next.velocity;
-    if (Math.abs(position - target) < 0.5 && Math.abs(velocity) < 10) {
+    if (Math.abs(position - target) < 0.1 && Math.abs(velocity) < 2) {
       position = target;
       velocity = 0;
     }
@@ -243,6 +245,18 @@ export function initPaperOverscroll() {
     target = Math.min(travel, Math.max(0, distance));
     lastInput = performance.now();
     if (target > 0) prepareDecoration();
+    schedule();
+  }
+
+  /** Where a push continues from: a returning sheet is caught where it is. */
+  function grip() {
+    return target > 0 ? target : position;
+  }
+
+  /** Carry the page's speed into the sheet, so it slows down instead of stopping dead. */
+  function carry(speed: number) {
+    if (!frame) previousFrame = performance.now();
+    velocity = Math.max(velocity, Math.min(maximumBounceSpeed, speed));
     schedule();
   }
 
@@ -274,7 +288,7 @@ export function initPaperOverscroll() {
       !noteIsOpen()
     ) {
       touchEndedAt = Number.NEGATIVE_INFINITY;
-      pullTo(Math.min(maximumBounce, (distance / elapsed) * 32));
+      carry((distance / elapsed) * 1000);
     }
   }
 
@@ -294,9 +308,11 @@ export function initPaperOverscroll() {
     else if (event.deltaMode === WheelEvent.DOM_DELTA_PAGE) unit = page.clientHeight;
     const delta = event.deltaY * unit;
     const { coasting, started } = momentum.observe(delta, event.timeStamp);
-    const interval = started || coasting ? 0 : (event.timeStamp - lastWheel) * 1.5;
+    const interval = event.timeStamp - lastWheel;
     lastWheel = event.timeStamp;
-    releaseDelay = Math.min(longestReleaseDelay, Math.max(shortestReleaseDelay, interval));
+    releaseDelay = started
+      ? shortestReleaseDelay
+      : Math.min(longestReleaseDelay, Math.max(shortestReleaseDelay, interval * 1.5));
     const remaining = remainingScroll();
     if (started || remaining > 0) metEnd = false;
 
@@ -308,11 +324,13 @@ export function initPaperOverscroll() {
     const overflow = delta - remaining;
     if (overflow <= 0 || noteIsOpen()) return;
 
-    if (!coasting) pullTo(target + overflow);
-    // Momentum that arrives from further up gives one bounce. The rest of it
-    // is spent, so it neither holds the sheet up nor interrupts its return.
-    else if (!metEnd) pullTo(Math.max(target, Math.min(maximumBounce, delta * 2)));
+    // A gesture that arrives from further up brings its speed with it.
+    if (!metEnd && !started) carry((delta / Math.max(interval, 8)) * 1000);
     metEnd = true;
+    // Once the hand has let go, the rest of the momentum is spent. It neither
+    // holds the sheet up nor interrupts its return.
+    if (coasting) release();
+    else pullTo(grip() + overflow);
   }
 
   function onTouchStart(event: TouchEvent) {
@@ -328,7 +346,7 @@ export function initPaperOverscroll() {
     const delta = touchY - touch.clientY;
     touchY = touch.clientY;
     const change = delta > 0 ? Math.max(0, delta - remainingScroll()) : delta;
-    if (change > 0 || target > 0) pullTo(target + change);
+    if (change > 0 || target > 0) pullTo(grip() + change);
   }
 
   function endTouch() {
@@ -338,6 +356,15 @@ export function initPaperOverscroll() {
     release();
   }
 
+  // Pointing at a page that is near its end is early enough to have the wash
+  // ready, so the first pull does not have to fade it in.
+  page.addEventListener(
+    "pointermove",
+    () => {
+      if (enabled() && remainingScroll() < 240) prepareDecoration();
+    },
+    { once: true, passive: true, signal },
+  );
   page.addEventListener("scroll", onScroll, { passive: true, signal });
   window.addEventListener("wheel", onWheel, { passive: true, signal });
   window.addEventListener("touchstart", onTouchStart, { passive: true, signal });
