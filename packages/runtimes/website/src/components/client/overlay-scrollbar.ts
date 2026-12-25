@@ -232,9 +232,12 @@ export function bindOverlayScrollbar(
 
     // Finish every geometry read before changing the rail. Writing its box
     // before reading overflow styles used to force another layout each frame.
+    // Safari paints a solid band behind its own toolbar when something fixed crosses the middle
+    // of that edge, however clear it is. A page that only scrolls down needs one side of the rail.
+    const reach = isDocumentScroller && !position.x.active ? Math.min(RAIL_ZONE, box.width) : box.width;
     setStyle(rail, "top", `${top}px`);
-    setStyle(rail, "left", `${left}px`);
-    setStyle(rail, "width", `${box.width}px`);
+    setStyle(rail, "left", `${left + box.width - reach}px`);
+    setStyle(rail, "width", `${reach}px`);
     setStyle(rail, "height", `${box.height}px`);
 
     paintPosition(position);

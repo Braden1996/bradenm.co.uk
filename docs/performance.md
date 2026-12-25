@@ -5,6 +5,20 @@ The menu fetches and caches the destination document on pointer or keyboard inte
 styles, mounts its known feature modules, and then transitions between the rooms. Failed fetches
 fall back to ordinary navigation. Both routes also work without JavaScript.
 
+## Painted glass — 25 December 2026
+
+The floating bars on a phone are one material in three layers: the browser's own backdrop blur, a
+lens (`src/components/client/glass`), and a painted rim baked at build time. Safari does not bend a
+page through `backdrop-filter`, so the lens draws the shelf's covers itself from their known places.
+
+- **Nothing before a reader.** The blur and the rim need no script. The lens and the menu's rim are
+  fetched at the first touch, scroll or key. In local Lighthouse runs home's mobile LCP was 2.40 s
+  both before and after.
+- **One small context.** Every lens shares a WebGL context and is copied to its own canvas. Covers are
+  decoded and shrunk off the main thread. It draws only when something moves.
+- **Clear of Safari's toolbar.** Safari paints a solid band behind its toolbar when a fixed element
+  crosses the middle of that edge. Keep fixed layers away from it (`liquid-glass.e2e.ts` checks).
+
 ## Interaction update — 22 December 2026
 
 This pass targets the moments a visitor feels: opening and closing a book, searching, and moving

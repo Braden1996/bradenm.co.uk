@@ -1,11 +1,21 @@
 /*
- * A lens laid over the page: the floating bars on a phone, after the system's own.
+ * Painted glass: the floating bars on a phone, and the menu that opens out of one.
  *
- * The glass is painted on two layers with nothing inside them. A backdrop filter only sees
- * as far as its nearest filtered ancestor, so keeping the filter off the element itself
- * lets one piece of glass open out of another and still look through to the page.
+ * It is one material in three layers, with nothing inside any of them. A backdrop filter
+ * only sees as far as its nearest filtered ancestor, so keeping the filter off the element
+ * itself lets one piece of glass open out of another and still look through to the page.
+ *
+ *   ::before             the body: the page behind, softened, under a little honey
+ *   .liquid-glass__lens  the edge that bends what passes under it (client/glass)
+ *   ::after              the rim: a brush of honey gone to patina, baked with the page
+ *
+ * The first and last need no script. The lens arrives with the first touch.
  */
 @media (max-width: 760px) {
+  :root {
+    /* Every bar is as wide as Safari's own, so the three line up down the screen. */
+    --glass-bar-width: min(374px, calc(100vw - 2 * max(1rem, env(safe-area-inset-left), env(safe-area-inset-right))));
+  }
   .liquid-glass {
     position: relative;
     isolation: isolate;
@@ -19,49 +29,41 @@
     border-radius: inherit;
     pointer-events: none;
   }
-  /* The body: what is behind it, softened and enriched, under a little of the paper's own white. */
   .liquid-glass::before {
-    z-index: -2;
+    z-index: -3;
     background:
-      linear-gradient(180deg, #ffffff8c, #ffffff1f 42%, #ffffff0a 62%, #ffffff57),
-      oklch(98% 0.012 88 / var(--glass-tint, 0.5));
-    -webkit-backdrop-filter: blur(var(--glass-blur, 9px)) saturate(1.9) brightness(1.05);
-    backdrop-filter: blur(var(--glass-blur, 9px)) saturate(1.9) brightness(1.05);
+      linear-gradient(180deg, #fff9, #ffffff14 46%, #ffffff0a 62%, #ffffff4d),
+      linear-gradient(100deg, #96b6a82e, #96b6a800 34% 58%, #e3ae4530), oklch(96.8% 0.034 90 / var(--glass-tint, 0.56));
+    -webkit-backdrop-filter: blur(var(--glass-blur, 8px)) saturate(1.7) brightness(1.05);
+    backdrop-filter: blur(var(--glass-blur, 8px)) saturate(1.7) brightness(1.05);
     box-shadow:
-      0 0 0 0.5px #5145301f,
-      0 1px 2px #5145301a,
-      0 10px 30px -4px #51453033;
+      0 0 0 0.5px #5145302e,
+      0 1px 2px #5145301f,
+      0 10px 28px -6px #51453040;
   }
-  /* The rim: a bevel that gathers light where the glass turns away, brightest at two corners. */
+  .liquid-glass__lens {
+    position: absolute;
+    z-index: -2;
+    pointer-events: none;
+    animation: glass-wake 420ms ease backwards;
+  }
   .liquid-glass::after {
     z-index: -1;
-    padding: 1px;
-    background: conic-gradient(
-      from 300deg at 50% 50%,
-      #fff 0deg,
-      #ffffffe0 50deg,
-      #ffffff38 110deg,
-      #ffffff73 170deg,
-      #fff 200deg,
-      #ffffffb3 240deg,
-      #ffffff38 290deg,
-      #fff 360deg
-    );
-    mask:
-      linear-gradient(#000 0 0) content-box exclude,
-      linear-gradient(#000 0 0);
-    -webkit-mask:
-      linear-gradient(#000 0 0) content-box,
-      linear-gradient(#000 0 0);
-    -webkit-mask-composite: xor;
-    mask-composite: exclude;
-    filter: drop-shadow(0 1px 1.5px #ffffffb3);
+    background: var(--glass-paint, var(--glass-paint-bar)) center / 100% 100% no-repeat;
+  }
+  @keyframes glass-wake {
+    from {
+      opacity: 0;
+    }
   }
   @media (prefers-reduced-transparency: reduce) {
     .liquid-glass::before {
       background: var(--color-surface-panel-top);
       -webkit-backdrop-filter: none;
       backdrop-filter: none;
+    }
+    .liquid-glass__lens {
+      display: none;
     }
   }
   @media (forced-colors: active) {
@@ -73,11 +75,22 @@
     .liquid-glass::after {
       content: none;
     }
+    .liquid-glass__lens {
+      display: none;
+    }
+  }
+}
+@media (min-width: 761px) {
+  .liquid-glass__lens {
+    display: none;
   }
 }
 @media print {
   .liquid-glass::before,
   .liquid-glass::after {
     content: none;
+  }
+  .liquid-glass__lens {
+    display: none;
   }
 }

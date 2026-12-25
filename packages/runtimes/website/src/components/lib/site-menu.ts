@@ -1,5 +1,7 @@
 import { paperWashAccents, paperWashTints } from "@bradenm/paper/accents";
 
+import type { IconicIconName } from "../../icons/iconic";
+
 export interface SiteMenuRoom {
   href: string;
   label: string;
@@ -8,6 +10,9 @@ export interface SiteMenuRoom {
 
 export interface SiteMenuPlace {
   href: string;
+  /** Who Braden is there, written beside the name where there is room for it. */
+  handle: string;
+  icon: IconicIconName;
   label: string;
 }
 
@@ -23,11 +28,16 @@ export const siteMenuRooms: readonly SiteMenuRoom[] = [
 
 /** Everywhere else Braden is, in full — the list Connect unfolds. */
 export const siteMenuPlaces: readonly SiteMenuPlace[] = [
-  { href: "https://www.linkedin.com/in/braden-marshall/", label: "LinkedIn" },
-  { href: "https://x.com/SirBraden1996", label: "X" },
-  { href: "https://github.com/Braden1996", label: "GitHub" },
-  { href: "https://steamcommunity.com/id/Braden1996", label: "Steam" },
-  { href: "mailto:me@bradenm.co.uk", label: "Email" },
+  {
+    handle: "braden-marshall",
+    href: "https://www.linkedin.com/in/braden-marshall/",
+    icon: "linkedin",
+    label: "LinkedIn",
+  },
+  { handle: "@SirBraden1996", href: "https://x.com/SirBraden1996", icon: "x", label: "X" },
+  { handle: "Braden1996", href: "https://github.com/Braden1996", icon: "github", label: "GitHub" },
+  { handle: "Braden1996", href: "https://steamcommunity.com/id/Braden1996", icon: "steam", label: "Steam" },
+  { handle: "me@bradenm.co.uk", href: "mailto:me@bradenm.co.uk", icon: "mail", label: "Email" },
 ];
 
 /** One leading slash, no trailing one: "/bookshelf/" and "/bookshelf" are one tab. */
