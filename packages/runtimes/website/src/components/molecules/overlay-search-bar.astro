@@ -33,11 +33,6 @@ const markStyle = await siteMarkStrokeStyle();
       placeholder={placeholder}
       data-search-input
     />
-    {
-      /* How many are left, beside the words that left them. The page announces
-        the same count itself, so this one is only for the eye. */
-    }
-    <span class="overlay-search-count" aria-hidden="true" data-search-count></span>
     <div class="overlay-search-shortcuts">
       <ShortcutHint
         as="button"
@@ -141,17 +136,6 @@ const markStyle = await siteMarkStrokeStyle();
   .overlay-search-shell:focus-within > :global(.iconic-icon) {
     color: var(--color-text-primary);
     transform: rotate(-14deg) scale(1.08);
-  }
-
-  .overlay-search-count {
-    flex: none;
-    color: var(--color-text-faint);
-    font: italic var(--text-ui) / 1 var(--font-text);
-    font-variant-numeric: lining-nums tabular-nums;
-  }
-
-  .overlay-search-count:empty {
-    display: none;
   }
 
   /* Both caps size this cell from first paint, so focus changes only the ink. */

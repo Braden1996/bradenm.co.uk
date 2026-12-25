@@ -124,6 +124,96 @@ test("a book picked up mid-transition returns safely before the layout continues
   await expect(book).toBeInViewport();
 });
 
+test("the shelf answers for colours, decades and lengths, and says what it found", async ({ page }) => {
+  // The printed table answers at once, and is laid out exactly as the live one.
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/bookshelf");
+  await expect(page.locator("[data-bookshelf-root]")).toHaveAttribute("data-bookshelf-initialized", "true");
+  const search = page.locator("[data-search-input]");
+  const answer = page.locator("[data-shelf-answer]");
+  const suggestions = page.getByRole("group", { name: "Things to ask the shelf" });
+  await expect(suggestions).toBeHidden();
+  await search.focus();
+  for (const name of await suggestions.getByRole("button").allTextContents()) {
+    await search.fill("");
+    await suggestions.getByRole("button", { name: name.trim() }).click();
+    await expect(search).toHaveValue(name.trim());
+    await expect(search).toBeFocused();
+    await expect(suggestions).toBeHidden();
+    await expect(answer).toHaveText(/^(All )?\d+ /);
+    await expect(page.locator(visibleSelector)).not.toHaveCount(0);
+  }
+  await search.fill("the 1960s");
+  await expect(answer).toHaveText(/books from the 1960s$/);
+  await settled(page);
+  const dates = await page
+    .locator(`${visibleSelector} .atlas-book__caption`)
+    .evaluateAll((captions) => captions.map((caption) => Number(caption.getAttribute("data-found-for"))));
+  expect(dates.every((year) => year >= 1960 && year < 1970)).toBe(true);
+  expect(dates).toEqual(dates.toSorted((a, b) => a - b));
+  await search.fill("no-such-title-123");
+  await expect(answer).toBeHidden();
+  await expect(page.locator("[data-empty-state]")).toBeVisible();
+});
+
+test("captions sit under their books, inside the table and clear of one another", async ({ page }) => {
+  // The printed table answers at once, and is laid out exactly as the live one.
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/bookshelf");
+  await expect(page.locator("[data-bookshelf-root]")).toHaveAttribute("data-bookshelf-initialized", "true");
+  for (const [query, answer, width, height] of [
+    ["peterson", /Peterson$/, 1350, 940],
+    ["world", /“world”$/, 1350, 940],
+    ["the 1960s", /from the 1960s$/, 900, 700],
+    ["fantasy", /fantasy books$/, 1600, 900],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    await page.locator("[data-search-input]").fill(query);
+    await expect(page.locator("[data-shelf-answer]")).toHaveText(answer);
+    await expect(page.locator(atlasSelector)).toHaveAttribute("data-atlas-captioned", "");
+    const boxes = await page
+      .locator(`${visibleSelector} :is(.atlas-book__button, .atlas-book__caption)`)
+      .evaluateAll((elements) =>
+        elements.map((element) => {
+          const { left, right, top, bottom } = element.getBoundingClientRect();
+          return { left, right, top, bottom };
+        }),
+      );
+    const stage = await page.locator("[data-atlas-stage]").evaluate((element) => {
+      const { left, right, top, bottom } = element.getBoundingClientRect();
+      return { left, right, top, bottom };
+    });
+    for (const [index, box] of boxes.entries()) {
+      expect(box.left).toBeGreaterThanOrEqual(stage.left);
+      expect(box.right).toBeLessThanOrEqual(stage.right);
+      expect(box.top).toBeGreaterThanOrEqual(stage.top);
+      expect(box.bottom).toBeLessThanOrEqual(stage.bottom);
+      for (const other of boxes.slice(index + 1))
+        expect(
+          box.right <= other.left || other.right <= box.left || box.bottom <= other.top || other.bottom <= box.top,
+        ).toBe(true);
+    }
+  }
+});
+
+test("Enter and the arrows carry a search over to the books", async ({ page }) => {
+  await page.goto("/bookshelf");
+  await warmAtlas(page);
+  const search = page.locator("[data-search-input]");
+  const buttons = page.locator(`${visibleSelector} [data-book-open]`);
+  await search.fill("world");
+  await search.press("ArrowDown");
+  await expect(buttons.first()).toBeFocused();
+  await page.keyboard.press("ArrowRight");
+  await expect(buttons.nth(1)).toBeFocused();
+  await page.keyboard.press("/");
+  await expect(search).toBeFocused();
+  await search.fill("neuromancer");
+  await search.press("Enter");
+  await expect(page.locator("[data-book-inspector]")).toBeVisible();
+  await expect(page.locator("[data-inspect-title]")).toHaveText("Neuromancer");
+});
+
 test("reduced motion ranks the printed books immediately and preserves the mobile grid", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/bookshelf");
