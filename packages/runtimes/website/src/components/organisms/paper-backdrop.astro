@@ -1,7 +1,7 @@
 ---
 import { getPopoverAsset } from "../popover-kit/popover-assets";
 import sharp from "sharp";
-import { getPaperAssets } from "../lib/paper-assets";
+import { getPaperAssets, getPaperWashEdge } from "../lib/paper-assets";
 import { paperSheetPixelSize, paperSheetTileSize, renderPaperSheet } from "@bradenm/paper/texture";
 
 // The sheet is baked HERE, at build time, and travels in the markup: it is on
@@ -15,9 +15,10 @@ const avif = await sharp(Buffer.from(renderPaperSheet()), {
 // The bottom-edge gradient wash, baked the same way. Its strength is folded
 // into the alpha channel because a background layer cannot carry an opacity.
 const { glassBar, wash } = await getPaperAssets();
+const washEdge = await getPaperWashEdge();
 // Named once for the page: the shelf alone has a popover for each of its books.
 const dividerImage = (await getPopoverAsset()).url;
-const sheetVariable = `:root{--paper-sheet:url("data:image/avif;base64,${avif.toString("base64")}");--paper-sheet-size:${paperSheetTileSize}px;--paper-wash:url("${wash.url}");--glass-paint-bar:url("${glassBar.url}");--popover-divider-image:url("${dividerImage}")}`;
+const sheetVariable = `:root{--paper-sheet:url("data:image/avif;base64,${avif.toString("base64")}");--paper-sheet-size:${paperSheetTileSize}px;--paper-wash:url("${wash.url}");--paper-wash-edge:color-mix(in srgb,${washEdge.color} ${washEdge.coverage}%,var(--color-bg-canvas));--glass-paint-bar:url("${glassBar.url}");--popover-divider-image:url("${dividerImage}")}`;
 ---
 
 <style is:inline set:html={sheetVariable}></style>

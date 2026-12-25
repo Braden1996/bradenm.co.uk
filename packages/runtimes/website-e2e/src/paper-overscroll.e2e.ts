@@ -52,7 +52,7 @@ function washColumns(page: Page) {
   });
 }
 
-async function stretchedColourDifference(page: Page) {
+async function stretchedColourDifference(page: Page, rest: number) {
   const wash = page.locator("[data-paper-overscroll]");
   const { width, height, cssHeight } = await wash.evaluate((canvas: HTMLCanvasElement) => ({
     width: canvas.width,
@@ -61,7 +61,7 @@ async function stretchedColourDifference(page: Page) {
   }));
   const columnHeights = Array.from(
     { length: width },
-    (_, x) => paperOverscrollColumnHeight(x / (width - 1), 1, cssHeight) * (height / cssHeight),
+    (_, x) => paperOverscrollColumnHeight(x / (width - 1), 1, cssHeight, rest) * (height / cssHeight),
   );
 
   return wash.evaluate(async (canvas: HTMLCanvasElement, heights) => {
@@ -104,9 +104,24 @@ async function stretchedColourDifference(page: Page) {
   }, columnHeights);
 }
 
-for (const { name, viewport, travel, lift } of [
-  { name: "desktop", viewport: { width: 1350, height: 940 }, travel: 480, lift: 133 },
-  { name: "tablet", viewport: { width: 820, height: 1100 }, travel: 480, lift: 133 },
+for (const { name, viewport, travel, lift, rest, paths } of [
+  {
+    name: "desktop",
+    viewport: { width: 1350, height: 940 },
+    travel: 480,
+    lift: 133,
+    rest: 45,
+    paths: ["/", "/bookshelf"],
+  },
+  {
+    name: "tablet",
+    viewport: { width: 820, height: 1100 },
+    travel: 480,
+    lift: 133,
+    rest: 45,
+    paths: ["/", "/bookshelf"],
+  },
+  { name: "phone", viewport: { width: 390, height: 700 }, travel: 480, lift: 133, rest: 72, paths: ["/"] },
 ]) {
   test(`${name} wash grows upward and strengthens its colours across its full width`, async ({ page }) => {
     await page.setViewportSize(viewport);
@@ -119,7 +134,7 @@ for (const { name, viewport, travel, lift } of [
 
     const restingDifference = await page
       .locator("[data-paper-overscroll]")
-      .evaluate(async (canvas: HTMLCanvasElement) => {
+      .evaluate(async (canvas: HTMLCanvasElement, restingHeight) => {
         const source = new Image();
         source.src = canvas.dataset["overscrollSrc"] ?? "";
         await source.decode();
@@ -129,7 +144,7 @@ for (const { name, viewport, travel, lift } of [
         const context = reference.getContext("2d");
         const rendered = canvas.getContext("2d");
         if (!context || !rendered) throw new Error("Wash comparison needs drawing contexts");
-        const height = (45 * canvas.height) / canvas.clientHeight;
+        const height = (restingHeight * canvas.height) / canvas.clientHeight;
         context.drawImage(source, 0, canvas.height - height, canvas.width, height);
         const expected = context.getImageData(0, 0, canvas.width, canvas.height).data;
         const actual = rendered.getImageData(0, 0, canvas.width, canvas.height).data;
@@ -152,7 +167,7 @@ for (const { name, viewport, travel, lift } of [
           }
         }
         return { alphaDifference, colourDifference };
-      });
+      }, rest);
     // A whole-image resize and individual column resampling can round coverage
     // by two levels and composited colour by three, even for the same source.
     expect(restingDifference.alphaDifference).toBeLessThanOrEqual(2);
@@ -162,7 +177,7 @@ for (const { name, viewport, travel, lift } of [
     let previous = resting;
     for (const column of previous) {
       expect(column.height).toBeGreaterThan(0);
-      expect(column.height).toBeLessThanOrEqual(45);
+      expect(column.height).toBeLessThanOrEqual(rest);
       expect(column.bottomAlpha).toBeGreaterThan(0);
     }
     for (const distance of [1, 4, 10, 24, 48, travel]) {
@@ -176,16 +191,16 @@ for (const { name, viewport, travel, lift } of [
       previous = current;
     }
     for (const [index, column] of previous.entries()) {
-      expect(column.height).toBeGreaterThan(45);
+      expect(column.height).toBeGreaterThan(rest);
       expect(column.bottomAlpha).toBeGreaterThan((resting[index]?.bottomAlpha ?? 0) + 30);
     }
-    const pigments = await stretchedColourDifference(page);
+    const pigments = await stretchedColourDifference(page, rest);
     expect(pigments.compared).toBeGreaterThan(1000);
     // Allow only three visible eight-bit levels from Canvas2D resampling.
     expect(pigments.difference).toBeLessThanOrEqual(3);
   });
 
-  for (const path of ["/", "/bookshelf"]) {
+  for (const path of paths) {
     test(`${name} ${path} wash stays visible through page scrolling, a pull, and spring return`, async ({ page }) => {
       await page.setViewportSize({
         ...viewport,
@@ -410,10 +425,54 @@ test("the scrollbar reaches the end with the page, and stays away when the lette
   await expect(thumb).toHaveAttribute("data-active", "false");
 });
 
-for (const path of ["/", "/bookshelf"]) {
-  test(`mobile ${path} wash is painted at the foot of the sheet and nothing scrolls past it`, async ({ page }) => {
-    await page.setViewportSize({ width: 390, height: 844 });
-    await page.goto(path);
+test.describe("on a phone", () => {
+  test.use({ viewport: { width: 390, height: 700 } });
+
+  test("Safari's toolbar can carry the wash on, but only below the letter", async ({ page }) => {
+    await page.goto("/");
+    const edge = page.locator("[data-paper-foot-edge]");
+    const box = await edge.evaluate((element) => {
+      const { left, right, bottom } = element.getBoundingClientRect();
+      const { position, backgroundColor } = getComputedStyle(element);
+      return { left, right: innerWidth - right, bottom: innerHeight - bottom, position, backgroundColor };
+    });
+    expect(box).toMatchObject({ left: 0, right: 0, bottom: 0, position: "fixed" });
+    // Safari ignores a translucent colour.
+    expect(box.backgroundColor).toMatch(/^(?:rgb|color)\([^/]+\)$/);
+    await page.goto("/bookshelf");
+    await expect(edge).toBeHidden();
+  });
+
+  test("the browser keeps its own bounce at the top of the letter", async ({ page }) => {
+    await page.goto("/");
+    const root = page.locator("html");
+    await expect(root).toHaveAttribute("data-paper-overscroll-ready", "true");
+    await expect(root).toHaveCSS("overscroll-behavior-y", "auto");
+    await scrollFromEnd(page, 0);
+    await expect(root).toHaveCSS("overscroll-behavior-y", "none");
+    await page.evaluate(() => {
+      scrollTo({ top: 0, behavior: "instant" });
+    });
+    await expect(root).toHaveCSS("overscroll-behavior-y", "auto");
+  });
+
+  test("a toolbar that resizes the window does not drop a pull", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.locator("html")).toHaveAttribute("data-paper-overscroll-ready", "true");
+    await page.evaluate(() => document.fonts.ready);
+    await holdPull(page, 200);
+    const sheet = page.locator(".panel-shell");
+    const held = await sheet.evaluate((element) => getComputedStyle(element).transform);
+    expect(held).not.toBe("none");
+    await page.setViewportSize({ width: 390, height: 660 });
+    await expect.poll(() => page.evaluate(() => innerHeight)).toBe(660);
+    await expect(sheet).toHaveCSS("transform", held);
+    const frame = await geometry(page);
+    expect(frame.footBottom).toBeCloseTo(frame.viewportBottom, 0);
+  });
+
+  test("the bookshelf's wash is painted at the foot of the sheet and nothing scrolls past it", async ({ page }) => {
+    await page.goto("/bookshelf");
     await expect(page.locator("html")).toHaveAttribute("data-paper-overscroll-ready", "true");
     await page.evaluate(() => document.fonts.ready);
     const initial = await geometry(page);
@@ -433,7 +492,7 @@ for (const path of ["/", "/bookshelf"]) {
     const end = await geometry(page);
     expect(end.footBottom).toBeCloseTo(end.viewportBottom, 0);
   });
-}
+});
 
 async function controlWashDecode(page: Page, fails: boolean) {
   await page.addInitScript((shouldReject) => {
@@ -504,6 +563,7 @@ for (const mode of ["without JavaScript", "with reduced motion"]) {
     for (const viewport of [
       { width: 1350, height: 640 },
       { width: 820, height: 640 },
+      { width: 390, height: 640 },
     ]) {
       test(`${viewport.width}px wash stays on the viewport edge ${mode}`, async ({ page }) => {
         await page.setViewportSize(viewport);
