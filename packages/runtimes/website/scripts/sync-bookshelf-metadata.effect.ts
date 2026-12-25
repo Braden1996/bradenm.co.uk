@@ -3,7 +3,7 @@ import { readFile, rename, writeFile } from "node:fs/promises";
 import { array, literal, nullish, object, optional, parse, picklist, string } from "valibot";
 
 import { bookDetailsRecordSchema } from "@bradenm/bookshelf/book-details";
-import categories from "@bradenm/bookshelf/data/bookshelf-categories.json" with { type: "json" };
+import reviewed from "@bradenm/bookshelf/data/bookshelf-categories.json" with { type: "json" };
 import covers from "@bradenm/bookshelf/data/bookshelf-covers.json" with { type: "json" };
 import overrides from "@bradenm/bookshelf/data/bookshelf-details.json" with { type: "json" };
 import catalogue from "@bradenm/bookshelf/data/bookshelf.json" with { type: "json" };
@@ -197,7 +197,7 @@ for (const entry of entries) {
     else delete entry.details.categories;
   }
 }
-const details = mergeDetails(books, entries, parse(array(bookDetailsRecordSchema), overrides), categories);
+const details = mergeDetails(books, entries, parse(array(bookDetailsRecordSchema), overrides), reviewed);
 const detailsMap = new Map(details.map((detail) => [metadataKey(detail), detail]));
 const fields = ["description", "categories", "firstPublished", "publisher", "pages"] as const;
 const report = {
