@@ -438,10 +438,11 @@ const connectMark = await siteMarkStrokeStyle([paperWashAccents.orange, paperWas
       --bar-row: 44px;
       --bar: calc(var(--bar-row) + 2 * var(--bar-pad));
       --cap: calc(var(--bar) / 2);
-      --place-row: 46px;
-      --pane-pad: 7px;
+      --place-row: 44px;
+      --pane-pad: 6px;
       --post-gap: 11px;
-      --pane-width: 13.25rem;
+      /* As wide as its longest line, and no wider. */
+      --pane-width: 12.2em;
       --pane-height: calc(var(--places) * var(--place-row) + var(--post-gap) + 2 * var(--pane-pad));
       --spring: cubic-bezier(0.25, 1.25, 0.4, 1);
       width: var(--glass-bar-width);
@@ -532,9 +533,11 @@ const connectMark = await siteMarkStrokeStyle([paperWashAccents.orange, paperWas
     .site-menu {
       --run: max(0, var(--pour));
       --drop-depth: calc(var(--pane-height) * var(--run));
+      /* It spreads sooner than it falls, so there is room for each line by the time it surfaces. */
+      --spread: calc(1 - (1 - var(--run)) * (1 - var(--run)));
       --drop-width: calc(
-        var(--bar-pad) + (var(--glass-bar-width) - 2 * var(--bar-pad)) / 3 * (1 - var(--run)) +
-          (var(--pane-width) - var(--bar-pad)) * var(--run)
+        var(--bar-pad) + (var(--glass-bar-width) - 2 * var(--bar-pad)) / 3 * (1 - var(--spread)) +
+          (var(--pane-width) - var(--bar-pad)) * var(--spread)
       );
       --drop-shoulder: min(20px, var(--drop-depth) / 2);
       /* Rounder while it is falling, as a drop is. */
@@ -590,8 +593,19 @@ const connectMark = await siteMarkStrokeStyle([paperWashAccents.orange, paperWas
         clip-path: shape(from var(--cap) 0px, var(--outline));
       }
 
+      /* The same margin round the outline as round any other glass (liquid-glass.css). */
+      @supports not (-webkit-touch-callout: none) {
+        .site-menu::before {
+          --spill: 72px;
+          inset: calc(-1 * var(--spill)) calc(-1 * var(--spill)) calc(var(--reach) - var(--spill));
+          padding: var(--spill);
+          clip-path: shape(from var(--cap) 0px, var(--outline)) content-box;
+        }
+      }
+
       /* The bar's painted rim gives way where the drop leaves it... */
       .site-menu::after {
+        box-shadow: none;
         --join: calc(100% - (var(--drop-width) + var(--drop-shoulder)) * min(1, var(--run) * 40));
         clip-path: polygon(0 0, 100% 0, 100% 50%, var(--join) 50%, var(--join) 100%, 0 100%);
       }
@@ -746,21 +760,17 @@ const connectMark = await siteMarkStrokeStyle([paperWashAccents.orange, paperWas
     .site-menu__link--place {
       display: flex;
       align-items: center;
-      gap: 13px;
+      gap: 10px;
       min-height: var(--place-row);
-      padding: 0 14px 0 13px;
-      border-radius: 19px;
-      color: var(--color-link);
+      padding: 0 6px 0 10px;
+      border-radius: 20px;
+      color: var(--color-text-primary);
       font-weight: 500;
       transition: background-color 260ms ease;
     }
 
-    .site-menu__link--place:is(:hover, :focus-visible) {
-      color: var(--color-link);
-    }
-
     .site-menu__link--place:active {
-      background: color-mix(in oklab, var(--color-link) 10%, transparent);
+      background: color-mix(in oklab, currentColor 7%, transparent);
       transition-duration: 0s;
     }
 
@@ -774,14 +784,14 @@ const connectMark = await siteMarkStrokeStyle([paperWashAccents.orange, paperWas
       display: grid;
       flex: none;
       place-items: center;
-      width: 24px;
+      width: 20px;
       color: var(--color-text-primary);
-      font-size: 24px;
+      font-size: 25px;
     }
 
-    /* X's mark fills its box where the drawn ones keep a margin inside theirs. */
+    /* X's mark fills its box where the others keep a margin inside theirs. */
     .site-menu__place:nth-child(2) .site-menu__place-icon {
-      font-size: 16px;
+      font-size: 17px;
     }
 
     .site-menu__place-handle {
@@ -790,11 +800,12 @@ const connectMark = await siteMarkStrokeStyle([paperWashAccents.orange, paperWas
       /* The box is cut off at its edges, so it has to be tall enough to hold the line. */
       padding-block: 0.35em;
       overflow: hidden;
+      font-size: 0.93em;
       text-decoration: underline;
-      text-decoration-color: color-mix(in oklab, var(--color-link) 32%, transparent);
+      text-decoration-color: color-mix(in oklab, currentColor 22%, transparent);
       text-decoration-thickness: 1px;
       text-overflow: ellipsis;
-      text-underline-offset: 0.26em;
+      text-underline-offset: 0.3em;
     }
   }
 
