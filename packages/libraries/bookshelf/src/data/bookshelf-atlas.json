@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "fingerprint": "270377cd965c187926100ccc2db59fa0e8a4b14f6441b7a05f56a7efe713679d",
+  "fingerprint": "eadbc12d32994180712bf6c8304ef53515592e3c6bf25dd4bcdd4f00c337237f",
   "books": [
     {
       "id": "book-194",
@@ -1504,7 +1504,7 @@
     }
   ],
   "sheets": {
-    "covers": "/bookshelf/atlas/covers.9946e077bf36.webp",
+    "covers": "/bookshelf/atlas/covers.b8c902a173b7.webp",
     "previews": "/bookshelf/atlas/previews.76c7d2251826.webp",
     "count": 250
   }

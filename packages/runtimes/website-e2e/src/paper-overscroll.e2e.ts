@@ -293,8 +293,10 @@ function replayWheel(page: Page, events: [gap: number, deltaY: number][]) {
     const duration = gesture.reduce((total, [gap]) => total + gap, 0);
     let due = start;
     let next = 0;
-    // Frames set the pace, so slow machines deliver late events together, as a browser does.
-    while (performance.now() - start < duration + 1200) {
+    let resting = true;
+    // Frames set the pace, so slow machines deliver late events together, as a browser does. They
+    // also let go late, so keep recording until the sheet rests.
+    while (performance.now() - start < duration + (resting ? 1200 : 4000)) {
       const now = await new Promise<number>((resolve) => {
         requestAnimationFrame(resolve);
       });
@@ -308,9 +310,11 @@ function replayWheel(page: Page, events: [gap: number, deltaY: number][]) {
         pageWrap.scrollBy({ top: event[1], behavior: "instant" });
       }
       const transform = getComputedStyle(sheet).transform;
+      const lift = transform === "none" ? 0 : -new DOMMatrix(transform).m42;
+      resting = lift === 0;
       samples.push({
         time: now - start,
-        lift: transform === "none" ? 0 : -new DOMMatrix(transform).m42,
+        lift,
         scrollTop: pageWrap.scrollTop - bottom,
       });
     }
