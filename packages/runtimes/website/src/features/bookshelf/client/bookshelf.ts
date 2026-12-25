@@ -130,7 +130,9 @@ export function mountBookshelf(root: HTMLElement) {
   const shelfSearch = search
     ? connectShelfSearch(search, shelf, signal, { changed: scheduleSearch, enter: enterResults })
     : null;
-  const tableLayout = atlasTableLayout(cards.map((entry) => entry.book));
+  let scatter: ReturnType<typeof atlasTableLayout> | undefined;
+  /** Packing the table is the slowest thing the shelf does to start, and a phone's grid never needs it. */
+  const tableLayout = () => (scatter ??= atlasTableLayout(cards.map((entry) => entry.book)));
   let visible = cards;
   let renderer: AtlasRenderer | null = null;
   let rendererRequested = false;
@@ -166,9 +168,9 @@ export function mountBookshelf(root: HTMLElement) {
   let cameraTarget: AtlasCamera | null = null;
   let cameraTime = 0;
   let velocity = { x: 0, y: 0, at: 0 };
-  let layout = tableLayout;
-  let view = atlasFittedView(layout, stage.clientWidth, Math.max(1, stage.clientHeight), camera);
   const desktop = matchMedia("(min-width: 761px)");
+  let layout: AtlasView["layout"] = desktop.matches ? tableLayout() : { width: 1, height: 1, positions: [] };
+  let view = atlasFittedView(layout, stage.clientWidth, Math.max(1, stage.clientHeight), camera);
   const forcedColors = matchMedia("(forced-colors: active)");
   let wasDesktop = desktop.matches;
   let searchKey: string | null = null;
@@ -365,7 +367,7 @@ export function mountBookshelf(root: HTMLElement) {
           height,
         )
       : null;
-    layout = results?.layout ?? tableLayout;
+    layout = results?.layout ?? tableLayout();
     columns = results?.columns ?? 1;
     // A caption belongs under the answer to a search, not under a shelf waiting for one.
     const captionWidth = search?.value.trim() ? (results?.captionWidth ?? 0) : 0;
