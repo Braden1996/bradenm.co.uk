@@ -12,8 +12,8 @@ const ARRIVE_MS = 280;
 const TRAVEL = 28;
 const EASE_OUT = "cubic-bezier(0.22, 1, 0.36, 1)";
 /** A room still being fetched is worth waiting for this long before the page shows that it heard. */
-const WAIT_DELAY_MS = 60;
-const WAIT_MS = 320;
+const WAIT_DELAY_MS = 30;
+const WAIT_MS = 260;
 const WAIT_OPACITY = 0.4;
 
 const phone = window.matchMedia("(max-width: 760px)");

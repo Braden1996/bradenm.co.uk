@@ -98,3 +98,59 @@ test("changing one's mind mid-way lands in the room asked for last", async ({ pa
   await expect(page.locator(letter)).toHaveCSS("transform", "none");
   await expect(page.locator(letter)).toHaveCSS("position", "relative");
 });
+
+/** A finger on a tab, by its own events: Safari sends no click for a tap that stops the page scrolling. */
+async function touchTab(page: Page, name: "About" | "Bookshelf", slide = 0) {
+  await tab(page, name).evaluate((link, distance) => {
+    const { x, y } = link.getBoundingClientRect();
+    const finger = {
+      bubbles: true,
+      clientX: x + 5,
+      clientY: y + 5,
+      isPrimary: true,
+      pointerId: 7,
+      pointerType: "touch",
+    };
+    link.dispatchEvent(new PointerEvent("pointerdown", finger));
+    document.documentElement.dataset["pressed"] = link.getAttribute("aria-current") ?? "";
+    link.dispatchEvent(new PointerEvent("pointerup", { ...finger, clientX: x + 5 + distance }));
+  }, slide);
+}
+
+test("a tab answers the finger itself, without waiting for a click", async ({ page }) => {
+  await page.goto("/");
+  await touchTab(page, "Bookshelf");
+  await expect(page.locator("html")).toHaveAttribute("data-pressed", "page");
+  await settledRoom(page, "bookshelf");
+  await touchTab(page, "About", 60);
+  await expect(page.locator("html")).toHaveAttribute("data-pressed", "page");
+  await expect(tab(page, "Bookshelf")).toHaveAttribute("aria-current", "page");
+  await settledRoom(page, "bookshelf");
+});
+
+test("the click that follows a tap does not ask again", async ({ page }) => {
+  await page.goto("/");
+  await page.evaluate(() => {
+    let starts = 0;
+    document.addEventListener("site:room-change", (event) => {
+      if (event instanceof CustomEvent && JSON.stringify(event.detail).includes("start")) starts += 1;
+      document.documentElement.dataset["starts"] = String(starts);
+    });
+  });
+  await tab(page, "Bookshelf").tap();
+  await settledRoom(page, "bookshelf");
+  await tab(page, "About").tap();
+  await settledRoom(page, "letter");
+  await expect(page.locator("html")).toHaveAttribute("data-starts", "2");
+});
+
+test("the shelf is laid out soon after the page, and leaves its pictures and scripts for later", async ({ page }) => {
+  const heavy: string[] = [];
+  page.on("request", (request) => {
+    if (/\/bookshelf\/covers\/|\/_astro\/bookshelf\./.test(request.url())) heavy.push(request.url());
+  });
+  await page.goto("/");
+  await expect(page.locator(shelf)).toBeAttached();
+  await expect(page.locator(`${shelf} [popover]`)).toHaveCount(0);
+  expect(heavy).toEqual([]);
+});
