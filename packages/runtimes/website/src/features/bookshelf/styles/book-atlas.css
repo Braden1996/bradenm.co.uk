@@ -814,7 +814,7 @@
     z-index: 1;
   }
   .book-inspector[data-standing][data-closing]::backdrop {
-    animation-duration: 240ms;
+    animation-duration: 210ms;
   }
   .book-inspector[data-standing] .book-inspector__cover {
     inset: auto;

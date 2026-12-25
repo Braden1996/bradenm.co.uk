@@ -2,9 +2,9 @@ import type { AtlasBook } from "@bradenm/bookshelf/atlas-layout";
 import { printInHand, printInSlot } from "@bradenm/bookshelf/atlas-standing";
 
 const LIFT = { duration: 440, easing: "cubic-bezier(0.22, 0.9, 0.24, 1)" };
-const RETURN = { duration: 260, easing: "cubic-bezier(0.4, 0, 0.2, 1)" };
+const RETURN = { duration: 220, easing: "cubic-bezier(0.4, 0, 0.2, 1)" };
 /** How long the live book and its picture take to change places. */
-const SWAP = 130;
+const SWAP = 110;
 
 interface StandingCover {
   /** Resolves once the book is in the reader's hands, or on its way back. */
