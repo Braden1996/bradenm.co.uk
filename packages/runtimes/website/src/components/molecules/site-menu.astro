@@ -31,7 +31,6 @@ const connectMark = await siteMarkStrokeStyle([paperWashAccents.orange, paperWas
 }
 <nav class="site-menu liquid-glass" aria-label="Site" data-unfold={unfold}>
   <span class="site-menu__shadow" aria-hidden="true"></span>
-  <span class="site-menu__rim" aria-hidden="true"></span>
   <span class="site-menu__foot" aria-hidden="true"></span>
   <ul class="site-menu__group">
     {
@@ -326,7 +325,6 @@ const connectMark = await siteMarkStrokeStyle([paperWashAccents.orange, paperWas
 
   /* On the glass a place is its mark, and the letterbox its address; elsewhere each is its name. */
   .site-menu__shadow,
-  .site-menu__rim,
   .site-menu__foot,
   .site-menu__place-icon,
   .site-menu__place-address {
@@ -612,82 +610,115 @@ const connectMark = await siteMarkStrokeStyle([paperWashAccents.orange, paperWas
         }
       }
 
-      /* The bar's painted rim gives way where the drop leaves it... */
+      /* The bar's painted rim thins away where the drop leaves it: along its foot towards the
+         shoulder, and down its right-hand end... */
       .site-menu::after {
+        --out: min(1, var(--run) * 40);
+        --join: calc(100% - (var(--drop-width) + var(--drop-shoulder)) * var(--out));
         box-shadow: none;
-        --join: calc(100% - (var(--drop-width) + var(--drop-shoulder)) * min(1, var(--run) * 40));
-        clip-path: polygon(0 0, 100% 0, 100% 50%, var(--join) 50%, var(--join) 100%, 0 100%);
+        mask-image:
+          linear-gradient(90deg, #000 calc(var(--join) - 18px * var(--out)), transparent calc(var(--join) + 1px)),
+          linear-gradient(#000 calc(var(--cap) - 18px * var(--out)), transparent calc(var(--cap) + 1px)),
+          linear-gradient(#000 0 0);
+        mask-position:
+          0 100%,
+          100% 0,
+          0 0;
+        mask-size:
+          100% 50%,
+          var(--cap) 50%,
+          calc(100% - var(--cap)) 50%;
+        mask-repeat: no-repeat;
       }
 
-      /* ...and is carried down with it. This is the very length of edge that lay under the tab,
-         let down on the drop and stretched as it spreads, so the ink is drawn out and not wiped
-         away. The slices leave the 100px between the bar's second tab and its end. */
+      /* ...and one line of the same paint runs round the drop instead, from where it leaves the bar
+         to where it meets it again. It is cut from the outline itself, so it keeps to the glass and
+         to one width however the curves are growing. It reaches a hair past the edge, over the seam
+         where the glass and its shadow meet. */
+      .site-menu__group::before {
+        --line: 1.9px;
+        --lap: 0.4px;
+        --fade: 18px;
+        /* A pixel of room on the right for that hair. */
+        --right: calc(100% - 1px);
+        --left: calc(var(--right) - var(--drop-width));
+        --foot-width: calc(var(--drop-width) - var(--drop-heel) - var(--drop-toe));
+        --pale: #dce6e1;
+        --honey: color-mix(in oklab, #ebc598 calc(100% * min(1, var(--run) * 2)), var(--pale));
+        --leaf: #d3dfbf;
+        content: "";
+        position: absolute;
+        z-index: -1;
+        inset: calc(-1 * var(--bar-pad)) calc(-1 * var(--bar-pad) - 1px) calc(var(--reach) - var(--bar-pad))
+          calc(-1 * var(--bar-pad));
+        /* The foot, the right side, then the shoulder and left side under both. Each begins in the
+           colour the last one ends in. */
+        background:
+          linear-gradient(90deg, var(--honey), #a9cdb9 28%, #7fb79f 52%, #a5ccb4 78%, var(--leaf))
+            calc(var(--glass-bar-width) - var(--drop-width) + var(--drop-heel)) 0 / var(--foot-width) 100% no-repeat,
+          linear-gradient(
+              #edc6a0 calc(var(--foot) - var(--drop-toe)),
+              var(--leaf) calc(var(--foot) - var(--drop-toe) * 0.12)
+            )
+            calc(var(--glass-bar-width) - var(--drop-toe) - 1px) 0 / calc(var(--drop-toe) + 2px) 100% no-repeat,
+          linear-gradient(
+            var(--pale) calc(var(--foot) - var(--drop-heel)),
+            var(--honey) calc(var(--foot) - var(--drop-heel) * 0.3)
+          );
+        clip-path: shape(
+          from calc(var(--left) - var(--drop-shoulder) - var(--fade)) calc(var(--bar) + var(--lap)),
+          hline to calc(var(--left) - var(--drop-shoulder)),
+          arc to calc(var(--left) - var(--lap)) calc(var(--bar) + var(--drop-shoulder)) of
+            max(0px, var(--drop-shoulder) - var(--lap)) cw,
+          vline to calc(var(--foot) - var(--drop-heel)),
+          arc to calc(var(--left) + var(--drop-heel)) calc(var(--foot) + var(--lap)) of
+            calc(var(--drop-heel) + var(--lap)) ccw,
+          hline to calc(var(--right) - var(--drop-toe)),
+          arc to calc(var(--right) + var(--lap)) calc(var(--foot) - var(--drop-toe)) of
+            calc(var(--drop-toe) + var(--lap)) ccw,
+          vline to var(--cap),
+          arc to calc(var(--right) - var(--cap)) calc(-1 * var(--lap)) of calc(var(--cap) + var(--lap)) ccw,
+          vline to var(--line),
+          arc to calc(var(--right) - var(--line)) var(--cap) of calc(var(--cap) - var(--line)) cw,
+          vline to calc(var(--foot) - var(--drop-toe)),
+          arc to calc(var(--right) - var(--drop-toe)) calc(var(--foot) - var(--line)) of
+            max(0px, var(--drop-toe) - var(--line)) cw,
+          hline to calc(var(--left) + var(--drop-heel)),
+          arc to calc(var(--left) + var(--line)) calc(var(--foot) - var(--drop-heel)) of
+            max(0px, var(--drop-heel) - var(--line)) cw,
+          vline to calc(var(--bar) + var(--drop-shoulder)),
+          arc to calc(var(--left) - var(--drop-shoulder)) calc(var(--bar) - var(--line)) of
+            calc(var(--drop-shoulder) + var(--line)) ccw,
+          hline by calc(-1 * var(--fade)),
+          close
+        );
+        /* At both ends it runs on over the bar's own paint and thins away into it. */
+        mask-image:
+          linear-gradient(
+            90deg,
+            transparent calc(var(--left) - var(--drop-shoulder) - var(--fade)),
+            #000 calc(var(--left) - var(--drop-shoulder))
+          ),
+          linear-gradient(transparent calc(var(--cap) - var(--fade)), #000 var(--cap));
+        mask-composite: intersect;
+        opacity: calc(0.9 * min(1, var(--run) * 60));
+        pointer-events: none;
+      }
+
+      /* The brush stroke that lay under the tab rides down on that line, thinning out into it as the
+         drop spreads. The slices leave the 100px between the bar's second tab and its end. */
       .site-menu__foot {
         display: block;
         position: absolute;
         z-index: -1;
-        top: calc(var(--foot) - var(--drop-toe));
+        top: calc(var(--foot) - var(--cap));
         right: var(--drop-toe);
         width: calc(var(--drop-width) - var(--drop-toe) - var(--drop-heel));
-        height: var(--drop-toe);
+        height: var(--cap);
         border: 0 solid transparent;
-        border-image: var(--glass-paint-bar) 50% 6.95% 50% 66.3% / 0 0 var(--drop-toe) stretch;
-        /* It comes up out of the honey of the corner beside it. */
-        mask-image: linear-gradient(90deg, transparent, #000 28px);
-        opacity: min(1, var(--run) * 60);
-        pointer-events: none;
-      }
-
-      /* The right-hand corner is the bar's own end, and the side above it the middle of that end
-         drawn out, so the paint runs on without a seam. */
-      .site-menu__rim {
-        display: block;
-        position: absolute;
-        z-index: -1;
-        top: var(--cap);
-        right: 0;
-        width: calc(2 * var(--drop-toe));
-        height: calc(var(--foot) - var(--cap));
-        border: 0 solid transparent;
-        border-image: var(--glass-paint-bar) 49% 6.95% / 0 var(--drop-toe) var(--drop-toe) 0 stretch;
-        clip-path: inset(0 0 0 50%);
-        opacity: min(1, var(--run) * 60);
-        pointer-events: none;
-      }
-
-      /* On the left the outline turns both ways and its two curves grow at their own rates, so
-         no stretched picture can keep to it. This line is cut from the outline itself, in the
-         colours and width the paint has where it leaves the bar and where it meets the foot. */
-      .site-menu__group::before {
-        --line: 1.7px;
-        --wet: min(2.4px, var(--drop-heel));
-        --blend: 28px;
-        --turn: calc(var(--side) + var(--drop-heel));
-        content: "";
-        position: absolute;
-        z-index: -1;
-        inset: calc(-1 * var(--bar-pad)) calc(-1 * var(--bar-pad)) calc(var(--reach) - var(--bar-pad));
-        background: linear-gradient(
-          #dee6e3bf calc(var(--foot) - var(--drop-heel) * 1.1),
-          #ecc79bbf calc(var(--foot) - var(--drop-heel) * 0.35)
-        );
-        clip-path: shape(
-          from calc(var(--side) - var(--drop-shoulder)) var(--bar),
-          arc to var(--side) calc(var(--bar) + var(--drop-shoulder)) of var(--drop-shoulder) cw,
-          vline to calc(var(--foot) - var(--drop-heel)),
-          arc to var(--turn) var(--foot) of var(--drop-heel) ccw,
-          hline by var(--blend),
-          vline by calc(-1 * var(--line)),
-          line to var(--turn) calc(var(--foot) - var(--wet)),
-          arc to calc(var(--side) + var(--line)) calc(var(--foot) - var(--drop-heel)) of
-            max(0px, var(--drop-heel) - var(--line)) max(0px, var(--drop-heel) - var(--wet)) cw,
-          vline to calc(var(--bar) + var(--drop-shoulder)),
-          arc to calc(var(--side) - var(--drop-shoulder)) calc(var(--bar) - var(--line)) of
-            calc(var(--drop-shoulder) + var(--line)) ccw,
-          close
-        );
-        mask-image: linear-gradient(90deg, #000 var(--turn), transparent calc(var(--turn) + var(--blend)));
-        opacity: min(1, var(--run) * 60);
+        border-image: var(--glass-paint-bar) 50% 6.95% 50% 66.3% / 0 0 var(--cap) stretch;
+        mask-image: linear-gradient(90deg, transparent, #000 30%, #000 60%, transparent);
+        opacity: calc(min(1, var(--run) * 60) * max(0, 1 - var(--run) * 1.7));
         pointer-events: none;
       }
 
