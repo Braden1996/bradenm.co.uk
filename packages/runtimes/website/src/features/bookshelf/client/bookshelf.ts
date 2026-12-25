@@ -1,7 +1,7 @@
 import type { AtlasElements, AtlasRenderer } from "@bradenm/book-atlas/atlas-renderer";
 import {
   atlasTableLayout,
-  atlasSearchLayout,
+  atlasResultsLayout,
   atlasFittedView,
   atlasClampCamera,
   atlasZoomAt,
@@ -15,8 +15,8 @@ import { raisedBounds } from "@bradenm/bookshelf/atlas-raise";
 import { atlasTransition } from "@bradenm/bookshelf/atlas-transition";
 import type { BookDetails } from "@bradenm/bookshelf/book-details";
 import { drawBookTooltip, placeBookTooltip } from "@bradenm/bookshelf/book-tooltip";
+import { askBookshelf } from "@bradenm/bookshelf/bookshelf-ask";
 import { formatBookshelfResultsCount, normalizeNeedle, type BookshelfPayload } from "@bradenm/bookshelf/bookshelf-data";
-import { findBookshelfMatchIndexes } from "@bradenm/bookshelf/bookshelf-search";
 import { detach } from "@bradenm/browser-kit/detach";
 import {
   readEnhancementTier,
@@ -26,6 +26,7 @@ import {
 
 import { fitBookDetails, loadBookDetails, paintBookDetails } from "./book-details";
 import { dismissCaption } from "./caption-exit";
+import { connectShelfSearch, shelfRecord } from "./shelf-search";
 
 interface BookCard {
   card: HTMLElement;
@@ -87,7 +88,6 @@ export function mountBookshelf(root: HTMLElement) {
   const result = root.querySelector<HTMLElement>("[data-results-count]");
   const empty = root.querySelector<HTMLElement>("[data-empty-state]");
   const emptyQuery = root.querySelector<HTMLElement>("[data-empty-query]");
-  const searchCount = search?.closest("[data-overlay-search]")?.querySelector<HTMLElement>("[data-search-count]");
   const tooltip = root.querySelector<HTMLElement>("[data-atlas-tooltip]");
   const tooltipArrow = root.querySelector<SVGSVGElement>("[data-atlas-tooltip-arrow]");
   const veil = root.querySelector<HTMLElement>("[data-atlas-veil]");
@@ -129,7 +129,10 @@ export function mountBookshelf(root: HTMLElement) {
     button.removeAttribute("popovertarget");
     card.querySelector("[popover]")?.remove();
   }
-  const haystack = cards.map((entry) => entry.text);
+  const shelf = cards.map(({ card, book, text, details }) => shelfRecord(card, book, text, details));
+  const shelfSearch = search
+    ? connectShelfSearch(search, shelf, signal, { changed: scheduleSearch, enter: enterResults })
+    : null;
   const tableLayout = atlasTableLayout(cards.map((entry) => entry.book));
   let visible = cards;
   let renderer: AtlasRenderer | null = null;
@@ -173,6 +176,7 @@ export function mountBookshelf(root: HTMLElement) {
   let wasDesktop = desktop.matches;
   let searchKey: string | null = null;
   let arranged = false;
+  let columns = 1;
   let arrangementFrame = 0;
   let arrangementTarget: AtlasView | null = null;
   let resumeArrangement = false;
@@ -355,12 +359,29 @@ export function mountBookshelf(root: HTMLElement) {
     stopArrangement();
     setCamera({ zoom: 1, x: 0, y: 0 }, true);
   }
+  /** Found books are laid out for the table they are on; the scatter only ever stretches to it. */
+  function arrangeResults(width: number, height: number) {
+    const results = arranged
+      ? atlasResultsLayout(
+          visible.map((entry) => entry.book),
+          width,
+          height,
+        )
+      : null;
+    layout = results?.layout ?? tableLayout;
+    columns = results?.columns ?? 1;
+    // A caption belongs under the answer to a search, not under a shelf waiting for one.
+    const captionWidth = search?.value.trim() ? (results?.captionWidth ?? 0) : 0;
+    elements.atlas.toggleAttribute("data-atlas-captioned", captionWidth > 0);
+    track?.style.setProperty("--atlas-caption-width", `${captionWidth}px`);
+  }
   function applyLayout() {
     stopArrangement(false);
     haltCamera();
     const before = view;
     if (desktop.matches) {
       const bounds = elements.stage.getBoundingClientRect();
+      arrangeResults(bounds.width, bounds.height);
       view = atlasFittedView(layout, bounds.width, bounds.height, camera);
       if (before.width > 0 && before.height > 0)
         camera = atlasClampCamera(
@@ -472,7 +493,8 @@ export function mountBookshelf(root: HTMLElement) {
     entry.card.dataset["hovered"] = "true";
     prepareInspection(entry);
     raiseBook(entry);
-    if (!tooltip) return;
+    // A captioned book already says what it is.
+    if (!tooltip || elements.atlas.hasAttribute("data-atlas-captioned")) return;
     const fields = ["[data-tooltip-title]", "[data-tooltip-author]", "[data-tooltip-date]", "[data-tooltip-pages]"];
     const values = [
       entry.book.title,
@@ -739,7 +761,7 @@ export function mountBookshelf(root: HTMLElement) {
     searchFrame = 0;
     if (selected || pointer || disposed) return;
     const query = normalizeNeedle(search?.value ?? "");
-    const nextArranged = !!query || document.activeElement === search;
+    const nextArranged = !!query || !!shelfSearch?.engaged();
     const nextKey = `${nextArranged}:${query}`;
     if (searchKey === nextKey) return;
     const initialized = searchKey !== null;
@@ -755,7 +777,8 @@ export function mountBookshelf(root: HTMLElement) {
         : null;
     stopArrangement(false);
     haltCamera();
-    const indexes = findBookshelfMatchIndexes(haystack, query);
+    const answer = askBookshelf(shelf, query);
+    const { indexes } = answer;
     const matches = new Set(indexes);
     visible = indexes.flatMap((index) => cards[index] ?? []);
     for (const [index, entry] of cards.entries()) entry.card.hidden = !matches.has(index);
@@ -765,13 +788,15 @@ export function mountBookshelf(root: HTMLElement) {
       track?.append(...ordered.map((entry) => entry.card));
     const books = visible.map((entry) => entry.book);
     hideTooltip();
-    layout = arranged ? atlasSearchLayout(books) : tableLayout;
     elements.atlas.dataset["atlasArrangement"] = arranged ? "rows" : "scattered";
     camera = { zoom: 1, x: 0, y: 0 };
     if (empty) empty.hidden = visible.length !== 0;
     root.dataset["empty"] = String(visible.length === 0);
     if (emptyQuery && !visible.length) emptyQuery.textContent = search?.value.trim() ?? "";
-    if (searchCount) searchCount.textContent = query ? String(visible.length) : "";
+    shelfSearch?.answer(
+      answer,
+      cards.map((entry) => entry.card),
+    );
     renderer?.setBooks(books, initialized && desktop.matches && motion() && active());
     paintCategory();
     applyLayout();
@@ -801,6 +826,15 @@ export function mountBookshelf(root: HTMLElement) {
         );
       });
     }
+  }
+  /** Go from the words to the books. A lone answer is simply picked up. */
+  function enterResults(pick: boolean) {
+    if (!desktop.matches || selected) return;
+    applySearch();
+    const [first] = visible;
+    if (!first) return;
+    if (pick && visible.length === 1) openBook(first);
+    else first.button.focus({ preventScroll: true });
   }
   function scheduleSearch() {
     if (!searchFrame) searchFrame = requestAnimationFrame(applySearch);
@@ -860,8 +894,6 @@ export function mountBookshelf(root: HTMLElement) {
   search?.addEventListener("input", scheduleSearch, { signal });
   search?.addEventListener("search", scheduleSearch, { signal });
   search?.addEventListener("focus", requestRenderer, { signal });
-  search?.addEventListener("focus", scheduleSearch, { signal });
-  search?.addEventListener("blur", scheduleSearch, { signal });
   stage.addEventListener("pointerenter", requestRenderer, { signal });
   stage.addEventListener("pointermove", requestRendererFromPointerMove, { signal });
   stage.addEventListener("focusin", requestRenderer, { signal });
@@ -1043,21 +1075,19 @@ export function mountBookshelf(root: HTMLElement) {
       if (!keys.includes(event.key) || selected) return;
       event.preventDefault();
       const current = visible.findIndex((entry) => entry.button === document.activeElement);
-      const columns = desktop.matches
-        ? arranged
-          ? layout.positions.filter((position) => position.z === layout.positions[0]?.z).length
-          : 1
+      const step = desktop.matches
+        ? columns
         : track
           ? getComputedStyle(track).gridTemplateColumns.split(" ").length
           : 1;
-      const step =
-        event.key === "ArrowLeft" ? -1 : event.key === "ArrowRight" ? 1 : event.key === "ArrowUp" ? -columns : columns;
+      const move =
+        event.key === "ArrowLeft" ? -1 : event.key === "ArrowRight" ? 1 : event.key === "ArrowUp" ? -step : step;
       const index =
         event.key === "Home"
           ? 0
           : event.key === "End"
             ? visible.length - 1
-            : Math.max(0, Math.min(visible.length - 1, current < 0 ? 0 : current + step));
+            : Math.max(0, Math.min(visible.length - 1, current < 0 ? 0 : current + move));
       visible[index]?.button.focus({ preventScroll: true });
     },
     { signal },
