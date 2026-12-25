@@ -5,6 +5,23 @@ The menu fetches and caches the destination document on pointer or keyboard inte
 styles, mounts its known feature modules, and then transitions between the rooms. Failed fetches
 fall back to ordinary navigation. Both routes also work without JavaScript.
 
+## Room glide — 25 December 2026
+
+Phones and other light-tier devices change rooms with one short glide (`room-glide.ts`): the old room
+fades in 110 ms, the new one slides in over 280 ms. The ink scrub stays on the full tier, shortened
+from 620 and 460 ms to 420 and 320 ms.
+
+- **Compositor only.** The arriving room takes the sheet in its final layout before anything moves,
+  and only `opacity` and `transform` animate, so work on the main thread cannot stall the motion.
+- **Ready before the tap.** The first touch, or four quiet seconds after load, fetches the other
+  room, mounts the shelf and lays it out once. The wait keeps this out of the first load's budget.
+- **The hidden room keeps its layout** on phones through `content-visibility: hidden`. Do not set
+  `inert` or a custom property on a room while it changes: both are inherited, and restyling every
+  book cost about 200 ms on a throttled CPU.
+
+Tap to settled in Chromium's iPhone emulation, with a 4× slower CPU, 12 Mbps and 70 ms latency: the
+first change fell from 1.4 s to 0.7–0.8 s, frames that a software-drawn lens slows down included.
+
 ## Painted glass — 25 December 2026
 
 The floating bars on a phone are one material in three layers: the browser's own backdrop blur, a
@@ -298,11 +315,11 @@ The generated reports are intentionally ignored by Git and uploaded by CI.
 
 ## Enhancement policy
 
-| Mode   | Selection                                                 | Behaviour                                                                                  |
-| ------ | --------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
-| Static | Reduced motion, Save-Data, or unavailable WebGL context   | Complete printed artwork; static dog poses                                                 |
-| Light  | Coarse pointer, slow connection, or reported low capacity | Desktop 3D with reduced resolution; mobile grid; intent-triggered artwork, short room fade |
-| Full   | Remaining devices                                         | Desktop 3D; mobile grid; intent-triggered artwork and the original scrub transition        |
+| Mode   | Selection                                                 | Behaviour                                                                                   |
+| ------ | --------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| Static | Reduced motion, Save-Data, or unavailable WebGL context   | Complete printed artwork; static dog poses                                                  |
+| Light  | Coarse pointer, slow connection, or reported low capacity | Desktop 3D with reduced resolution; mobile grid; intent-triggered artwork, short room glide |
+| Full   | Remaining devices                                         | Desktop 3D; mobile grid; intent-triggered artwork and the original scrub transition         |
 
 Missing connection, memory, or processor information is treated as unknown. Vertical touch
 scrolling does not start the portrait. Its printed image remains until the first canvas frame is

@@ -1,5 +1,7 @@
 import { readAllowsWarmup, readEnhancementTier, watchEnhancementPolicy } from "@bradenm/browser-kit/enhancement-policy";
 
+import { LETTER_AWAY } from "../lib/about-room";
+
 let bound = false;
 let warmed = false;
 let pending: Promise<void> | undefined;
@@ -29,7 +31,7 @@ function syncAccessibility() {
 function requestPortrait(root: HTMLElement) {
   if (
     document.hidden ||
-    root.closest("[inert]") ||
+    root.closest(LETTER_AWAY) ||
     root.hasAttribute("data-enhancement-unavailable") ||
     readEnhancementTier() === "static"
   )

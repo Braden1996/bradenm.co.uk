@@ -1,5 +1,6 @@
 import { readEnhancementTier, watchEnhancementPolicy } from "@bradenm/browser-kit/enhancement-policy";
 
+import { LETTER_AWAY } from "../lib/about-room";
 import { advanceSignatureDogMotion, signatureDogGaze, signatureDogFrame, type DogGaze } from "../lib/signature-dog";
 import type * as DogMorph from "../lib/signature-dog-morph";
 import type { createSignatureDogMesh } from "./signature-dog-mesh";
@@ -21,7 +22,7 @@ function bindDog(button: HTMLButtonElement) {
   let painter: CanvasRenderingContext2D | null | undefined;
   const events = new AbortController();
   let tier = readEnhancementTier();
-  let roomActive = !button.closest("[inert]");
+  let roomActive = !button.closest(LETTER_AWAY);
   const hoverPointer = window.matchMedia("(hover: hover) and (pointer: fine)");
   const configuredRadius = Number(button.dataset["dogRadius"]);
   const radius = configuredRadius > 0 ? configuredRadius : 180;
@@ -56,7 +57,7 @@ function bindDog(button: HTMLButtonElement) {
 
   function canMove() {
     return (
-      !assetsFailed && visible && roomActive && !document.hidden && tier !== "static" && !button.closest("[inert]")
+      !assetsFailed && visible && roomActive && !document.hidden && tier !== "static" && !button.closest(LETTER_AWAY)
     );
   }
 

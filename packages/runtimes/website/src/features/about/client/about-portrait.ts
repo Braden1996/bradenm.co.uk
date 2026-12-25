@@ -12,6 +12,7 @@ import {
 import { MEDIA_TO_STAGE_X, rearAboutBlocks } from "../lib/about-blocks";
 import { advanceBrushPath, type BrushPoint } from "../lib/about-brush-path";
 import { createPortraitPaintSmear } from "../lib/about-paint-smear";
+import { LETTER_AWAY } from "../lib/about-room";
 import { portraitFrameTime, portraitSourceFrame } from "../lib/portrait-motion";
 import { createPortraitScrub } from "../lib/portrait-scrub";
 import { createPortraitPairPlayback } from "./portrait-pair-playback";
@@ -124,7 +125,7 @@ function createPortraitController(root: HTMLElement): AboutPortraitController | 
 
   const abortController = new AbortController();
   let tier = readEnhancementTier();
-  let roomActive = !root.closest("[inert]");
+  let roomActive = !root.closest(LETTER_AWAY);
   let resourceController: AbortController | undefined;
   let renderer: TypogravureRenderer | undefined;
   let rendererPending: Promise<void> | undefined;

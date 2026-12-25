@@ -35,7 +35,8 @@ function request() {
 
 function measureCovers() {
   covers = [];
-  for (const image of document.querySelectorAll<HTMLImageElement>(".atlas-book__mobile img")) {
+  // The shelf keeps its layout behind the letter, where none of it is under the glass.
+  for (const image of document.querySelectorAll<HTMLImageElement>('[data-room="bookshelf"] .atlas-book__mobile img')) {
     const { left, top, width, height } = image.getBoundingClientRect();
     if (width > 0) covers.push({ height, source: image, width, x: left + scrollX, y: top + scrollY });
   }
