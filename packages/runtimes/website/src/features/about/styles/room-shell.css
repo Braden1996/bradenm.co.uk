@@ -469,17 +469,12 @@ body .page-wrap.page-wrap--about {
     margin-inline: auto;
   }
 
-  /* On an iPhone the bottom of the window drops as Safari's toolbar shrinks, and takes anything
-     hung from it along. Measured down to where the toolbar stands at its tallest, the search
-     keeps one place on the screen; only a keyboard lifts it. */
+  /* An iPhone's window already ends clear of Safari's floating controls, 17px above them at their
+     tallest and 11px above the small address, and follows them as they shrink. The search sits
+     down on that edge; touching it would make Safari paint a solid band behind its toolbar. */
   @supports (-webkit-touch-callout: none) {
     .about-template__letterhead > .about-template__search {
-      display: flex;
-      /* A category chip stacks upwards, out of the top of the box. */
-      align-items: flex-end;
-      top: calc(min(100svh, 100dvh - var(--search-keyboard-inset, 0px)) - var(--search-gap) - 52px);
-      bottom: auto;
-      height: 52px;
+      --search-gap: max(6px, env(safe-area-inset-bottom));
     }
   }
 
