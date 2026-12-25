@@ -150,8 +150,9 @@
   font-variant-numeric: lining-nums tabular-nums;
   color: var(--color-text-muted);
 }
-/* The words that were asked for, underlined with the site's own green wash. */
-::highlight(shelf-match) {
+/* The words that were asked for, underlined with the site's own green wash.
+   Kept to captions of a marked shelf: on its own it is matched against every element there is. */
+[data-marked] .atlas-book__caption > *::highlight(shelf-match) {
   text-decoration: underline 0.2em #96b6a8b3;
   text-underline-offset: 0.08em;
   text-decoration-skip-ink: none;
