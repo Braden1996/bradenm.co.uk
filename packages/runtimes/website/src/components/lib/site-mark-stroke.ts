@@ -20,9 +20,12 @@ const HEIGHT_EM = 0.4;
  * The line as an inline style: the bake, plus the plain ramp it falls back to
  * should the bake ever be absent. The custom properties are read by whoever
  * paints it (`--site-mark-stroke`, `--site-mark-start`, `--site-mark-end`).
+ * A line under something much longer than a tab asks for its own length, in em, and its own seed,
+ * so that it is neither the tab's stroke again nor that stroke pulled thin.
  */
 export async function siteMarkStrokeStyle(
   pigments: readonly [string, string] = [paperWashAccents.green, paperWashAccents.orange],
+  { length = 9 * 0.72, seed = 131 }: { length?: number; seed?: number } = {},
 ) {
   const stroke = await bakeStrokeImage(
     {
@@ -31,9 +34,9 @@ export async function siteMarkStrokeStyle(
       load: 1.2,
       pigments,
       scale: 2.2,
-      seed: 131,
+      seed,
       thickness: 0.13 * TEXELS_PER_EM,
-      width: Math.round(9 * 0.72 * TEXELS_PER_EM),
+      width: Math.round(length * TEXELS_PER_EM),
     },
     SUPERSAMPLE,
   );
