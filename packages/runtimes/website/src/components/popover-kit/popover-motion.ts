@@ -20,13 +20,23 @@ export function enterPopover(surface: HTMLElement, spacious = true) {
   );
 }
 
-/**
- * Work that starts at a reader's first touch waits here when that touch is opening a popover, so
- * it cannot take the main thread from the entrance.
- */
-export async function clearOfOpening(event: Event) {
-  if (!(event.target instanceof Element) || !event.target.closest(TRIGGER)) return;
+let restAt = 0;
+
+/** Resolves once no popover is on its way in. Heavy background work waits here between its pieces. */
+export async function popoverAtRest(): Promise<void> {
+  const wait = restAt - performance.now();
+  if (wait <= 0) return;
   await new Promise<void>((resolve) => {
-    window.setTimeout(resolve, TAP_TO_REST_MS);
+    window.setTimeout(resolve, wait);
   });
+  // Another name may have been tapped meanwhile.
+  await popoverAtRest();
+}
+
+/** Notes a touch that is opening a popover, then resolves once that popover is at rest. */
+export function clearOfOpening(event: Event) {
+  if (event.target instanceof Element && event.target.closest(TRIGGER)) {
+    restAt = performance.now() + TAP_TO_REST_MS;
+  }
+  return popoverAtRest();
 }

@@ -3,7 +3,7 @@ import { bindHoverDisclosure, type HoverDisclosure } from "@bradenm/browser-kit/
 import { prefersReducedMotion } from "@bradenm/browser-kit/motion";
 
 import { bindOverlayScrollbar, type OverlayScrollbarController } from "../../../components/client/overlay-scrollbar";
-import { enterPopover } from "../../../components/popover-kit/popover-motion";
+import { clearOfOpening, enterPopover } from "../../../components/popover-kit/popover-motion";
 import { initScrollFades } from "../../../scripts/scroll-fade";
 import { createCareerNoteConnector } from "../lib/career-note-connector";
 import { placeCareerPopover } from "../lib/career-popover-placement";
@@ -574,6 +574,7 @@ export function bindCareerPopoverLifecycle() {
     const trigger = event.target instanceof Element && event.target.closest<HTMLElement>(TRIGGER);
     if (trigger) warmCareerCard(cardFor(trigger), !window.matchMedia("(max-width: 999px)").matches);
   };
+  document.addEventListener("pointerdown", (event) => void clearOfOpening(event), { passive: true });
   for (const type of ["pointerdown", "pointerover", "focusin"] as const) {
     document.addEventListener(type, reach, { passive: true });
   }
