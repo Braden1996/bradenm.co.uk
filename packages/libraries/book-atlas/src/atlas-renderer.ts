@@ -71,7 +71,10 @@ interface Leaving {
 const LEAVING = 170;
 /** The most a pickup may advance in one frame, in milliseconds. */
 const MAX_STEP = 34;
-/** Raising is a small movement, so on a slow machine it may take larger steps rather than drag on. */
+/**
+ * The most a book may rise in one frame, in milliseconds. It is a small movement, so on a slow
+ * machine larger steps beat dragging on. Being put down keeps to the clock, so the table is soon still.
+ */
 const RAISE_STEP = 80;
 /** How much of the space it is given a held book fills, leaving room for the nearer edge as it turns. */
 const HELD_SIZE = 0.93;
@@ -522,7 +525,8 @@ export class AtlasRenderer {
   }
   private advanceRaised(time: number) {
     if (this.raised.empty) return false;
-    const passed = Math.min(RAISE_STEP, Math.max(0, time - (this.raisedAt ?? time)));
+    const limit = this.pointed ? RAISE_STEP : 1000;
+    const passed = Math.min(limit, Math.max(0, time - (this.raisedAt ?? time)));
     const before = this.raised.books;
     const started = this.raisedAt !== null;
     const moving = this.raised.step(passed);
