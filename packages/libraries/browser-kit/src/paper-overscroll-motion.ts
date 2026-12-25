@@ -1,4 +1,6 @@
 const pullResistance = 240;
+const followFrequency = 24;
+const returnFrequency = 14;
 
 /** Follow the dragged distance with steadily increasing resistance. */
 export function paperPullForDistance(distance: number): number {
@@ -18,8 +20,9 @@ export function advancePaperPull(
   velocity: number;
 } {
   const elapsed = Math.max(0, elapsedSeconds);
-  // The sheet follows the hand gently, then returns with a firmer spring.
-  const frequency = target === 0 ? 64 : 40;
+  // Soft enough to round off single wheel events on the way up, and softer
+  // still on the way back, so letting go reads as the paper settling.
+  const frequency = target === 0 ? returnFrequency : followFrequency;
   const displacement = position - target;
   const decay = Math.exp(-frequency * elapsed);
   const coefficient = velocity + frequency * displacement;

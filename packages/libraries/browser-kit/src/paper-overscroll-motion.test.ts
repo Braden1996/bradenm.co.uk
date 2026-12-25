@@ -94,14 +94,14 @@ for (const { name, travel, maximumLift } of [
     test("returns the native scroll position consistently across frame rates", () => {
       const bottom = 1200;
       const initialDistance = travel * 0.75;
-      const elapsed = 1 / 6;
+      const elapsed = 1;
       const whole = advancePaperPull(initialDistance, 0, 0, elapsed);
 
       for (const frameRate of [30, 60, 120, 144]) {
         let spring = { position: initialDistance, velocity: 0 };
         let previousScrollTop = bottom + initialDistance;
 
-        for (let frame = 0; frame < frameRate / 6; frame += 1) {
+        for (let frame = 0; frame < frameRate; frame += 1) {
           spring = advancePaperPull(spring.position, spring.velocity, 0, 1 / frameRate);
           const scrollTop = bottom + spring.position;
 
@@ -153,8 +153,8 @@ describe("advancePaperPull", () => {
   test("preserves outward momentum briefly when the pull is released", () => {
     const outward = advancePaperPull(0, 0, 0.5, 1 / 60);
     const reversed = advancePaperPull(outward.position, outward.velocity, 0, 1 / 240);
-    const returning = advancePaperPull(reversed.position, reversed.velocity, 0, 0.1);
-    const settled = advancePaperPull(returning.position, returning.velocity, 0, 0.8);
+    const returning = advancePaperPull(reversed.position, reversed.velocity, 0, 0.3);
+    const settled = advancePaperPull(returning.position, returning.velocity, 0, 3);
 
     expect(reversed.position).toBeGreaterThan(outward.position);
     expect(reversed.velocity).toBeGreaterThan(0);
@@ -165,19 +165,20 @@ describe("advancePaperPull", () => {
     expect(settled.velocity).toBeCloseTo(0, 10);
   });
 
-  test("returns over 95 percent in 80ms and nearly settles in 150ms", () => {
+  test("lets go gently, then settles within three quarters of a second", () => {
     const initialPosition = 0.5;
-    const returning = advancePaperPull(initialPosition, 4, 0, 0.08);
-    const nearlySettled = advancePaperPull(initialPosition, 4, 0, 0.15);
+    const firstFrame = advancePaperPull(initialPosition, 0, 0, 1 / 60);
+    const halfway = advancePaperPull(initialPosition, 0, 0, 0.12);
+    const settled = advancePaperPull(initialPosition, 0, 0, 0.75);
 
-    expect(returning.position).toBeGreaterThan(0);
-    expect(returning.position).toBeLessThan(initialPosition * 0.05);
-    expect(returning.velocity).toBeLessThan(0);
-    expect(nearlySettled.position).toBeLessThan(initialPosition * 0.001);
-    expect(Math.abs(nearlySettled.velocity)).toBeLessThan(0.025);
+    expect(firstFrame.position).toBeGreaterThan(initialPosition * 0.97);
+    expect(halfway.position).toBeGreaterThan(initialPosition * 0.45);
+    expect(halfway.position).toBeLessThan(initialPosition * 0.55);
+    expect(settled.position).toBeGreaterThanOrEqual(0);
+    expect(settled.position).toBeLessThan(initialPosition * 0.001);
   });
 
-  test("keeps the faster return identical across uneven frame durations", () => {
+  test("keeps the return identical across uneven frame durations", () => {
     const whole = advancePaperPull(0.5, 4, 0, 0.08);
     let split = { position: 0.5, velocity: 4 };
 
