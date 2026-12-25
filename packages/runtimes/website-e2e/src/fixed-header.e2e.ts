@@ -21,7 +21,8 @@ function headerGeometry(page: Page) {
     }
     return {
       menu: bounds(menu),
-      search: search ? bounds(search) : null,
+      // A phone puts the search in place ahead of its tab; until it is drawn it has no geometry.
+      search: search?.checkVisibility() ? bounds(search) : null,
       transformedAncestors,
     };
   });
