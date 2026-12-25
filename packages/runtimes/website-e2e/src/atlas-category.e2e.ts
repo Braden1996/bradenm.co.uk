@@ -167,7 +167,9 @@ for (const width of [1100, 1350, 1600]) {
         const seen: string[] = [];
         const rooms = document.querySelector<HTMLElement>("[data-about-rooms]");
         if (!rooms) throw new Error("Missing rooms");
-        const observer = new MutationObserver(() => seen.push(rooms.dataset["scrub"] ?? "settled"));
+        const observer = new MutationObserver(() => {
+          seen.push(rooms.dataset["scrub"] ?? "settled");
+        });
         observer.observe(rooms, { attributeFilter: ["data-scrub"] });
         sample();
         document.querySelector<HTMLAnchorElement>(`[data-site-menu-path="${path}"]`)?.click();
