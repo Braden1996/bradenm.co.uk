@@ -81,6 +81,8 @@ if (stroke?.includes('"')) {
     vertical-align: baseline;
     white-space: nowrap;
     cursor: pointer;
+    /* A tap opens at once, with no wait to see whether it is a double tap. */
+    touch-action: manipulation;
     -webkit-tap-highlight-color: transparent;
   }
 

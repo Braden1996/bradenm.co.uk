@@ -103,8 +103,8 @@ for (const { name, viewport } of [
       expectHeaderAt(await headerGeometry(page), initial);
 
       await holdPull(page, 480);
-      // Phones keep their own bounce, and the desktop table fills the window: neither has a pull.
-      const still = name !== "desktop" || route === "/bookshelf";
+      // The phone's shelf keeps the browser's bounce, and the desktop table fills the window: neither has a pull.
+      const still = route === "/bookshelf";
       if (still) await expect(page.locator(".panel-shell")).toHaveCSS("transform", "none");
       else await expect(page.locator(".panel-shell")).not.toHaveCSS("transform", "none");
       expectHeaderAt(await headerGeometry(page), initial);

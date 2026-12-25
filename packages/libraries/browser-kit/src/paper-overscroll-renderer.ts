@@ -1,4 +1,4 @@
-const restingWashHeight = 45;
+const standardRestingHeight = 45;
 const referenceCanvasHeight = 212;
 const curvedWashHeight = 53;
 
@@ -35,15 +35,22 @@ function createPullWash(source: HTMLImageElement) {
 }
 
 /** Each column starts at the same foot and only grows upward during a pull. */
-export function paperOverscrollColumnHeight(u: number, pull: number, canvasHeight: number): number {
+export function paperOverscrollColumnHeight(
+  u: number,
+  pull: number,
+  canvasHeight: number,
+  restingHeight: number = standardRestingHeight,
+): number {
   const extension = Math.min(1, Math.max(0, pull));
   const rise = 0.08 + 0.92 * (0.5 - 0.5 * Math.cos(u * Math.PI * 2));
+  // A taller resting wash raises the whole curve, and its canvas is taller by as much.
+  const raised = restingHeight - standardRestingHeight;
   const maximumHeight = Math.max(
-    restingWashHeight,
-    (curvedWashHeight * (1 + rise * 2.5) * canvasHeight) / referenceCanvasHeight,
+    standardRestingHeight,
+    (curvedWashHeight * (1 + rise * 2.5) * (canvasHeight - raised)) / referenceCanvasHeight,
   );
 
-  return restingWashHeight + extension * (maximumHeight - restingWashHeight);
+  return restingHeight + extension * (maximumHeight - standardRestingHeight);
 }
 
 /** Stretch one wash upward while progressively strengthening its shared pigments. */
@@ -51,6 +58,7 @@ export function createPaperOverscrollRenderer(
   canvas: HTMLCanvasElement,
   source: HTMLImageElement,
   occlusion: HTMLCanvasElement,
+  foot: HTMLElement,
 ):
   | {
       paint: (pull: number) => void;
@@ -69,6 +77,7 @@ export function createPaperOverscrollRenderer(
   const width = source.naturalWidth;
   const paperColor = getComputedStyle(occlusion).color;
   let cssHeight = referenceCanvasHeight;
+  let restingHeight = standardRestingHeight;
   let pixelRatio = 1;
   let paintedPull = 0;
 
@@ -95,7 +104,7 @@ export function createPaperOverscrollRenderer(
     // The browser scales their shared low-frequency field to the viewport.
     for (let x = 0; x < width; x += 1) {
       const u = width > 1 ? x / (width - 1) : 0.5;
-      const height = paperOverscrollColumnHeight(u, paintedPull, cssHeight) * pixelRatio;
+      const height = paperOverscrollColumnHeight(u, paintedPull, cssHeight, restingHeight) * pixelRatio;
 
       // Match the resting footer's 12px feather above the paint. The backing
       // is fully opaque throughout the wash, independent of pigment strength.
@@ -120,6 +129,7 @@ export function createPaperOverscrollRenderer(
 
   function resize() {
     cssHeight = canvas.clientHeight || referenceCanvasHeight;
+    restingHeight = foot.clientHeight || standardRestingHeight;
     const density = Math.min(2, Math.max(1, window.devicePixelRatio));
     const height = Math.round(cssHeight * density);
 
@@ -127,7 +137,7 @@ export function createPaperOverscrollRenderer(
     if (canvas.height !== height) canvas.height = height;
     if (occlusion.width !== width) occlusion.width = width;
     if (occlusion.height !== height) occlusion.height = height;
-    // Use the rounded raster's actual scale so its resting band is 45 CSS px.
+    // Use the rounded raster's actual scale so its resting band matches the footer's.
     pixelRatio = height / cssHeight;
     paint(paintedPull);
   }

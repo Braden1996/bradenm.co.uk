@@ -165,13 +165,28 @@ const isAbout = room === "about";
       min-height: auto;
     }
 
-    /* A phone moves its own bars about and bounces the page itself. Anything
-       pinned to the bottom of the window, or faked past the end of it, has to
-       fight both. So here the paint belongs to the foot of the sheet: it is
-       reached by scrolling, and nothing makes it move but the page. */
     .paper-foot-wash {
-      --paper-foot-height: calc(72px + env(safe-area-inset-bottom));
+      --paper-foot-height: var(--paper-wash-height);
+    }
+
+    /* The shelf's search bar floats at the bottom of the window with the covers
+       passing behind it, so there the paint lies at the foot of the sheet. */
+    .page-wrap:has([data-room="bookshelf"]:not([data-room-transition="glide"])) .paper-foot-wash {
       position: absolute;
+    }
+
+    .page-wrap:has([data-room="letter"][data-room-transition="glide"]) .paper-foot-wash {
+      animation: paper-foot-arrive 240ms ease-out;
+    }
+
+    .page-wrap:has([data-room="bookshelf"][data-room-transition="glide"]) .paper-foot-wash {
+      animation: paper-foot-arrive 160ms ease-in reverse forwards;
+    }
+  }
+
+  @keyframes paper-foot-arrive {
+    from {
+      opacity: 0;
     }
   }
 </style>

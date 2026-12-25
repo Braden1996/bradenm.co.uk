@@ -1,5 +1,7 @@
 import { readEnhancementTier } from "@bradenm/browser-kit/enhancement-policy";
 
+import { clearOfOpening } from "../../popover-kit/popover-motion";
+
 const SIGNS_OF_LIFE = ["pointerdown", "touchstart", "scroll", "keydown"] as const;
 
 /**
@@ -9,11 +11,13 @@ const SIGNS_OF_LIFE = ["pointerdown", "touchstart", "scroll", "keydown"] as cons
 export function bindGlassWake() {
   const phone = window.matchMedia("(max-width: 760px)");
   const waiting = new AbortController();
-  const wake = () => {
+  const wake = (event: Event) => {
     if (!phone.matches) return;
     waiting.abort();
     if (readEnhancementTier() === "static") return;
-    import("./liquid-glass")
+    // Compiling the lens would hold up a note opened by this same touch.
+    clearOfOpening(event)
+      .then(() => import("./liquid-glass"))
       .then(({ startLiquidGlass }) => startLiquidGlass())
       .catch((error: unknown) => {
         console.warn("Keeping the painted glass", error);

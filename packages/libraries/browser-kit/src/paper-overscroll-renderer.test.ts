@@ -58,3 +58,13 @@ for (const canvasHeight of [182, 212]) {
     });
   });
 }
+
+test("a phone's taller wash rises by as much as the standard one", () => {
+  for (const u of [0, 0.25, 0.5, 0.75, 1]) {
+    expect(paperOverscrollColumnHeight(u, 0, 239, 72)).toBe(72);
+    expect(paperOverscrollColumnHeight(u, 1, 239, 72) - 72).toBeCloseTo(
+      paperOverscrollColumnHeight(u, 1, 212) - 45,
+      10,
+    );
+  }
+});

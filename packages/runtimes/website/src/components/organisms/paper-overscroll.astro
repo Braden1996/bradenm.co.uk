@@ -13,6 +13,7 @@ const image = (await getPaperAssets()).wash.url;
   width="240"
   height="212"
   aria-hidden="true"></canvas>
+<div class="paper-foot-edge" data-paper-foot-edge aria-hidden="true"></div>
 
 <style>
   .paper-overscroll {
@@ -26,15 +27,68 @@ const image = (await getPaperAssets()).wash.url;
     opacity: 0;
   }
 
-  /* A phone has a bounce of its own (panel-shell). */
-  @media (max-width: 760px), (prefers-reduced-motion: reduce), (forced-colors: active) {
+  /* The window ends above Safari's floating toolbar, and nothing fixed is drawn
+     below it. Safari fills that strip with the background colour of a full-width
+     fixed box on the window's edge, so the wash settles into this one colour and
+     the toolbar's strip carries it on to the bottom of the glass. */
+  .paper-foot-edge {
+    display: none;
+    position: fixed;
+    z-index: 2;
+    inset: auto 0 0;
+    height: 6px;
+    background-color: var(--paper-wash-edge);
+    pointer-events: none;
+  }
+
+  .paper-foot-edge::before {
+    content: "";
+    position: absolute;
+    inset: auto 0 100%;
+    height: 20px;
+    background: linear-gradient(to top, var(--paper-wash-edge), transparent);
+  }
+
+  @media (max-width: 760px) {
+    .paper-overscroll {
+      /* The taller resting wash, plus the same room to stretch as elsewhere. */
+      height: calc(239px + env(safe-area-inset-bottom));
+    }
+
+    .paper-foot-edge {
+      display: block;
+    }
+
+    /* The shelf keeps its covers running behind the toolbar. */
+    :global(.page-wrap:has([data-room="bookshelf"])) ~ .paper-overscroll,
+    :global(.page-wrap:has([data-room="bookshelf"]:not([data-room-transition="glide"]))) ~ .paper-foot-edge {
+      display: none;
+    }
+
+    :global(.page-wrap:has([data-room="letter"][data-room-transition="glide"])) ~ .paper-foot-edge {
+      animation: paper-foot-arrive 240ms ease-out;
+    }
+
+    :global(.page-wrap:has([data-room="bookshelf"][data-room-transition="glide"])) ~ .paper-foot-edge {
+      animation: paper-foot-arrive 160ms ease-in reverse forwards;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce), (forced-colors: active) {
     .paper-overscroll {
       display: none;
     }
   }
 
+  @media (forced-colors: active) {
+    .paper-foot-edge {
+      display: none;
+    }
+  }
+
   @media print {
-    .paper-overscroll {
+    .paper-overscroll,
+    .paper-foot-edge {
       display: none;
     }
   }
@@ -48,5 +102,11 @@ const image = (await getPaperAssets()).wash.url;
     html[data-paper-overscroll-ready] .page-wrap {
       overscroll-behavior-y: none;
     }
+  }
+
+  /* A phone gives up its own bounce only on the way to the end of the letter,
+     so pulling down at the top still refreshes the page. */
+  html[data-paper-holds-end] {
+    overscroll-behavior-y: none;
   }
 </style>
