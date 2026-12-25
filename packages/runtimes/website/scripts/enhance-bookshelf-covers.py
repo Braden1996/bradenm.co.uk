@@ -45,6 +45,8 @@ QUALITY = 84
 # A cover whose brightest pixels fall below DIM was underexposed; bring them up to LIT.
 DIM = 185
 LIT = 228
+# Shops are sent the artwork itself, so a dark cover from one of them is meant to be dark.
+ARTWORK = {"apple-books", "google-books"}
 
 
 def read_weights(name):
@@ -150,7 +152,7 @@ def main():
         if original["height"] / original["width"] < 1.15:
             continue
         scan = Image.open(COVERS / original["filename"]).convert("RGB")
-        gain, trim = exposure(scan), frame(scan)
+        gain, trim = 1 if cover["provider"] in ARTWORK else exposure(scan), frame(scan)
         done = "scan" in cover and cover["scan"].get("trimmed", [0, 0, 0, 0]) == trim
         if not done and (original["height"] < SMALL or gain > 1 or any(trim)):
             waiting.append((cover, original, gain, trim))

@@ -19,6 +19,7 @@
   },
   {
     "sources": [
+      "https://books.google.com/books?id=JPDOSzE7Bo0C",
       "https://openlibrary.org/works/OL257943W",
       "https://openlibrary.org/books/OL7829767M"
     ],
@@ -27,9 +28,9 @@
     "description": "A Game of Thrones is the inaugural novel in A Song of Ice and Fire, an epic series of fantasy novels crafted by the…",
     "excerptSource": "https://openlibrary.org/works/OL257943W",
     "firstPublished": "1996",
-    "publisher": "Spectra",
-    "released": "1997-09",
-    "pages": "864",
+    "publisher": "HarperCollins UK",
+    "released": "December 23, 2010",
+    "pages": "833",
     "categories": [
       "Science fiction",
       "Fantasy",
@@ -38,15 +39,16 @@
   },
   {
     "sources": [
+      "https://books.google.com/books?id=D_PiBQAAQBAJ",
       "https://openlibrary.org/works/OL8013590W",
       "https://openlibrary.org/books/OL15182712M"
     ],
     "title": "A Programmer's Geometry",
     "author": "Bowyer & Woodwark",
     "firstPublished": "1983",
-    "publisher": "Butterworths",
-    "released": "1983",
-    "pages": "140",
+    "publisher": "Butterworth-Heinemann",
+    "released": "May 20, 2014",
+    "pages": "153",
     "categories": [
       "Technology",
       "Mathematics"
@@ -54,6 +56,7 @@
   },
   {
     "sources": [
+      "https://books.google.com/books?id=m3Yfj-KWgCEC",
       "https://openlibrary.org/works/OL74128W",
       "https://openlibrary.org/books/OL37824980M"
     ],
@@ -62,13 +65,14 @@
     "description": "A Short History of Nearly Everything by American author Bill Bryson is a popular science book that explains some areas of science, using easily…",
     "excerptSource": "https://openlibrary.org/works/OL74128W",
     "firstPublished": "2003",
-    "publisher": "Broadway Books",
-    "released": "2003",
+    "publisher": "Random House",
+    "released": "March 2, 2010",
     "categories": [
       "Philosophy",
       "History",
       "Science"
-    ]
+    ],
+    "pages": "676"
   },
   {
     "sources": [
@@ -162,6 +166,16 @@
       "History",
       "Travel"
     ]
+  },
+  {
+    "sources": [
+      "https://books.google.com/books?id=bVyCd7da8OcC"
+    ],
+    "title": "Atlas Shrugged",
+    "author": "Ayn Rand",
+    "publisher": "Penguin",
+    "released": "April 21, 2005",
+    "pages": "1121"
   },
   {
     "sources": [
@@ -291,6 +305,7 @@
   },
   {
     "sources": [
+      "https://books.google.com/books?id=s6Y6AgAAQBAJ",
       "https://openlibrary.org/works/OL8355007W"
     ],
     "title": "Brunel: The Man Who Built the World",
@@ -298,7 +313,10 @@
     "firstPublished": "2005",
     "categories": [
       "Biography"
-    ]
+    ],
+    "publisher": "Weidenfeld & Nicolson",
+    "released": "May 23, 2013",
+    "pages": "236"
   },
   {
     "sources": [
@@ -357,6 +375,7 @@
   },
   {
     "sources": [
+      "https://books.google.com/books?id=374zEAAAQBAJ",
       "https://openlibrary.org/works/OL56272W"
     ],
     "title": "Computer Networking: A Top-Down Approach",
@@ -365,7 +384,10 @@
     "categories": [
       "Technology",
       "Communication"
-    ]
+    ],
+    "publisher": "Pearson Higher Ed",
+    "released": "June 7, 2021",
+    "pages": "797"
   },
   {
     "sources": [
@@ -408,6 +430,7 @@
   },
   {
     "sources": [
+      "https://books.google.com/books?id=3pFL4UcoNhkC",
       "https://openlibrary.org/works/OL17719162W",
       "https://openlibrary.org/books/OL26320538M"
     ],
@@ -416,9 +439,9 @@
     "description": "It is 1540 and the hottest summer of the sixteenth cantury. Matthew Shardlake, believing himself out of favour with Thomas Cromwell, is busy trying…",
     "excerptSource": "https://openlibrary.org/works/OL17719162W",
     "firstPublished": "2001",
-    "publisher": "Macmillan",
-    "released": "2007",
-    "pages": "579",
+    "publisher": "Random House of Canada",
+    "released": "June 26, 2012",
+    "pages": "501",
     "categories": [
       "History",
       "Mystery"
@@ -437,6 +460,16 @@
   },
   {
     "sources": [
+      "https://books.google.com/books?id=gebBDAAAQBAJ"
+    ],
+    "title": "Death's End",
+    "author": "Cixin Liu",
+    "publisher": "Macmillan",
+    "released": "September 20, 2016",
+    "pages": "605"
+  },
+  {
+    "sources": [
       "https://openlibrary.org/works/OL1856493W"
     ],
     "title": "Destiny Disrupted",
@@ -450,6 +483,7 @@
   },
   {
     "sources": [
+      "https://books.google.com/books?id=3E_qyvEYytcC",
       "https://openlibrary.org/works/OL5734168W"
     ],
     "title": "Dissolution",
@@ -460,7 +494,10 @@
     "categories": [
       "History",
       "Mystery"
-    ]
+    ],
+    "publisher": "Pan Macmillan",
+    "released": "September 4, 2008",
+    "pages": "481"
   },
   {
     "sources": [
@@ -480,14 +517,19 @@
   },
   {
     "sources": [
+      "https://books.google.com/books?id=zIFCEQAAQBAJ",
       "https://openlibrary.org/works/OL44594626W"
     ],
     "title": "Drayton and Mackenzie",
     "author": "Alexander Starritt",
-    "firstPublished": "2025"
+    "firstPublished": "2025",
+    "publisher": "Swift Press",
+    "released": "July 3, 2025",
+    "pages": "622"
   },
   {
     "sources": [
+      "https://books.google.com/books?id=rXYdGATpigsC",
       "https://openlibrary.org/works/OL893414W",
       "https://openlibrary.org/books/OL32848840M"
     ],
@@ -496,9 +538,9 @@
     "description": "Set on the desert planet Arrakis, Dune is the story of the boy Paul Atreides, heir to a noble family tasked with ruling an…",
     "excerptSource": "https://openlibrary.org/works/OL893414W",
     "firstPublished": "1965",
-    "publisher": "Hodder",
-    "released": "Jul 22, 2006",
-    "pages": "604",
+    "publisher": "Hachette UK",
+    "released": "December 30, 2010",
+    "pages": "743",
     "categories": [
       "Science fiction",
       "Fantasy",
@@ -530,14 +572,15 @@
   },
   {
     "sources": [
+      "https://books.google.com/books?id=KV0wEAAAQBAJ",
       "https://openlibrary.org/works/OL20283931W",
       "https://openlibrary.org/books/OL27484200M"
     ],
     "title": "Ethics",
     "author": "Benedict Spinoza",
-    "publisher": "Simon & Brown",
-    "released": "Feb 21, 2013",
-    "pages": "236",
+    "publisher": "Penguin",
+    "released": "July 26, 2005",
+    "pages": "209",
     "categories": [
       "Philosophy"
     ]
@@ -552,7 +595,7 @@
     "description": "What if everything you ever wanted isn't what you actually want? Twenty-something, suit-clad, and upwardly mobile, Joshua Fields Millburn thought he had everything anyone…",
     "excerptSource": "https://openlibrary.org/works/OL19975602W",
     "firstPublished": "2014",
-    "released": "2014",
+    "released": "",
     "pages": "216"
   },
   {
@@ -602,21 +645,23 @@
   },
   {
     "sources": [
+      "https://books.google.com/books?id=XCGwDwAAQBAJ",
       "https://openlibrary.org/works/OL20733027W",
       "https://openlibrary.org/books/OL28040536M"
     ],
     "title": "Flash Crash",
     "author": "Liam Vaughan",
     "firstPublished": "2020",
-    "publisher": "Doubleday",
-    "released": "May 12, 2020",
-    "pages": "272",
+    "publisher": "HarperCollins UK",
+    "released": "May 14, 2020",
+    "pages": "291",
     "categories": [
       "Finance"
     ]
   },
   {
     "sources": [
+      "https://books.google.com/books?id=BHsezXR7aQAC",
       "https://openlibrary.org/works/OL118388W"
     ],
     "title": "Flatland",
@@ -628,10 +673,14 @@
       "Science fiction",
       "Fantasy",
       "History"
-    ]
+    ],
+    "publisher": "Penguin",
+    "released": "June 1, 1998",
+    "pages": "145"
   },
   {
     "sources": [
+      "https://books.google.com/books?id=uzkX3Vpj3ywC",
       "https://openlibrary.org/works/OL3295029W",
       "https://openlibrary.org/books/OL3597262M"
     ],
@@ -640,9 +689,9 @@
     "description": "\"[Taleb is] Wall Street's principal dissident. . . . [Fooled By Randomness] is to conventional Wall Street wisdom approximately what Martin Luther's ninety-nine theses…",
     "excerptSource": "https://openlibrary.org/works/OL3295029W",
     "firstPublished": "2001",
-    "publisher": "Texere",
-    "released": "2001",
-    "pages": "203",
+    "publisher": "Penguin UK",
+    "released": "May 3, 2007",
+    "pages": "331",
     "categories": [
       "Finance",
       "Business",
@@ -652,6 +701,7 @@
   {
     "sources": [
       "https://www.penguinrandomhouse.com/books/5655/foundation-by-isaac-asimov/",
+      "https://books.google.com/books?id=fopm15fLHTIC",
       "https://openlibrary.org/works/OL46125W",
       "https://openlibrary.org/books/OL51565403M"
     ],
@@ -659,9 +709,9 @@
     "author": "Isaac Asimov",
     "description": "As a galactic empire declines, a mathematician's plan to preserve knowledge becomes a struggle over the shape of the future.",
     "firstPublished": "1951",
-    "publisher": "Panther",
-    "released": "1962",
-    "pages": "189",
+    "publisher": "HarperCollins UK",
+    "released": "",
+    "pages": "242",
     "categories": [
       "Science fiction"
     ]
@@ -912,6 +962,7 @@
   },
   {
     "sources": [
+      "https://books.google.com/books?id=2oZGEAAAQBAJ",
       "https://openlibrary.org/works/OL2975846W",
       "https://openlibrary.org/books/OL6138576M"
     ],
@@ -920,9 +971,9 @@
     "description": "Both charming and informative about how statistics are misused. Published long ago, but the tricks haven't changed.",
     "excerptSource": "https://openlibrary.org/works/OL2975846W",
     "firstPublished": "1954",
-    "publisher": "Norton",
-    "released": "1954",
-    "pages": "142",
+    "publisher": "Penguin UK",
+    "released": "March 30, 2023",
+    "pages": "113",
     "categories": [
       "Mathematics",
       "Science"
@@ -930,6 +981,7 @@
   },
   {
     "sources": [
+      "https://books.google.com/books?id=QmBjEAAAQBAJ",
       "https://openlibrary.org/works/OL18635700W",
       "https://openlibrary.org/books/OL26697312M"
     ],
@@ -938,9 +990,9 @@
     "description": "An informational book that describes and advocates for the note taking system of the German sociologist Niklas Luhmann. The author's primary claim is that…",
     "excerptSource": "https://openlibrary.org/works/OL18635700W",
     "firstPublished": "2017",
-    "publisher": "CreateSpace Independent Publishing Platform",
-    "released": "Feb 24, 2017",
-    "pages": "176",
+    "publisher": "Sönke Ahrens",
+    "released": "March 11, 2022",
+    "pages": "212",
     "categories": [
       "Science"
     ]
@@ -948,6 +1000,7 @@
   {
     "sources": [
       "https://www.simonandschuster.com/books/How-to-Win-Friends-and-Influence-People/Dale-Carnegie/Dale-Carnegie-Books/9781982171452",
+      "https://books.google.com/books?id=GZBOEAAAQBAJ",
       "https://openlibrary.org/works/OL1063267W"
     ],
     "title": "How to Win Friends and Influence People",
@@ -957,7 +1010,10 @@
     "categories": [
       "Communication",
       "Personal development"
-    ]
+    ],
+    "publisher": "Simon and Schuster",
+    "released": "May 17, 2022",
+    "pages": "320"
   },
   {
     "sources": [
@@ -969,8 +1025,8 @@
     "description": "\"Based on his own experiences in the First World War, Rommel discusses and analyses the tactics that lay behind his success ... As a…",
     "excerptSource": "https://openlibrary.org/works/OL16993139W",
     "firstPublished": "1990",
-    "publisher": "Greenhill",
-    "released": "1990",
+    "publisher": "",
+    "released": "",
     "pages": "265",
     "categories": [
       "History",
@@ -979,6 +1035,7 @@
   },
   {
     "sources": [
+      "https://books.google.com/books?id=5dfv0HJ1TEoC",
       "https://openlibrary.org/works/OL3902892W",
       "https://openlibrary.org/books/OL7726679M"
     ],
@@ -987,9 +1044,9 @@
     "description": "Influence, the classic book on persuasion, explains the psychology of why people say \"yes\"—and how to apply these understandings. Dr. Robert Cialdini is the…",
     "excerptSource": "https://openlibrary.org/works/OL3902892W",
     "firstPublished": "1983",
-    "publisher": "Collins",
-    "released": "October 7, 1998",
-    "pages": "336",
+    "publisher": "HarperCollins e-books",
+    "released": "June 2, 2009",
+    "pages": "338",
     "categories": [
       "Psychology",
       "History",
@@ -1109,6 +1166,7 @@
   },
   {
     "sources": [
+      "https://books.google.com/books?id=3eY3EAAAQBAJ",
       "https://openlibrary.org/works/OL47604W"
     ],
     "title": "Linear Algebra and Its Applications",
@@ -1120,7 +1178,10 @@
       "Mathematics",
       "Science",
       "Health"
-    ]
+    ],
+    "publisher": "Pearson Higher Ed",
+    "released": "August 24, 2021",
+    "pages": "670"
   },
   {
     "sources": [
@@ -1132,6 +1193,16 @@
     "categories": [
       "Technology"
     ]
+  },
+  {
+    "sources": [
+      "https://books.google.com/books?id=eUggAwAAQBAJ"
+    ],
+    "title": "Logic in Computer Science: Modelling and Reasoning about Systems",
+    "author": "Michael Huth & Mark Ryan",
+    "publisher": "Cambridge University Press",
+    "released": "August 26, 2004",
+    "pages": "366"
   },
   {
     "sources": [
@@ -1147,6 +1218,7 @@
   },
   {
     "sources": [
+      "https://books.google.com/books?id=r6eoCwAAQBAJ",
       "https://openlibrary.org/works/OL455327W",
       "https://openlibrary.org/books/OL22050848M"
     ],
@@ -1155,9 +1227,9 @@
     "description": "Lord of the Flies is a 1954 novel by Nobel Prize–winning British author William Golding. The book focuses on a group of British boys…",
     "excerptSource": "https://openlibrary.org/works/OL455327W",
     "firstPublished": "1954",
-    "publisher": "Faber and Faber",
-    "released": "2001",
-    "pages": "264",
+    "publisher": "Penguin",
+    "released": "November 15, 2016",
+    "pages": "250",
     "categories": [
       "Philosophy",
       "Psychology",
@@ -1166,6 +1238,7 @@
   },
   {
     "sources": [
+      "https://books.google.com/books?id=QFwqnp-0EDoC",
       "https://openlibrary.org/works/OL31013W",
       "https://openlibrary.org/books/OL2061192M"
     ],
@@ -1174,9 +1247,9 @@
     "description": "Discusses the ways in which the mass media are manipulated to present the news according to an underlying elite consenus which affects the manner…",
     "excerptSource": "https://openlibrary.org/works/OL31013W",
     "firstPublished": "1988",
-    "publisher": "Pantheon Books",
-    "released": "1988",
-    "pages": "412",
+    "publisher": "Random House",
+    "released": "2008",
+    "pages": "466",
     "categories": [
       "Politics"
     ]
@@ -1229,6 +1302,7 @@
   {
     "sources": [
       "https://openlibrary.org/works/OL1317211W",
+      "https://books.google.com/books?id=24a_o-VJvGsC",
       "https://openlibrary.org/books/OL9863622M"
     ],
     "title": "Meditations",
@@ -1236,9 +1310,9 @@
     "description": "Meditations is a collection of personal reflections and notes by the Roman Emperor Marcus Aurelius (reigned 161 to 180 AD), offering a profound look…",
     "excerptSource": "https://openlibrary.org/works/OL1317211W",
     "firstPublished": "",
-    "publisher": "Modern Library",
-    "released": "November 23, 2004",
-    "pages": "226",
+    "publisher": "Random House Publishing Group",
+    "released": "May 14, 2002",
+    "pages": "258",
     "categories": [
       "Philosophy",
       "Personal growth"
@@ -1252,8 +1326,8 @@
     "title": "Millennium",
     "author": "Tom Holland",
     "firstPublished": "2008",
-    "publisher": "Little, Brown Book Group Limited",
-    "released": "2008",
+    "publisher": "",
+    "released": "",
     "pages": "464",
     "categories": [
       "History"
@@ -1296,6 +1370,7 @@
   },
   {
     "sources": [
+      "https://books.google.com/books?id=Bd_UZAdvUDIC",
       "https://openlibrary.org/works/OL27258W",
       "https://openlibrary.org/books/OL3963678M"
     ],
@@ -1304,9 +1379,9 @@
     "description": "The first of William Gibson's Sprawl trilogy, Neuromancer is the classic cyberpunk novel. The winner of the Hugo, Nebula, and Philip K. Dick Awards…",
     "excerptSource": "https://openlibrary.org/works/OL27258W",
     "firstPublished": "1984",
-    "publisher": "Ace Books",
-    "released": "July 2000",
-    "pages": "276",
+    "publisher": "Penguin",
+    "released": "July 1, 2000",
+    "pages": "337",
     "categories": [
       "Science fiction",
       "History",
@@ -1323,6 +1398,7 @@
   },
   {
     "sources": [
+      "https://books.google.com/books?id=0vQCEAAAQBAJ",
       "https://openlibrary.org/works/OL1168083W",
       "https://openlibrary.org/books/OL21733390M"
     ],
@@ -1331,9 +1407,9 @@
     "description": "Nineteen Eighty-Four: A Novel, often referred to as 1984, is a dystopian social science fiction novel by the English novelist George Orwell (the pen…",
     "excerptSource": "https://openlibrary.org/works/OL1168083W",
     "firstPublished": "1949",
-    "publisher": "Harcourt, Brace and Company",
-    "released": "1949",
-    "pages": "314",
+    "publisher": "Birlinn Ltd",
+    "released": "January 14, 2021",
+    "pages": "321",
     "categories": [
       "Science fiction",
       "Fantasy",
@@ -1396,6 +1472,7 @@
   },
   {
     "sources": [
+      "https://books.google.com/books?id=v3yqHR7keCcC",
       "https://openlibrary.org/works/OL23204W"
     ],
     "title": "Of Mice and Men",
@@ -1407,7 +1484,10 @@
       "Fantasy",
       "Psychology",
       "Travel"
-    ]
+    ],
+    "publisher": "Penguin",
+    "released": "September 1, 1993",
+    "pages": "113"
   },
   {
     "sources": [
@@ -1428,15 +1508,16 @@
   },
   {
     "sources": [
+      "https://books.google.com/books?id=3zen-DG8uDMC",
       "https://openlibrary.org/works/OL21347460W",
       "https://openlibrary.org/books/OL29818151M"
     ],
     "title": "On the Origin of Species",
     "author": "Charles Darwin",
     "firstPublished": "2013",
-    "publisher": "Blurb, Incorporated",
-    "released": "2019",
-    "pages": "178"
+    "publisher": "OUP Oxford",
+    "released": "November 13, 2008",
+    "pages": "433"
   },
   {
     "sources": [
@@ -1490,15 +1571,16 @@
   },
   {
     "sources": [
+      "https://books.google.com/books?id=6l1hzgEACAAJ",
       "https://openlibrary.org/works/OL3361621W",
       "https://openlibrary.org/books/OL1017368M"
     ],
     "title": "Principles of Economics",
     "author": "N. Gregory Mankiw",
     "firstPublished": "1998",
-    "publisher": "Dryden Press",
-    "released": "1998",
-    "pages": "797",
+    "publisher": "Cengage Learning",
+    "released": "February 10, 2011",
+    "pages": "888",
     "categories": [
       "Economics",
       "Business"
@@ -1549,6 +1631,7 @@
   },
   {
     "sources": [
+      "https://books.google.com/books?id=MgCrBAAAQBAJ",
       "https://openlibrary.org/works/OL19999600W",
       "https://openlibrary.org/books/OL27179699M"
     ],
@@ -1557,9 +1640,9 @@
     "description": "Bill Browder's journey started on the South Side of Chicago and moved through Stanford Business School to the dog-eat-dog world of hedge fund investing…",
     "excerptSource": "https://openlibrary.org/works/OL19999600W",
     "firstPublished": "2015",
-    "publisher": "Simon & Schuster",
-    "released": "2015",
-    "pages": "396",
+    "publisher": "Random House",
+    "released": "February 5, 2015",
+    "pages": "486",
     "categories": [
       "Biography",
       "Politics",
@@ -1568,6 +1651,7 @@
   },
   {
     "sources": [
+      "https://books.google.com/books?id=RErLAwAAQBAJ",
       "https://openlibrary.org/works/OL465952W"
     ],
     "title": "Redwall",
@@ -1579,10 +1663,14 @@
       "Science fiction",
       "Fantasy",
       "Nature"
-    ]
+    ],
+    "publisher": "Random House",
+    "released": "June 26, 2014",
+    "pages": "438"
   },
   {
     "sources": [
+      "https://books.google.com/books?id=YrtRTNGH_g4C",
       "https://openlibrary.org/works/OL3472215W",
       "https://openlibrary.org/books/OL1087786M"
     ],
@@ -1591,9 +1679,9 @@
     "description": "Based on interviews with trader Jesse Livermore, called Larry Livingston in the book.",
     "excerptSource": "https://openlibrary.org/works/OL3472215W",
     "firstPublished": "1923",
-    "publisher": "J. Wiley",
-    "released": "1994",
-    "pages": "299",
+    "publisher": "John Wiley & Sons",
+    "released": "September 15, 2011",
+    "pages": "295",
     "categories": [
       "Finance",
       "Business"
@@ -1668,15 +1756,16 @@
   },
   {
     "sources": [
+      "https://books.google.com/books?id=yRjBEAAAQBAJ",
       "https://openlibrary.org/works/OL8230545W",
       "https://openlibrary.org/books/OL10295135M"
     ],
     "title": "Scientific Freedom: The Elixir of Civilization",
     "author": "Donald W. Braben",
     "firstPublished": "2008",
-    "publisher": "Wiley-Interscience",
-    "released": "February 15, 2008",
-    "pages": "200",
+    "publisher": "Stripe Press",
+    "released": "September 10, 2020",
+    "pages": "187",
     "categories": [
       "History",
       "Science"
@@ -1783,6 +1872,7 @@
   },
   {
     "sources": [
+      "https://books.google.com/books?id=45OmCQAAQBAJ",
       "https://openlibrary.org/works/OL18233878W",
       "https://openlibrary.org/books/OL27706706M"
     ],
@@ -1791,9 +1881,9 @@
     "description": "Everyone would benefit from seeing further into the future, whether buying stocks, crafting policy, launching a new product, or simply planning the week’s meals.…",
     "excerptSource": "https://openlibrary.org/works/OL18233878W",
     "firstPublished": "2015",
-    "publisher": "Broadway Books",
-    "released": "Sep 13, 2016",
-    "pages": "352",
+    "publisher": "Random House",
+    "released": "September 24, 2015",
+    "pages": "354",
     "categories": [
       "Psychology",
       "Economics",
@@ -1828,6 +1918,7 @@
   },
   {
     "sources": [
+      "https://books.google.com/books?id=FTiGDwAAQBAJ",
       "https://openlibrary.org/works/OL20126964W",
       "https://openlibrary.org/books/OL27306938M"
     ],
@@ -1836,9 +1927,9 @@
     "description": "The routine traffic stop that ends in tragedy. The spy who spends years undetected at the highest levels of the Pentagon. The false conviction…",
     "excerptSource": "https://openlibrary.org/works/OL20126964W",
     "firstPublished": "2019",
-    "publisher": "Little, Brown and Company",
-    "released": "2019",
-    "pages": "386",
+    "publisher": "Penguin UK",
+    "released": "September 10, 2019",
+    "pages": "217",
     "categories": [
       "Psychology",
       "Communication"
@@ -1846,6 +1937,7 @@
   },
   {
     "sources": [
+      "https://books.google.com/books?id=_m-7AAAAQBAJ",
       "https://openlibrary.org/works/OL60357W"
     ],
     "title": "The Age of Reason",
@@ -1857,7 +1949,10 @@
       "Philosophy",
       "Politics",
       "Science"
-    ]
+    ],
+    "publisher": "Broadview Press",
+    "released": "July 14, 2011",
+    "pages": "191"
   },
   {
     "sources": [
@@ -1909,6 +2004,7 @@
   },
   {
     "sources": [
+      "https://books.google.com/books?id=P5FoDgAAQBAJ",
       "https://openlibrary.org/works/OL244537W"
     ],
     "title": "The Art of War",
@@ -1920,7 +2016,10 @@
       "Philosophy",
       "Psychology",
       "History"
-    ]
+    ],
+    "publisher": "Aegitas",
+    "released": "March 19, 2017",
+    "pages": "205"
   },
   {
     "sources": [
@@ -1964,8 +2063,8 @@
     "description": "Tea began as a medicine and grew into a beverage. In China, in the eighth century, it entered the realm of poetry as one…",
     "excerptSource": "https://openlibrary.org/works/OL7095112W",
     "firstPublished": "1900",
-    "publisher": "Duffield & Co.",
-    "released": "1919",
+    "publisher": "",
+    "released": "",
     "pages": "160",
     "categories": [
       "Philosophy",
@@ -2084,6 +2183,7 @@
   },
   {
     "sources": [
+      "https://books.google.com/books?id=eRnBEAAAQBAJ",
       "https://openlibrary.org/works/OL4300550W",
       "https://openlibrary.org/books/OL7643779M"
     ],
@@ -2092,9 +2192,9 @@
     "description": "\"The year is 1962. More than a decade will pass before personal computers emerge from the garages of Silicon Valley, and a full thirty…",
     "excerptSource": "https://openlibrary.org/works/OL4300550W",
     "firstPublished": "2001",
-    "publisher": "Viking Adult",
-    "released": "August 23, 2001",
-    "pages": "528",
+    "publisher": "Stripe Press",
+    "released": "September 25, 2018",
+    "pages": "584",
     "categories": [
       "Biography",
       "History",
@@ -2103,6 +2203,7 @@
   },
   {
     "sources": [
+      "https://books.google.com/books?id=mcM9DwAAQBAJ",
       "https://openlibrary.org/works/OL19728362W",
       "https://openlibrary.org/books/OL26941468M"
     ],
@@ -2113,7 +2214,7 @@
     "firstPublished": "2018",
     "publisher": "Oxford University Press",
     "released": "2018",
-    "pages": "397",
+    "pages": "417",
     "categories": [
       "Philosophy",
       "Psychology"
@@ -2135,6 +2236,7 @@
   },
   {
     "sources": [
+      "https://books.google.com/books?id=xFr92V2k3PIC",
       "https://openlibrary.org/works/OL27513W",
       "https://openlibrary.org/books/OL51708686M"
     ],
@@ -2143,9 +2245,9 @@
     "description": "One Ring to rule them all, One Ring to find them, One Ring to bring them all and in the darkness bind them. “A…",
     "excerptSource": "https://openlibrary.org/works/OL27513W",
     "firstPublished": "1954",
-    "publisher": "George Allen & Unwin Ltd",
-    "released": "1963",
-    "pages": "423",
+    "publisher": "HarperCollins Publishers",
+    "released": "April 20, 2009",
+    "pages": "442",
     "categories": [
       "Fantasy",
       "History"
@@ -2176,18 +2278,50 @@
   },
   {
     "sources": [
+      "https://books.google.com/books?id=mxih5Zz3zZcC"
+    ],
+    "title": "The Gambler",
+    "author": "Fyodor Dostoyevsky",
+    "publisher": "Penguin Books Limited",
+    "released": "July 1, 2010",
+    "pages": "490"
+  },
+  {
+    "sources": [
+      "https://books.google.com/books?id=FpmJDQAAQBAJ"
+    ],
+    "title": "The Genius of Dogs",
+    "author": "Brian Hare & Vanessa Woods",
+    "publisher": "Penguin",
+    "released": "October 29, 2013",
+    "pages": "386"
+  },
+  {
+    "sources": [
+      "https://books.google.com/books?id=5Zv1AwAAQBAJ",
       "https://openlibrary.org/works/OL36435470W",
       "https://openlibrary.org/books/OL49229719M"
     ],
     "title": "The Glass Bead Game",
     "author": "Hermann Hesse",
     "firstPublished": "1972",
-    "publisher": "Bantam",
-    "released": "1972-01-01",
-    "pages": "546"
+    "publisher": "Random House",
+    "released": "July 31, 2014",
+    "pages": "544"
   },
   {
     "sources": [
+      "https://books.google.com/books?id=34lzDwAAQBAJ"
+    ],
+    "title": "The Gulag Archipelago",
+    "author": "Aleksandr Solzhenitsyn",
+    "publisher": "Random House",
+    "released": "November 1, 2018",
+    "pages": "691"
+  },
+  {
+    "sources": [
+      "https://books.google.com/books?id=4q7MgCcbXRkC",
       "https://openlibrary.org/works/OL856010W",
       "https://openlibrary.org/books/OL656843M"
     ],
@@ -2196,9 +2330,9 @@
     "description": "A national best-seller in hardcover, this book identifies and defines a new personality type -- and shows readers how to overcome its limitations and…",
     "excerptSource": "https://openlibrary.org/works/OL856010W",
     "firstPublished": "1996",
-    "publisher": "Broadway Books",
-    "released": "1997",
-    "pages": "251",
+    "publisher": "HarperCollins UK",
+    "released": "1999",
+    "pages": "273",
     "categories": [
       "Psychology",
       "Business",
@@ -2207,6 +2341,7 @@
   },
   {
     "sources": [
+      "https://books.google.com/books?id=U799AY3yfqcC",
       "https://openlibrary.org/works/OL27482W",
       "https://openlibrary.org/books/OL51711263M"
     ],
@@ -2215,9 +2350,9 @@
     "description": "The Hobbit is a tale of high adventure, undertaken by a company of dwarves in search of dragon-guarded gold. A reluctant partner in this…",
     "excerptSource": "https://openlibrary.org/works/OL27482W",
     "firstPublished": "1937",
-    "publisher": "Ballantine Books",
-    "released": "1967-08",
-    "pages": "287",
+    "publisher": "HarperCollins UK",
+    "released": "April 20, 2009",
+    "pages": "329",
     "categories": [
       "Science fiction",
       "Fantasy"
@@ -2248,6 +2383,16 @@
       "Science fiction",
       "Fantasy"
     ]
+  },
+  {
+    "sources": [
+      "https://books.google.com/books?id=XK2aDwAAQBAJ"
+    ],
+    "title": "The Last Wish",
+    "author": "Andrzej Sapkowski",
+    "publisher": "Gollancz",
+    "released": "August 19, 2010",
+    "pages": "285"
   },
   {
     "sources": [
@@ -2285,6 +2430,7 @@
   },
   {
     "sources": [
+      "https://books.google.com/books?id=cMZiDwAAQBAJ",
       "https://openlibrary.org/works/OL59704W",
       "https://openlibrary.org/books/OL28265289M"
     ],
@@ -2293,9 +2439,9 @@
     "description": "It is the late 21st Century and the Moon has been colonized -- as a giant, open, prison. Every aspect of life is overseen…",
     "excerptSource": "https://openlibrary.org/works/OL59704W",
     "firstPublished": "1965",
-    "publisher": "G. P. Putnam's Sons",
-    "released": "1966",
-    "pages": "383",
+    "publisher": "Penguin",
+    "released": "July 31, 2018",
+    "pages": "401",
     "categories": [
       "Science fiction",
       "History",
@@ -2390,6 +2536,7 @@
   },
   {
     "sources": [
+      "https://books.google.com/books?id=MSurBex2xcUC",
       "https://openlibrary.org/works/OL59048W"
     ],
     "title": "The Remains of the Day",
@@ -2399,10 +2546,14 @@
     "firstPublished": "1989",
     "categories": [
       "History"
-    ]
+    ],
+    "publisher": "Faber & Faber",
+    "released": "January 8, 2009",
+    "pages": "281"
   },
   {
     "sources": [
+      "https://books.google.com/books?id=dQkFLM8_5ZEC",
       "https://openlibrary.org/works/OL27455W",
       "https://openlibrary.org/books/OL51708706M"
     ],
@@ -2411,8 +2562,8 @@
     "description": "THE RETURN OF THE KING, which brings to a close the great epic of war and adventure begun in The Fellowship of the Ring…",
     "excerptSource": "https://openlibrary.org/works/OL27455W",
     "firstPublished": "1950",
-    "publisher": "Houghton Mifflin Company",
-    "released": "xxxx",
+    "publisher": "HarperCollins UK",
+    "released": "April 20, 2009",
     "pages": "416",
     "categories": [
       "Fantasy"
@@ -2483,6 +2634,7 @@
   },
   {
     "sources": [
+      "https://books.google.com/books?id=05Cj67qkoaoC",
       "https://openlibrary.org/works/OL27495W",
       "https://openlibrary.org/books/OL18768117M"
     ],
@@ -2491,9 +2643,9 @@
     "description": "A number-one New York Times bestseller when it was originally published, The Silmarillion is the core of J.R.R. Tolkien's imaginative writing, a work whose…",
     "excerptSource": "https://openlibrary.org/works/OL27495W",
     "firstPublished": "1977",
-    "publisher": "Book Club Associates",
-    "released": "1978",
-    "pages": "414",
+    "publisher": "HarperCollins UK",
+    "released": "February 3, 2011",
+    "pages": "363",
     "categories": [
       "Fantasy"
     ]
@@ -2561,6 +2713,7 @@
   },
   {
     "sources": [
+      "https://books.google.com/books?id=yBDBEGBIUmgC",
       "https://openlibrary.org/works/OL5749848W",
       "https://openlibrary.org/books/OL9591816M"
     ],
@@ -2569,9 +2722,9 @@
     "description": "\"New Yorker writer Malcolm Gladwell looks at why major changes in our society so often happen suddenly and unexpectedly. Ideas, behavior, messages, and products…",
     "excerptSource": "https://openlibrary.org/works/OL5749848W",
     "firstPublished": "2000",
-    "publisher": "Little, Brown and Company",
-    "released": "February 2000",
-    "pages": "288",
+    "publisher": "Little, Brown",
+    "released": "November 1, 2006",
+    "pages": "204",
     "categories": [
       "Psychology",
       "Economics",
@@ -2593,6 +2746,7 @@
   },
   {
     "sources": [
+      "https://books.google.com/books?id=UraJfjMXYV0C",
       "https://openlibrary.org/works/OL27479W",
       "https://openlibrary.org/books/OL51711454M"
     ],
@@ -2601,9 +2755,9 @@
     "description": "The Lord of the Rings, J.R.R. Tolkien's three-volume epic, is set in the imaginary world of Middle-earth -- home to many strange beings, and…",
     "excerptSource": "https://openlibrary.org/works/OL27479W",
     "firstPublished": "1954",
-    "publisher": "Houghton Mifflin Company",
-    "released": "xxxx",
-    "pages": "352",
+    "publisher": "HarperCollins UK",
+    "released": "April 20, 2009",
+    "pages": "344",
     "categories": [
       "Fantasy",
       "Science"
@@ -2647,14 +2801,24 @@
     "description": "The Wages of Destruction is a non-fiction book detailing the economic history of Nazi Germany. Written by Adam Tooze, it was first published by…",
     "excerptSource": "https://openlibrary.org/works/OL8254841W",
     "firstPublished": "2006",
-    "publisher": "Viking Adult",
-    "released": "March 22, 2007",
+    "publisher": "",
+    "released": "",
     "pages": "832",
     "categories": [
       "History",
       "Politics",
       "Economics"
     ]
+  },
+  {
+    "sources": [
+      "https://books.google.com/books?id=gbKfEAAAQBAJ"
+    ],
+    "title": "The Wandering Earth",
+    "author": "Cixin Liu",
+    "publisher": "Bloomsbury Publishing",
+    "released": "November 3, 2016",
+    "pages": "470"
   },
   {
     "sources": [
@@ -2683,8 +2847,8 @@
     "description": "Adam Smith's The Wealth of Nations was recognized as a landmark of human thought upon its publication in 1776. As the first scientific argument…",
     "excerptSource": "https://openlibrary.org/works/OL76827W",
     "firstPublished": "1776",
-    "publisher": "Thrifty Books",
-    "released": "2009",
+    "publisher": "",
+    "released": "",
     "pages": "692",
     "categories": [
       "Philosophy",
@@ -2702,6 +2866,16 @@
     "categories": [
       "Psychology"
     ]
+  },
+  {
+    "sources": [
+      "https://books.google.com/books?id=ZqxWEAAAQBAJ"
+    ],
+    "title": "The World: A Family History",
+    "author": "Simon Sebag Montefiore",
+    "publisher": "Knopf Doubleday Publishing Group",
+    "released": "May 16, 2023",
+    "pages": "1345"
   },
   {
     "sources": [
@@ -2737,6 +2911,7 @@
   },
   {
     "sources": [
+      "https://books.google.com/books?id=qYijfgz4acgC",
       "https://openlibrary.org/works/OL19907427W",
       "https://openlibrary.org/books/OL27092413M"
     ],
@@ -2745,8 +2920,8 @@
     "description": "Born in the small city of Thai, Austria in 1947, Arnold Schwarzenegger moved to Los Angeles at the age of twenty-one. Within ten years…",
     "excerptSource": "https://openlibrary.org/works/OL19907427W",
     "firstPublished": "2001",
-    "publisher": "Presses de la Cité",
-    "released": "2012",
+    "publisher": "Simon and Schuster",
+    "released": "October 1, 2012",
     "pages": "656",
     "categories": [
       "Biography",
@@ -2773,6 +2948,7 @@
   },
   {
     "sources": [
+      "https://books.google.com/books?id=rYoOsP-1llEC",
       "https://openlibrary.org/works/OL14926099W"
     ],
     "title": "Unfinished Tales",
@@ -2780,7 +2956,10 @@
     "firstPublished": "2003",
     "categories": [
       "Fantasy"
-    ]
+    ],
+    "publisher": "HarperCollins UK",
+    "released": "May 5, 2009",
+    "pages": "490"
   },
   {
     "sources": [
@@ -2792,13 +2971,23 @@
     "description": "ix, 277 pages, [32] pages of plates : 20 cm",
     "excerptSource": "https://openlibrary.org/works/OL21109518W",
     "firstPublished": "2016",
-    "publisher": "Penguin Books, Limited",
-    "released": "2016",
+    "publisher": "",
+    "released": "",
     "pages": "256",
     "categories": [
       "History",
       "Science"
     ]
+  },
+  {
+    "sources": [
+      "https://books.google.com/books?id=CqrWEBWPfYoC"
+    ],
+    "title": "Universe: The Definitive Visual Guide",
+    "author": "DK & Martin Rees",
+    "publisher": "DK Publishing",
+    "released": "September 17, 2012",
+    "pages": "530"
   },
   {
     "sources": [
@@ -2875,6 +3064,7 @@
   },
   {
     "sources": [
+      "https://books.google.com/books?id=Nz_XMrjBQEUC",
       "https://openlibrary.org/works/OL2901922W"
     ],
     "title": "What Does It All Mean?",
@@ -2884,7 +3074,10 @@
     "firstPublished": "1987",
     "categories": [
       "Philosophy"
-    ]
+    ],
+    "publisher": "Oxford University Press",
+    "released": "October 15, 1987",
+    "pages": "108"
   },
   {
     "sources": [
@@ -2942,6 +3135,7 @@
   },
   {
     "sources": [
+      "https://books.google.com/books?id=zD3JwAEACAAJ",
       "https://openlibrary.org/works/OL827357W"
     ],
     "title": "Zen and the Art of Motorcycle Maintenance",
@@ -2953,7 +3147,10 @@
       "Philosophy",
       "Psychology",
       "Biography"
-    ]
+    ],
+    "publisher": "Perennial Classics",
+    "released": "October 1, 2000",
+    "pages": "464"
   },
   {
     "sources": [

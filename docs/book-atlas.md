@@ -137,18 +137,27 @@ builds content-hashed preview and cover sheets. It records provenance and dimens
 `packages/libraries/bookshelf/src/data/bookshelf-atlas.json`; the freshness check covers rendering and sheet-generation inputs.
 `--limit 12` produces a representative proof without replacing the public manifest.
 
-Most covers can only be found about 500px tall, less than half what a held book is shown at.
-`scripts/enhance-bookshelf-covers.py` enlarges those under 1000px with Real-ESRGAN and brightens
-photographs that came out dark. It also trims the thin dark
-frame some scans have around them. It keeps each original beside the result, as `scan` in the manifest,
-so a better scan can still replace both. Lettering in the very smallest scans stays soft. Run
-`bun run bookshelf:covers` after it to cut the smaller sizes, then the atlas command.
+Most covers are the publisher's own artwork at print size, from Google Books and Apple Books. Of
+the 250, 205 reach 1000px on the longest edge; the other 45 are listed in
+`packages/libraries/bookshelf/src/data/bookshelf-cover-quality.json`. When looking for a better one:
+
+- Open Library lists the ISBNs of a book's editions. Apple's `itunes.apple.com/lookup?isbn=` takes
+  about a hundred at a time. Its title search allows only about one request a minute.
+- `books.google.com/books/feeds/volumes?q=` finds volumes without the Books API's daily quota, and
+  `books/content?id=…&printsec=frontcover&img=1&zoom=0` returns the full-size cover. A 9103-byte
+  reply is its "image not available" card.
+- Match the picture against the current cover before replacing it. If the edition changes, put its
+  publisher, date and pages in `bookshelf-details.json`, since the caption describes the cover shown.
+
+`scripts/enhance-bookshelf-covers.py` enlarges covers under 1000px with Real-ESRGAN and brightens
+photographs that came out dark, though not artwork from a shop, which may be dark by design. It also
+trims the thin dark frame some covers have around them. It keeps each original beside the result, as
+`scan` in the manifest, so a better one can still replace both. Lettering in the very smallest scans
+stays soft. Run `bun run bookshelf:covers` after it to cut the smaller sizes, then the atlas command.
 
 Cover candidates use 256/512/768px widths where originals permit; inspection masters are capped
 at 1536px on the longest edge. Recorded source URLs and edition matches remain
-in `packages/libraries/bookshelf/src/data/bookshelf-covers.json`. Only 24 sources reach 1000px on the longest edge; the remaining
-141 are recorded in `packages/libraries/bookshelf/src/data/bookshelf-cover-quality.json`. Median source height is still 500px,
-which is why they are enlarged.
+in `packages/libraries/bookshelf/src/data/bookshelf-covers.json`.
 
 ## Verification
 

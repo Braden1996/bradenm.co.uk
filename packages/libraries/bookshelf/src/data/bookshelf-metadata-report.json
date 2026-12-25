@@ -1,12 +1,12 @@
 {
   "total": 250,
-  "matched": 206,
+  "matched": 216,
   "coverage": {
     "description": 120,
     "categories": 158,
     "firstPublished": 201,
-    "publisher": 119,
-    "pages": 109
+    "publisher": 138,
+    "pages": 135
   },
   "unresolved": [
     {
@@ -41,15 +41,6 @@
       "status": "matched",
       "missing": [
         "description"
-      ],
-      "reason": "Not provided by the matched catalogue record"
-    },
-    {
-      "title": "A Short History of Nearly Everything",
-      "author": "Bill Bryson",
-      "status": "matched",
-      "missing": [
-        "pages"
       ],
       "reason": "Not provided by the matched catalogue record"
     },
@@ -187,9 +178,7 @@
       "missing": [
         "description",
         "categories",
-        "firstPublished",
-        "publisher",
-        "pages"
+        "firstPublished"
       ],
       "reason": "No confident title and author match"
     },
@@ -288,9 +277,7 @@
       "author": "Steven Brindle",
       "status": "matched",
       "missing": [
-        "description",
-        "publisher",
-        "pages"
+        "description"
       ],
       "reason": "Not provided by the matched catalogue record"
     },
@@ -331,9 +318,7 @@
       "author": "James F. Kurose & Keith W. Ross",
       "status": "matched",
       "missing": [
-        "description",
-        "publisher",
-        "pages"
+        "description"
       ],
       "reason": "Not provided by the matched catalogue record"
     },
@@ -377,9 +362,7 @@
       "missing": [
         "description",
         "categories",
-        "firstPublished",
-        "publisher",
-        "pages"
+        "firstPublished"
       ],
       "reason": "No confident title and author match"
     },
@@ -407,16 +390,6 @@
       "reason": "Not provided by the matched catalogue record"
     },
     {
-      "title": "Dissolution",
-      "author": "C.J. Sansom",
-      "status": "matched",
-      "missing": [
-        "publisher",
-        "pages"
-      ],
-      "reason": "Not provided by the matched catalogue record"
-    },
-    {
       "title": "Dominion",
       "author": "Tom Holland",
       "status": "matched",
@@ -431,9 +404,7 @@
       "status": "matched",
       "missing": [
         "description",
-        "categories",
-        "publisher",
-        "pages"
+        "categories"
       ],
       "reason": "Not provided by the matched catalogue record"
     },
@@ -554,16 +525,6 @@
         "pages"
       ],
       "reason": "No confident title and author match"
-    },
-    {
-      "title": "Flatland",
-      "author": "Edwin A. Abbott",
-      "status": "matched",
-      "missing": [
-        "publisher",
-        "pages"
-      ],
-      "reason": "Not provided by the matched catalogue record"
     },
     {
       "title": "Freedom Evolves",
@@ -696,12 +657,11 @@
       "reason": "Not provided by the matched catalogue record"
     },
     {
-      "title": "How to Win Friends and Influence People",
-      "author": "Dale Carnegie",
+      "title": "Infantry Attacks",
+      "author": "Erwin Rommel",
       "status": "matched",
       "missing": [
-        "publisher",
-        "pages"
+        "publisher"
       ],
       "reason": "Not provided by the matched catalogue record"
     },
@@ -787,16 +747,6 @@
       "reason": "Not provided by the matched catalogue record"
     },
     {
-      "title": "Linear Algebra and Its Applications",
-      "author": "David C. Lay",
-      "status": "matched",
-      "missing": [
-        "publisher",
-        "pages"
-      ],
-      "reason": "Not provided by the matched catalogue record"
-    },
-    {
       "title": "Linux Bible",
       "author": "Christopher Negus",
       "status": "matched",
@@ -814,9 +764,7 @@
       "missing": [
         "description",
         "categories",
-        "firstPublished",
-        "publisher",
-        "pages"
+        "firstPublished"
       ],
       "reason": "No confident title and author match"
     },
@@ -879,7 +827,8 @@
       "author": "Tom Holland",
       "status": "matched",
       "missing": [
-        "description"
+        "description",
+        "publisher"
       ],
       "reason": "Not provided by the matched catalogue record"
     },
@@ -958,16 +907,6 @@
       "reason": "Not provided by the matched catalogue record"
     },
     {
-      "title": "Of Mice and Men",
-      "author": "John Steinbeck",
-      "status": "matched",
-      "missing": [
-        "publisher",
-        "pages"
-      ],
-      "reason": "Not provided by the matched catalogue record"
-    },
-    {
       "title": "On the Origin of Species",
       "author": "Charles Darwin",
       "status": "matched",
@@ -1035,16 +974,6 @@
       "missing": [
         "description",
         "categories",
-        "publisher",
-        "pages"
-      ],
-      "reason": "Not provided by the matched catalogue record"
-    },
-    {
-      "title": "Redwall",
-      "author": "Brian Jacques",
-      "status": "matched",
-      "missing": [
         "publisher",
         "pages"
       ],
@@ -1200,16 +1129,6 @@
       "reason": "No confident title and author match"
     },
     {
-      "title": "The Age of Reason",
-      "author": "Thomas Paine",
-      "status": "matched",
-      "missing": [
-        "publisher",
-        "pages"
-      ],
-      "reason": "Not provided by the matched catalogue record"
-    },
-    {
       "title": "The Alignment Problem",
       "author": "Brian Christian",
       "status": "matched",
@@ -1239,8 +1158,8 @@
       "reason": "Not provided by the matched catalogue record"
     },
     {
-      "title": "The Art of War",
-      "author": "Sun Tzu",
+      "title": "The Big Score",
+      "author": "Michael S. Malone",
       "status": "matched",
       "missing": [
         "publisher",
@@ -1249,12 +1168,11 @@
       "reason": "Not provided by the matched catalogue record"
     },
     {
-      "title": "The Big Score",
-      "author": "Michael S. Malone",
+      "title": "The Book of Tea",
+      "author": "Okakura Kakuzō",
       "status": "matched",
       "missing": [
-        "publisher",
-        "pages"
+        "publisher"
       ],
       "reason": "Not provided by the matched catalogue record"
     },
@@ -1420,9 +1338,7 @@
       "missing": [
         "description",
         "categories",
-        "firstPublished",
-        "publisher",
-        "pages"
+        "firstPublished"
       ],
       "reason": "No confident title and author match"
     },
@@ -1433,9 +1349,7 @@
       "missing": [
         "description",
         "categories",
-        "firstPublished",
-        "publisher",
-        "pages"
+        "firstPublished"
       ],
       "reason": "The operation timed out."
     },
@@ -1456,9 +1370,7 @@
       "missing": [
         "description",
         "categories",
-        "firstPublished",
-        "publisher",
-        "pages"
+        "firstPublished"
       ],
       "reason": "No confident title and author match"
     },
@@ -1503,9 +1415,7 @@
       "missing": [
         "description",
         "categories",
-        "firstPublished",
-        "publisher",
-        "pages"
+        "firstPublished"
       ],
       "reason": "No confident title and author match"
     },
@@ -1579,16 +1489,6 @@
     {
       "title": "The Problems of Philosophy",
       "author": "Bertrand Russell",
-      "status": "matched",
-      "missing": [
-        "publisher",
-        "pages"
-      ],
-      "reason": "Not provided by the matched catalogue record"
-    },
-    {
-      "title": "The Remains of the Day",
-      "author": "Kazuo Ishiguro",
       "status": "matched",
       "missing": [
         "publisher",
@@ -1747,17 +1647,33 @@
       "reason": "Not provided by the matched catalogue record"
     },
     {
+      "title": "The Wages of Destruction: The Making & Breaking of the Nazi Economy",
+      "author": "Adam Tooze",
+      "status": "matched",
+      "missing": [
+        "publisher"
+      ],
+      "reason": "Not provided by the matched catalogue record"
+    },
+    {
       "title": "The Wandering Earth",
       "author": "Cixin Liu",
       "status": "unmatched",
       "missing": [
         "description",
         "categories",
-        "firstPublished",
-        "publisher",
-        "pages"
+        "firstPublished"
       ],
       "reason": "No confident title and author match"
+    },
+    {
+      "title": "The Wealth of Nations",
+      "author": "Adam Smith",
+      "status": "matched",
+      "missing": [
+        "publisher"
+      ],
+      "reason": "Not provided by the matched catalogue record"
     },
     {
       "title": "The Wim Hof Method",
@@ -1790,9 +1706,7 @@
       "missing": [
         "description",
         "categories",
-        "firstPublished",
-        "publisher",
-        "pages"
+        "firstPublished"
       ],
       "reason": "No confident title and author match"
     },
@@ -1872,9 +1786,16 @@
       "author": "J.R.R. Tolkien",
       "status": "matched",
       "missing": [
-        "description",
-        "publisher",
-        "pages"
+        "description"
+      ],
+      "reason": "Not provided by the matched catalogue record"
+    },
+    {
+      "title": "Universal: A Guide to the Cosmos",
+      "author": "Brian Cox & Jeff Forshaw",
+      "status": "matched",
+      "missing": [
+        "publisher"
       ],
       "reason": "Not provided by the matched catalogue record"
     },
@@ -1885,9 +1806,7 @@
       "missing": [
         "description",
         "categories",
-        "firstPublished",
-        "publisher",
-        "pages"
+        "firstPublished"
       ],
       "reason": "No confident title and author match"
     },
@@ -1925,16 +1844,6 @@
       "status": "matched",
       "missing": [
         "description",
-        "publisher",
-        "pages"
-      ],
-      "reason": "Not provided by the matched catalogue record"
-    },
-    {
-      "title": "What Does It All Mean?",
-      "author": "Thomas Nagel",
-      "status": "matched",
-      "missing": [
         "publisher",
         "pages"
       ],
@@ -1984,16 +1893,6 @@
       "missing": [
         "description",
         "categories",
-        "publisher",
-        "pages"
-      ],
-      "reason": "Not provided by the matched catalogue record"
-    },
-    {
-      "title": "Zen and the Art of Motorcycle Maintenance",
-      "author": "Robert M. Pirsig",
-      "status": "matched",
-      "missing": [
         "publisher",
         "pages"
       ],
