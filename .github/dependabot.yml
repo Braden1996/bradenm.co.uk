@@ -8,6 +8,13 @@ updates:
     # A week lets a bad release be found and withdrawn first.
     cooldown:
       default-days: 7
+    ignore:
+      # `astro check` can't read TypeScript 7 yet.
+      - dependency-name: typescript
+        versions: [">=7"]
+      # Sergeant 0.31.0 rejects the install that 0.9.12 leads to.
+      - dependency-name: "@astrojs/check"
+        versions: ["0.9.12"]
     groups:
       dependencies:
         patterns:

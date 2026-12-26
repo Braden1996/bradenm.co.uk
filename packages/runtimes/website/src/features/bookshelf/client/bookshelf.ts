@@ -950,7 +950,13 @@ export function mountBookshelf(root: HTMLElement) {
   stage.addEventListener("pointermove", requestRendererFromPointerMove, { signal });
   stage.addEventListener("focusin", requestRenderer, { signal });
   // A press is a head start on the note's words. Passing over the table is not.
-  stage.addEventListener("pointerdown", () => void loadBookDetails(), { once: true, signal });
+  stage.addEventListener(
+    "pointerdown",
+    () => {
+      detach(loadBookDetails());
+    },
+    { once: true, signal },
+  );
   // On a phone the finger landing is the first sign that a book is wanted.
   stage.addEventListener(
     "pointerdown",
