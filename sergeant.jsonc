@@ -57,12 +57,12 @@
     "atlas-assets": {
       "description": "The drawn books match the catalogue and the code that draws them.",
       "mode": "live",
-      "run": "bun run bookshelf:atlas-assets --check",
+      "run": "bun cli bookshelf atlas --check",
     },
     "book-metadata": {
       "description": "The published book details match their saved sources.",
       "mode": "live",
-      "run": "bun run bookshelf:metadata --check",
+      "run": "bun cli bookshelf metadata --check",
     },
     "artwork": {
       "description": "The signature and dog drawings still line up with the artwork they came from.",

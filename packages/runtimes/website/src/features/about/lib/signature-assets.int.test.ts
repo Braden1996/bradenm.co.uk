@@ -1,10 +1,10 @@
 import { describe, expect, test } from "bun:test";
-import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { fileURLToPath } from "node:url";
 
 import sharp from "sharp";
-import { array, number, object, parse, string } from "valibot";
+
+import { RIG_HEIGHT as height, RIG_WIDTH as width, rigDogFrames } from "@bradenm/signature/dog-rig";
 
 const columns = 7;
 const rows = 5;
@@ -17,6 +17,12 @@ interface Region {
   top: number;
   width: number;
   height: number;
+}
+
+function rectangle(pixels: Uint8Array, [left, top, right, bottom]: number[], colour: number[]) {
+  for (let y = top ?? 0; y < (bottom ?? 0); y++) {
+    for (let x = left ?? 0; x < (right ?? 0); x++) pixels.set(colour, (y * width + x) * 4);
+  }
 }
 
 /** Compare visible pixels only: an encoder may change colours under zero alpha. */
@@ -76,71 +82,44 @@ describe("signature dog artwork", () => {
     // Use opposite head silhouettes over identical lower bodies so registration
     // cannot account for any change in the projecting nose. No artwork fixture
     // or knowledge of the collar's fitting formula is needed for this check.
-    const measurements = parse(
-      array(
-        object({
-          side: string(),
-          muzzleDrift: number(),
-          rearInset: number(),
-          bodyChanges: number(),
-        }),
-      ),
-      JSON.parse(
-        execFileSync(
-          process.execPath,
-          [
-            "--eval",
-            `
-import { rigDogFrames } from "./images/source/signature/rig-dog.mjs";
-const width = 300;
-const height = 360;
-function rectangle(pixels, left, top, right, bottom, colour) {
-  for (let y = top; y < bottom; y++) {
-    for (let x = left; x < right; x++) {
-      pixels.set(colour, (y * width + x) * 4);
-    }
-  }
-}
-const result = [
-  { side: "left", frame: 29, left: 55, right: 215 },
-  { side: "right", frame: 33, left: 85, right: 245 },
-].map(({ side, frame, left, right }) => {
-  const source = Buffer.alloc(width * height * 4);
-  const reference = Buffer.alloc(width * height * 4);
-  for (const pixels of [source, reference]) {
-    rectangle(pixels, 100, 170, 210, 335, [80, 60, 40, 255]);
-  }
-  rectangle(source, left, 80, right, 160, [110, 90, 70, 255]);
-  rectangle(reference, 105, 80, 195, 160, [110, 90, 70, 255]);
-  // An unrelated marking above the registration area must not replace the bib.
-  rectangle(source, 130, 185, 150, 205, [220, 170, 40, 255]);
-  const output = rigDogFrames(Array(frame + 1).fill(source), reference, width, height, "seated")[frame];
-  let muzzleDrift = 0;
-  let rearInset = 0;
-  for (let y = 125; y <= 145; y++) {
-    let first = width;
-    let last = -1;
-    for (let x = 0; x < width; x++) {
-      if (output[(y * width + x) * 4 + 3] < 128) continue;
-      first = Math.min(first, x);
-      last = x;
-    }
-    muzzleDrift = Math.max(muzzleDrift, Math.abs(side === "left" ? first - left : last - (right - 1)));
-    if (y === 145) rearInset = side === "left" ? right - 1 - last : first - left;
-  }
-  let bodyChanges = 0;
-  for (let index = 180 * width * 4; index < output.length; index++) {
-    if (output[index] !== reference[index]) bodyChanges++;
-  }
-  return { side, muzzleDrift, rearInset, bodyChanges };
-});
-process.stdout.write(JSON.stringify(result));
-`,
-          ],
-          { cwd: fileURLToPath(new URL("../../../../../../../", import.meta.url)), encoding: "utf8" },
-        ),
-      ),
-    );
+    const measurements = [
+      { side: "left", frame: 29, left: 55, right: 215 },
+      { side: "right", frame: 33, left: 85, right: 245 },
+    ].map(({ side, frame, left, right }) => {
+      const source = new Uint8Array(width * height * 4);
+      const reference = new Uint8Array(width * height * 4);
+      for (const pixels of [source, reference]) {
+        rectangle(pixels, [100, 170, 210, 335], [80, 60, 40, 255]);
+      }
+      rectangle(source, [left, 80, right, 160], [110, 90, 70, 255]);
+      rectangle(reference, [105, 80, 195, 160], [110, 90, 70, 255]);
+      // An unrelated marking above the registration area must not replace the bib.
+      rectangle(source, [130, 185, 150, 205], [220, 170, 40, 255]);
+      const output = rigDogFrames(
+        Array.from({ length: frame + 1 }, () => source),
+        reference,
+        "seated",
+      )[frame];
+      if (!output) throw new Error("The frame was not drawn");
+      let muzzleDrift = 0;
+      let rearInset = 0;
+      for (let y = 125; y <= 145; y++) {
+        let first = width;
+        let last = -1;
+        for (let x = 0; x < width; x++) {
+          if ((output[(y * width + x) * 4 + 3] ?? 0) < 128) continue;
+          first = Math.min(first, x);
+          last = x;
+        }
+        muzzleDrift = Math.max(muzzleDrift, Math.abs(side === "left" ? first - left : last - (right - 1)));
+        if (y === 145) rearInset = side === "left" ? right - 1 - last : first - left;
+      }
+      let bodyChanges = 0;
+      for (let index = 180 * width * 4; index < output.length; index++) {
+        if (output[index] !== reference[index]) bodyChanges++;
+      }
+      return { side, muzzleDrift, rearInset, bodyChanges };
+    });
 
     for (const measurement of measurements) {
       expect(measurement.muzzleDrift, `${measurement.side}: the nose was pulled into the face`).toBeLessThanOrEqual(1);

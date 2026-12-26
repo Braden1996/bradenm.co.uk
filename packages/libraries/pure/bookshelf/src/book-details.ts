@@ -11,7 +11,7 @@ import {
   type ObjectSchema,
 } from "valibot";
 
-export const bookDetailsRecordSchema: ObjectSchema<
+const bookDetailsRecordSchema: ObjectSchema<
   {
     readonly title: StringSchema<undefined>;
     readonly author: StringSchema<undefined>;

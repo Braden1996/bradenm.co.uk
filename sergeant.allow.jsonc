@@ -16,6 +16,12 @@
       "reason": "Exported so a unit test can reach one piece of the module.",
     },
     {
+      "rule": "lint/typescript/no-unsafe-type-assertion",
+      "file": "packages/runtimes/scripts/src/command-line/command.ts",
+      "count": 1,
+      "reason": "Stricli types a flag by hand; here its Zod schema decides its kind at run time, and the tests cover it.",
+    },
+    {
       "rule": "lint/unicorn/consistent-function-scoping",
       "file": "packages/runtimes/website-e2e/src/career-connector.e2e.ts",
       "count": 1,

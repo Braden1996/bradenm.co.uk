@@ -10,5 +10,6 @@
     "@bradenm/maths",
     "@bradenm/paper",
     "@bradenm/paper-images",
+    "@bradenm/signature",
   ],
 }
