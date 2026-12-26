@@ -1,6 +1,6 @@
 import type { PortraitArtwork } from "@bradenm/portrait-canvas/portrait-renderer";
 import type { Figure } from "@bradenm/portrait-canvas/read-figure";
-import { onStage, rearAboutBlocks } from "@bradenm/portrait-dots/collage";
+import { frontAboutStrokes, onStage, rearAboutBlocks } from "@bradenm/portrait-dots/collage";
 
 export interface LoadedArtwork extends PortraitArtwork {
   readonly images: Record<"green" | "blue" | "foot", HTMLImageElement>;
@@ -53,6 +53,7 @@ export async function loadPortraitArtwork(frame: HTMLElement, signal: AbortSigna
     paint: {
       green: { image: green, rect: onStage(rearAboutBlocks.green) },
       blue: { image: blue, rect: onStage(rearAboutBlocks.blue) },
+      foot: { image: foot, rect: onStage(frontAboutStrokes.foot) },
     },
   };
 }

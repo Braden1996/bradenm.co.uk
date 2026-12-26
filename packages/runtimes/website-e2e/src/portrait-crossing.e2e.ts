@@ -125,3 +125,23 @@ test("the letter's words wait for the dots, and come up where they stay", async 
   const shades = frames.map(({ opacity }) => opacity);
   expect(shades).toEqual(shades.toSorted((one, other) => one - other));
 });
+
+test("the stroke at the foot leaves with the dots, and is back on the page after them", async ({ page }) => {
+  await wakePortrait(page);
+  const stroke = page.locator(".about-portrait__foot-clip");
+  await page.evaluate(() => {
+    const clip = document.querySelector(".about-portrait__foot-clip");
+    if (!clip) throw new Error("Missing stroke");
+    new MutationObserver(() => {
+      const hidden = getComputedStyle(clip).visibility === "hidden";
+      if (hidden) document.documentElement.dataset["testStroke"] = "drawn by the dots";
+    }).observe(clip, { attributeFilter: ["style"] });
+  });
+  await page.getByRole("link", { name: "Bookshelf", exact: true }).click();
+  await expect(page.locator("html")).toHaveAttribute("data-test-stroke", "drawn by the dots");
+  await expect(page.locator(crossing)).toHaveCount(0);
+  await page.getByRole("link", { name: "About", exact: true }).click();
+  await expect(page.locator("[data-about-rooms]")).toHaveAttribute("data-room", "letter");
+  await expect(page.locator(crossing)).toHaveCount(0);
+  await expect(stroke).toBeVisible();
+});

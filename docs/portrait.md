@@ -46,3 +46,6 @@ last one the spoon goes, the face falls, and a few seconds later the cup is full
   the new room's words and books come up only once the dots have left or filled their place. Nothing moves
   beneath them. In the last moments each dot goes over to the way the portrait itself is drawn, so the
   spoon does not pop back.
+- **The paint crosses too.** The green, the blue and the stroke at the foot come away in little squares, and each
+  square becomes one dot of its colour that lands on a book. The page's own image of the stroke is hidden
+  meanwhile, because the canvas draws it with the rest.

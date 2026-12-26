@@ -1,4 +1,5 @@
 import { MAX_BRUSH_SEGMENTS, type BrushSegment } from "@bradenm/portrait-dots/brush-path";
+import { MEDIA_TO_STAGE_X } from "@bradenm/portrait-dots/collage";
 import { HALF_HEIGHT, HALF_WIDTH, HEIGHT, WIDTH, type Rect } from "@bradenm/portrait-dots/frame";
 import { DOT_BYTES, type GrownDots } from "@bradenm/portrait-dots/grow-dots";
 import { poseAt, type CarriedPose, type StoryPose } from "@bradenm/portrait-dots/story-pose";
@@ -12,15 +13,30 @@ import {
   drawDotsShader,
   moveDotsShader,
   NOTHING_SHADER,
+  PAINT_CELL,
+  PAINT_DOTS_SHADER,
 } from "./crowd-shaders";
 import { STAGE_HEIGHT, STAGE_WIDTH } from "./look";
-import { armShader, COVER_SHADER, cutMaskShader, layArmShader, maskShader, PAINT_SHADER } from "./paper-shaders";
+import {
+  armShader,
+  COVER_SHADER,
+  cutMaskShader,
+  FOOT_SHADER,
+  layArmShader,
+  maskShader,
+  PAINT_SHADER,
+} from "./paper-shaders";
 import type { Figure } from "./read-figure";
 import { compilePrograms } from "./shader-programs";
 
 /** Everything the drawing is made from. */
 export interface PortraitArtwork extends Figure {
-  readonly paint: { readonly green: PaintedBlock; readonly blue: PaintedBlock };
+  readonly paint: {
+    readonly green: PaintedBlock;
+    readonly blue: PaintedBlock;
+    /** The stroke in front. The page shows it as an image, and only a crossing draws it here. */
+    readonly foot?: PaintedBlock;
+  };
 }
 
 export interface PaintedBlock {
@@ -60,7 +76,6 @@ export interface Crossing {
   readonly fade: number;
   /** The share of the dots still drawn exactly as `draw` left them, arm and spoon and all. */
   readonly drawnAtHome: number;
-  readonly paintFade: number;
 }
 
 export interface PortraitRenderer {
@@ -72,7 +87,7 @@ export interface PortraitRenderer {
   /** Puts every dot straight back in its place. */
   settle: () => void;
   draw: (scene: Scene, delta: number) => void;
-  /** How many dots will cross, and how far across the photo each starts, from 0 to 1. */
+  /** How many dots will cross, the paint's included, and how far across the drawing each starts, from 0 to 1. */
   readonly crossers: number;
   startOf: (dot: number) => number;
   /** Tells every dot what it lands on: a picture of the shelf, and a place in it for each. */
@@ -96,10 +111,14 @@ const UNIT = {
   cup: 10,
   ending: 11,
   shelf: 12,
+  foot: 13,
 } as const;
 
 const LAYER = { body: 0, sleeve: 1, spoon: 2, scoop: 3 } as const;
 const LAYER_SCALE = [1, 1, 0.8, 0.9] as const;
+
+/** By this much of the way across, no paint is left where it was. */
+const PAINT_ALL_GONE = 0.35;
 
 const MASK_WIDTH = 900;
 const MASK_HEIGHT = 600;
@@ -206,7 +225,7 @@ function geometry(gl: WebGL2RenderingContext) {
 }
 
 /** The dots on the graphics card: what each is, which never changes, and what it is doing, which the card works out. */
-function dotBuffers(gl: WebGL2RenderingContext, { counts, dots }: GrownDots) {
+function dotBuffers(gl: WebGL2RenderingContext, { counts, dots }: GrownDots, paintDots: number) {
   const wanderers = counts[LAYER.body] + counts[LAYER.sleeve];
   const buffer = (data: ArrayBufferView<ArrayBuffer>, usage: number) => {
     const made = gl.createBuffer();
@@ -215,7 +234,7 @@ function dotBuffers(gl: WebGL2RenderingContext, { counts, dots }: GrownDots) {
     return made;
   };
   const records = buffer(dots, gl.STATIC_DRAW);
-  const landings = buffer(new Uint16Array(wanderers * 2), gl.STATIC_DRAW);
+  const landings = buffer(new Uint16Array((wanderers + paintDots) * 2), gl.STATIC_DRAW);
   const still = new Float32Array(wanderers * MOTION_NUMBERS);
   // A tone below nothing tells a dot to take the right one at once instead of growing into it.
   for (let dot = 0; dot < wanderers; dot += 1) still[dot * MOTION_NUMBERS + 4] = -1;
@@ -240,6 +259,11 @@ function dotBuffers(gl: WebGL2RenderingContext, { counts, dots }: GrownDots) {
     }
     return array;
   };
+  // A dot of paint is told apart by its number alone, so all it reads is where it lands.
+  const paintArray = gl.createVertexArray();
+  gl.bindVertexArray(paintArray);
+  gl.bindBuffer(gl.ARRAY_BUFFER, landings);
+  attribute(DOT.landing, 2, gl.UNSIGNED_SHORT, true, 4, wanderers * 4);
   let first = 0;
   const layers = counts.map((count, layer) => {
     const from = first;
@@ -251,7 +275,7 @@ function dotBuffers(gl: WebGL2RenderingContext, { counts, dots }: GrownDots) {
     ] as const;
     return { layer, count, first: from, wanders, arrays };
   });
-  return { wanderers, landings, motions, still, layers: layers.filter(({ count }) => count > 0) };
+  return { wanderers, landings, paintArray, motions, still, layers: layers.filter(({ count }) => count > 0) };
 }
 
 /** Where each spring is, and how fast it is going. */
@@ -320,6 +344,24 @@ function brushField(gl: WebGL2RenderingContext, tools: TextureTools, program: Pr
   return { push, flatten, settled: () => remaining <= 0 };
 }
 
+/** The squares that each block of paint comes away in, numbered through all the blocks. */
+function squaresOf(paint: PortraitArtwork["paint"]) {
+  let first = 0;
+  const numbered = (rect: Rect, unit: number, behind: boolean) => {
+    const columns = Math.ceil(rect[2] / PAINT_CELL);
+    // Nothing behind the figure shows past the foot of the drawing.
+    const height = behind ? Math.min(rect[3], STAGE_HEIGHT - rect[1]) : rect[3];
+    const squares = { rect, unit, behind, columns, first, count: columns * Math.ceil(height / PAINT_CELL) };
+    first += squares.count;
+    return squares;
+  };
+  return [
+    numbered(paint.green.rect, UNIT.green, true),
+    numbered(paint.blue.rect, UNIT.blue, true),
+    ...(paint.foot ? [numbered(paint.foot.rect, UNIT.foot, false)] : []),
+  ];
+}
+
 export async function createPortraitRenderer(
   canvas: HTMLCanvasElement,
   { dots, paint, story }: PortraitArtwork,
@@ -339,17 +381,25 @@ export async function createPortraitRenderer(
       { vertex: COVER_SHADER, fragment: PAINT_SHADER },
       { vertex: COVER_SHADER, fragment: BRUSH_SHADER },
       { vertex: CROSS_SHADER, fragment: CROSSING_DOT_SHADER },
+      { vertex: PAINT_DOTS_SHADER, fragment: CROSSING_DOT_SHADER },
+      { vertex: COVER_SHADER, fragment: FOOT_SHADER },
     ],
     signal,
   );
-  const [move, drawDots, layArm, cutMask, paintBlocks, brush, cross] =
+  const [move, drawDots, layArm, cutMask, paintBlocks, brush, cross, paintDots, footStroke] =
     compiled?.map((handle) => wrapProgram(gl, handle)) ?? [];
-  if (!move || !drawDots || !layArm || !cutMask || !paintBlocks || !brush || !cross) return undefined;
+  if (!move || !drawDots || !layArm || !cutMask || !paintBlocks || !brush) return undefined;
+  if (!cross || !paintDots || !footStroke) return undefined;
 
   const tools = textureTools(gl);
   const { texture, fill, upload, surface } = tools;
   const { cover, photo } = geometry(gl);
-  const crowd = dotBuffers(gl, dots);
+  const paintSquares = squaresOf(paint);
+  const crowd = dotBuffers(
+    gl,
+    dots,
+    paintSquares.reduce((sum, { count }) => sum + count, 0),
+  );
   const feedback = gl.createTransformFeedback();
 
   const maskSurface = surfaceOf(UNIT.mask, MASK_WIDTH, MASK_HEIGHT);
@@ -371,6 +421,7 @@ export async function createPortraitRenderer(
     [UNIT.ending, story?.ending],
     [UNIT.smear, undefined],
     [UNIT.shelf, undefined],
+    [UNIT.foot, paint.foot?.image],
   ] as const;
   for (const [unit, image] of pictures) {
     texture(unit);
@@ -479,16 +530,69 @@ export async function createPortraitRenderer(
     gl.blendEquation(gl.FUNC_ADD);
   }
 
-  function drawPaint(fade: number, fadeEdges: boolean) {
+  function placeCrossing({ uniform }: Program, { progress, seconds }: Crossing, layout: CrossingLayout) {
+    const { shelf, stage, window: view } = layout;
+    gl.uniform4fv(uniform("uShelfRect"), shelf);
+    gl.uniform3f(uniform("uStage"), stage.left, stage.top, stage.scale);
+    gl.uniform2f(uniform("uWindow"), view.width, view.height);
+    gl.uniform1f(uniform("uProgress"), progress);
+    gl.uniform1f(uniform("uTime"), seconds);
+  }
+
+  /** The green and the blue on the page, or during a crossing what the dots have left of them. */
+  function drawPaint(crossing?: { readonly now: Crossing; readonly layout: CrossingLayout }) {
     if (!paintBlocks) return;
     const { uniform } = paintBlocks;
     use(paintBlocks, { uMask: UNIT.mask, uGreen: UNIT.green, uBlue: UNIT.blue, uSmear: UNIT.smear });
     gl.uniform4fv(uniform("uGreenRect"), paint.green.rect);
     gl.uniform4fv(uniform("uBlueRect"), paint.blue.rect);
-    gl.uniform1f(uniform("uFade"), fade);
-    gl.uniform1i(uniform("uFadeEdges"), fadeEdges ? 1 : 0);
+    if (crossing) placeCrossing(paintBlocks, crossing.now, crossing.layout);
+    else gl.uniform1f(uniform("uProgress"), 0);
+    gl.uniform1i(uniform("uFadeEdges"), crossing ? 1 : 0);
     gl.disable(gl.BLEND);
     cover();
+  }
+
+  function drawPaintDots(now: Crossing, layout: CrossingLayout, behind: boolean) {
+    if (!paintDots) return;
+    const { uniform } = paintDots;
+    use(paintDots, { uShelf: UNIT.shelf, uMask: UNIT.mask });
+    placeCrossing(paintDots, now, layout);
+    gl.uniform1f(uniform("uPixelRatio"), layout.pixelRatio);
+    gl.uniform1f(uniform("uLandedSize"), layout.landedSize);
+    gl.uniform1f(uniform("uFade"), now.fade);
+    gl.uniform1i(uniform("uBehind"), behind ? 1 : 0);
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+    gl.bindVertexArray(crowd.paintArray);
+    for (const squares of paintSquares) {
+      if (squares.behind !== behind) continue;
+      gl.uniform1i(uniform("uPaint"), squares.unit);
+      gl.uniform4fv(uniform("uRect"), squares.rect);
+      gl.uniform1i(uniform("uColumns"), squares.columns);
+      gl.uniform1i(uniform("uFirst"), squares.first);
+      gl.drawArrays(gl.POINTS, squares.first, squares.count);
+    }
+  }
+
+  function drawFoot(now: Crossing, layout: CrossingLayout) {
+    if (!footStroke || !paint.foot) return;
+    const { pixelRatio, stage, window: view } = layout;
+    const [left, top, width, height] = paint.foot.rect;
+    const scale = stage.scale * pixelRatio;
+    gl.viewport(
+      stage.left * pixelRatio + left * scale,
+      (view.height - stage.top) * pixelRatio - (top + height) * scale,
+      width * scale,
+      height * scale,
+    );
+    use(footStroke, { uPaint: UNIT.foot });
+    placeCrossing(footStroke, now, layout);
+    gl.uniform4fv(footStroke.uniform("uRect"), paint.foot.rect);
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+    cover();
+    gl.viewport(0, 0, canvas.width, canvas.height);
   }
 
   function drawCrowd(scene: Scene, width: number, drawnAtHome: number, fadeEdges: boolean) {
@@ -544,21 +648,33 @@ export async function createPortraitRenderer(
       moveDots(scene, before, delta);
       drawMask(scene);
       clearTo(null, canvas.width, canvas.height);
-      drawPaint(1, false);
+      drawPaint();
       drawCrowd(scene, canvas.width, 1, false);
       lastScene = scene;
     },
-    crossers: crowd.wanderers,
-    startOf: (dot) => ((dots.dots[dot * DOT_BYTES] ?? 0) + (dots.dots[dot * DOT_BYTES + 1] ?? 0) * 256) / (WIDTH * 4),
+    crossers: crowd.wanderers + paintSquares.reduce((sum, { count }) => sum + count, 0),
+    startOf(dot) {
+      if (dot < crowd.wanderers) {
+        return ((dots.dots[dot * DOT_BYTES] ?? 0) + (dots.dots[dot * DOT_BYTES + 1] ?? 0) * 256) / (WIDTH * 4);
+      }
+      const square = dot - crowd.wanderers;
+      const block = paintSquares.find(({ count, first }) => square < first + count);
+      if (!block) return 0;
+      const across = block.rect[0] + ((square - block.first) % block.columns) * PAINT_CELL - MEDIA_TO_STAGE_X;
+      return Math.min(1, Math.max(0, across / WIDTH));
+    },
     land(shelf, places) {
       gl.activeTexture(gl.TEXTURE0 + UNIT.shelf);
       upload(shelf);
       gl.bindBuffer(gl.ARRAY_BUFFER, crowd.landings);
       gl.bufferData(gl.ARRAY_BUFFER, places, gl.STATIC_DRAW);
     },
-    cross({ drawnAtHome, fade, paintFade, progress, seconds }, { stage, shelf, window: view, pixelRatio, landedSize }) {
+    cross(now, layout) {
+      const { drawnAtHome, fade, progress } = now;
+      const { landedSize, pixelRatio, stage, window: view } = layout;
       clearTo(null, canvas.width, canvas.height);
-      if (paintFade > 0 || drawnAtHome > 0) {
+      // Every last piece of paint has come away well before half-way.
+      if (progress < PAINT_ALL_GONE) {
         const width = STAGE_WIDTH * stage.scale * pixelRatio;
         const height = STAGE_HEIGHT * stage.scale;
         gl.viewport(
@@ -567,19 +683,16 @@ export async function createPortraitRenderer(
           width,
           height * pixelRatio,
         );
-        drawPaint(paintFade, true);
+        drawPaint({ now, layout });
         if (lastScene && drawnAtHome > 0) drawCrowd(lastScene, width, drawnAtHome, true);
         gl.viewport(0, 0, canvas.width, canvas.height);
       }
+      drawPaintDots(now, layout, true);
       const { uniform } = cross;
       use(cross, { uShelf: UNIT.shelf });
-      gl.uniform4fv(uniform("uShelfRect"), shelf);
-      gl.uniform3f(uniform("uStage"), stage.left, stage.top, stage.scale);
-      gl.uniform2f(uniform("uWindow"), view.width, view.height);
-      gl.uniform1f(uniform("uProgress"), progress);
+      placeCrossing(cross, now, layout);
       gl.uniform1f(uniform("uPixelRatio"), pixelRatio);
       gl.uniform1f(uniform("uLandedSize"), landedSize);
-      gl.uniform1f(uniform("uTime"), seconds);
       gl.uniform1f(uniform("uFade"), fade);
       gl.uniform1f(uniform("uDrawnAtHome"), lastScene ? drawnAtHome : 0);
       gl.enable(gl.BLEND);
@@ -589,6 +702,8 @@ export async function createPortraitRenderer(
         gl.bindVertexArray(arrays[turn]);
         gl.drawArrays(gl.POINTS, 0, count);
       }
+      if (progress < PAINT_ALL_GONE) drawFoot(now, layout);
+      drawPaintDots(now, layout, false);
     },
     destroy() {
       // Everything on the card goes with its context, which a canvas that stays on the page would otherwise keep.
