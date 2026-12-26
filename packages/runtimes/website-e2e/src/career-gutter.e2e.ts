@@ -11,16 +11,13 @@ function noteGeometry(card: Locator) {
     if (!body || !heading || !visit || !passage || !wash || !veil) {
       throw new Error("The note must be complete");
     }
-    const bounds = (part: Element) => {
-      const { x, y, width, height, top, right, bottom, left } = part.getBoundingClientRect();
-      return { x, y, width, height, top, right, bottom, left };
-    };
+    // Playwright hands a DOMRect back as plain numbers.
     return {
-      card: bounds(element),
-      body: bounds(body),
-      heading: bounds(heading),
-      visit: bounds(visit),
-      passage: bounds(passage),
+      card: element.getBoundingClientRect(),
+      body: body.getBoundingClientRect(),
+      heading: heading.getBoundingClientRect(),
+      visit: visit.getBoundingClientRect(),
+      passage: passage.getBoundingClientRect(),
       washTop: wash.getBoundingClientRect().top,
       veilBottom: veil.getBoundingClientRect().bottom,
       scrollHeight: body.scrollHeight,

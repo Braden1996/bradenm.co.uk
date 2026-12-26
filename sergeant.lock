@@ -4,15 +4,13 @@
     "actionlint",
     "astro",
     "bun",
-    "lychee",
     "oxlint",
     "playwright",
     "rumdl",
     "secrets",
     "shellcheck",
     "syncpack",
-    "ts",
-    "zizmor"
+    "ts"
   ],
   "packages": {
     "actionlint": {
@@ -42,13 +40,6 @@
       "x86_64-apple-darwin": "683aac86ac9b5fe60b07a0e7b638a48f7a5d411bdd81e3f0d183d3afd2abd6d9",
       "x86_64-pc-windows-msvc": "483126cc90dba3739a293da327b8d7787372a02de6e6b59d50cffe894c8c322d",
       "x86_64-unknown-linux-musl": "29a40301cd35583663a1b48e9530d62824b5d0c5fac670923aa9f94dd22683e0"
-    },
-    "lychee": {
-      "aarch64-apple-darwin": "446c060a5fb934aba95d49a100b3c566d3570b4ef2871ba7f847bcf86a97c2f6",
-      "aarch64-unknown-linux-musl": "35c2d15fd0f4faad91f0435adc6e5e2d9a59e3d9b017f4a3aa606c85a65eaaa1",
-      "x86_64-apple-darwin": "51a44af54b5306ca78ee4f5cf60750866d2f4d829899712aa1c77663db6612ee",
-      "x86_64-pc-windows-msvc": "f61db19a147677eaf4501aeb766571c056ed655761b8460eaaba328c8a83c999",
-      "x86_64-unknown-linux-musl": "bbfafc2856dd3280e81b16c0a224b3964c084f56f07cd4785736666277507a0f"
     },
     "oxlint": {
       "aarch64-apple-darwin": "d62eabe9555e90895f33c7174d9f62a73fb82962cb13a1a10aa1169a8c92428e",
@@ -112,13 +103,6 @@
       "x86_64-apple-darwin": "7b613997e075a0dc6e1fb44eb28397b624546be875071e29d5774eda3d746f3b",
       "x86_64-pc-windows-msvc": "140ae6aea861d0bf56cc9983a975fa19228540c90bf583c0bf431c42c80ed655",
       "x86_64-unknown-linux-musl": "d75093b4a410d3b1732388a04a09aa73582de5b3ad9a73d42ed40b41aa48ef1b"
-    },
-    "zizmor": {
-      "aarch64-apple-darwin": "8ac79ebca226e683b932a2faab1b40e477ab2fa380034c005da9063947e418af",
-      "aarch64-unknown-linux-musl": "31af9906a122fe14d79c783d1a755e61eb9a6b06219b08e312236102de81ba0b",
-      "x86_64-apple-darwin": "e1093900185df8c10059a04c5942268ada307a041c0301207e3d591bed55d1d4",
-      "x86_64-pc-windows-msvc": "ad9a94365e09387498bbd06383ed0885ace42dc9722c40bcc0b325050daa7fb8",
-      "x86_64-unknown-linux-musl": "590136b3af883ef676a5955dbe214b10ce6fb219eaafda239e1c8bce4e231b13"
     }
   }
 }

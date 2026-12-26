@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
-import { createSmearTrail } from "./about-paint-smear";
+import { createSmearTrail } from "./about-smear-trail";
 
 const blue = { pigment: [40, 90, 130] as const, alpha: 0.8 };
 type Mark = Parameters<Parameters<typeof createSmearTrail>[1]>[0];

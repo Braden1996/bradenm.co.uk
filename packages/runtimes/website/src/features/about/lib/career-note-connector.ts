@@ -17,7 +17,7 @@ interface Step extends Point {
   distance: number;
 }
 
-export interface CareerNoteConnectorInput {
+interface CareerNoteConnectorInput {
   placement: "left" | "right";
   noteRect: Rect;
   /** The heading's painted underline: its centre line, and the end that faces the letter. */

@@ -38,7 +38,7 @@ async function posterAtWidth(width: number, format: "avif" | "webp") {
   });
 
   const src = posterRevision ? `${image.src}${image.src.includes("?") ? "&" : "?"}v=${posterRevision}` : image.src;
-  return { src, width };
+  return { src, width, height: Number(image.attributes["height"]) };
 }
 
 const widths = [320, 480, 640, 800, 960, 1200, 1600, 1800];
@@ -72,8 +72,9 @@ const optimizedAvif = avifPosters.at(-1);
 if (!optimizedPoster || !optimizedAvif) throw new Error("Missing portrait poster candidates");
 
 export const aboutPoster: ImageMetadata = {
-  ...aboutPortraitPoster,
   src: optimizedPoster.src,
+  width: optimizedPoster.width,
+  height: optimizedPoster.height,
   format: "webp" as const,
 };
 

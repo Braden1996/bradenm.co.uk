@@ -5,21 +5,11 @@
 // Per displayed frame: the cached carrier is composited, premultiplied, over
 // a persistent smear layer. A small physics pass advances per-dot spring
 // state so the brush parts the dark dots and lets them spring back into place.
-import type { EnhancementTier } from "@bradenm/browser-kit/enhancement-policy";
+import type { EnhancementTier } from "@bradenm/browser-kit/enhancement-tier";
 
 import { MAX_BRUSH_SEGMENTS, type BrushSegment } from "../lib/about-brush-path";
-import {
-  BLOCK_FRAGMENT_SHADER,
-  BLOCK_VERTEX_SHADER,
-  COMPOSITE_FRAGMENT_SHADER,
-  LUMA_FRAGMENT_SHADER,
-  NORMALIZED_PARTICLE_FRAGMENT_SHADER,
-  NORMALIZE_FRAGMENT_SHADER,
-  PARTICLE_FRAGMENT_SHADER,
-  PARTICLE_VERTEX_SHADER,
-  PHYSICS_FRAGMENT_SHADER,
-  VERTEX_SHADER,
-} from "./typogravure-shaders";
+import { createPortraitPrograms } from "./portrait-programs";
+import { portraitBackingSize, STAGE_HEIGHT, STAGE_WIDTH } from "./portrait-render-size";
 
 export interface TypogravureTextures {
   atlas: TexImageSource;
@@ -69,9 +59,6 @@ export interface TypogravureRenderer {
   setInterpolation: (phase: number) => void;
 }
 
-// The canvas stage is wider than the portrait media and crops responsively.
-const STAGE_WIDTH = 1440;
-const STAGE_HEIGHT = 800;
 // Media (packed video, luma, prop matte) stays 1200x800 and maps into the
 // central band of the stage; the shaders hold the same 1440/1200 constants.
 const MEDIA_WIDTH = 1200;
@@ -106,138 +93,6 @@ const STATE_REST: [number, number, number, number] = [127 / 255, 1, 127 / 255, 1
 // This physical settle window outlasts the damped spring even after the
 // largest impulse. It is simulated time, independent of tab throttling.
 export const SETTLE_SECONDS = 2;
-
-interface PendingProgram {
-  program: WebGLProgram;
-  shaders: WebGLShader[];
-}
-interface ParallelCompile {
-  COMPLETION_STATUS_KHR: number;
-}
-type ProgramContext = Pick<
-  WebGL2RenderingContext,
-  | "VERTEX_SHADER"
-  | "FRAGMENT_SHADER"
-  | "LINK_STATUS"
-  | "isContextLost"
-  | "shaderSource"
-  | "compileShader"
-  | "attachShader"
-  | "detachShader"
-  | "linkProgram"
-  | "getProgramParameter"
-  | "deleteProgram"
-  | "deleteShader"
-> & {
-  // Keep allocation failure explicit even when a DOM declaration omits null.
-  createShader: (type: number) => WebGLShader | null;
-  createProgram: () => WebGLProgram | null;
-  getExtension: (name: "KHR_parallel_shader_compile") => ParallelCompile | null;
-};
-
-const yieldInitialization = () =>
-  new Promise<void>((resolve) => {
-    setTimeout(resolve, 0);
-  });
-
-function startProgram(gl: ProgramContext, vertexSource: string, fragmentSource: string) {
-  const vertex = gl.createShader(gl.VERTEX_SHADER);
-  const fragment = gl.createShader(gl.FRAGMENT_SHADER);
-  const program = gl.createProgram();
-  if (!vertex || !fragment || !program) {
-    gl.deleteShader(vertex);
-    gl.deleteShader(fragment);
-    gl.deleteProgram(program);
-    return undefined;
-  }
-  gl.shaderSource(vertex, vertexSource);
-  gl.shaderSource(fragment, fragmentSource);
-  gl.compileShader(vertex);
-  gl.compileShader(fragment);
-  gl.attachShader(program, vertex);
-  gl.attachShader(program, fragment);
-  gl.linkProgram(program);
-  return { program, shaders: [vertex, fragment] };
-}
-
-async function completePrograms(
-  gl: ProgramContext,
-  programs: PendingProgram[],
-  parallel: ParallelCompile | null,
-  signal?: AbortSignal,
-) {
-  if (parallel) {
-    const poll = (): Promise<void> => {
-      if (
-        signal?.aborted ||
-        gl.isContextLost() ||
-        programs.every(({ program }) => gl.getProgramParameter(program, parallel.COMPLETION_STATUS_KHR))
-      )
-        return Promise.resolve();
-      return new Promise<void>((resolve) => {
-        setTimeout(resolve, 16);
-      }).then(poll);
-    };
-    await poll();
-  }
-  for (const { program } of programs) {
-    // Without completion polling, LINK_STATUS can block the main thread. Give
-    // pending input and paint a chance between each program's driver work.
-    if (!parallel) await yieldInitialization();
-    if (signal?.aborted || gl.isContextLost() || !gl.getProgramParameter(program, gl.LINK_STATUS)) return false;
-  }
-  return true;
-}
-
-export async function createPortraitPrograms(gl: ProgramContext, signal?: AbortSignal) {
-  const parallel: ParallelCompile | null = gl.getExtension("KHR_parallel_shader_compile");
-  const sources = [
-    [VERTEX_SHADER, LUMA_FRAGMENT_SHADER],
-    [PARTICLE_VERTEX_SHADER, PARTICLE_FRAGMENT_SHADER],
-    [VERTEX_SHADER, COMPOSITE_FRAGMENT_SHADER],
-    [VERTEX_SHADER, PHYSICS_FRAGMENT_SHADER],
-    [BLOCK_VERTEX_SHADER, BLOCK_FRAGMENT_SHADER],
-    [PARTICLE_VERTEX_SHADER, NORMALIZED_PARTICLE_FRAGMENT_SHADER],
-    [VERTEX_SHADER, NORMALIZE_FRAGMENT_SHADER],
-  ] as const;
-  const programs: PendingProgram[] = [];
-  let ready = false;
-  try {
-    for (const [vertex, fragment] of sources) {
-      // Drivers with parallel compilation get the entire batch before polling.
-      // Other drivers may compile synchronously, so split setup into tasks.
-      if (!parallel) await yieldInitialization();
-      if (signal?.aborted || gl.isContextLost()) return undefined;
-      const pending = startProgram(gl, vertex, fragment);
-      if (!pending) return undefined;
-      programs.push(pending);
-    }
-    ready = await completePrograms(gl, programs, parallel, signal);
-    return ready ? programs : undefined;
-  } finally {
-    for (const { program, shaders } of programs) {
-      for (const shader of shaders) {
-        gl.detachShader(program, shader);
-        gl.deleteShader(shader);
-      }
-      if (!ready) gl.deleteProgram(program);
-    }
-  }
-}
-
-/** Preserve device-pixel backing while sharing one print resolution across tiers. */
-export function portraitBackingSize(width: number, height: number, ratio: number, _tier: EnhancementTier) {
-  const scale = Math.min(width / STAGE_WIDTH, height / STAGE_HEIGHT);
-  const backingWidth = Math.max(1, Math.round(STAGE_WIDTH * scale * ratio));
-  const backingHeight = Math.max(1, Math.round(STAGE_HEIGHT * scale * ratio));
-  const carrierScale = 1.5;
-  return {
-    width: backingWidth,
-    height: backingHeight,
-    carrierWidth: STAGE_WIDTH * carrierScale,
-    carrierHeight: STAGE_HEIGHT * carrierScale,
-  };
-}
 
 function createTexture(
   gl: WebGL2RenderingContext,
