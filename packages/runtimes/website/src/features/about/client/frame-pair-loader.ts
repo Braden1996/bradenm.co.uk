@@ -1,4 +1,7 @@
 import { detach } from "@bradenm/browser-kit/detach";
+
+import { framePairAt } from "./frame-pair-timing";
+
 /** Adjacent frames are published atomically; each published pair owns its phase. */
 export interface FramePair<T> {
   index: number;
@@ -14,13 +17,6 @@ interface FramePairOptions<T> {
   onError?: (error: Error) => void;
   frameCount?: number;
   fps?: number;
-}
-
-export function framePairAt(seconds: number, frameCount = 48, fps = 12) {
-  const time = Number.isFinite(seconds) ? seconds : 6.5 / 12;
-  const position = (((time * fps - 0.5) % frameCount) + frameCount) % frameCount;
-  const index = Math.floor(position);
-  return { index, next: (index + 1) % frameCount, phase: position - index };
 }
 
 export function createFramePairLoader<T>(options: FramePairOptions<T>) {

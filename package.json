@@ -22,8 +22,7 @@
     "build": "bun cli build",
     "check": "bun cli check",
     "fix": "sgt fix",
-    "portrait:silhouette": "bun run --cwd packages/runtimes/website portrait:silhouette",
-    "rulesync:generate": "rulesync generate"
+    "portrait:silhouette": "bun run --cwd packages/runtimes/website portrait:silhouette"
   },
   "devDependencies": {
     "@playwright/test": "catalog:",
@@ -35,7 +34,6 @@
     "astro": "catalog:",
     "oxlint": "1.95.0",
     "oxlint-tsgolint": "7.0.2009",
-    "rulesync": "16.9.1",
     "sharp": "catalog:",
     "syncpack": "15.6.0",
     "typescript": "6.0.3"

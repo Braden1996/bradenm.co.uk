@@ -2,7 +2,6 @@ import { describe, expect, test } from "bun:test";
 
 import { careerDurationInMonths } from "./career-date";
 import {
-  formatCareerDate,
   formatCareerDuration,
   formatCareerPeriod,
   formatCareerYears,
@@ -63,11 +62,11 @@ describe("formatCompactCareerDuration", () => {
   });
 });
 
-describe("formatCareerDate and formatCareerPeriod", () => {
+describe("formatCareerPeriod", () => {
   test("drop the full stop from month abbreviations", () => {
-    expect(formatCareerDate("2017-08")).toBe("Aug 2017");
-    expect(formatCareerDate("2026-01-31")).toBe("31 Jan 2026");
-    expect(formatCareerDate("2014")).toBe("2014");
+    expect(formatCareerPeriod("2017-08")).toBe("Aug 2017 – Present");
+    expect(formatCareerPeriod("2026-01-31")).toBe("31 Jan 2026 – Present");
+    expect(formatCareerPeriod("2014")).toBe("2014 – Present");
   });
 
   test("write an open period as present", () => {

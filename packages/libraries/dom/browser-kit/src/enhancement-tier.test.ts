@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
-import { enhancementTier } from "./enhancement-policy";
+import { enhancementTier } from "./enhancement-tier";
 
 const desktop = { reducedMotion: false, saveData: false, coarsePointer: false };
 

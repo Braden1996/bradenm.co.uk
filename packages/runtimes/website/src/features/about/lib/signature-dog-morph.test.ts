@@ -8,8 +8,9 @@ import { number, object, parse, record, string } from "valibot";
 
 import { headWeight } from "@bradenm/signature/dog-rig";
 
-import { signatureDogFrame, type DogGaze } from "./signature-dog";
+import { signatureDogFrame } from "./signature-dog";
 import { createSignatureDogVertices, decodeSignatureDogMotion, signatureDogVertices } from "./signature-dog-morph";
+import type { DogGaze } from "./signature-dog-turn";
 
 const assetDirectory = new URL("../../../../public/about/signature/", import.meta.url);
 const metadata = parse(

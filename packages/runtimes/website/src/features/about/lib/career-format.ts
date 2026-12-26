@@ -6,7 +6,7 @@ import { careerDurationInMonths, parseCareerDate } from "./career-date";
 // must hold a whole period on one line.
 const monthLabels = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
-export function formatCareerDate(value: string) {
+function formatCareerDate(value: string) {
   const parsed = parseCareerDate(value);
 
   if (parsed.precision === "year") {

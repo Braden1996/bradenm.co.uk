@@ -1,7 +1,9 @@
 import { describe, expect, test } from "bun:test";
 
-import { createCareerNoteConnector, type CareerNoteConnectorInput } from "./career-note-connector";
+import { createCareerNoteConnector } from "./career-note-connector";
 import { ARROW_CELLS, TRAIL_CELLS } from "./career-note-dabs";
+
+type CareerNoteConnectorInput = Parameters<typeof createCareerNoteConnector>[0];
 
 /** A name with more words after it on its row, and another row beneath. */
 const right: CareerNoteConnectorInput = {

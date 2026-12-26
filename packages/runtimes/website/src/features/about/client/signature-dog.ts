@@ -1,8 +1,9 @@
 import { readEnhancementTier, watchEnhancementPolicy } from "@bradenm/browser-kit/enhancement-policy";
 
 import { LETTER_AWAY } from "../lib/about-room";
-import { advanceSignatureDogMotion, signatureDogGaze, signatureDogFrame, type DogGaze } from "../lib/signature-dog";
+import { advanceSignatureDogMotion, signatureDogGaze, signatureDogFrame } from "../lib/signature-dog";
 import type * as DogMorph from "../lib/signature-dog-morph";
+import type { DogGaze } from "../lib/signature-dog-turn";
 import type { createSignatureDogMesh } from "./signature-dog-mesh";
 
 const BUTTON = "[data-signature-dog]";

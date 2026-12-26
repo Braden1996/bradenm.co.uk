@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
-import { createPortraitPrograms } from "./typogravure-renderer";
+import { createPortraitPrograms } from "./portrait-programs";
 
 function setup(options: { parallel?: boolean; failAllocation?: number; signal?: AbortController }) {
   const events: string[] = [];
