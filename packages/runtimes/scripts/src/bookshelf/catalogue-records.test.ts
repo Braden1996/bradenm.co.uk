@@ -3,7 +3,6 @@ import { describe, expect, test } from "bun:test";
 import {
   authorMatches,
   catalogueCategories,
-  catalogueExcerpt,
   chooseWork,
   makeDetails,
   mergeDetails,
@@ -11,7 +10,7 @@ import {
   readEdition,
   readSearch,
   readWork,
-} from "./bookshelf-metadata";
+} from "./catalogue-records";
 
 const book = { title: "Foundation", author: "Isaac Asimov" };
 const work = readWork(JSON.stringify({ key: "/works/OL1W", title: "Foundation", subjects: ["Science fiction"] }));
@@ -102,9 +101,13 @@ describe("catalogue matching", () => {
   });
 });
 
+function excerptOf(description: string) {
+  return makeDetails(book, { ...work, description }).description;
+}
+
 describe("metadata presented on the note", () => {
   test("excerpts strip HTML and links and stay within 24 words", () => {
-    const excerpt = catalogueExcerpt(
+    const excerpt = excerptOf(
       "<script>alert(1)</script><p>A book about <b>people</b>, places &amp; ideas, exploring [everyday life](https://example.com) with a thoughtful perspective. " +
         "More words. ".repeat(30) +
         "</p>",
@@ -112,7 +115,7 @@ describe("metadata presented on the note", () => {
     expect(excerpt).not.toMatch(/<|script|https|\[|&amp;/);
     expect(excerpt?.split(" ").length).toBe(24);
     expect(excerpt).toEndWith("…");
-    expect(catalogueExcerpt("Duplicate of another catalogue entry")).toBeUndefined();
+    expect(excerptOf("Duplicate of another catalogue entry")).toBeUndefined();
   });
 
   test("accepts both Open Library description representations at the boundary", () => {

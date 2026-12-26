@@ -1,29 +1,34 @@
-#!/usr/bin/env node
-
-import { createHash } from "node:crypto";
-import { mkdir, readdir, rm, writeFile } from "node:fs/promises";
-import path from "node:path";
-
 import { Helmlab } from "helmlab";
 import sharp from "sharp";
 
-const projectRoot = path.resolve(import.meta.dirname, "..");
-const imageSourceDir = path.join(projectRoot, "src", "images");
-const careerSourceDir = path.join(imageSourceDir, "career");
-const brandSourceDir = path.join(imageSourceDir, "brands");
-const publicDir = path.join(projectRoot, "public");
-const dataDir = path.join(projectRoot, "src", "data");
-const careerOutputDir = path.join(publicDir, "career", "generated");
-const careerManifestPath = path.join(dataDir, "career-images.json");
-const profileManifestPath = path.join(dataDir, "profile-image.json");
-const careerMaxEdge = 384;
-const careerViewerMaxEdge = 2048;
-const profileMaxEdge = 144;
-const supportedImageExtensions = new Set([".avif", ".jpg", ".jpeg", ".png", ".webp"]);
-// These marks also appear in biography detail cards. Keep the social-only
-// assets out of the career manifest, while letting the content entries use the
-// same stable `/career/*` keys as the original timeline images.
-const careerBrandFileNames = new Set(["cleo.png", "contentsquare.png", "isembard.png", "minecraft.png"]);
+interface Pixel {
+  red: number;
+  green: number;
+  blue: number;
+  x: number;
+  y: number;
+}
+
+interface Lch {
+  chroma: number;
+  hue: number;
+  lightness: number;
+}
+
+interface Sector {
+  chroma: number;
+  lightness: number;
+  weight: number;
+  x: number;
+  y: number;
+}
+
+/** The colours of the ring drawn round a logo, as CSS hex. */
+interface Bezel {
+  edge: string;
+  fill: string;
+  rim: string[];
+}
 
 /*
  * Bezel sampling.
@@ -73,27 +78,27 @@ const bezelEdgeMaxLightness = 0.68;
 
 const helmlabGen = new Helmlab().gen;
 
-function toHexChannel(value) {
+function toHexChannel(value: number) {
   return Math.max(0, Math.min(255, Math.round(value)))
     .toString(16)
     .padStart(2, "0");
 }
 
-function toHex(red, green, blue) {
+function toHex(red: number, green: number, blue: number) {
   return `#${toHexChannel(red)}${toHexChannel(green)}${toHexChannel(blue)}`;
 }
 
-function toLch(hex) {
+function toLch(hex: string): Lch {
   const [lightness = 0, chroma = 0, hue = 0] = Array.from(helmlabGen.toLch(helmlabGen.fromHex(hex)));
 
   return { chroma, hue, lightness };
 }
 
-function fromLch(lightness, chroma, hue) {
+function fromLch(lightness: number, chroma: number, hue: number): string {
   return helmlabGen.toHex(helmlabGen.gamutMap(helmlabGen.fromLch([lightness, chroma, hue])));
 }
 
-function interpolateHue(from, to, t) {
+function interpolateHue(from: number, to: number, t: number) {
   const delta = ((((to - from) % 360) + 540) % 360) - 180;
 
   return from + delta * t;
@@ -103,38 +108,34 @@ function interpolateHue(from, to, t) {
  * Reads an image the same way the browser will: cropped square to `cover`, so a
  * sample's colour lines up with the stretch of image drawn in front of it.
  */
-async function readSquarePixels(inputPath, size) {
+async function readSquarePixels(inputPath: string, size: number) {
   const { data } = await sharp(inputPath)
     .rotate()
     .ensureAlpha()
     .resize(size, size, { fit: "cover", position: "centre" })
     .raw()
     .toBuffer({ resolveWithObject: true });
-  const pixels = [];
+  const pixels: Pixel[] = [];
 
   for (let offset = 0; offset < data.length; offset += 4) {
     // Transparent corners belong to the icon's own rounded mask, not to its
     // colour, and averaging them in would drag every sector toward black.
-    if (data[offset + 3] < 128) {
+    if ((data[offset + 3] ?? 0) < 128) {
       continue;
     }
 
     const index = offset / 4;
 
     pixels.push({
-      blue: data[offset + 2],
-      green: data[offset + 1],
-      red: data[offset],
+      blue: data[offset + 2] ?? 0,
+      green: data[offset + 1] ?? 0,
+      red: data[offset] ?? 0,
       x: index % size,
       y: Math.floor(index / size),
     });
   }
 
   return pixels;
-}
-
-function readBezelPixels(inputPath) {
-  return readSquarePixels(inputPath, bezelSampleSize);
 }
 
 /**
@@ -144,7 +145,7 @@ function readBezelPixels(inputPath) {
  * logo is known by is rarely the colour most of it is made of: Theodo's icon is
  * 99% white card and the 1% that matters is the orange mark.
  */
-function measureKeyHue(samples) {
+function measureKeyHue(samples: Lch[]) {
   let x = 0;
   let y = 0;
 
@@ -162,8 +163,8 @@ function measureKeyHue(samples) {
   return ((Math.atan2(y, x) * 180) / Math.PI + 360) % 360;
 }
 
-function accumulateSectors(pixels, lchFor) {
-  const sectors = Array.from({ length: bezelSectorCount }, () => ({
+function accumulateSectors(pixels: Pixel[], lchFor: (pixel: Pixel) => Lch): Sector[] {
+  const sectors: Sector[] = Array.from({ length: bezelSectorCount }, () => ({
     chroma: 0,
     lightness: 0,
     weight: 0,
@@ -196,6 +197,10 @@ function accumulateSectors(pixels, lchFor) {
     const weight = reach * (1 + chroma * 10);
     const sector = sectors[index];
 
+    if (!sector) {
+      continue;
+    }
+
     sector.chroma += chroma * weight;
     sector.lightness += lightness * weight;
     sector.weight += weight;
@@ -211,7 +216,7 @@ function accumulateSectors(pixels, lchFor) {
  * as twelve facets; a logo's colour should bleed around its frame rather than
  * step around it, and this is cheaper and steadier than blurring in the browser.
  */
-function smoothSectors(sectors, fallback) {
+function smoothSectors(sectors: Sector[], fallback: Lch): Lch[] {
   const kernel = [0.25, 0.5, 0.25];
 
   return sectors.map((_, index) => {
@@ -220,8 +225,13 @@ function smoothSectors(sectors, fallback) {
     let x = 0;
     let y = 0;
 
-    kernel.forEach((weight, offset) => {
+    for (const [offset, weight] of kernel.entries()) {
       const neighbour = sectors[(index + offset - 1 + bezelSectorCount) % bezelSectorCount];
+
+      if (!neighbour) {
+        continue;
+      }
+
       const neighbourChroma = neighbour.weight ? neighbour.chroma / neighbour.weight : fallback.chroma;
       const neighbourHue =
         neighbour.x || neighbour.y
@@ -232,7 +242,7 @@ function smoothSectors(sectors, fallback) {
       lightness += (neighbour.weight ? neighbour.lightness / neighbour.weight : fallback.lightness) * weight;
       x += Math.cos((neighbourHue * Math.PI) / 180) * weight * neighbourChroma;
       y += Math.sin((neighbourHue * Math.PI) / 180) * weight * neighbourChroma;
-    });
+    }
 
     return {
       chroma,
@@ -244,9 +254,9 @@ function smoothSectors(sectors, fallback) {
 
 /** A memoised pixel → LCh reader; icons repeat a handful of colours thousands of times. */
 function createLchReader() {
-  const cache = new Map();
+  const cache = new Map<number, Lch>();
 
-  return (pixel) => {
+  return (pixel: Pixel): Lch => {
     const key = (pixel.red << 16) | (pixel.green << 8) | pixel.blue;
     let value = cache.get(key);
 
@@ -259,8 +269,8 @@ function createLchReader() {
   };
 }
 
-async function createBezel(inputPath) {
-  const pixels = await readBezelPixels(inputPath);
+export async function createBezel(inputPath: string): Promise<Bezel | undefined> {
+  const pixels = await readSquarePixels(inputPath, bezelSampleSize);
 
   if (pixels.length === 0) {
     return undefined;
@@ -299,7 +309,7 @@ async function createBezel(inputPath) {
    * pass normalised all three into one narrow band and turned Cardiff's crimson
    * and Garry's Mod's cobalt into the same dusty mauve.
    */
-  const toRimStop = ({ chroma, hue, lightness }) =>
+  const toRimStop = ({ chroma, hue, lightness }: Lch) =>
     fromLch(
       Math.max(
         bezelRimMinLightness,
@@ -360,7 +370,7 @@ const paletteChromaBoost = 12;
  */
 const paletteMinDistance = 0.14;
 
-function paletteGroupKey({ chroma, hue, lightness }) {
+function paletteGroupKey({ chroma, hue, lightness }: Lch) {
   const band = Math.min(paletteLightnessBands - 1, Math.floor(lightness * paletteLightnessBands));
 
   if (chroma < paletteAchromaticChroma) {
@@ -373,15 +383,15 @@ function paletteGroupKey({ chroma, hue, lightness }) {
 }
 
 /** Perceptual gap between two pigments; hue only counts as far as chroma carries it. */
-function paletteDistance(left, right) {
+function paletteDistance(left: Lch, right: Lch) {
   const hueGap = Math.abs(((((right.hue - left.hue) % 360) + 540) % 360) - 180);
   const chroma = Math.min(left.chroma, right.chroma);
 
   return Math.hypot(left.lightness - right.lightness, (left.chroma - right.chroma) * 2, (hueGap / 180) * chroma * 4);
 }
 
-function measurePalette(samples) {
-  const groups = new Map();
+function measurePalette(samples: Lch[]): string[] {
+  const groups = new Map<string, { chroma: number; count: number; lightness: number; x: number; y: number }>();
 
   for (const sample of samples) {
     const key = paletteGroupKey(sample);
@@ -408,7 +418,7 @@ function measurePalette(samples) {
     };
   }).toSorted((left, right) => right.score - left.score);
 
-  const palette = [];
+  const palette: Lch[] = [];
 
   for (const candidate of ranked) {
     if (palette.every((kept) => paletteDistance(kept, candidate) >= paletteMinDistance)) {
@@ -423,7 +433,7 @@ function measurePalette(samples) {
   return palette.map(({ chroma, hue, lightness }) => fromLch(lightness, chroma, hue));
 }
 
-async function createPalette(inputPath) {
+export async function createPalette(inputPath: string): Promise<string[] | undefined> {
   const pixels = await readSquarePixels(inputPath, paletteSampleSize);
 
   if (pixels.length === 0) {
@@ -435,122 +445,3 @@ async function createPalette(inputPath) {
 
   return palette.length > 0 ? palette : undefined;
 }
-
-async function createOptimizedWebp(inputPath, maxEdge) {
-  const { data, info } = await sharp(inputPath)
-    .rotate()
-    .resize({
-      width: maxEdge,
-      height: maxEdge,
-      fit: "inside",
-      withoutEnlargement: true,
-    })
-    .webp({
-      quality: 82,
-      alphaQuality: 100,
-      effort: 6,
-      smartSubsample: true,
-    })
-    .toBuffer({ resolveWithObject: true });
-  const width = info.width;
-  const height = info.height;
-
-  if (!width || !height) {
-    throw new Error(`Missing dimensions for image: ${inputPath}`);
-  }
-
-  return {
-    data,
-    width,
-    height,
-  };
-}
-
-async function syncCareerImages() {
-  const careerFileNames = (await readdir(careerSourceDir, { withFileTypes: true }))
-    .flatMap((entry) =>
-      entry.isFile() && supportedImageExtensions.has(path.extname(entry.name).toLowerCase()) ? [entry.name] : [],
-    )
-    .toSorted((left, right) => left.localeCompare(right));
-  const brandFileNames = (await readdir(brandSourceDir, { withFileTypes: true }))
-    .flatMap((entry) =>
-      entry.isFile() &&
-      careerBrandFileNames.has(entry.name) &&
-      supportedImageExtensions.has(path.extname(entry.name).toLowerCase())
-        ? [entry.name]
-        : [],
-    )
-    .toSorted((left, right) => left.localeCompare(right));
-  const imageSources = [
-    ...careerFileNames.map((fileName) => ({ fileName, sourceDir: careerSourceDir })),
-    ...brandFileNames.map((fileName) => ({ fileName, sourceDir: brandSourceDir })),
-  ];
-
-  await rm(careerOutputDir, { recursive: true, force: true });
-  await mkdir(careerOutputDir, { recursive: true });
-
-  const imageEntries = await Promise.all(
-    imageSources.map(async ({ fileName, sourceDir }) => {
-      // Career content keeps its existing source path as a stable manifest lookup key.
-      const sourceKey = `/career/${fileName}`;
-      const sourcePath = path.join(sourceDir, fileName);
-      const { data, width, height } = await createOptimizedWebp(sourcePath, careerMaxEdge);
-      const fingerprint = createHash("sha256").update(data).digest("hex").slice(0, 12);
-      const outputFileName = `${path.parse(fileName).name}.${fingerprint}.webp`;
-      const isViewerImage = fileName.includes("-explainer.");
-      const viewerImage = isViewerImage ? await createOptimizedWebp(sourcePath, careerViewerMaxEdge) : undefined;
-      const viewerFingerprint = viewerImage
-        ? createHash("sha256").update(viewerImage.data).digest("hex").slice(0, 12)
-        : undefined;
-      const viewerOutputFileName = viewerFingerprint
-        ? `${path.parse(fileName).name}.viewer.${viewerFingerprint}.webp`
-        : undefined;
-      // Sampled from the source rather than the resized copy: the bezel is read
-      // with the same square `cover` crop the browser applies, so a sector lines
-      // up with the arc of rim drawn over it whatever the source aspect was.
-      const bezel = await createBezel(sourcePath);
-      const palette = await createPalette(sourcePath);
-
-      await Promise.all([
-        writeFile(path.join(careerOutputDir, outputFileName), data),
-        ...(viewerImage && viewerOutputFileName
-          ? [writeFile(path.join(careerOutputDir, viewerOutputFileName), viewerImage.data)]
-          : []),
-      ]);
-
-      const imageEntry = {};
-      if (bezel) {
-        imageEntry.bezel = bezel;
-      }
-      imageEntry.height = height;
-      if (palette) {
-        imageEntry.palette = palette;
-      }
-      imageEntry.src = `/career/generated/${outputFileName}`;
-      imageEntry.width = width;
-      if (viewerImage && viewerOutputFileName) {
-        imageEntry.viewerHeight = viewerImage.height;
-        imageEntry.viewerSrc = `/career/generated/${viewerOutputFileName}`;
-        imageEntry.viewerWidth = viewerImage.width;
-      }
-      return [sourceKey, imageEntry];
-    }),
-  );
-  const images = Object.fromEntries(imageEntries);
-
-  await writeFile(careerManifestPath, `${JSON.stringify({ images }, null, 2)}\n`, "utf8");
-}
-
-async function syncProfileImage() {
-  const src = "/braden.webp";
-  const { data, width, height } = await createOptimizedWebp(
-    path.resolve(projectRoot, "../../../images/source/braden.jpg"),
-    profileMaxEdge,
-  );
-
-  await writeFile(path.join(publicDir, src), data);
-
-  await writeFile(profileManifestPath, `${JSON.stringify({ src, width, height }, null, 2)}\n`, "utf8");
-}
-
-await Promise.all([syncCareerImages(), syncProfileImage()]);

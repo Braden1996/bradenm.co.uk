@@ -1,43 +1,70 @@
-import { array, number, object, optional, parse, pipe, string, transform, union } from "valibot";
+import { z } from "zod";
 
 import type { BookDetails } from "@bradenm/bookshelf/book-details";
 
-const text = optional(string());
-const strings = optional(array(string()));
-const reference = object({ key: string() });
-const description = optional(
-  union([
-    string(),
-    pipe(
-      object({ value: string() }),
-      transform((record) => record.value),
-    ),
-  ]),
-);
-const searchSchema = object({
-  docs: array(
-    object({
-      key: string(),
-      title: string(),
+const strings = z.array(z.string()).optional();
+const description = z
+  .union([z.string(), z.object({ value: z.string() }).transform((record) => record.value)])
+  .optional();
+
+/** What Open Library answers a search with. */
+export interface SearchBook {
+  key: string;
+  title: string;
+  author_name?: string[] | undefined;
+  subject?: string[] | undefined;
+  first_publish_year?: number | undefined;
+  cover_i?: number | undefined;
+  edition_count?: number | undefined;
+}
+
+export interface EditionRecord {
+  key: string;
+  title: string;
+  works?: { key: string }[] | undefined;
+  description?: string | undefined;
+  publishers?: string[] | undefined;
+  publish_date?: string | undefined;
+  number_of_pages?: number | undefined;
+  subjects?: string[] | undefined;
+}
+
+export interface WorkRecord {
+  key: string;
+  title: string;
+  description?: string | undefined;
+  subjects?: string[] | undefined;
+}
+
+const searchSchema: z.ZodType<{ docs: SearchBook[] }> = z.object({
+  docs: z.array(
+    z.object({
+      key: z.string(),
+      title: z.string(),
       author_name: strings,
       subject: strings,
-      first_publish_year: optional(number()),
-      cover_i: optional(number()),
-      edition_count: optional(number()),
+      first_publish_year: z.number().optional(),
+      cover_i: z.number().optional(),
+      edition_count: z.number().optional(),
     }),
   ),
 });
-const editionSchema = object({
-  key: string(),
-  title: string(),
-  works: optional(array(reference)),
+const editionSchema: z.ZodType<EditionRecord> = z.object({
+  key: z.string(),
+  title: z.string(),
+  works: z.array(z.object({ key: z.string() })).optional(),
   description,
   publishers: strings,
-  publish_date: text,
-  number_of_pages: optional(number()),
+  publish_date: z.string().optional(),
+  number_of_pages: z.number().optional(),
   subjects: strings,
 });
-const workSchema = object({ key: string(), title: string(), description, subjects: strings });
+const workSchema: z.ZodType<WorkRecord> = z.object({
+  key: z.string(),
+  title: z.string(),
+  description,
+  subjects: strings,
+});
 
 export interface CatalogueBook {
   title: string;
@@ -59,7 +86,6 @@ export interface MetadataEntry {
   details?: BookDetails | undefined;
   subjects?: string[] | undefined;
 }
-type SearchBook = ReturnType<typeof readSearch>[number];
 
 function normalizeMetadata(value: string) {
   return value
@@ -89,33 +115,11 @@ export function authorMatches(author: string, candidates: string[]): boolean {
   });
 }
 
-export function readSearch(json: string): {
-  key: string;
-  title: string;
-  author_name?: string[] | undefined;
-  subject?: string[] | undefined;
-  first_publish_year?: number | undefined;
-  cover_i?: number | undefined;
-  edition_count?: number | undefined;
-}[] {
-  return parse(searchSchema, JSON.parse(json)).docs;
+export function readSearch(json: string): SearchBook[] {
+  return searchSchema.parse(JSON.parse(json)).docs;
 }
 
-export function chooseWork(
-  book: CatalogueBook,
-  candidates: SearchBook[],
-  cover?: CoverMatch,
-):
-  | {
-      key: string;
-      title: string;
-      author_name?: string[] | undefined;
-      subject?: string[] | undefined;
-      first_publish_year?: number | undefined;
-      cover_i?: number | undefined;
-      edition_count?: number | undefined;
-    }
-  | undefined {
+export function chooseWork(book: CatalogueBook, candidates: SearchBook[], cover?: CoverMatch): SearchBook | undefined {
   const eligible = candidates.filter(
     (candidate) =>
       (titleMatches(book.title, candidate.title) ||
@@ -130,27 +134,8 @@ export function chooseWork(
   )[0];
 }
 
-export function readEdition(
-  json: string,
-  book: CatalogueBook,
-  cover?: CoverMatch,
-):
-  | {
-      key: string;
-      title: string;
-      works?:
-        | {
-            key: string;
-          }[]
-        | undefined;
-      description?: string | undefined;
-      publishers?: string[] | undefined;
-      publish_date?: string | undefined;
-      number_of_pages?: number | undefined;
-      subjects?: string[] | undefined;
-    }
-  | undefined {
-  const edition = parse(editionSchema, JSON.parse(json));
+export function readEdition(json: string, book: CatalogueBook, cover?: CoverMatch): EditionRecord | undefined {
+  const edition = editionSchema.parse(JSON.parse(json));
   if (
     !titleMatches(book.title, edition.title) &&
     !(cover?.matchedTitle && titleMatches(cover.matchedTitle, edition.title))
@@ -159,17 +144,12 @@ export function readEdition(
   return edition;
 }
 
-export function readWork(json: string): {
-  key: string;
-  title: string;
-  description?: string | undefined;
-  subjects?: string[] | undefined;
-} {
-  return parse(workSchema, JSON.parse(json));
+export function readWork(json: string): WorkRecord {
+  return workSchema.parse(JSON.parse(json));
 }
 
 /** Small attributed catalogue excerpts; never render third-party HTML or markup. */
-export function catalogueExcerpt(source?: string): string | undefined {
+function catalogueExcerpt(source?: string): string | undefined {
   if (!source || /^(duplicate|see also|this edition|source:)/i.test(source)) return undefined;
   const clean = source
     .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, "")
@@ -233,9 +213,9 @@ export function catalogueCategories(values: string[] = []): string[] {
 
 export function makeDetails(
   book: CatalogueBook,
-  work: ReturnType<typeof readWork>,
+  work: WorkRecord,
   match?: SearchBook,
-  edition?: ReturnType<typeof readEdition>,
+  edition?: EditionRecord,
 ): BookDetails {
   const source = `https://openlibrary.org${work.key}`;
   const workExcerpt = catalogueExcerpt(work.description);
@@ -264,18 +244,7 @@ export function mergeDetails(
   entries: MetadataEntry[],
   overrides: BookDetails[],
   reviewed: (CatalogueBook & { categories: string[] })[] = [],
-): {
-  title: string;
-  author: string;
-  description?: string | undefined;
-  excerptSource?: string | undefined;
-  firstPublished?: string | undefined;
-  publisher?: string | undefined;
-  released?: string | undefined;
-  pages?: string | undefined;
-  categories?: string[] | undefined;
-  sources: string[];
-}[] {
+): BookDetails[] {
   const cache = new Map(entries.map((entry) => [metadataKey(entry), entry.details]));
   const curated = new Map(overrides.map((entry) => [metadataKey(entry), entry]));
   const categories = new Map(reviewed.map((entry) => [metadataKey(entry), entry.categories]));

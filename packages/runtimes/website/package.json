@@ -5,15 +5,7 @@
   "description": "The Astro site at bradenm.co.uk.",
   "type": "module",
   "scripts": {
-    "dev": "astro dev",
-    "sync": "astro sync",
-    "check:deployment": "bun scripts/check-deployment.effect.mjs",
-    "bookshelf:atlas-assets": "bun scripts/sync-bookshelf-atlas.effect.ts",
-    "bookshelf:covers": "node scripts/sync-bookshelf-covers.effect.mjs",
-    "bookshelf:metadata": "bun scripts/sync-bookshelf-metadata.effect.ts",
-    "portrait:silhouette": "node scripts/sync-portrait-silhouette.effect.mjs",
-    "site:favicon": "bun scripts/sync-favicon.effect.ts",
-    "site:images": "node scripts/sync-site-image-metadata.effect.mjs"
+    "portrait:silhouette": "node scripts/sync-portrait-silhouette.effect.mjs"
   },
   "dependencies": {
     "@bradenm/book-atlas": "workspace:*",
@@ -22,14 +14,13 @@
     "@bradenm/maths": "workspace:*",
     "@bradenm/paper": "workspace:*",
     "@bradenm/paper-images": "workspace:*",
+    "@bradenm/signature": "workspace:*",
     "astro": "catalog:",
     "sharp": "catalog:",
     "valibot": "catalog:"
   },
   "devDependencies": {
     "@astrojs/check": "catalog:",
-    "@playwright/test": "catalog:",
-    "@types/bun": "catalog:",
-    "helmlab": "catalog:"
+    "@types/bun": "catalog:"
   }
 }

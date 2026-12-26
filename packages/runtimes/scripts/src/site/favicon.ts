@@ -1,10 +1,12 @@
 import { writeFile } from "node:fs/promises";
+import path from "node:path";
 
 import sharp from "sharp";
 
 import { paperWashAccents } from "@bradenm/paper/accents";
+import { SIGNATURE_STROKES } from "@bradenm/signature/strokes";
 
-import { SIGNATURE_STROKES } from "../src/features/about/lib/signature-strokes";
+import { paths } from "../command-line/paths";
 
 /*
  * The site's mark: the B of the signature, cut out against the portrait's two painted
@@ -51,17 +53,13 @@ function ico(images: { size: number; bytes: Buffer }[]) {
 
 const png = (svg: string, size: number) =>
   sharp(Buffer.from(svg), { density: 600 }).resize(size, size).png({ compressionLevel: 9 }).toBuffer();
-const file = (name: string) => new URL(`../public/${name}`, import.meta.url);
 
-const rounded = mark(14);
-await writeFile(file("favicon.svg"), rounded);
-// The phone rounds the corners of a home-screen icon itself.
-await writeFile(file("apple-touch-icon.png"), await png(mark(0), 180));
-await writeFile(
-  file("favicon.ico"),
-  ico([
-    { size: 16, bytes: await png(rounded, 16) },
-    { size: 32, bytes: await png(rounded, 32) },
-    { size: 48, bytes: await png(rounded, 48) },
-  ]),
-);
+export async function drawFavicon(): Promise<void> {
+  const rounded = mark(14);
+  await writeFile(path.join(paths.public, "favicon.svg"), rounded);
+  // The phone rounds the corners of a home-screen icon itself.
+  await writeFile(path.join(paths.public, "apple-touch-icon.png"), await png(mark(0), 180));
+  const sizes = await Promise.all([16, 32, 48].map(async (size) => ({ size, bytes: await png(rounded, size) })));
+  await writeFile(path.join(paths.public, "favicon.ico"), ico(sizes));
+  console.log("Drew favicon.svg, favicon.ico and apple-touch-icon.png.");
+}
