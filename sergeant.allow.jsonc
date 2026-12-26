@@ -153,23 +153,5 @@
       "count": 1,
       "reason": "Exported so a unit test can reach one piece of the module.",
     },
-    {
-      "rule": "lint/typescript/strict-void-return",
-      "file": "touchdesigner/scripts/apply-gelato-continuity.mjs",
-      "count": 1,
-      "reason": "Runs in an isolated page, or stands in for a Node callback.",
-    },
-    {
-      "rule": "lint/array-callback-return",
-      "file": "touchdesigner/scripts/extract-packed-still.mjs",
-      "count": 1,
-      "reason": "Runs in an isolated page, or stands in for a Node callback.",
-    },
-    {
-      "rule": "lint/unicorn/consistent-function-scoping",
-      "file": "touchdesigner/scripts/render-live-poster.mjs",
-      "count": 1,
-      "reason": "Runs in an isolated page, or stands in for a Node callback.",
-    },
   ],
 }

@@ -53,15 +53,15 @@
     }
   },
   "base_matte_video": {
-    "file": "touchdesigner/input/braden-gelato-clean-matte-loop-v2-base.mp4",
+    "file": "images/source/about-motion/clips/braden-gelato-clean-matte-loop-v2-base.mp4",
     "sha256": "350775cd4420951c43da4394eb6aa08d5a7005c4b11ad4ec0f36d8919c04ae1d"
   },
   "base_motion_manifest": {
-    "file": "touchdesigner/input/clean-motion-v2-base-manifest.json",
+    "file": "images/source/about-motion/clips/clean-motion-v2-base-manifest.json",
     "sha256": "cae6ecff231d8bf682acec0390fe2d3645c11022f53d7f876a01c311d25503ce"
   },
   "base_video": {
-    "file": "touchdesigner/input/braden-gelato-clean-loop-v2-base.mp4",
+    "file": "images/source/about-motion/clips/braden-gelato-clean-loop-v2-base.mp4",
     "sha256": "cde3361f291aa95d70dadb0e2dbae0773fc57baf3724410453e04843692e09fb"
   },
   "cavity_opacity": [

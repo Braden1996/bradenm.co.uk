@@ -18,7 +18,7 @@ to build the homepage portrait loop.
 - `sequence-manifest.json` records the clean-motion provenance, final cavity schedule, and hashes.
 
 The current exact motion is also installed as compact all-I-frame source and matte videos in
-`touchdesigner/input/`.
+`images/source/about-motion/clips/`.
 
 ## Gelato continuity
 
@@ -39,13 +39,13 @@ approved motion has been built, leaving every pixel outside that region unchange
 From the repository root:
 
 ```sh
-bun touchdesigner/scripts/compose-motion-v2-keyframes.mjs
+bun images/source/about-motion/footage/compose-motion-v2-keyframes.mjs
 
 /private/tmp/rife-mlx/.venv/bin/python \
-  touchdesigner/scripts/make-clean-motion-v2.py \
+  images/source/about-motion/footage/make-clean-motion-v2.py \
   --output-dir /private/tmp/braden-clean-motion-v2
 
-bun touchdesigner/scripts/apply-gelato-continuity.mjs \
+bun images/source/about-motion/footage/apply-gelato-continuity.mjs \
   --base-frame-dir /private/tmp/braden-clean-motion-v2/source-frames \
   --base-video /private/tmp/braden-clean-motion-v2/braden-gelato-clean-loop-v2.mp4 \
   --base-matte-video /private/tmp/braden-clean-motion-v2/braden-gelato-clean-matte-loop-v2.mp4 \

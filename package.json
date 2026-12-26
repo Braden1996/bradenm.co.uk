@@ -22,7 +22,6 @@
     "build": "bun cli build",
     "check": "bun cli check",
     "fix": "sgt fix",
-    "portrait:silhouette": "bun run --cwd packages/runtimes/website portrait:silhouette",
     "rulesync:generate": "rulesync generate"
   },
   "devDependencies": {
