@@ -9,3 +9,8 @@ export async function startSite(): Promise<void> {
 export async function syncTypes(): Promise<void> {
   await runProgram(["bunx", "astro", "sync"], paths.website);
 }
+
+/** Checks the types inside `.astro` files, which Sergeant does not read. */
+export async function checkAstroTypes(): Promise<void> {
+  await runProgram(["bunx", "astro", "check", "--tsconfig", "tsconfig.src.json"], paths.website);
+}
