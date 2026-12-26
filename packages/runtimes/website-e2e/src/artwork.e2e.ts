@@ -11,8 +11,7 @@ for (const tier of ["full", "light"] as const) {
       },
       tier === "full" ? 8 : 4,
     );
-    // Hold the known still so this compares printing, not a later animation pose.
-    await page.route("**/*.mp4*", (route) => route.abort());
+    // Without a pointer the arm rests in the still's own pose, so this compares the drawing and not the story.
     await page.goto("/");
     await page.waitForLoadState("networkidle");
     const portrait = page.locator(".about-portrait");
@@ -147,8 +146,6 @@ test("the reduced-motion dog changes pose without motion assets", async ({ page 
 });
 
 test("the portrait draws its pending first frame after a tab pause", async ({ page }) => {
-  // A failed video leaves the packed still as the only possible first canvas frame.
-  await page.route("**/*.mp4", (route) => route.abort());
   await page.goto("/");
   await page.waitForLoadState("networkidle");
   await page.evaluate(() => {
@@ -167,7 +164,7 @@ test("the portrait draws its pending first frame after a tab pause", async ({ pa
   const initialWidth = await canvas.getAttribute("width");
   await page.locator(".about-portrait").focus();
   await page.keyboard.press("Enter");
-  // Renderer allocation precedes queuing its first source upload and draw.
+  // The canvas takes its size before the first drawing is asked for.
   await expect(canvas).not.toHaveAttribute("width", initialWidth ?? "");
   await expect(page.locator("html")).toHaveAttribute("data-test-held-frame", "true");
   await expect(page.locator("[data-about-portrait]")).not.toHaveAttribute("data-motion-ready");

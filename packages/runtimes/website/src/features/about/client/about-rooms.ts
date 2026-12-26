@@ -173,8 +173,8 @@ function roomElements(stage: HTMLElement): RoomElements {
   };
 }
 
-function announceRoom(room: AboutRoom, phase: "start" | "settled") {
-  document.dispatchEvent(new CustomEvent("site:room-change", { detail: { room, phase } }));
+function announceRoom(room: AboutRoom, phase: "start" | "settled", animated = false) {
+  document.dispatchEvent(new CustomEvent("site:room-change", { detail: { animated, room, phase } }));
 }
 
 function updateMetadata(room: AboutRoom) {
@@ -316,7 +316,7 @@ function showAboutRoom(stage: HTMLElement, room: AboutRoom, animate: boolean) {
   cancelAnimationFrame(frame);
   frame = 0;
   soaking = false;
-  announceRoom(room, "start");
+  announceRoom(room, "start", animate);
   if (animate && readEnhancementTier() !== "static" && !scrubs()) {
     glideToRoom(stage, room, roomElements(stage));
     return;

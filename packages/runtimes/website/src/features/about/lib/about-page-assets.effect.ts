@@ -6,13 +6,10 @@ import { readFile } from "node:fs/promises";
 import type { ImageMetadata } from "astro";
 import { getImage } from "astro:assets";
 
-import aboutGlyphAtlas from "../../../images/about-motion/packed/glyph-atlas.webp?url";
-import aboutPackedStill from "../../../images/about-motion/packed/portrait-packed-still.webp?url";
-import aboutPackedVideo from "../../../images/about-motion/packed/portrait-packed.mp4?url";
-import aboutPropSupport from "../../../images/about-motion/packed/prop-support.png?url";
-import aboutPortraitPoster from "../../../images/about-motion/rendered/poster.png";
+import { frontAboutStrokes } from "@bradenm/portrait-dots/collage";
+
+import aboutPortraitPoster from "../../../images/about-portrait/poster.png";
 import { siteFile } from "../../../site-file";
-import { frontAboutStrokes } from "./about-blocks";
 import type { AboutPortraitAssets } from "./about-portrait-data";
 import { getPortraitGeneratedAssets } from "./portrait-generated-assets";
 
@@ -22,7 +19,7 @@ export const aboutPageDescription = "Notes on making things, reading widely, tra
 // poster candidates when the bake changes; production already hashes its assets.
 const posterRevision = import.meta.env.DEV
   ? createHash("sha256")
-      .update(await readFile(siteFile("src/images/about-motion/rendered/poster.png")))
+      .update(await readFile(siteFile("src/images/about-portrait/poster.png")))
       .digest("hex")
       .slice(0, 12)
   : undefined;
@@ -85,11 +82,6 @@ export const aboutPortraitAssets: AboutPortraitAssets = {
   footSrcSet,
   footSizes,
   paint: { green: paint.green.url, blue: paint.blue.url, foot: paint.foot.url },
-  glyphAtlas: aboutGlyphAtlas,
-  correspondence: paint.correspondence.url,
-  packedStill: aboutPackedStill,
-  packedVideo: aboutPackedVideo,
-  propSupport: aboutPropSupport,
 };
 
 /** Preloads the front page's first paint needs; the slug routes want the same. */

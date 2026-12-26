@@ -2,6 +2,7 @@ import { buildApplication, buildRouteMap, help, type Application, type CommandCo
 
 import { bookshelf } from "./bookshelf/routes";
 import { measure } from "./measure/routes";
+import { portrait } from "./portrait/routes";
 import { repo, test } from "./repo/routes";
 import { signature } from "./signature/routes";
 import { site } from "./site/routes";
@@ -10,7 +11,7 @@ import { site } from "./site/routes";
 export const app: Application<CommandContext> = buildApplication(
   buildRouteMap({
     docs: { brief: "The scripts of bradenm.co.uk" },
-    routes: { ...repo, bookshelf, measure, signature, site, test },
+    routes: { ...repo, bookshelf, measure, portrait, signature, site, test },
   }),
   {
     name: "bun cli",

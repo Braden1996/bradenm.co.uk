@@ -3,8 +3,6 @@ node_modules/
 .astro/
 .DS_Store
 *.tsbuildinfo
-__pycache__/
-*.py[cod]
 .claude/
 .claude/settings.local.json
 .cursor/
@@ -13,4 +11,3 @@ __pycache__/
 artifacts/
 /test-results/
 /playwright-report/
-/packages/runtimes/website/src/images/about-motion/rendered/poster-preview.png
