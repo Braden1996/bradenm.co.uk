@@ -112,6 +112,6 @@ export const frontAboutStrokes: Readonly<Record<"foot", AboutStroke>> = {
 export const MEDIA_TO_STAGE_X = 120;
 
 /** Where a block lies on the stage that the renderer draws. */
-export function onStage({ rect }: AboutBlock): Rect {
+export function onStage({ rect }: Pick<AboutBlock, "rect">): Rect {
   return [rect.left + MEDIA_TO_STAGE_X, rect.top, rect.width, rect.height];
 }

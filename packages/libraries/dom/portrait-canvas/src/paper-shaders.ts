@@ -1,8 +1,6 @@
-import { MEDIA_TO_STAGE_X } from "@bradenm/portrait-dots/collage";
 import type { Story } from "@bradenm/portrait-dots/story";
 
-import { EDGE_FADE, insideCup, placement } from "./crowd-shaders";
-import { PHOTO_SHIFT, PHOTO_ZOOM } from "./look";
+import { CHANCE, EDGE_FADE, FIGURE, insideCup, PAINT_STAYS, placement } from "./crowd-shaders";
 
 /** One triangle that covers whatever is being drawn to. */
 export const COVER_SHADER = `#version 300 es
@@ -95,31 +93,15 @@ void main() {
  */
 export const PAINT_SHADER: string = `#version 300 es
 precision highp float;
-uniform sampler2D uMask;
 uniform sampler2D uGreen;
 uniform sampler2D uBlue;
 uniform sampler2D uSmear;
 uniform vec4 uGreenRect;
 uniform vec4 uBlueRect;
-uniform float uFade;
 uniform bool uFadeEdges;
 in vec2 vAt;
 out vec4 outColour;
-${EDGE_FADE}
-float figure(vec2 stage) {
-  vec2 at = ((stage - vec2(${MEDIA_TO_STAGE_X}.0, 0.0)) / vec2(1200.0, 800.0) - 0.5) / ${PHOTO_ZOOM} + 0.5;
-  at.x -= ${PHOTO_SHIFT};
-  if (at.x < 0.0 || at.x > 1.0) return 0.0;
-  return texture(uMask, clamp(at, 0.001, 0.999)).b;
-}
-float within(vec2 stage, float reach) {
-  float most = figure(stage);
-  for (int i = 0; i < 12; i++) {
-    float angle = 6.28318 * float(i) / 12.0;
-    most = max(most, figure(stage + reach * vec2(cos(angle), sin(angle))));
-  }
-  return most;
-}
+${CHANCE}${EDGE_FADE}${FIGURE}${PAINT_STAYS}
 bool inside(vec2 at) { return at == clamp(at, 0.0, 1.0); }
 void main() {
   vec2 at = vec2(vAt.x, 1.0 - vAt.y);
@@ -137,6 +119,22 @@ void main() {
   vec4 smear = texture(uSmear, at);
   smear.rgb *= smear.a;
   colour += smear * (1.0 - colour.a);
-  outColour = colour * uFade * (uFadeEdges ? edgeFade(at) : 1.0);
+  vec4 rect = inside(green) ? uGreenRect : inside(blue) ? uBlueRect : vec4(0.0);
+  outColour = colour * stays(stage - rect.xy, rect.xy) * (uFadeEdges ? edgeFade(at) : 1.0);
+}
+`;
+
+/** The stroke in front of the figure's foot, which the page shows as an image except while the dots cross. */
+export const FOOT_SHADER: string = `#version 300 es
+precision highp float;
+uniform sampler2D uPaint;
+uniform vec4 uRect;
+in vec2 vAt;
+out vec4 outColour;
+${CHANCE}${PAINT_STAYS}
+void main() {
+  vec2 at = vec2(vAt.x, 1.0 - vAt.y);
+  vec4 paint = texture(uPaint, at);
+  outColour = vec4(paint.rgb, 1.0) * paint.a * stays(at * uRect.zw, uRect.xy);
 }
 `;

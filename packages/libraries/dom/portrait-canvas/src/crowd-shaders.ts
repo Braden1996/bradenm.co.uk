@@ -15,14 +15,17 @@ const vec2 = (point: readonly number[]) => `vec2(${point.map((value) => value.to
 const vec4 = (values: readonly number[]) => `vec4(${values.map((value) => value.toFixed(4)).join()})`;
 const rgb = (colour: readonly number[]) => `vec3(${colour.map((value) => (value / 255).toFixed(4)).join()})`;
 
+export const CHANCE = `
+// A number of its own for each dot, which stays the same for as long as the dot lives.
+float chance(float seed) { return fract(sin(seed * 12.9898 + 4.1) * 43758.5453); }
+`;
+
 const HEADER = `#version 300 es
 precision highp float;
 precision highp int;
 const vec2 PHOTO = vec2(1200.0, 800.0);
 const float TURN = 6.2832;
-// A number of its own for each dot, which stays the same for as long as the dot lives.
-float chance(float seed) { return fract(sin(seed * 12.9898 + 4.1) * 43758.5453); }
-float dotId() { return float(gl_VertexID & 8191); }
+${CHANCE}float dotId() { return float(gl_VertexID & 8191); }
 vec2 toStage(vec2 photo) {
   return ((photo / PHOTO + vec2(${PHOTO_SHIFT}, 0.0) - 0.5) * ${PHOTO_ZOOM} + 0.5) * PHOTO + vec2(${MEDIA_TO_STAGE_X}.0, 0.0);
 }
@@ -373,31 +376,53 @@ void main() {
 }
 `;
 
-/** Draws the crowd part of the way from the portrait to the books, over the whole window. */
-export const CROSS_SHADER: string = `${HEADER}${DOT_INPUTS}
-layout(location = ${DOT.landing}) in vec2 aLanding;
-uniform sampler2D uShelf;
-uniform vec4 uShelfRect;
+/** The paint comes away in little squares this wide, in stage pixels, and each becomes one dot. */
+export const PAINT_CELL = 3;
+
+/** They lift off in a wave, each in its own time. */
+const LIFTS_AT = `
 uniform vec3 uStage; // left, top, scale
 uniform vec2 uWindow;
 uniform float uProgress;
-uniform float uPixelRatio;
-uniform float uLandedSize;
+float liftsAt(float id, vec2 from) {
+  return 0.62 * (0.30 * chance(id + 0.2) + 0.22 * clamp(1.0 - from.y / uWindow.y, 0.0, 1.0));
+}
+`;
+
+/** How much of the figure is at a place on the stage, or within reach of it. */
+export const FIGURE: string = `
+uniform sampler2D uMask;
+float figure(vec2 stage) {
+  vec2 at = ((stage - vec2(${MEDIA_TO_STAGE_X}.0, 0.0)) / vec2(1200.0, 800.0) - 0.5) / ${PHOTO_ZOOM} + 0.5;
+  at.x -= ${PHOTO_SHIFT};
+  if (at.x < 0.0 || at.x > 1.0) return 0.0;
+  return texture(uMask, clamp(at, 0.001, 0.999)).b;
+}
+float within(vec2 stage, float reach) {
+  float most = figure(stage);
+  for (int i = 0; i < 12; i++) {
+    float angle = 6.28318 * float(i) / 12.0;
+    most = max(most, figure(stage + reach * vec2(cos(angle), sin(angle))));
+  }
+  return most;
+}
+`;
+
+/** Which square of a block a place on the stage is in, and whether its paint is still there. */
+export const PAINT_STAYS: string = `${LIFTS_AT}
+float squareId(vec2 square) { return mod(square.x * 61.0 + square.y * 1277.0, 8191.0); }
+float stays(vec2 off, vec2 origin) {
+  vec2 square = floor(off / ${PAINT_CELL}.0);
+  vec2 middle = origin + (square + 0.5) * ${PAINT_CELL}.0;
+  return uProgress <= 0.0 ? 1.0 : step(uProgress, liftsAt(squareId(square), uStage.xy + middle * uStage.z));
+}
+`;
+
+/** The way across: each dot curls round and flutters. */
+const FLIGHT = `
+uniform vec4 uShelfRect;
 uniform float uTime;
-uniform float uFade;
-uniform float uDrawnAtHome;
-flat out vec4 vInk;
-flat out float vAcross;
-${SIZE}${EDGE_FADE}${TAKES_OVER}
-void main() {
-  float id = dotId();
-  vec2 stage = toStage(aPlace / 4.0 + aMotion.xy);
-  vec2 from = uStage.xy + stage * uStage.z;
-  vec2 to = uShelfRect.xy + aLanding * uShelfRect.zw;
-  // They lift off in a wave, each in its own time, and curl round on the way.
-  float late = 0.30 * chance(id + 0.2) + 0.22 * clamp(1.0 - from.y / uWindow.y, 0.0, 1.0);
-  float gone = clamp((uProgress - late * 0.62) / 0.67, 0.0, 1.0);
-  gone = gone * gone * gone * (gone * (gone * 6.0 - 15.0) + 10.0);
+vec2 fly(float id, vec2 from, vec2 to, float gone) {
   float air = sin(TURN * 0.5 * gone);
   vec2 way = to - from;
   float far = length(way);
@@ -407,6 +432,36 @@ void main() {
   at += side * air * far * (0.20 * sin(from.x * 0.006 + from.y * 0.004) + 0.16 * (chance(id + 0.4) - 0.5));
   at += air * 26.0 * vec2(cos(angle), sin(angle));
   at += air * 34.0 * vec2(sin(from.y * 0.013 + uTime * 2.4 + chance(id) * 1.2), cos(from.x * 0.011 + uTime * 2.1));
+  return at;
+}
+float goneBy(float liftsAt) {
+  float gone = clamp((uProgress - liftsAt) / 0.67, 0.0, 1.0);
+  return gone * gone * gone * (gone * (gone * 6.0 - 15.0) + 10.0);
+}
+vec4 inWindow(vec2 at, float radius) {
+  vec2 clip = at / uWindow * 2.0 - 1.0;
+  return radius < 0.04 || at.y > uWindow.y + 20.0 ? vec4(9.0) : vec4(clip.x, -clip.y, 0.0, 1.0);
+}
+`;
+
+/** Draws the crowd part of the way from the portrait to the books, over the whole window. */
+export const CROSS_SHADER: string = `${HEADER}${DOT_INPUTS}
+layout(location = ${DOT.landing}) in vec2 aLanding;
+uniform sampler2D uShelf;
+uniform float uPixelRatio;
+uniform float uLandedSize;
+uniform float uFade;
+uniform float uDrawnAtHome;
+flat out vec4 vInk;
+flat out float vAcross;
+${SIZE}${EDGE_FADE}${TAKES_OVER}${LIFTS_AT}${FLIGHT}
+void main() {
+  float id = dotId();
+  vec2 stage = toStage(aPlace / 4.0 + aMotion.xy);
+  vec2 from = uStage.xy + stage * uStage.z;
+  vec2 to = uShelfRect.xy + aLanding * uShelfRect.zw;
+  float gone = goneBy(liftsAt(id, from));
+  float air = sin(TURN * 0.5 * gone);
 
   float tone = clamp(aState.x, 0.0, 1.0);
   float homeTone = max(aTones.x, 0.04);
@@ -419,8 +474,52 @@ void main() {
   vInk = vec4(mix(ink, texture(uShelf, aLanding).rgb, smoothstep(0.3, 0.8, gone)), opacity * uFade);
   vAcross = 2.0 * max(radius, 0.5) + 1.0;
   gl_PointSize = vAcross;
-  vec2 clip = at / uWindow * 2.0 - 1.0;
-  gl_Position = radius < 0.04 || at.y > uWindow.y + 20.0 ? vec4(9.0) : vec4(clip.x, -clip.y, 0.0, 1.0);
+  gl_Position = inWindow(fly(id, from, to, gone), radius);
+}
+`;
+
+/**
+ * Draws one block of paint as dots, one for each square that has come away. Paint that lay hidden behind the
+ * figure shows itself on the way, so that every dot has a book to colour.
+ */
+export const PAINT_DOTS_SHADER: string = `${HEADER}
+layout(location = ${DOT.landing}) in vec2 aLanding;
+uniform sampler2D uShelf;
+uniform sampler2D uPaint;
+uniform vec4 uRect;
+uniform int uColumns;
+uniform int uFirst;
+uniform bool uBehind;
+uniform float uPixelRatio;
+uniform float uLandedSize;
+uniform float uFade;
+flat out vec4 vInk;
+flat out float vAcross;
+${PAINT_STAYS}${FIGURE}${EDGE_FADE}${FLIGHT}
+void main() {
+  int index = gl_VertexID - uFirst;
+  vec2 square = vec2(index % uColumns, index / uColumns);
+  vec2 off = (square + 0.5) * ${PAINT_CELL}.0;
+  vec2 stage = uRect.xy + off;
+  float id = squareId(square);
+  vec2 from = uStage.xy + stage * uStage.z;
+  float lifts = liftsAt(id, from);
+  float gone = goneBy(lifts);
+  vec2 spot = off / uRect.zw;
+  vec4 paint = textureLod(uPaint, spot, 0.0);
+  // Where the paint runs out it has no colour to give, so a dot from there takes the nearest that does.
+  vec3 body = textureLod(uPaint, vec2(clamp(spot.x, 0.15, 0.8), 0.5), 0.0).rgb;
+  paint.rgb = mix(body, paint.rgb, smoothstep(0.05, 0.3, paint.a));
+  if (uBehind) paint.a *= (1.0 - smoothstep(0.1, 0.7, within(stage, 11.0))) * edgeFade(stage / vec2(1440.0, 800.0));
+  float atHome = 0.7 * ${PAINT_CELL}.0 * uStage.z;
+  float landed = uLandedSize * (0.85 + 0.4 * chance(id + 0.6));
+  float radius = mix(atHome, landed, smoothstep(0.15, 0.85, gone)) * (1.0 + 0.25 * sin(TURN * 0.5 * gone)) * uPixelRatio;
+  if (uProgress <= lifts) radius = 0.0;
+  float opacity = mix(paint.a, 1.0, smoothstep(0.0, 0.4, gone)) * min(1.0, radius * 2.0);
+  vInk = vec4(mix(paint.rgb, texture(uShelf, aLanding).rgb, smoothstep(0.45, 0.9, gone)), opacity * uFade);
+  vAcross = 2.0 * max(radius, 0.5) + 1.0;
+  gl_PointSize = vAcross;
+  gl_Position = inWindow(fly(id, from, uShelfRect.xy + aLanding * uShelfRect.zw, gone), radius);
 }
 `;
 

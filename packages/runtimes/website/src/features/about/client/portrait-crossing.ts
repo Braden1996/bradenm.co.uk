@@ -128,6 +128,7 @@ export function createPortraitCrossing(
   finished: () => void,
 ): PortraitCrossing {
   const clip = canvas.parentElement;
+  const foot = clip?.parentElement?.querySelector<HTMLElement>(".about-portrait__foot-clip");
   let run: Run | undefined;
 
   function draw({ layout, progress }: Run, now: number) {
@@ -140,7 +141,6 @@ export function createPortraitCrossing(
         // The arm holds its pose, and the spoon goes and comes back dot by dot.
         drawnAtHome: 1 - smoothstep(0, 0.13, progress),
         fade: 1 - smoothstep(0.93, 1, progress),
-        paintFade: 1 - smoothstep(0, 0.22, progress),
       },
       layout,
     );
@@ -151,6 +151,8 @@ export function createPortraitCrossing(
     canvas.dataset["crossing"] = "";
     canvas.width = Math.round(innerWidth * ratio);
     canvas.height = Math.round(innerHeight * ratio);
+    // The stroke at the foot is drawn with the dots now, which carry its paint away.
+    if (foot) foot.style.visibility = "hidden";
     // Beneath the header and the search, which stay put and stay whole while the dots pass.
     (clip?.closest(".page-wrap") ?? document.body).append(canvas);
   }
@@ -162,6 +164,7 @@ export function createPortraitCrossing(
     run = undefined;
     delete canvas.dataset["crossing"];
     clip?.prepend(canvas);
+    foot?.style.removeProperty("visibility");
     releasePrint(target);
     finished();
     inPlace.pass();
