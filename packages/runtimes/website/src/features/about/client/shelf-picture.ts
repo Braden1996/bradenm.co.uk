@@ -33,16 +33,14 @@ function windowed({ bottom, height, left, right, top, width }: DOMRect) {
   return width > 0 && height > 0 && right > 0 && left < innerWidth && bottom > 0 && top < innerHeight;
 }
 
-/** Notes where every book in the window is. A room on its way in is measured where it will come to rest. */
+/** Notes where every book in the window is. */
 export async function findBooks(shelf: HTMLElement): Promise<ShelvedBook[]> {
-  const shift = new DOMMatrix(getComputedStyle(shelf).transform);
   const cards = Array.from(shelf.querySelectorAll<HTMLElement>("[data-book-card]:not([hidden])"));
   const wide = matchMedia("(min-width: 761px)").matches;
   const seen = cards.flatMap((card) => {
     const element = card.querySelector<HTMLElement>(wide ? ".atlas-book__preview" : ".atlas-book__mobile img");
     if (!element) return [];
-    const box = element.getBoundingClientRect();
-    const rect = new DOMRect(box.x - shift.e, box.y - shift.f, box.width, box.height);
+    const rect = element.getBoundingClientRect();
     if (!windowed(rect)) return [];
     const { transform } = getComputedStyle(element);
     return {

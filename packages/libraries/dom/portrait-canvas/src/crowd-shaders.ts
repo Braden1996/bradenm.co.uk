@@ -248,6 +248,20 @@ out vec4 outColour;
 void main() { outColour = vec4(0.0); }
 `;
 
+/** The page fades the drawing out at its edges. Away from its place on the page, the drawing does that itself. */
+export const EDGE_FADE = `
+float edgeFade(vec2 at) {
+  float side = min(at.x, 1.0 - at.x);
+  float top = min(smoothstep(0.0, 0.04, at.y), 1.0 - smoothstep(0.82, 1.0, at.y));
+  return top * smoothstep(0.0, 0.045, side);
+}
+`;
+
+/** As the crossing begins or ends, each dot goes over from one way of drawing to the other in its own time. */
+const TAKES_OVER = `
+float takenOver(float id, float drawnAtHome) { return step(drawnAtHome, chance(id + 0.93)); }
+`;
+
 /** Draws every dot, parted by the pointer or by a ring from a click. */
 export const drawDotsShader = (story: Story | undefined): string => `${HEADER}${DOT_INPUTS}
 uniform sampler2D uMask; // arm, spoon, body
@@ -257,13 +271,15 @@ uniform vec2 uCanvas;
 uniform float uTime;
 uniform float uLife;
 uniform float uSpoonGone;
+uniform float uDrawnAtHome;
+uniform bool uFadeEdges;
 uniform float uLayerScale;
 uniform int uLayer;
 flat out vec2 vRadii;
 flat out vec2 vLies;
 flat out float vAcross;
 flat out vec4 vInk;
-${placement(story)}${SIZE}${UNPACK}
+${placement(story)}${SIZE}${UNPACK}${EDGE_FADE}${TAKES_OVER}
 vec2 parted(ivec2 cell) {
   return unpackPlace(texelFetch(uBrushPlaces, clamp(cell, ivec2(0), ivec2(${FIELD_WIDTH - 1}, ${FIELD_HEIGHT - 1})), 0));
 }
@@ -286,6 +302,7 @@ void main() {
   radius *= 1.0 + (0.10 + 0.45 * smoothstep(0.45, 0.85, tone)) * stirred;
   radius *= min(1.75, exp((0.25 - 0.19 * mix(inkiness, tone, 0.5)) * spread - 0.03));
   radius *= 1.0 - smoothstep(0.25, 0.7, hidden);
+  radius *= 1.0 - takenOver(id, uDrawnAtHome);
   float beat = sin(uTime * (1.1 + 1.7 * chance(id + 0.41)) + TURN * chance(id + 0.77));
   radius *= 1.0 + uLife * (0.07 * beat + 0.25 * stirred * sin(uTime * (9.0 + 7.0 * chance(id + 0.61)) + id));
 
@@ -330,6 +347,7 @@ void main() {
   ink += vec3(7.0, 3.0, 0.0) / 255.0 * (chance(id + 0.47) - 0.5);
   // One too small to fill a pixel is drawn fainter, not dropped.
   vInk = vec4(ink, ${LOOK.opacity} * min(1.0, shortest * 2.0));
+  if (uFadeEdges) vInk.a *= edgeFade(stage / vec2(1440.0, 800.0));
   vRadii = vec2(longest, max(shortest, 0.5));
   vLies = vec2(cos(lies), sin(lies));
   vAcross = 2.0 * longest + 2.0;
@@ -355,15 +373,6 @@ void main() {
 }
 `;
 
-/** The page fades the drawing out at its edges. Away from its place on the page, the drawing does that itself. */
-export const EDGE_FADE = `
-float edgeFade(vec2 at) {
-  float side = min(at.x, 1.0 - at.x);
-  float top = min(smoothstep(0.0, 0.04, at.y), 1.0 - smoothstep(0.82, 1.0, at.y));
-  return top * smoothstep(0.0, 0.045, side);
-}
-`;
-
 /** Draws the crowd part of the way from the portrait to the books, over the whole window. */
 export const CROSS_SHADER: string = `${HEADER}${DOT_INPUTS}
 layout(location = ${DOT.landing}) in vec2 aLanding;
@@ -376,9 +385,10 @@ uniform float uPixelRatio;
 uniform float uLandedSize;
 uniform float uTime;
 uniform float uFade;
+uniform float uDrawnAtHome;
 flat out vec4 vInk;
 flat out float vAcross;
-${SIZE}${EDGE_FADE}
+${SIZE}${EDGE_FADE}${TAKES_OVER}
 void main() {
   float id = dotId();
   vec2 stage = toStage(aPlace / 4.0 + aMotion.xy);
@@ -403,6 +413,7 @@ void main() {
   float bodySize = dotSize(homeTone) * swell(tone, homeTone) * uStage.z * ${PHOTO_ZOOM};
   float landedSize = uLandedSize * (0.85 + 0.4 * chance(id + 0.6));
   float radius = mix(bodySize, landedSize, smoothstep(0.15, 0.85, gone)) * (1.0 + 0.25 * air) * uPixelRatio;
+  radius *= takenOver(id, uDrawnAtHome);
   vec3 ink = mix(${rgb(LOOK.light)}, ${rgb(LOOK.dark)}, pow(tone, 1.25));
   float opacity = mix(${LOOK.opacity} * edgeFade(stage / vec2(1440.0, 800.0)), 1.0, gone) * min(1.0, radius * 2.0);
   vInk = vec4(mix(ink, texture(uShelf, aLanding).rgb, smoothstep(0.3, 0.8, gone)), opacity * uFade);

@@ -13,6 +13,7 @@ import {
   moveDotsShader,
   NOTHING_SHADER,
 } from "./crowd-shaders";
+import { STAGE_HEIGHT, STAGE_WIDTH } from "./look";
 import { armShader, COVER_SHADER, cutMaskShader, layArmShader, maskShader, PAINT_SHADER } from "./paper-shaders";
 import type { Figure } from "./read-figure";
 import { compilePrograms } from "./shader-programs";
@@ -57,6 +58,8 @@ export interface Crossing {
   readonly progress: number;
   readonly seconds: number;
   readonly fade: number;
+  /** The share of the dots still drawn exactly as `draw` left them, arm and spoon and all. */
+  readonly drawnAtHome: number;
   readonly paintFade: number;
 }
 
@@ -380,6 +383,7 @@ export async function createPortraitRenderer(
   let clock = 0;
   let pose = AT_REST;
   let started = false;
+  let lastScene: Scene | undefined;
 
   const use = (program: Program, textures: Record<string, number>) => {
     gl.useProgram(program.handle);
@@ -487,13 +491,15 @@ export async function createPortraitRenderer(
     cover();
   }
 
-  function drawCrowd(scene: Scene) {
+  function drawCrowd(scene: Scene, width: number, drawnAtHome: number, fadeEdges: boolean) {
     if (!drawDots) return;
     const { uniform } = drawDots;
     use(drawDots, { uMask: UNIT.mask, uBrushPlaces: UNIT.brushPlaces });
     placeThings(drawDots);
     gl.uniform4f(uniform("uRing"), scene.ring.x, scene.ring.y, scene.ring.age, scene.ring.push);
-    gl.uniform2f(uniform("uCanvas"), canvas.width, canvas.height);
+    gl.uniform2f(uniform("uCanvas"), width, (width * STAGE_HEIGHT) / STAGE_WIDTH);
+    gl.uniform1f(uniform("uDrawnAtHome"), drawnAtHome);
+    gl.uniform1i(uniform("uFadeEdges"), fadeEdges ? 1 : 0);
     gl.uniform1f(uniform("uTime"), clock);
     gl.uniform1f(uniform("uLife"), scene.life);
     gl.uniform1f(uniform("uSpoonGone"), scene.spoonGone);
@@ -539,7 +545,8 @@ export async function createPortraitRenderer(
       drawMask(scene);
       clearTo(null, canvas.width, canvas.height);
       drawPaint(1, false);
-      drawCrowd(scene);
+      drawCrowd(scene, canvas.width, 1, false);
+      lastScene = scene;
     },
     crossers: crowd.wanderers,
     startOf: (dot) => ((dots.dots[dot * DOT_BYTES] ?? 0) + (dots.dots[dot * DOT_BYTES + 1] ?? 0) * 256) / (WIDTH * 4),
@@ -549,17 +556,19 @@ export async function createPortraitRenderer(
       gl.bindBuffer(gl.ARRAY_BUFFER, crowd.landings);
       gl.bufferData(gl.ARRAY_BUFFER, places, gl.STATIC_DRAW);
     },
-    cross({ progress, seconds, fade, paintFade }, { stage, shelf, window: view, pixelRatio, landedSize }) {
+    cross({ drawnAtHome, fade, paintFade, progress, seconds }, { stage, shelf, window: view, pixelRatio, landedSize }) {
       clearTo(null, canvas.width, canvas.height);
-      if (paintFade > 0) {
-        const height = 800 * stage.scale;
+      if (paintFade > 0 || drawnAtHome > 0) {
+        const width = STAGE_WIDTH * stage.scale * pixelRatio;
+        const height = STAGE_HEIGHT * stage.scale;
         gl.viewport(
           stage.left * pixelRatio,
           (view.height - stage.top - height) * pixelRatio,
-          1440 * stage.scale * pixelRatio,
+          width,
           height * pixelRatio,
         );
         drawPaint(paintFade, true);
+        if (lastScene && drawnAtHome > 0) drawCrowd(lastScene, width, drawnAtHome, true);
         gl.viewport(0, 0, canvas.width, canvas.height);
       }
       const { uniform } = cross;
@@ -572,6 +581,7 @@ export async function createPortraitRenderer(
       gl.uniform1f(uniform("uLandedSize"), landedSize);
       gl.uniform1f(uniform("uTime"), seconds);
       gl.uniform1f(uniform("uFade"), fade);
+      gl.uniform1f(uniform("uDrawnAtHome"), lastScene ? drawnAtHome : 0);
       gl.enable(gl.BLEND);
       gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
       for (const { arrays, count, wanders } of crowd.layers) {

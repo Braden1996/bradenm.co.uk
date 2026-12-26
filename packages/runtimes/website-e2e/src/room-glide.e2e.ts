@@ -82,7 +82,7 @@ test("the room being left stays where the reader was, and the new one starts at 
   expect(Math.abs(after.y - before.y)).toBeLessThanOrEqual(1);
   expect(await page.evaluate(() => window.scrollY)).toBe(0);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
-  // Anything but these two would tie the motion to the page's own scripts and layout.
+  // Nothing on the page may shift while the rooms change, so they only fade.
   const moving = await page.evaluate(() => [
     ...new Set(
       document
@@ -93,7 +93,7 @@ test("the room being left stays where the reader was, and the new one starts at 
         .flatMap(({ offset: _o, computedOffset: _c, easing: _e, composite: _m, ...moved }) => Object.keys(moved)),
     ),
   ]);
-  expect(moving.toSorted()).toEqual(["opacity", "transform"]);
+  expect(moving).toEqual(["opacity"]);
   await page.evaluate(() => {
     for (const animation of document.getAnimations()) animation.play();
   });
@@ -172,4 +172,17 @@ test("the shelf is laid out soon after the page, and leaves its pictures and scr
   await expect(page.locator(shelf)).toBeAttached();
   await expect(page.locator(`${shelf} [popover]`)).toHaveCount(0);
   expect(heavy).toEqual([]);
+});
+
+test("the letter stays exactly where it is while it gives way on a wide screen", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/");
+  await page.waitForLoadState("networkidle");
+  await holdGlides(page);
+  const lines = page.locator(`${letter} p`);
+  const places = () => lines.evaluateAll((all) => all.map((line) => Math.round(line.getBoundingClientRect().y)));
+  const before = await places();
+  await tab(page, "Bookshelf").click();
+  await expect(page.locator("[data-about-rooms]")).toHaveAttribute("data-room-transition", "glide");
+  expect(await places()).toEqual(before);
 });

@@ -1,28 +1,25 @@
+import { detach } from "@bradenm/browser-kit/detach";
+
 /*
- * One room gives way to the other: the old one steps aside and fades while the new one slides
- * into its place. Only opacity and transform move, so the browser can run it without this page's
- * scripts, and work that happens to land mid-way cannot make it stutter.
+ * One room gives way to the other: the old one fades and the new one comes up in its place. Neither
+ * moves, so nothing a reader is looking at shifts. Only opacity changes, so the browser can run it
+ * without this page's scripts, and work that happens to land mid-way cannot make it stutter.
  */
 
 const LEAVE_MS = 110;
 /** A short head start, so that two pages of writing are never read through each other. */
 const ARRIVE_DELAY_MS = 40;
 const ARRIVE_MS = 280;
-/** How far a room travels, in pixels. A larger screen only fades: its shelf fills the window and stays put. */
-const TRAVEL = 28;
+/** With the portrait's dots standing in for its picture, a room can go more gently. */
+const LEAVE_TO_DOTS_MS = 200;
 const EASE_OUT = "cubic-bezier(0.22, 1, 0.36, 1)";
 /** A room still being fetched is worth waiting for this long before the page shows that it heard. */
 const WAIT_DELAY_MS = 30;
 const WAIT_MS = 260;
 const WAIT_OPACITY = 0.4;
 
-const phone = window.matchMedia("(max-width: 760px)");
-
-/** Where a room is at this moment, so an interrupted move carries on from there. */
-function pose(room: HTMLElement) {
-  const { opacity, transform } = getComputedStyle(room);
-  return { opacity, transform };
-}
+/** How far along a room is at this moment, so an interrupted change carries on from there. */
+const shade = (room: HTMLElement) => ({ opacity: getComputedStyle(room).opacity });
 
 function stop(room: HTMLElement) {
   for (const animation of room.getAnimations()) animation.cancel();
@@ -48,54 +45,57 @@ export interface Glide {
   cancel: () => void;
 }
 
-/**
- * @param swap makes the new room the page's own and leaves the old one lying over it.
- * @param direction 1 when the new room comes from the right, as its tab does; -1 from the left.
- */
-export function glideRooms(
-  {
-    leaving,
-    arriving,
-    direction,
-    swap,
-  }: Record<"leaving" | "arriving", HTMLElement> & {
-    direction: 1 | -1;
-    swap: () => void;
-  },
-  finished: () => void,
-): Glide {
-  const travel = phone.matches ? TRAVEL * direction : 0;
-  const from = pose(leaving);
+interface GlidingRooms {
+  leaving: HTMLElement;
+  arriving: HTMLElement;
+  /** Makes the new room the page's own and leaves the old one lying over it. */
+  swap: () => void;
+  /**
+   * The portrait's dots are crossing too, and settle this once they stand in for the old room's picture.
+   * Until then that room stays. They bring the new one's print up themselves.
+   */
+  dotsInPlace?: Promise<void> | undefined;
+}
+
+export function glideRooms({ arriving, dotsInPlace, leaving, swap }: GlidingRooms, finished: () => void): Glide {
+  const from = shade(leaving);
   // Half-way through a change of mind the room coming back is still on the page.
-  const returning = arriving.getAnimations().length > 0 ? pose(arriving) : undefined;
-  const { top } = leaving.getBoundingClientRect();
+  const returning = arriving.getAnimations().length > 0 ? shade(arriving) : undefined;
+  const { height, top } = leaving.getBoundingClientRect();
   swap();
   stop(leaving);
   stop(arriving);
   // The page has gone back to its top. Hold the old room where the reader last saw it. Written as
-  // a plain property: a custom one is inherited, and would restyle every book on the shelf.
+  // plain properties: a custom one is inherited, and would restyle every book on the shelf.
   leaving.style.top = "0px";
   const shift = top - leaving.getBoundingClientRect().top;
   leaving.style.top = `${shift}px`;
+  // The letter shares its height out between the drawing and the writing, so it must not be given another.
+  if (leaving.dataset["aboutRoom"] === "letter") leaving.style.height = `${height}px`;
 
-  const leave = leaving.animate([from, { opacity: 0, transform: `translateX(${-travel / 2}px)` }], {
-    duration: LEAVE_MS,
+  const leave = leaving.animate([from, { opacity: 0 }], {
+    duration: dotsInPlace ? LEAVE_TO_DOTS_MS : LEAVE_MS,
     easing: "ease-out",
-    fill: "forwards",
+    fill: "both",
   });
-  const arrive = arriving.animate(
-    [returning ?? { opacity: 0, transform: `translateX(${travel}px)` }, { opacity: 1, transform: "none" }],
-    { delay: ARRIVE_DELAY_MS, duration: ARRIVE_MS, easing: EASE_OUT, fill: "backwards" },
-  );
+  const arrive = arriving.animate([returning ?? { opacity: dotsInPlace ? 1 : 0 }, { opacity: 1 }], {
+    delay: ARRIVE_DELAY_MS,
+    duration: ARRIVE_MS,
+    easing: EASE_OUT,
+    fill: "backwards",
+  });
   let rest: () => void;
   const done = new Promise<void>((resolve) => {
     rest = resolve;
   });
+  let over = false;
   const cancel = () => {
+    over = true;
     arrive.removeEventListener("finish", finish);
     leave.cancel();
     arrive.cancel();
     leaving.style.removeProperty("top");
+    leaving.style.removeProperty("height");
     rest();
   };
   const finish = () => {
@@ -103,5 +103,17 @@ export function glideRooms(
     finished();
   };
   arrive.addEventListener("finish", finish);
+  if (dotsInPlace) {
+    leave.pause();
+    arrive.pause();
+    detach(
+      dotsInPlace.then(() => {
+        if (over) return undefined;
+        leave.play();
+        arrive.play();
+        return undefined;
+      }),
+    );
+  }
   return { cancel, done };
 }

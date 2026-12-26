@@ -6,6 +6,14 @@
  */
 export type AboutRoom = "letter" | "bookshelf";
 
+/** The portrait's dots taking the reader from one room to the other, over the top of both. */
+export interface RoomCarry {
+  /** Settles once the dots stand where the old room's picture was, so that the picture can go. */
+  readonly inPlace: Promise<void>;
+  /** Settles once the dots are gone again, however that came about. */
+  readonly over: Promise<void>;
+}
+
 /** The address each room stands for. */
 export const aboutRoomPaths = {
   letter: "/",

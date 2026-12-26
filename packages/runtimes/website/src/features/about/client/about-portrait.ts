@@ -281,12 +281,13 @@ function startPortrait(root: HTMLElement, canvas: HTMLCanvasElement, frame: HTML
   watchEnhancementPolicy(sync, signal);
   document.addEventListener(
     "site:room-change",
-    ({ detail: { animated, phase, room } }) => {
+    ({ detail: { animated, carryOver, phase, room } }) => {
       // The dots cross only if they are there to be seen leaving, or have left before.
       const seen = shown && !document.hidden && (inView || room === "letter");
       if (phase === "start" && animated && seen && readEnhancementTier() !== "static") {
         stop();
-        live?.crossing.begin(room);
+        const carry = live?.crossing.begin(room);
+        if (carry) carryOver?.(carry);
       }
       inRoom = room === "letter";
       if (!inRoom || phase === "settled") sync();

@@ -4,7 +4,7 @@ import type { CrossingLayout, PortraitRenderer } from "@bradenm/portrait-canvas/
 import { meetPlaces } from "@bradenm/portrait-dots/meet-places";
 import { smoothstep } from "@bradenm/portrait-dots/story-pose";
 
-import type { AboutRoom } from "../lib/about-room";
+import type { AboutRoom, RoomCarry } from "../lib/about-room";
 import { drawShelf, findBooks } from "./shelf-picture";
 
 const CROSSING_SECONDS = 1.25;
@@ -16,13 +16,21 @@ const LONGEST_WAIT_MS = 600;
 const LANDED_SHARE = 0.86;
 const ALREADY_LEAVING = 0.1;
 const MOST_PIXELS = 6_000_000;
+/** What a crossing that ends early still had to show comes up this quickly. */
+const CATCH_UP_MS = 180;
 const INTERRUPTIONS = ["pointerdown", "wheel", "touchmove", "keydown", "resize"] as const;
 
 export interface PortraitCrossing {
-  /** Call as the rooms start to change, while the old one is still in place. */
-  begin: (room: AboutRoom) => void;
+  /** Call as the rooms start to change, while the old one is still in place. Answers if the dots will cross. */
+  begin: (room: AboutRoom) => RoomCarry | undefined;
   isRunning: () => boolean;
   finish: () => void;
+}
+
+/** Something that will have happened, and the way to say so. */
+interface Moment {
+  readonly passed: Promise<void>;
+  readonly pass: () => void;
 }
 
 interface Run {
@@ -31,11 +39,34 @@ interface Run {
   progress: number;
   layout?: CrossingLayout;
   readonly stop: AbortController;
+  readonly inPlace: Moment;
+  readonly over: Moment;
 }
 
 /** As sharp as the portrait itself, unless the window is so large that filling it would cost frames. */
 const pixelRatio = () => Math.min(2, Math.sqrt(MOST_PIXELS / (innerWidth * innerHeight)));
 const books = () => roomElement("bookshelf")?.querySelector<HTMLElement>("[data-atlas-stage]");
+/** Everything in the letter but the dots, which are in a canvas of their own by now. */
+const words = () => roomElement("letter")?.querySelector<HTMLElement>("[data-about-portrait]");
+
+/**
+ * Each room's own print waits under the dots and comes up where it will stay, once they have left its place or
+ * filled it. Any earlier and it is read through a cloud of dots; any movement and it slides about beneath them.
+ */
+function showPrint(progress: number) {
+  const shelf = books();
+  const letter = words();
+  if (shelf) shelf.style.opacity = smoothstep(0.8, 0.98, progress).toFixed(3);
+  if (letter) letter.style.opacity = (1 - smoothstep(0.14, 0.42, progress)).toFixed(3);
+}
+
+/** Leaves both rooms as the page has them. If the print of the one on show was still waiting, it comes up now. */
+function releasePrint(target: Run["target"]) {
+  const shown = target === 1 ? books() : words();
+  const opacity = shown?.style.opacity ?? "";
+  for (const print of [books(), words()]) print?.style.removeProperty("opacity");
+  if (opacity !== "" && Number(opacity) < 1) shown?.animate([{ opacity }, { opacity: 1 }], CATCH_UP_MS);
+}
 
 function layoutFor(stage: DOMRect, landedSize: number): CrossingLayout {
   return {
@@ -45,6 +76,14 @@ function layoutFor(stage: DOMRect, landedSize: number): CrossingLayout {
     pixelRatio: pixelRatio(),
     landedSize,
   };
+}
+
+function createMoment(): Moment {
+  let settle: (() => void) | undefined;
+  const passed = new Promise<void>((resolve) => {
+    settle = resolve;
+  });
+  return { passed, pass: () => settle?.() };
 }
 
 /** Calls `step` every frame until it answers that it is done, or until nobody wants it any more. */
@@ -92,18 +131,19 @@ export function createPortraitCrossing(
   let run: Run | undefined;
 
   function draw({ layout, progress }: Run, now: number) {
+    showPrint(progress);
     if (!layout) return;
     renderer.cross(
       {
         progress,
         seconds: now / 1000,
+        // The arm holds its pose, and the spoon goes and comes back dot by dot.
+        drawnAtHome: 1 - smoothstep(0, 0.13, progress),
         fade: 1 - smoothstep(0.93, 1, progress),
         paintFade: 1 - smoothstep(0, 0.22, progress),
       },
       layout,
     );
-    const shelf = books();
-    if (shelf) shelf.style.opacity = smoothstep(0.8, 0.98, progress).toFixed(3);
   }
 
   function coverWindow() {
@@ -111,17 +151,21 @@ export function createPortraitCrossing(
     canvas.dataset["crossing"] = "";
     canvas.width = Math.round(innerWidth * ratio);
     canvas.height = Math.round(innerHeight * ratio);
-    document.body.append(canvas);
+    // Beneath the header and the search, which stay put and stay whole while the dots pass.
+    (clip?.closest(".page-wrap") ?? document.body).append(canvas);
   }
 
   function finish() {
     if (!run) return;
-    run.stop.abort();
+    const { inPlace, over, stop, target } = run;
+    stop.abort();
     run = undefined;
     delete canvas.dataset["crossing"];
     clip?.prepend(canvas);
-    books()?.style.removeProperty("opacity");
+    releasePrint(target);
     finished();
+    inPlace.pass();
+    over.pass();
   }
 
   /** Gives every dot a place on the books, a step a frame so that the rooms keep moving meanwhile. */
@@ -143,6 +187,7 @@ export function createPortraitCrossing(
     coverWindow();
     current.layout = layoutFor(stage, 1);
     draw(current, performance.now());
+    current.inPlace.pass();
     const shelf = await roomInPlace("bookshelf", signal);
     if (!shelf) return false;
     // Measured after the shelf has fitted itself to the room it has just been given.
@@ -156,14 +201,16 @@ export function createPortraitCrossing(
   async function toLetter(current: Run, found: ReturnType<typeof findBooks>) {
     const { signal } = current.stop;
     coverWindow();
+    // The letter's words wait from the start, and the books stay until the dots can stand in for them.
+    draw(current, performance.now());
     const letter = await roomInPlace("letter", signal);
     if (!letter || !clip) return false;
-    const shift = new DOMMatrix(getComputedStyle(letter).transform);
-    const box = clip.getBoundingClientRect();
-    const stage = new DOMRect(box.x - shift.e, box.y - shift.f, box.width, box.height);
+    const stage = clip.getBoundingClientRect();
     const landedSize = await land(found, signal);
     if (landedSize === undefined) return false;
     current.layout = layoutFor(stage, landedSize);
+    draw(current, performance.now());
+    current.inPlace.pass();
     return true;
   }
 
@@ -196,25 +243,36 @@ export function createPortraitCrossing(
     }
   }
 
-  function begin(room: AboutRoom) {
+  function begin(room: AboutRoom): RoomCarry | undefined {
     const target = room === "bookshelf" ? 1 : 0;
     if (run) {
       // A change of mind half-way turns the dots round. Before they have set off there is nothing to turn.
-      if (run.layout) run.target = target;
-      else finish();
-      return;
+      if (run.layout) {
+        run.target = target;
+        return { inPlace: run.inPlace.passed, over: run.over.passed };
+      }
+      finish();
+      return undefined;
     }
-    const current: Run = { target, progress: 1 - target, stop: new AbortController() };
+    const current: Run = {
+      target,
+      progress: 1 - target,
+      stop: new AbortController(),
+      inPlace: createMoment(),
+      over: createMoment(),
+    };
     const shelf = roomElement("bookshelf");
     const stage = canvas.getBoundingClientRect();
-    if (target === 0 && !shelf) return;
+    if (target === 0 && !shelf) return undefined;
     // After a slow wait the ink is already lifting, and the drawing with it. Bringing it back would be a jolt.
-    if (Number(roomElement("letter")?.style.getPropertyValue("--drain")) > ALREADY_LEAVING && target === 1) return;
+    if (Number(roomElement("letter")?.style.getPropertyValue("--drain")) > ALREADY_LEAVING && target === 1)
+      return undefined;
     run = current;
     for (const name of INTERRUPTIONS) {
       window.addEventListener(name, interrupt, { capture: true, passive: true, signal: current.stop.signal });
     }
     detach(carry(current, stage, shelf));
+    return { inPlace: current.inPlace.passed, over: current.over.passed };
   }
 
   return { begin, isRunning: () => run !== undefined, finish };
