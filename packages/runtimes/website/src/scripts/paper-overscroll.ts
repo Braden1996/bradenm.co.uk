@@ -15,6 +15,8 @@ const shortestReleaseDelay = 80;
 const longestReleaseDelay = 240;
 /** Touch momentum can still arrive at the end this long after the finger lifts. */
 const touchMomentumDuration = 2500;
+/** How close a phone's page is to its end when the toolbar's strip joins the wash. */
+const edgeDistance = 16;
 
 let destroyCurrent: (() => void) | undefined;
 let lifecycleBound = false;
@@ -133,10 +135,21 @@ export function initPaperOverscroll() {
     return remaining > 1 ? remaining : 0;
   }
 
-  /** Take over a phone's bounce in the half of the page that leads to its end. */
-  function holdEnd() {
-    const holds = mobile.matches && enabled() && scrollPosition() > remainingScroll();
+  /** A phone's page carries its wash up the window, so what surrounds the wash has to follow. */
+  function followEnd() {
+    const remaining = remainingScroll();
+    // Take over the bounce only in the half of the page that leads to its end.
+    const holds = mobile.matches && enabled() && scrollPosition() > remaining;
     if (holds !== root.hasAttribute("data-paper-holds-end")) root.toggleAttribute("data-paper-holds-end", holds);
+    // Safari's toolbar takes the wash's colour once the wash has mostly risen above it.
+    const arrived = mobile.matches && !isShelf && remaining < edgeDistance;
+    if (arrived !== root.hasAttribute("data-paper-at-end")) root.toggleAttribute("data-paper-at-end", arrived);
+    // A stretched wash stays on the end of the page if the page moves under it.
+    const offset = mobile.matches && position > 0 && remaining > 0 ? `translateY(${remaining}px)` : "";
+    if (decoration.style.transform !== offset) {
+      decoration.style.transform = offset;
+      occlusion.style.transform = offset;
+    }
   }
 
   /** Whether the end of the page is ours to stretch rather than the browser's. */
@@ -205,6 +218,7 @@ export function initPaperOverscroll() {
     // Swap the surfaces without a crossfade: blending two translucent washes
     // would briefly thin the colour even when they have the same palette.
     renderer?.paint(pull * reveal);
+    if (mobile.matches) followEnd();
     const showingStretch = position > 0 && renderer !== undefined;
     decoration.style.opacity = showingStretch ? "1" : "0";
     occlusion.style.opacity = showingStretch ? "1" : "0";
@@ -294,7 +308,7 @@ export function initPaperOverscroll() {
     const elapsed = Math.max(now - previousScrollTime, 8);
     previousScrollTop = scrollTop;
     previousScrollTime = now;
-    holdEnd();
+    followEnd();
     if (!ownsEnd()) return;
 
     const remaining = remainingScroll();
@@ -378,10 +392,9 @@ export function initPaperOverscroll() {
 
   function onResize() {
     // A phone's toolbar resizes the window in the middle of a pull.
-    if (mobile.matches && window.innerWidth === viewportWidth) return;
+    if (!mobile.matches || window.innerWidth !== viewportWidth) reset();
     viewportWidth = window.innerWidth;
-    reset();
-    holdEnd();
+    followEnd();
   }
 
   // Pointing at a page that is near its end is early enough to have the wash
@@ -409,11 +422,12 @@ export function initPaperOverscroll() {
   // Newly shown or resized content can change which areas scroll on their own.
   const resizeObserver = new ResizeObserver(() => {
     eligibleTargets = new WeakMap();
+    followEnd();
   });
   resizeObserver.observe(content);
 
   previousScrollTop = scrollPosition();
-  holdEnd();
+  followEnd();
   root.dataset["paperOverscrollReady"] = "true";
   paint(true);
 
@@ -423,6 +437,7 @@ export function initPaperOverscroll() {
     resizeObserver.disconnect();
     delete root.dataset["paperOverscrollReady"];
     delete root.dataset["paperHoldsEnd"];
+    delete root.dataset["paperAtEnd"];
     destroyCurrent = undefined;
   };
 }

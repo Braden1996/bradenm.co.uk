@@ -27,8 +27,8 @@ const image = (await getPaperAssets()).wash.url;
     opacity: 0;
   }
 
-  /* The window ends above Safari's floating toolbar, and nothing fixed is drawn
-     below it. Safari fills that strip with the background colour of a full-width
+  /* The page ends above Safari's floating toolbar, and nothing is drawn below
+     it. Safari fills that strip with the background colour of a full-width
      fixed box on the window's edge, so the wash settles into this one colour and
      the toolbar's strip carries it on to the bottom of the glass. */
   .paper-foot-edge {
@@ -47,6 +47,13 @@ const image = (await getPaperAssets()).wash.url;
     inset: auto 0 100%;
     height: 20px;
     background: linear-gradient(to top, var(--paper-wash-edge), transparent);
+    animation: paper-foot-settle 160ms ease-out;
+  }
+
+  @keyframes paper-foot-settle {
+    from {
+      opacity: 0;
+    }
   }
 
   @media (max-width: 760px) {
@@ -55,22 +62,14 @@ const image = (await getPaperAssets()).wash.url;
       height: calc(239px + env(safe-area-inset-bottom));
     }
 
-    .paper-foot-edge {
+    /* Only at the end of the letter. Anywhere else the page runs on behind the toolbar. */
+    :global(html[data-paper-at-end]) .paper-foot-edge {
       display: block;
     }
 
-    /* The shelf keeps its covers running behind the toolbar. */
-    :global(.page-wrap:has([data-room="bookshelf"])) ~ .paper-overscroll,
-    :global(.page-wrap:has([data-room="bookshelf"]:not([data-room-transition="glide"]))) ~ .paper-foot-edge {
+    /* The shelf has no pull of its own. */
+    :global(.page-wrap:has([data-room="bookshelf"])) ~ .paper-overscroll {
       display: none;
-    }
-
-    :global(.page-wrap:has([data-room="letter"][data-room-transition="glide"])) ~ .paper-foot-edge {
-      animation: paper-foot-arrive 240ms ease-out;
-    }
-
-    :global(.page-wrap:has([data-room="bookshelf"][data-room-transition="glide"])) ~ .paper-foot-edge {
-      animation: paper-foot-arrive 160ms ease-in reverse forwards;
     }
   }
 
@@ -81,14 +80,14 @@ const image = (await getPaperAssets()).wash.url;
   }
 
   @media (forced-colors: active) {
-    .paper-foot-edge {
+    :global(html[data-paper-at-end]) .paper-foot-edge {
       display: none;
     }
   }
 
   @media print {
     .paper-overscroll,
-    .paper-foot-edge {
+    :global(html[data-paper-at-end]) .paper-foot-edge {
       display: none;
     }
   }
