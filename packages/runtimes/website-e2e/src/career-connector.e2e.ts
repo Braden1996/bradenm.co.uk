@@ -11,13 +11,7 @@ function trailGeometry(trigger: Locator) {
     if (!passage || !label || !heading || !tenure || marks.length < 3) {
       throw new Error("The selected note needs its label, heading and a trail of dabs");
     }
-    // The callback runs in the browser, so it cannot reference a helper outside it.
-    const bounds = (rect: DOMRect) => ({
-      left: rect.left,
-      right: rect.right,
-      top: rect.top,
-      bottom: rect.bottom,
-    });
+    // Playwright hands a DOMRect back as plain numbers.
     const textRects = [];
     const walker = document.createTreeWalker(passage, NodeFilter.SHOW_TEXT);
     while (walker.nextNode()) {
@@ -25,7 +19,7 @@ function trailGeometry(trigger: Locator) {
       const range = document.createRange();
       range.selectNodeContents(walker.currentNode);
       for (const rect of range.getClientRects()) {
-        if (rect.width > 0 && rect.height > 0) textRects.push(bounds(rect));
+        if (rect.width > 0 && rect.height > 0) textRects.push(rect);
       }
     }
     const points = marks.map((mark) => {
@@ -33,10 +27,10 @@ function trailGeometry(trigger: Locator) {
       return { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
     });
     return {
-      label: bounds(label.getBoundingClientRect()),
+      label: label.getBoundingClientRect(),
       letterSize: Number.parseFloat(getComputedStyle(label).fontSize),
-      heading: bounds(heading.getBoundingClientRect()),
-      tenure: bounds(tenure.getBoundingClientRect()),
+      heading: heading.getBoundingClientRect(),
+      tenure: tenure.getBoundingClientRect(),
       rem: Number.parseFloat(getComputedStyle(document.documentElement).fontSize),
       textRects,
       // The last two marks are the arrowhead.

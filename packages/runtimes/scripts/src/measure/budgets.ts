@@ -10,6 +10,8 @@ import { z } from "zod";
 import { browserPath } from "../command-line/browser";
 import { read } from "../command-line/command";
 import { artifacts, siteOutput } from "../command-line/paths";
+import { phoneSlowdown, timeMachine } from "./machine-speed";
+import { median } from "./median";
 import { startServer, stopServer } from "./serve";
 
 const ROUTES = ["/", "/bookshelf"] as const;
@@ -56,10 +58,6 @@ type Measured = Record<keyof Limits, number | null> & {
   browserVersion: string;
 };
 
-export function median(values: number[]): number | undefined {
-  return values.toSorted((left, right) => left - right)[Math.floor(values.length / 2)];
-}
-
 /** The median of a measurement, or nothing when any run lacks it. */
 function medianOf(runs: Record<keyof Limits, number | null>[], metric: keyof Limits) {
   const values = runs.map((run) => run[metric]).filter((value) => value !== null);
@@ -83,6 +81,7 @@ interface Audit {
   debugPort: number;
   output: string;
   root: string;
+  cpuSlowdownMultiplier: number;
 }
 
 async function auditRoute(audit: Audit, route: Route, formFactor: FormFactor, index: number): Promise<Measured> {
@@ -100,7 +99,7 @@ async function auditRoute(audit: Audit, route: Route, formFactor: FormFactor, in
       : { mobile: false, width: 1350, height: 940, deviceScaleFactor: 1, disabled: false },
     throttlingMethod: "simulate",
     throttling: mobile
-      ? { rttMs: 150, throughputKbps: 1638.4, cpuSlowdownMultiplier: 4 }
+      ? { rttMs: 150, throughputKbps: 1638.4, cpuSlowdownMultiplier: audit.cpuSlowdownMultiplier }
       : { rttMs: 40, throughputKbps: 10240, cpuSlowdownMultiplier: 1 },
   });
   if (!result) throw new Error("Lighthouse did not return a result");
@@ -166,16 +165,25 @@ export async function checkBudgets(input: {
   const output = artifacts(input.output, "performance");
   const root = siteOutput(input.site);
   const report = path.join(output, "budgets.json");
-  const audit = { baseURL: `http://127.0.0.1:${input.port}`, debugPort: input.debugPort, output, root };
   const runs: Measured[] = [];
   await mkdir(output, { recursive: true });
   const server = await startServer(root, input.port);
   let browser: Browser | undefined;
+  let machineMs: number | undefined;
   try {
     browser = await chromium.launch({
       executablePath: browserPath(),
       args: [`--remote-debugging-port=${input.debugPort}`],
     });
+    machineMs = await timeMachine(browser);
+    const audit = {
+      baseURL: `http://127.0.0.1:${input.port}`,
+      debugPort: input.debugPort,
+      output,
+      root,
+      cpuSlowdownMultiplier: phoneSlowdown(machineMs),
+    };
+    console.log(JSON.stringify({ machineMs, cpuSlowdownMultiplier: audit.cpuSlowdownMultiplier }));
     for (const route of ROUTES) {
       for (const [formFactor, index] of [
         ["mobile", 1],
@@ -191,7 +199,7 @@ export async function checkBudgets(input: {
   } catch (error) {
     await writeFile(
       report,
-      JSON.stringify({ measuredAt: new Date().toISOString(), error: String(error), runs }, null, 2),
+      JSON.stringify({ measuredAt: new Date().toISOString(), error: String(error), machineMs, runs }, null, 2),
     );
     throw new Error(`Performance audit could not complete; inspect ${report}`, { cause: error });
   } finally {
@@ -203,6 +211,7 @@ export async function checkBudgets(input: {
   const evidence = {
     measuredAt: new Date().toISOString(),
     lighthouseVersion: "13.4.1",
+    machineMs,
     aggregation: "Median of three mobile runs; one desktop run per route. Milliseconds and bytes unless CLS.",
     summaries: results.map((result) => result.summary),
     failures,

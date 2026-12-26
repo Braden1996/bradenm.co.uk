@@ -24,7 +24,7 @@ The white bib also comes from that canonical torso. A shaped head mask preserves
 chest while allowing a lowered chin to overlap it; the motion-data build reads the same mask
 to keep that fur still between drawings. Tests compare the chest pixels separately from the
 lower-body anchors, including the exposed upper bib at side and upward angles.
-`rig-dog.mjs` registers the generated artwork against that torso, then fits the collar to the
+`packages/libraries/pure/signature/src/dog-rig.ts` registers the generated artwork against that torso, then fits the collar to the
 body's contour before feathering the neck into it. The back of the seated neck starts fitting just
 below the eye line, preventing a second shoulder bulge behind a turned head. The forward contour
 waits until below the jaw, with a lower boundary for downward-looking poses. This preserves the
@@ -32,7 +32,7 @@ nose's projection instead of squeezing the muzzle into the reference dog's neck.
 Matching those contours avoids a cut shoulder
 edge or a translucent strip of fur at the join. Paws, lower body, grass, and the lying
 dog's back remain identical as the gaze changes. Lossless WebP export preserves those pixels.
-`packages/runtimes/website/src/features/about/lib/signature-assets.int.test.ts` checks the decoded atlases for this stability, checks the neck
+`packages/runtimes/website/src/features/about/lib/signature-assets.test.ts` checks the decoded atlases for this stability, checks the neck
 outline for abrupt steps, and verifies that all 35 head drawings remain distinct. A synthetic
 projecting muzzle also guards against either side being pulled inward by collar registration.
 
@@ -72,7 +72,7 @@ fully consistent surfaces and geometrically precise orientation.
 - [Motion measurements](dog-motion-readme.md): numeric correspondence generation, rebuild
   instructions and binary layout. The build checks that measurements match the artwork hashes.
 
-The pen paths are in `packages/runtimes/website/src/features/about/lib/signature-strokes.ts`, using the same 1000 × 334
+The pen paths are in `packages/libraries/pure/signature/src/strokes.ts`, using the same 1000 × 334
 coordinates as the handwriting layer.
 
 ## Export
@@ -80,10 +80,10 @@ coordinates as the handwriting layer.
 Run these commands from the repository root:
 
 ```sh
-bun images/source/signature/export-layers.mjs
-bun images/source/signature/export-dog.mjs
+bun cli signature layers
+bun cli signature dog
 ```
 
-The scripts use Sharp to extract, align, and optimise the generated assets into their final
+The commands use Sharp to extract, align, and optimise the generated assets into their final
 website files. They do not call image generation again. After changing dog artwork, rebuild the
 [motion measurements](dog-motion-readme.md) before building the site.

@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
-import { createBookDetailsLoader } from "./book-details";
+import { createBookDetailsLoader } from "./book-details-loader";
 
 const details = [{ title: "Example", author: "Example Author", sources: [] }];
 

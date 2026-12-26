@@ -1,14 +1,4 @@
-export type EnhancementTier = "static" | "light" | "full";
-
-interface EnhancementSignals {
-  reducedMotion: boolean;
-  saveData: boolean;
-  coarsePointer: boolean;
-  webglAvailable?: boolean | undefined;
-  connectionType?: string | undefined;
-  memory?: number | undefined;
-  cores?: number | undefined;
-}
+import { enhancementTier, isSlowConnection, type EnhancementTier } from "./enhancement-tier";
 
 type EnhancementConnection = EventTarget & { saveData?: boolean; effectiveType?: string };
 type EnhancementNavigator = Navigator & {
@@ -17,22 +7,7 @@ type EnhancementNavigator = Navigator & {
 };
 
 const POLICY_CHANGE_EVENT = "site:enhancement-change";
-const SLOW_CONNECTIONS = new Set(["slow-2g", "2g", "3g"]);
 let webglFailed = false;
-
-/** Optional capacity hints only lower quality; their absence keeps the full artwork. */
-export function enhancementTier(signals: EnhancementSignals): EnhancementTier {
-  if (signals.reducedMotion || signals.saveData || signals.webglAvailable === false) return "static";
-  if (
-    signals.coarsePointer ||
-    SLOW_CONNECTIONS.has(signals.connectionType ?? "") ||
-    (signals.memory !== undefined && signals.memory <= 4) ||
-    (signals.cores !== undefined && signals.cores <= 4)
-  ) {
-    return "light";
-  }
-  return "full";
-}
 
 function connection() {
   // SAFETY: these optional browser hints are absent from lib.dom and remain optional here.
@@ -58,7 +33,7 @@ export function readEnhancementTier(): EnhancementTier {
  * their intent. A reported slow link keeps every download behind intent.
  */
 export function readAllowsWarmup(): boolean {
-  return readEnhancementTier() !== "static" && !SLOW_CONNECTIONS.has(connection()?.effectiveType ?? "");
+  return readEnhancementTier() !== "static" && !isSlowConnection(connection()?.effectiveType);
 }
 
 /** Share a failure discovered by an intended effect; never probe during first paint. */

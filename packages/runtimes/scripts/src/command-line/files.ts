@@ -16,7 +16,7 @@ export function toJson(value: unknown): string {
 }
 
 /** Writes beside the file and then renames, so that a stopped script never leaves half of one. */
-export async function replaceFile(file: string, content: string | Uint8Array): Promise<void> {
+export async function replaceFile(file: string, content: string): Promise<void> {
   const temporary = `${file}.${process.pid}.tmp`;
   await writeFile(temporary, content);
   await rename(temporary, file);

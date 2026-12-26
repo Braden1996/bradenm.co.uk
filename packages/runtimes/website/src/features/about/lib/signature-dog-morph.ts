@@ -1,4 +1,4 @@
-import type { DogGaze } from "./signature-dog";
+import type { DogGaze } from "./signature-dog-turn";
 
 const GRID_COLUMNS = 16;
 const GRID_ROWS = 19;

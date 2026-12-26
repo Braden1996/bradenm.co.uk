@@ -1,13 +1,5 @@
 {
   "printWidth": 120,
   "sortImports": true,
-  "ignorePatterns": [
-    "**/src/data/**",
-    "**/public/**",
-    "AGENTS.md",
-    "CLAUDE.md",
-    ".github/copilot-instructions.md",
-    // The dog's motion data records this file's exact bytes.
-    "images/source/signature/rig-dog.mjs",
-  ],
+  "ignorePatterns": ["**/src/data/**", "**/public/**", "AGENTS.md", "CLAUDE.md", ".github/copilot-instructions.md"],
 }

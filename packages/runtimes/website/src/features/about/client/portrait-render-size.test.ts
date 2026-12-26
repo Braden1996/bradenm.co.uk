@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
-import { portraitBackingSize } from "./typogravure-renderer";
+import { portraitBackingSize } from "./portrait-render-size";
 
 describe("portrait allocation", () => {
   test("keeps exact device pixels while fitting the stage into its CSS box", () => {

@@ -7,13 +7,13 @@ A static [Astro](https://astro.build) site, built and checked by
 mise install
 sgt providers install --frozen
 sgt install
-bun run sync
+bun cli sync
 bun run dev
 bun run build
 bun run check
 ```
 
-`bun run sync` writes Astro's generated types, which `sgt check` reads. Run it once after cloning and
+`bun cli sync` writes Astro's generated types, which `sgt check` reads. Run it once after cloning and
 whenever a content collection changes; `bun run check` does it for you.
 
 A library's folder says where it can run, and `sgt check` holds it to that.
@@ -24,6 +24,7 @@ A library's folder says where it can run, and `sgt check` holds it to that.
 | [`maths`](packages/libraries/pure/maths)               | Small numeric helpers.                                                     |
 | [`paper`](packages/libraries/pure/paper)               | The paper, pigment and wash generators.                                    |
 | [`bookshelf`](packages/libraries/pure/bookshelf)       | The catalogue, its search and its layout.                                  |
+| [`signature`](packages/libraries/pure/signature)       | The signature's pen strokes, and how the dog's head sits on its body.      |
 | **`libraries/dom`**                                    | **Needs a browser.**                                                       |
 | [`browser-kit`](packages/libraries/dom/browser-kit)    | Browser behaviour shared by features: scrolling, motion, popovers, policy. |
 | [`book-atlas`](packages/libraries/dom/book-atlas)      | The WebGL shelf.                                                           |
@@ -31,7 +32,11 @@ A library's folder says where it can run, and `sgt check` holds it to that.
 | [`paper-images`](packages/libraries/node/paper-images) | Encodes generated paper as images.                                         |
 | **`runtimes`**                                         | **The things that run.**                                                   |
 | [`website`](packages/runtimes/website)                 | The site itself.                                                           |
-| [`website-e2e`](packages/runtimes/website-e2e)         | Browser tests and performance budgets for the built site.                  |
+| [`website-e2e`](packages/runtimes/website-e2e)         | Browser tests for the built site.                                          |
+| [`scripts`](packages/runtimes/scripts)                 | Every script in the repository, as one command.                            |
+
+Scripts are one command line tool. `bun cli` lists its commands, and `--help` after any of them says
+what it takes. How to add one is in [its readme](packages/runtimes/scripts/readme.md).
 
 Feature code stays in `packages/runtimes/website/src/features/`. Move something to a library only
 when it stands apart from the pages that use it, and into `pure` if it can live there.
@@ -44,5 +49,5 @@ when it stands apart from the pages that use it, and into `pure` if it can live 
 
 `bun run check` also reports unused files, exports and dependencies, and package versions that
 disagree with the catalog in `package.json`. After building,
-`bun run check:deployment` also verifies that inline scripts match the Content Security Policy
+`bun cli site verify` also verifies that inline scripts match the Content Security Policy
 hashes in `packages/runtimes/website/public/_headers`.

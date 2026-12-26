@@ -1,13 +1,7 @@
 import { describe, expect, test } from "bun:test";
 
-import {
-  advanceSignatureDogGaze,
-  advanceSignatureDogMotion,
-  advanceSignatureDogPose,
-  signatureDogFrame,
-  signatureDogGaze,
-  type DogGaze,
-} from "./signature-dog";
+import { advanceSignatureDogMotion, signatureDogFrame, signatureDogGaze } from "./signature-dog";
+import { advanceSignatureDogGaze, advanceSignatureDogPose, type DogGaze } from "./signature-dog-turn";
 
 const forward = { column: 3, row: 2 };
 const resting = { column: 1, row: 2 };

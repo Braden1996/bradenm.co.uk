@@ -8,11 +8,7 @@ function headerGeometry(page: Page) {
     const menu = header?.querySelector<HTMLElement>(".site-menu");
     const search = header?.querySelector<HTMLElement>("[data-search-input]");
     if (!header || !menu) throw new Error("The letterhead needs its navigation");
-    // This helper must live inside the browser evaluation.
-    const bounds = (element: HTMLElement) => {
-      const { x, y, width, height } = element.getBoundingClientRect();
-      return { x, y, width, height };
-    };
+    // Playwright hands a DOMRect back as plain numbers.
     const transformedAncestors: string[] = [];
     for (let ancestor = header.parentElement; ancestor; ancestor = ancestor.parentElement) {
       if (getComputedStyle(ancestor).transform !== "none") {
@@ -20,9 +16,9 @@ function headerGeometry(page: Page) {
       }
     }
     return {
-      menu: bounds(menu),
+      menu: menu.getBoundingClientRect(),
       // A phone puts the search in place ahead of its tab; until it is drawn it has no geometry.
-      search: search?.checkVisibility() ? bounds(search) : null,
+      search: search?.checkVisibility() ? search.getBoundingClientRect() : null,
       transformedAncestors,
     };
   });

@@ -4,6 +4,9 @@
   "private": true,
   "description": "The Astro site at bradenm.co.uk.",
   "type": "module",
+  "scripts": {
+    "portrait:silhouette": "node scripts/sync-portrait-silhouette.effect.mjs"
+  },
   "dependencies": {
     "@bradenm/book-atlas": "workspace:*",
     "@bradenm/bookshelf": "workspace:*",

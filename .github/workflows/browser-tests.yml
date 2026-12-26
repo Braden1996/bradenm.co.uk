@@ -83,7 +83,7 @@ jobs:
           path: .sergeant/out/bradenm/website/
 
       - name: Browser behavior
-        run: bun run check:browser --shard=${{ matrix.shard }}/3
+        run: bun cli test browser --shard=${{ matrix.shard }}/3
 
       - name: Save browser evidence
         if: always()

@@ -9,7 +9,7 @@ import {
   type CareerImageMap,
 } from "./career-view-model";
 
-// SAFETY: scripts/sync-site-image-metadata.effect.mjs generates this file in this shape.
+// SAFETY: `bun cli site images` generates this file in this shape.
 const generatedImages = careerImages as { images?: CareerImageMap };
 const careerImageMap = generatedImages.images ?? {};
 

@@ -6,12 +6,12 @@ makes no external metadata requests. Adding a title to `packages/libraries/pure/
 automatically queues a lookup on the next build.
 
 ```sh
-bun run bookshelf:metadata           # Look up titles not yet checked
-bun run bookshelf:metadata --retry   # Retry failed or unmatched titles
-bun run bookshelf:metadata --refresh # Revisit the whole catalogue
-bun run bookshelf:metadata --offline # Regenerate output using saved data only
-bun run bookshelf:metadata --check   # Check generated output without network access
-bun run build:offline                # Entire site build using saved metadata
+bun cli bookshelf metadata           # Look up titles not yet checked
+bun cli bookshelf metadata --retry   # Retry failed or unmatched titles
+bun cli bookshelf metadata --refresh # Revisit the whole catalogue
+bun cli bookshelf metadata --offline # Regenerate output using saved data only
+bun cli bookshelf metadata --check   # Check generated output without network access
+bun cli build --offline              # Entire site build using saved metadata
 ```
 
 `BOOKSHELF_METADATA_OFFLINE=1` also disables requests. The build step allows at

@@ -422,6 +422,28 @@ function loadStylesheet(source: HTMLLinkElement) {
   return promise;
 }
 
+/**
+ * Both rooms carry the site's shared rules. Adding those a second time changes nothing on the page but
+ * makes the browser style all of it again, so only the rules that are new here are switched on.
+ */
+function adoptStyle(source: HTMLStyleElement) {
+  const style = document.createElement("style");
+  style.textContent = source.textContent;
+  style.media = "not all";
+  const present = new Set(
+    Array.from(document.styleSheets).flatMap((sheet) => Array.from(sheet.cssRules, (rule) => rule.cssText)),
+  );
+  document.head.append(style);
+  const { sheet } = style;
+  if (sheet) {
+    for (let index = sheet.cssRules.length - 1; index >= 0; index -= 1) {
+      if (present.has(sheet.cssRules[index]?.cssText ?? "")) sheet.deleteRule(index);
+    }
+    // Set on the sheet, because a changed attribute would have some browsers read the text again.
+    sheet.media.mediaText = source.media;
+  }
+}
+
 async function prepareStyles(doc: Document) {
   const styles = new Set(Array.from(document.querySelectorAll("style"), (style) => style.textContent));
   // Also includes generated material styles linked from inside a room.
@@ -432,7 +454,7 @@ async function prepareStyles(doc: Document) {
   for (const link of links) link.remove();
   for (const style of doc.querySelectorAll("style")) {
     if (!styles.has(style.textContent)) {
-      document.head.append(style.cloneNode(true));
+      adoptStyle(style);
       styles.add(style.textContent);
     }
     style.remove();

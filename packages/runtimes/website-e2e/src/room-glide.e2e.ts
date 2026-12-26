@@ -47,6 +47,25 @@ test("a phone has the shelf ready, but out of reach, before its tab is touched",
   expect(fetches).toBe(1);
 });
 
+for (const [route, other] of [
+  ["/", shelf],
+  ["/bookshelf", letter],
+] as const) {
+  test(`making the other room ready behind ${route} repeats no rule that restyles the page`, async ({ page }) => {
+    await page.goto(route);
+    await expect(page.locator(other)).toBeAttached();
+    const rules = await page.evaluate(() =>
+      Array.from(document.styleSheets, (sheet) => Array.from(sheet.cssRules, (rule) => rule.cssText)),
+    );
+    const served = new Set(rules.slice(0, -1).flat());
+    const adopted = rules.at(-1) ?? [];
+    expect(adopted.length).toBeGreaterThan(0);
+    expect(adopted.filter((rule) => served.has(rule))).toEqual([]);
+    // Registering a property restyles every element. One that either room needs belongs in theme.css.
+    expect(adopted.filter((rule) => rule.startsWith("@property"))).toEqual([]);
+  });
+}
+
 test("the room being left stays where the reader was, and the new one starts at its top", async ({ page }) => {
   await page.goto("/bookshelf");
   await expect(page.locator("[data-bookshelf-root]")).toHaveAttribute("data-bookshelf-initialized", "true");

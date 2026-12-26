@@ -157,16 +157,18 @@ for (const preference of ["reduced", "save-data"] as const) {
 
 test("unavailable WebGL keeps the poster after a portrait interaction", async ({ page }) => {
   await page.addInitScript(() => {
-    // The stub forwards the calling canvas through Function.call.
-    const original = HTMLCanvasElement.prototype.getContext;
+    // The real method stays on the canvas under another name, so the stub can still call it.
+    const original = Object.getOwnPropertyDescriptor(HTMLCanvasElement.prototype, "getContext");
+    if (!original) throw new Error("The browser has no getContext to stand in for");
+    Object.defineProperty(HTMLCanvasElement.prototype, "originalGetContext", original);
     Object.defineProperty(HTMLCanvasElement.prototype, "getContext", {
       value(
-        this: HTMLCanvasElement,
+        this: HTMLCanvasElement & { originalGetContext: HTMLCanvasElement["getContext"] },
         contextId: string,
         options?: CanvasRenderingContext2DSettings | WebGLContextAttributes,
       ) {
         if (contextId === "webgl" || contextId === "webgl2" || contextId === "experimental-webgl") return null;
-        return original.call(this, contextId, options);
+        return this.originalGetContext(contextId, options);
       },
     });
   });

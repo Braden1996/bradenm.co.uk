@@ -1,24 +1,29 @@
 # Font generation
 
-`bun run build:fonts` generates the committed web fonts using the pinned Python,
-fonttools and Brotli versions in `Dockerfile`. `bun run build:docker` runs the same
-font stage before building the site. Ordinary Astro builds use the committed
-fonts and do not require Python or Docker.
+`bun cli site fonts` cuts the web fonts from `source/`, using HarfBuzz. Ordinary Astro
+builds use the committed fonts.
 
 The existing subsets retain Latin characters, punctuation, kerning and ligatures.
 Source Sans also retains its full weight axis, real small capitals and capital
 punctuation. Newsreader is instanced at weight 400 and optical size 18 before
 subsetting. Its missing-glyph outline and license URL are explicitly retained,
-and the instance keeps the source timestamp so rebuilds produce the same bytes.
+and the instance keeps the source timestamp.
 Caveat already has its final static weight and Latin glyph set; its contextual
 alternates and hints remain intact.
 
-After subsetting, `optimize.py` enables the optional
+## The committed files
+
+The committed fonts were cut earlier with fonttools and are kept because they are smaller. Compared
+on 26 December 2026, the command's own fonts have the same outlines, widths, names and features, and
+the same kerning across about 113,000 pairs of glyphs, but are larger: Source Sans by 3,292 B,
+Newsreader by 508 B in total and Recoleta by 188 B. HarfBuzz keeps Source Sans's shared outline
+routines, because its option to unpack them damages the accented letters of this variable font.
+Run the command when the character set or a source font changes, and look at the sizes before
+committing the result. Caveat is not cut again.
+
+The committed files also use the optional
 [WOFF2 horizontal-metrics transform](https://www.w3.org/TR/WOFF2/#hmtx_table_format).
 It compresses repeated bearing information without changing the decoded font.
-The script compares every decoded table before accepting an output, ignoring only
-the container checksum, and writes it only when it is smaller. Repeated runs are
-idempotent. It does not remove glyphs, outlines, hints, names or layout features.
 
 The 9 September 2026 transformation reduced the shipped fonts as follows:
 

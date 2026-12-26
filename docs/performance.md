@@ -45,6 +45,9 @@ from 620 and 460 ms to 420 and 320 ms.
 - **The hidden room keeps its layout** on phones through `content-visibility: hidden`. Do not set
   `inert` or a custom property on a room while it changes: both are inherited, and restyling every
   book cost about 200 ms on a throttled CPU.
+- **Only new rules are added.** Each document carries the site's shared rules inline. `adoptStyle` leaves
+  out the ones already on the page, because repeating a universal rule or an `@property` restyles every
+  element. Register shared properties in `theme.css`, never beside a component only one room uses.
 
 Tap to settled in Chromium's iPhone emulation, with a 4× slower CPU, 12 Mbps and 70 ms latency: the
 first change fell from 1.4 s to 0.7–0.8 s, frames that a software-drawn lens slows down included.
@@ -368,23 +371,28 @@ sgt install
 bunx playwright install chromium
 bun run check
 bun run build
-bun run check:browser
-bun run check:performance
-bun run measure:render
+bun cli test browser
+bun cli measure budgets
+bun cli measure render
 ```
 
 On Linux, install browser system dependencies with `bunx playwright install --with-deps chromium`.
 An existing Chrome binary can be selected with `CHROME_PATH`. Both browser commands start a local
 server for `.sergeant/out/bradenm/website/`, applying the repository's response headers and gzip compression. Stop any
-other server on port 4175 first. `bun run preview:performance` starts the same server manually.
+other server on port 4175 first. `bun cli measure serve` starts the same server manually.
 
 The Lighthouse script runs three cold mobile samples and one cold desktop sample per route,
 serially to avoid measurement contention. Mobile uses 412 × 823 at DPR 1.75, simulated 150 ms RTT,
-1638.4 Kbps throughput, and 4× CPU slowdown. Desktop uses 1350 × 940 at DPR 1, 40 ms RTT,
+1638.4 Kbps throughput, and a CPU slowdown that suits the machine. Desktop uses 1350 × 940 at DPR 1, 40 ms RTT,
 10240 Kbps throughput, and no CPU slowdown. Reports record the browser version. These are local
 lab measurements, not production field data or a simulation of Cloudflare's entire network.
 
-`measure:render` separately records five fresh browser-context samples per route and profile
+GitHub's machines differ: about half take 1.4 times as long as the rest over the same page. A fixed
+4× slowdown made the same build pass on one and fail on another. So the script first times a fixed
+piece of layout work (`machine-speed.ts`). The faster machines get 4×, and a slower one gets less, so
+each stands in for the same phone. A machine faster than those gets more. The limits do not change.
+
+`measure render` separately records five fresh browser-context samples per route and profile
 without network or CPU throttling. It starts its own server on an available port and writes
 raw samples, document hashes, environment details, medians and p75 values to `artifacts/render/`.
 It records first paint, largest paint, response start, DOM readiness, window load, font completion
@@ -392,9 +400,9 @@ and layout shift without screenshots or induced interaction during the measureme
 last candidate observed through three seconds after window load. Mobile is emulation on the
 same desktop hardware; browser process, operating-system and GPU caches may be warm.
 
-Use `RENDER_OUTPUT=artifacts/render/baseline bun run measure:render` to retain a comparison,
-or `BASE_URL=https://bradenm.co.uk bun run measure:render` to sample a deployment. An external
-sample does not establish that the deployed source matches this worktree. `RENDER_SAMPLES`
+Use `bun cli measure render --output artifacts/render/baseline` to retain a comparison,
+or `bun cli measure render --url https://bradenm.co.uk` to sample a deployment. An external
+sample does not establish that the deployed source matches this worktree. `--samples`
 changes the sample count. The command fails on missing metrics or page/request errors; its
 per-metric 100 ms comparisons are informational, not a new network budget. First contentful
 paint is a [visual milestone](https://web.dev/articles/fcp); the

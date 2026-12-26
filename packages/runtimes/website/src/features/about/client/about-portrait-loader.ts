@@ -60,6 +60,15 @@ function requestPortrait(root: HTMLElement) {
   return true;
 }
 
+function clearTouch() {
+  if (requestedTouch) {
+    delete requestedTouch.dataset["enhancementTouchX"];
+    delete requestedTouch.dataset["enhancementTouchY"];
+    requestedTouch = undefined;
+  }
+  touch = undefined;
+}
+
 /**
  * The complete SSR print needs no import, network request, or GPU until a
  * person is present. A mouse moving anywhere on the sheet warms the live print
@@ -104,14 +113,6 @@ export function bindVisiblePortraitLifecycle() {
     }
     touch = undefined;
   });
-  const clearTouch = () => {
-    if (requestedTouch) {
-      delete requestedTouch.dataset["enhancementTouchX"];
-      delete requestedTouch.dataset["enhancementTouchY"];
-      requestedTouch = undefined;
-    }
-    touch = undefined;
-  };
   document.addEventListener("pointerup", clearTouch);
   document.addEventListener("pointercancel", clearTouch);
   document.addEventListener("keydown", (event) => {
