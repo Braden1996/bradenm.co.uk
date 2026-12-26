@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 
-import { paperOverscrollColumnHeight } from "@bradenm/browser-kit/paper-overscroll-renderer";
+import { paperOverscrollColumnHeight } from "@bradenm/browser-kit/paper-overscroll-shape";
 
 import { holdPull, scrollFromEnd } from "./testing/paper";
 
@@ -496,22 +496,22 @@ test.describe("on a phone", () => {
 
 async function controlWashDecode(page: Page, fails: boolean) {
   await page.addInitScript((shouldReject) => {
-    // Call the saved decoder with its original image receiver.
-    const decode = HTMLImageElement.prototype.decode;
-    HTMLImageElement.prototype.decode = function () {
-      if (!this.src.includes("/generated/paper-wash")) return decode.call(this);
-      document.documentElement.dataset["paperWashDecode"] = shouldReject ? "failed" : "pending";
-      if (shouldReject) return Promise.reject(new Error("Deliberate wash decode failure"));
-      return new Promise<void>((resolve, reject) => {
-        document.addEventListener(
-          "test:release-wash-decode",
-          () => {
-            void decode.call(this).then(resolve, reject);
-          },
-          { once: true },
-        );
-      });
-    };
+    // The real method stays on the image under another name, so the stand-in can still call it.
+    const original = Object.getOwnPropertyDescriptor(HTMLImageElement.prototype, "decode");
+    if (!original) throw new Error("The browser has no decode to stand in for");
+    Object.defineProperty(HTMLImageElement.prototype, "originalDecode", original);
+    Object.defineProperty(HTMLImageElement.prototype, "decode", {
+      async value(this: HTMLImageElement & { originalDecode: HTMLImageElement["decode"] }) {
+        if (this.src.includes("/generated/paper-wash")) {
+          document.documentElement.dataset["paperWashDecode"] = shouldReject ? "failed" : "pending";
+          if (shouldReject) throw new Error("Deliberate wash decode failure");
+          await new Promise((resolve) => {
+            document.addEventListener("test:release-wash-decode", resolve, { once: true });
+          });
+        }
+        await this.originalDecode();
+      },
+    });
   }, fails);
 }
 

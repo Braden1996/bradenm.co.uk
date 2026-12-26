@@ -36,8 +36,7 @@
     "bookshelf:covers:upgrade": "bun run --cwd packages/runtimes/website bookshelf:covers --upgrade",
     "bookshelf:metadata": "bun run --cwd packages/runtimes/website bookshelf:metadata",
     "portrait:silhouette": "bun run --cwd packages/runtimes/website portrait:silhouette",
-    "site:images": "bun run --cwd packages/runtimes/website site:images",
-    "rulesync:generate": "rulesync generate"
+    "site:images": "bun run --cwd packages/runtimes/website site:images"
   },
   "devDependencies": {
     "@playwright/test": "catalog:",
@@ -49,7 +48,6 @@
     "astro": "catalog:",
     "oxlint": "1.95.0",
     "oxlint-tsgolint": "7.0.2009",
-    "rulesync": "16.9.1",
     "sharp": "catalog:",
     "syncpack": "15.6.0",
     "typescript": "6.0.3"

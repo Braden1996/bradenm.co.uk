@@ -13,15 +13,17 @@ async function settledRoom(page: Page, room: "letter" | "bookshelf") {
 test("confirmed WebGL failure makes later dog and room interactions static", async ({ page }) => {
   await page.addInitScript(() => {
     // The wrapper forwards the calling canvas with Function.call.
-    const original = HTMLCanvasElement.prototype.getContext;
+    const original = Object.getOwnPropertyDescriptor(HTMLCanvasElement.prototype, "getContext");
+    if (!original) throw new Error("The browser has no getContext to stand in for");
+    Object.defineProperty(HTMLCanvasElement.prototype, "originalGetContext", original);
     Object.defineProperty(HTMLCanvasElement.prototype, "getContext", {
       value(
-        this: HTMLCanvasElement,
+        this: HTMLCanvasElement & { originalGetContext: HTMLCanvasElement["getContext"] },
         contextId: string,
         options?: CanvasRenderingContext2DSettings | WebGLContextAttributes,
       ) {
         if (contextId === "webgl2") return null;
-        return original.call(this, contextId, options);
+        return this.originalGetContext(contextId, options);
       },
     });
   });

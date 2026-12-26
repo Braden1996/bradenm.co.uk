@@ -7,8 +7,9 @@ import { fileURLToPath } from "node:url";
 import sharp from "sharp";
 import { array, number, object, parse, record, string } from "valibot";
 
-import { signatureDogFrame, type DogGaze } from "./signature-dog";
+import { signatureDogFrame } from "./signature-dog";
 import { createSignatureDogVertices, decodeSignatureDogMotion, signatureDogVertices } from "./signature-dog-morph";
+import type { DogGaze } from "./signature-dog-turn";
 
 const assetDirectory = new URL("../../../../public/about/signature/", import.meta.url);
 const metadata = parse(

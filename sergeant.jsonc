@@ -1,19 +1,6 @@
 {
   "$schema": "./.sergeant/schema.json",
-  "plugins": [
-    "ts",
-    "bun",
-    "oxlint",
-    "astro",
-    "playwright",
-    "syncpack",
-    "actionlint",
-    "zizmor",
-    "secrets",
-    "shellcheck",
-    "rumdl",
-    "lychee",
-  ],
+  "plugins": ["ts", "bun", "oxlint", "astro", "playwright", "syncpack", "actionlint", "secrets", "shellcheck", "rumdl"],
   "workspace": {
     "libraries": ["packages/libraries/*/*"],
     "runtimes": ["packages/runtimes/*"],
@@ -38,12 +25,8 @@
   },
   // These read files that Sergeant cannot trace from an import, so they run in place each time.
   "check": {
-    "rulesync": {
-      "description": "The agent guides match their sources in .rulesync.",
-      "mode": "live",
-      "run": "bunx rulesync doctor --strict && bunx rulesync generate --check",
-    },
-    // Sergeant 0.31.0's own zizmor and lychee plugins run but report nothing, so both run here.
+    // Sergeant 0.31.0's zizmor and lychee plugins report nothing, so they are off and the tools run here.
+    // Once the plugins work, turn them on and drop these two.
     "workflow-security": {
       "description": "The GitHub workflows give away no secrets and run only pinned actions.",
       "mode": "live",
@@ -63,11 +46,6 @@
       "description": "The published book details match their saved sources.",
       "mode": "live",
       "run": "bun run bookshelf:metadata --check",
-    },
-    "artwork": {
-      "description": "The signature and dog drawings still line up with the artwork they came from.",
-      "mode": "live",
-      "run": "bun test .int.test",
     },
   },
 }

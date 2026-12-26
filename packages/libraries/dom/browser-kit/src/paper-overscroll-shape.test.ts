@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
-import { paperOverscrollColumnHeight } from "./paper-overscroll-renderer";
+import { paperOverscrollColumnHeight } from "./paper-overscroll-shape";
 
 for (const canvasHeight of [182, 212]) {
   describe(`paper wash in a ${canvasHeight}px viewport decoration`, () => {

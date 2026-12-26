@@ -5,8 +5,6 @@ node_modules/
 *.tsbuildinfo
 __pycache__/
 *.py[cod]
-rulesync.local.jsonc
-.rulesync/rules/*.local.md
 .claude/
 .claude/settings.local.json
 .cursor/

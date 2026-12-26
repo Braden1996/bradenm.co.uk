@@ -1,8 +1,8 @@
 {
   "name": "@bradenm/website",
   "kind": "astro:app",
-  // Lint reads the types Astro generates in `.astro`, which no cache key covers.
-  "uncached": true,
+  // Lint reads the types Astro generates in `.astro`, which no cache key covers. Only these files need them.
+  "uncached": ["src/features/about/lib/career-data.ts", "src/features/about/lib/career-view-model.ts"],
   "dependencies": [
     "@bradenm/book-atlas",
     "@bradenm/bookshelf",

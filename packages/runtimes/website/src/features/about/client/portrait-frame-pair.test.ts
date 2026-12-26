@@ -1,6 +1,7 @@
 import { describe, expect, test } from "bun:test";
 
-import { createFramePairLoader, framePairAt } from "./frame-pair-loader";
+import { createFramePairLoader } from "./frame-pair-loader";
+import { framePairAt } from "./frame-pair-timing";
 
 async function flush() {
   await new Promise<void>((resolve) => {
