@@ -1,21 +1,19 @@
-import { frontAboutStrokes, MEDIA_TO_STAGE_X, rearAboutBlocks } from "./about-blocks";
-import type { BrushPoint } from "./about-brush-path";
+import { PHOTO_SHIFT, PHOTO_ZOOM } from "@bradenm/portrait-canvas/look";
+import type { BrushPoint } from "@bradenm/portrait-dots/brush-path";
+import { frontAboutStrokes, MEDIA_TO_STAGE_X, rearAboutBlocks } from "@bradenm/portrait-dots/collage";
+import { HALF_HEIGHT, HALF_WIDTH } from "@bradenm/portrait-dots/frame";
+import { smoothstep } from "@bradenm/portrait-dots/story-pose";
+
 import { CONTACT_ALPHA, createSmearTrail, HEIGHT, WIDTH, type SmearContact, type SmearMark } from "./about-smear-trail";
 
 const MAX_ALPHA = 0.18;
-// Match the framing and gap in typogravure-renderer / typogravure-shaders.
-const FRAMING = [1.03, -0.008, 0] as const;
+/** Bare paper that the renderer leaves between the figure and the paint. */
 const GAP_RADIUS = 12;
 
 interface PixelSurface {
   width: number;
   height: number;
-  data: Uint8ClampedArray;
-}
-
-function smoothstep(low: number, high: number, value: number) {
-  const t = Math.max(0, Math.min(1, (value - low) / (high - low)));
-  return t * t * (3 - 2 * t);
+  data: Uint8ClampedArray | Uint8Array;
 }
 
 function hash(x: number, y: number) {
@@ -91,60 +89,43 @@ const HORIZONTAL_MASK = [
   [1, 0],
 ] as const;
 
-/** Persistent, low-opacity dry smears, composited behind the moving dark ink. */
-export function createPortraitPaintSmear(images: {
-  green: HTMLImageElement;
-  blue: HTMLImageElement;
-  foot: HTMLImageElement;
-  propSupport: HTMLImageElement;
-}) {
+/**
+ * Persistent, low-opacity dry smears, composited behind the moving dark ink.
+ * @param shapes the outlines of the arm, spoon and body, as `growDots` returns them.
+ */
+export function createPortraitPaintSmear(
+  images: Record<"green" | "blue" | "foot", HTMLImageElement>,
+  shapes: Uint8Array,
+) {
   const { canvas, context } = makeCanvas(WIDTH, HEIGHT);
   const pixels = context.createImageData(WIDTH, HEIGHT);
   const grain = new Uint8Array(WIDTH * HEIGHT);
   for (let y = 0; y < HEIGHT; y += 1) {
     for (let x = 0; x < WIDTH; x += 1) grain[y * WIDTH + x] = hash(x, y) * 255;
   }
+  const outlines: PixelSurface = { data: shapes, width: HALF_WIDTH, height: HALF_HEIGHT };
   const palette = [
     { rect: frontAboutStrokes.foot.rect, surface: readImage(images.foot), rear: false },
     { rect: rearAboutBlocks.blue.rect, surface: readImage(images.blue), rear: true },
     { rect: rearAboutBlocks.green.rect, surface: readImage(images.green), rear: true },
   ];
-  const support = readImage(images.propSupport);
-  const matteCanvas = makeCanvas(1200, 800, true);
-  let source: CanvasImageSource | undefined;
-  let matte: PixelSurface | undefined;
-  let matteDirty = false;
   let dirtyLeft = WIDTH;
   let dirtyTop = HEIGHT;
   let dirtyRight = 0;
   let dirtyBottom = 0;
 
-  function ensureMatte() {
-    if (!matteDirty || !source) return;
-    // Only read the packed matte after a real paint-texture contact. Ordinary
-    // dot motion and idle video scrubbing never copy these pixels to the CPU.
-    matteCanvas.context.clearRect(0, 0, 1200, 800);
-    matteCanvas.context.drawImage(source, -1200, 0, 2400, 800);
-    matte = matteCanvas.context.getImageData(0, 0, 1200, 800);
-    matteDirty = false;
-  }
-
-  function matteAt(x: number, y: number) {
-    const u = Math.max(0.001, Math.min(0.999, ((x - MEDIA_TO_STAGE_X) / 1200 - 0.5) / FRAMING[0] + 0.5 + FRAMING[1]));
-    const v = Math.max(0.001, Math.min(0.999, (y / HEIGHT - 0.5) / FRAMING[0] + 0.5 + FRAMING[2]));
-    return smoothstep(
-      0.04,
-      0.92,
-      Math.max(matte ? channelAt(matte, u, v, 0) / 255 : 1, channelAt(support, u, v, 0) / 255),
-    );
+  /** How much of the arm or the body is at a place on the stage. */
+  function figureAt(x: number, y: number) {
+    const u = ((x - MEDIA_TO_STAGE_X) / 1200 - 0.5) / PHOTO_ZOOM + 0.5 - PHOTO_SHIFT;
+    const v = (y / HEIGHT - 0.5) / PHOTO_ZOOM + 0.5;
+    return Math.max(channelAt(outlines, u, v, 0), channelAt(outlines, u, v, 2)) / 255;
   }
 
   function visibilityAt(x: number, y: number) {
-    ensureMatte();
-    let mask = matteAt(x, y);
+    let mask = figureAt(x, y);
     for (let index = 0; index < 8; index += 1) {
       const angle = (index * Math.PI) / 4;
-      mask = Math.max(mask, matteAt(x + Math.cos(angle) * GAP_RADIUS, y + Math.sin(angle) * GAP_RADIUS));
+      mask = Math.max(mask, figureAt(x + Math.cos(angle) * GAP_RADIUS, y + Math.sin(angle) * GAP_RADIUS));
     }
     return (1 - smoothstep(0.05, 0.55, mask)) * ramp(x / WIDTH, HORIZONTAL_MASK) * ramp(y / HEIGHT, VERTICAL_MASK);
   }
@@ -212,10 +193,6 @@ export function createPortraitPaintSmear(images: {
   const trail = createSmearTrail(sample, deposit);
   return {
     canvas,
-    updateSource(nextSource: CanvasImageSource) {
-      source = nextSource;
-      matteDirty = true;
-    },
     move(from: BrushPoint, to: BrushPoint) {
       dirtyLeft = WIDTH;
       dirtyTop = HEIGHT;

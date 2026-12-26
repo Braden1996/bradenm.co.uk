@@ -1,0 +1,17 @@
+{
+  "name": "@bradenm/portrait-canvas",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Draws the portrait's crowd of dots in WebGL.",
+  "type": "module",
+  "exports": {
+    "./types/*": "./types/*.d.ts",
+    "./*": "./src/*.ts"
+  },
+  "dependencies": {
+    "@bradenm/portrait-dots": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/bun": "catalog:"
+  }
+}

@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 const enhancementAsset =
-  /portrait-packed|portrait-correspondence|glyph-atlas|prop-support|about-portrait\.[^/]+\.js|signature-dog-(?:seated|lying|transition|motion)\.[a-f0-9]+\.(?:webp|png)/;
+  /portrait-worker|figure-[^/]+\.bin|about-portrait\.[^/]+\.js|signature-dog-(?:seated|lying|transition|motion)\.[a-f0-9]+\.(?:webp|png)/;
 
 test("mobile foreground paint preloads one responsive candidate and preserves its authored geometry", async ({
   browser,
@@ -32,7 +32,7 @@ test("mobile foreground paint preloads one responsive candidate and preserves it
         if (!source || !descriptor) throw new Error("Paint candidates need a URL and width");
         return { source: new URL(source, location.href).href, width: Number.parseInt(descriptor, 10) };
       });
-      const fullSource = new URL(image.dataset["paintSrc"] ?? "", location.href).href;
+      const fullSource = candidates.at(-1)?.source;
       const preload = [...document.querySelectorAll<HTMLLinkElement>('link[rel="preload"]')].find(
         (link) => link.href === fullSource,
       );

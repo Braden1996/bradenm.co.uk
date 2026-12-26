@@ -39,8 +39,6 @@ function displacedDots(page: Page) {
 }
 
 test("hover parts the portrait dots without pressing, then they spring home", async ({ page }) => {
-  // Keep the image fixed so only the kinetic cursor can move these dots.
-  await page.route("**/*.mp4*", (route) => route.abort());
   await page.goto("/");
   await page.waitForLoadState("networkidle");
   const portrait = page.locator(".about-portrait");

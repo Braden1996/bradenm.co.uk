@@ -1,0 +1,17 @@
+{
+  "name": "@bradenm/portrait-dots",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Turns a picture into a crowd of dots, and says where a story moves them.",
+  "type": "module",
+  "exports": {
+    "./*": "./src/*.ts"
+  },
+  "dependencies": {
+    "@bradenm/maths": "workspace:*",
+    "@bradenm/paper": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/bun": "catalog:"
+  }
+}

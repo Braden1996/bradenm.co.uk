@@ -10,6 +10,8 @@
     "@bradenm/maths",
     "@bradenm/paper",
     "@bradenm/paper-images",
+    "@bradenm/portrait-canvas",
+    "@bradenm/portrait-dots",
     "@bradenm/signature",
   ],
 }

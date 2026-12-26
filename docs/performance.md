@@ -5,6 +5,24 @@ The menu fetches and caches the destination document on pointer or keyboard inte
 styles, mounts its known feature modules, and then transitions between the rooms. Failed fetches
 fall back to ordinary navigation. Both routes also work without JavaScript.
 
+## The portrait grown from dots — 26 December 2026
+
+The live portrait no longer plays frames. A worker grows its dots from small pictures of ink, and the
+graphics card moves them ([how it works](portrait.md)).
+
+- **Far less to fetch.** Waking it takes 68 KB of pictures and 26 KB of code, where the frame clips,
+  their atlases and the correspondence map came to 2.9 MB. A visit that never wakes it is unchanged.
+- **Phones get the dots too.** With so little to fetch, they start a second after the first touch has
+  ended, once the page is idle. They never start during a scroll or a tap.
+- **No work when nobody is looking.** Drawing stops nine seconds after the last movement, out of view,
+  in a hidden tab, and on the shelf.
+- **The shelf is as light as before.** The dots that become books are drawn in the portrait's canvas,
+  over a room that has already changed. Opening `/bookshelf` itself loads none of it.
+
+Local Lighthouse, median of three on mobile: home 99 with LCP at 2.03 s, bookshelf 100 with LCP at 1.59 s.
+Desktop scores 100 and 99. Blocking time stays under 50 ms and CLS is zero. No phone and no
+real graphics card were available for frame rates.
+
 ## Career notes — 25 December 2026
 
 A tapped name opens its note already painted, and nothing else runs while it arrives.
@@ -330,7 +348,7 @@ The generated reports are intentionally ignored by Git and uploaded by CI.
 - Generated textures, fonts, and signature assets carry content hashes and immutable caching.
   The [font build](../fonts/readme.md) also applies a verified lossless WOFF2 transform and
   reproduces the committed font files without changing their glyphs or typography.
-  Existing geometry, the small portrait occlusion mask, and the tiny paper grain remain in the
+  Existing geometry and the tiny paper grain remain in the
   server-rendered page. The letter's tiny underlines also stay inline to avoid nine separate
   requests. Hidden career decoration and overscroll artwork load when used.
 - Scrub masks load and decode on navigation intent. The current room stays readable until the
@@ -355,9 +373,8 @@ The generated reports are intentionally ignored by Git and uploaded by CI.
 | Light  | Coarse pointer, slow connection, or reported low capacity | Desktop 3D with reduced resolution; mobile grid, 3D open book; short room glide     |
 | Full   | Remaining devices                                         | Desktop 3D; mobile grid; intent-triggered artwork and the original scrub transition |
 
-Missing connection, memory, or processor information is treated as unknown. Vertical touch
-scrolling does not start the portrait. Its printed image remains until the first canvas frame is
-ready. Context loss restores that image and accessible image semantics. Shader compilation uses
+Missing connection, memory, or processor information is treated as unknown. A vertical swipe
+over the portrait only scrolls. Its printed image remains until the first canvas frame is ready. Context loss restores that image and accessible image semantics. Shader compilation uses
 parallel completion checks where available and yields between compilation stages otherwise.
 Confirmed context failure switches the shared policy to static for the current document; it is
 discovered during an intended effect, without a speculative first-paint WebGL probe. An artwork

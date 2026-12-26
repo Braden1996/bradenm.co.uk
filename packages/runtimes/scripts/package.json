@@ -7,7 +7,11 @@
   "dependencies": {
     "@bradenm/book-atlas": "workspace:*",
     "@bradenm/bookshelf": "workspace:*",
+    "@bradenm/maths": "workspace:*",
     "@bradenm/paper": "workspace:*",
+    "@bradenm/paper-images": "workspace:*",
+    "@bradenm/portrait-canvas": "workspace:*",
+    "@bradenm/portrait-dots": "workspace:*",
     "@bradenm/signature": "workspace:*",
     "@playwright/test": "catalog:",
     "@stricli/core": "catalog:",

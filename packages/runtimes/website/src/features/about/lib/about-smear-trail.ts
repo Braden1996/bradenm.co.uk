@@ -1,4 +1,4 @@
-import type { BrushPoint } from "./about-brush-path";
+import type { BrushPoint } from "@bradenm/portrait-dots/brush-path";
 
 export const WIDTH = 1440;
 export const HEIGHT = 800;

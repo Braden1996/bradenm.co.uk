@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 
 const motionAsset =
-  /portrait-packed|portrait-correspondence|glyph-atlas|prop-support|room-drain-|signature-dog-(?:seated|lying|transition|motion)\.[a-f0-9]+\.(?:webp|png)/;
+  /portrait-worker|figure-[^/]+\.bin|room-drain-|signature-dog-(?:seated|lying|transition|motion)\.[a-f0-9]+\.(?:webp|png)/;
 
 async function settledRoom(page: Page, room: "letter" | "bookshelf") {
   const stage = page.locator("[data-about-rooms]");
@@ -52,7 +52,7 @@ test("confirmed WebGL failure makes later dog and room interactions static", asy
 });
 
 test("a failed portrait asset does not disable the independent dog artwork", async ({ page }) => {
-  await page.route("**/*glyph-atlas*", (route) => route.abort("failed"));
+  await page.route("**/figure-*.bin", (route) => route.abort("failed"));
   await page.goto("/");
   const portrait = page.locator(".about-portrait");
   await portrait.focus();
@@ -69,7 +69,7 @@ test("a late portrait import waits for its cached room to become active again", 
   let heldImports = 0;
   const portraitAssets: string[] = [];
   page.on("request", (request) => {
-    if (/portrait-packed|portrait-correspondence|glyph-atlas|prop-support/.test(request.url())) {
+    if (/portrait-worker|figure-[^/]+\.bin/.test(request.url())) {
       portraitAssets.push(request.url());
     }
   });

@@ -1,5 +1,14 @@
 {
   "name": "@bradenm/scripts",
   "kind": "ts:node",
-  "dependencies": ["@bradenm/book-atlas", "@bradenm/bookshelf", "@bradenm/paper", "@bradenm/signature"],
+  "dependencies": [
+    "@bradenm/book-atlas",
+    "@bradenm/bookshelf",
+    "@bradenm/maths",
+    "@bradenm/paper",
+    "@bradenm/paper-images",
+    "@bradenm/portrait-canvas",
+    "@bradenm/portrait-dots",
+    "@bradenm/signature",
+  ],
 }

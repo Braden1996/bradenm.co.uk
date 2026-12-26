@@ -39,6 +39,16 @@
         "@types/bun": "catalog:",
       },
     },
+    "packages/libraries/dom/portrait-canvas": {
+      "name": "@bradenm/portrait-canvas",
+      "version": "0.0.0",
+      "dependencies": {
+        "@bradenm/portrait-dots": "workspace:*",
+      },
+      "devDependencies": {
+        "@types/bun": "catalog:",
+      },
+    },
     "packages/libraries/node/paper-images": {
       "name": "@bradenm/paper-images",
       "version": "0.0.0",
@@ -78,6 +88,17 @@
         "@types/bun": "catalog:",
       },
     },
+    "packages/libraries/pure/portrait-dots": {
+      "name": "@bradenm/portrait-dots",
+      "version": "0.0.0",
+      "dependencies": {
+        "@bradenm/maths": "workspace:*",
+        "@bradenm/paper": "workspace:*",
+      },
+      "devDependencies": {
+        "@types/bun": "catalog:",
+      },
+    },
     "packages/libraries/pure/signature": {
       "name": "@bradenm/signature",
       "version": "0.0.0",
@@ -91,7 +112,11 @@
       "dependencies": {
         "@bradenm/book-atlas": "workspace:*",
         "@bradenm/bookshelf": "workspace:*",
+        "@bradenm/maths": "workspace:*",
         "@bradenm/paper": "workspace:*",
+        "@bradenm/paper-images": "workspace:*",
+        "@bradenm/portrait-canvas": "workspace:*",
+        "@bradenm/portrait-dots": "workspace:*",
         "@bradenm/signature": "workspace:*",
         "@playwright/test": "catalog:",
         "@stricli/core": "catalog:",
@@ -118,6 +143,8 @@
         "@bradenm/maths": "workspace:*",
         "@bradenm/paper": "workspace:*",
         "@bradenm/paper-images": "workspace:*",
+        "@bradenm/portrait-canvas": "workspace:*",
+        "@bradenm/portrait-dots": "workspace:*",
         "@bradenm/signature": "workspace:*",
         "astro": "catalog:",
         "sharp": "catalog:",
@@ -231,6 +258,10 @@
     "@bradenm/paper": ["@bradenm/paper@workspace:packages/libraries/pure/paper"],
 
     "@bradenm/paper-images": ["@bradenm/paper-images@workspace:packages/libraries/node/paper-images"],
+
+    "@bradenm/portrait-canvas": ["@bradenm/portrait-canvas@workspace:packages/libraries/dom/portrait-canvas"],
+
+    "@bradenm/portrait-dots": ["@bradenm/portrait-dots@workspace:packages/libraries/pure/portrait-dots"],
 
     "@bradenm/scripts": ["@bradenm/scripts@workspace:packages/runtimes/scripts"],
 

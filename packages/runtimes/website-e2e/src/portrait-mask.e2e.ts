@@ -44,9 +44,7 @@ for (const dpr of [1, 2]) {
     test.use({ deviceScaleFactor: dpr });
 
     test("activation preserves face and shoulder cuts and their painted shadows", async ({ page }) => {
-      // Keyboard activation and an unavailable video isolate the first print
-      // from both sequence motion and the kinetic cursor.
-      await page.route("**/*.mp4*", (route) => route.abort());
+      // Woken by the keyboard, the arm keeps its first pose and nothing brushes the dots.
       await page.goto("/");
       await page.waitForLoadState("networkidle");
       await page.mouse.move(5, 900);
@@ -81,8 +79,8 @@ for (const dpr of [1, 2]) {
       const paintTone: RegionMeasurements = { face: [], shoulder: [] };
 
       // Sample the blue edge alongside the face, away from the block's own
-      // outer edges. The previous unframed mask jumped 4–8 CSS pixels here.
-      for (let sourceY = 220; sourceY <= 360; sourceY += 8) {
+      // outer edges and above the shoulder, where the edge runs nearly level. The previous unframed mask jumped 4–8 CSS pixels here.
+      for (let sourceY = 164; sourceY <= 292; sourceY += 8) {
         const y = yAt(sourceY);
         const edges = prints.map((print) =>
           paintEdge(
@@ -99,8 +97,10 @@ for (const dpr of [1, 2]) {
         if (first === undefined || second === undefined) throw new Error("Missing face edge");
         displacement.face.push(Math.abs(first - second) / dpr);
         for (const distance of [2, 4, 6]) {
-          const x = Math.max(first, second) + distance * dpr;
-          paintTone.face.push(luminance(livePrint, x, y) - luminance(staticPrint, x, y));
+          // Each from its own edge: the browser rounds an image and a canvas to
+          // pixels differently, and the shadow is steepest here.
+          const inset = distance * dpr;
+          paintTone.face.push(luminance(livePrint, second + inset, y) - luminance(staticPrint, first + inset, y));
         }
       }
 
@@ -123,8 +123,8 @@ for (const dpr of [1, 2]) {
         if (first === undefined || second === undefined) throw new Error("Missing shoulder edge");
         displacement.shoulder.push(Math.abs(first - second) / dpr);
         for (const distance of [2, 4, 6]) {
-          const y = Math.min(first, second) - distance * dpr;
-          paintTone.shoulder.push(luminance(livePrint, x, y) - luminance(staticPrint, x, y));
+          const inset = distance * dpr;
+          paintTone.shoulder.push(luminance(livePrint, x, second - inset) - luminance(staticPrint, x, first - inset));
         }
       }
 

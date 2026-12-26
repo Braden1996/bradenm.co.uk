@@ -1,0 +1,7 @@
+{
+  "name": "@bradenm/portrait-canvas",
+  "kind": "ts:dom",
+  "dependencies": ["@bradenm/portrait-dots"],
+  // `bun cli portrait poster` bundles this file and runs it in a page.
+  "unused": { "entries": ["src/poster.effect.ts"] },
+}

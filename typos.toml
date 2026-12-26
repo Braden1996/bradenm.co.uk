@@ -1,9 +1,7 @@
 [default.extend-words]
-# GLSL and Three.js names, and a DOM event.
+# GLSL and Three.js names.
 ba = "ba"
 Lod = "Lod"
 metalness = "metalness"
-seeked = "seeked"
-# The end of "2nd", and a TouchDesigner family.
+# The end of "2nd".
 nd = "nd"
-PN = "PN"

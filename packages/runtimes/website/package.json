@@ -4,9 +4,6 @@
   "private": true,
   "description": "The Astro site at bradenm.co.uk.",
   "type": "module",
-  "scripts": {
-    "portrait:silhouette": "node scripts/sync-portrait-silhouette.effect.mjs"
-  },
   "dependencies": {
     "@bradenm/book-atlas": "workspace:*",
     "@bradenm/bookshelf": "workspace:*",
@@ -14,6 +11,8 @@
     "@bradenm/maths": "workspace:*",
     "@bradenm/paper": "workspace:*",
     "@bradenm/paper-images": "workspace:*",
+    "@bradenm/portrait-canvas": "workspace:*",
+    "@bradenm/portrait-dots": "workspace:*",
     "@bradenm/signature": "workspace:*",
     "astro": "catalog:",
     "sharp": "catalog:",
