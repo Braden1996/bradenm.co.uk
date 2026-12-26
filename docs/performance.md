@@ -383,9 +383,14 @@ other server on port 4175 first. `bun cli measure serve` starts the same server 
 
 The Lighthouse script runs three cold mobile samples and one cold desktop sample per route,
 serially to avoid measurement contention. Mobile uses 412 × 823 at DPR 1.75, simulated 150 ms RTT,
-1638.4 Kbps throughput, and 4× CPU slowdown. Desktop uses 1350 × 940 at DPR 1, 40 ms RTT,
+1638.4 Kbps throughput, and a CPU slowdown that suits the machine. Desktop uses 1350 × 940 at DPR 1, 40 ms RTT,
 10240 Kbps throughput, and no CPU slowdown. Reports record the browser version. These are local
 lab measurements, not production field data or a simulation of Cloudflare's entire network.
+
+GitHub's machines differ: about half take 1.4 times as long as the rest over the same page. A fixed
+4× slowdown made the same build pass on one and fail on another. So the script first times a fixed
+piece of layout work (`machine-speed.ts`). The faster machines get 4×, and a slower one gets less, so
+each stands in for the same phone. A machine faster than those gets more. The limits do not change.
 
 `measure render` separately records five fresh browser-context samples per route and profile
 without network or CPU throttling. It starts its own server on an available port and writes
