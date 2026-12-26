@@ -1,30 +1,24 @@
 ---
 import IconicIcon from "../atoms/iconic-icon.astro";
 import InlineLogoMark from "../atoms/inline-logo-mark.astro";
-import type { IconicIconName } from "../../icons/iconic";
 
 interface Props {
-  cardId?: string;
   external?: boolean;
-  href?: string;
-  icon?: IconicIconName;
+  href: string;
   label: string;
   logoFit?: "contain" | "cover";
   logoHeight?: number;
   logoPosition?: "center" | "left";
-  logoSrc?: string;
+  logoSrc: string;
   /** `tile` frames the artwork in a squircle; `glyph` draws a silhouette bare. */
   logoVariant?: "glyph" | "tile";
   logoWidth?: number;
-  popoverId?: string;
   suffix?: string | undefined;
 }
 
 const {
-  cardId,
   external = false,
   href,
-  icon,
   label,
   logoFit = "cover",
   logoHeight = 32,
@@ -32,23 +26,8 @@ const {
   logoSrc,
   logoVariant = "tile",
   logoWidth = 32,
-  popoverId,
   suffix,
 } = Astro.props;
-const controlledId = popoverId ?? cardId;
-const isInteractive = Boolean(controlledId || href);
-const Tag = isInteractive ? "a" : "span";
-const hasCustomMark = Astro.slots.has("mark");
-
-if (cardId && popoverId) {
-  throw new Error(`inline-logo-chip ${label} cannot control two disclosures`);
-}
-
-if ([icon, logoSrc, hasCustomMark].filter(Boolean).length !== 1) {
-  throw new Error(`inline-logo-chip ${label} needs exactly one icon, logo or mark slot`);
-}
-
-const resolvedLogoSrc = logoSrc ?? "";
 ---
 
 {
@@ -60,43 +39,22 @@ const resolvedLogoSrc = logoSrc ?? "";
     suffix rides inside the chip's no-wrap box (outside the underlined label) so
     a line can never break between a name and its comma. */
 }
-<Tag
-  class:list={["inline-logo-chip", isInteractive && "inline-logo-chip--interactive"]}
-  href={href ?? (controlledId ? `#${controlledId}` : undefined)}
+<a
+  class="inline-logo-chip"
+  href={href}
   aria-label={external ? `${label} (opens in a new tab)` : undefined}
-  aria-controls={controlledId}
-  aria-expanded={controlledId ? "false" : undefined}
-  aria-haspopup={popoverId ? "dialog" : undefined}
-  data-inline-entity
-  data-career-entity={cardId ? "" : undefined}
-  data-inline-popover-trigger={popoverId ? "" : undefined}
   rel={external ? "noopener noreferrer" : undefined}
   target={external ? "_blank" : undefined}
 >
-  <span
-    class:list={[
-      "inline-logo-chip__mark",
-      icon && `inline-logo-chip__mark--${icon}`,
-      hasCustomMark && "inline-logo-chip__mark--custom",
-    ]}
-    aria-hidden="true"
-  >
-    {
-      hasCustomMark ? (
-        <slot name="mark" />
-      ) : icon ? (
-        <IconicIcon name={icon} />
-      ) : (
-        <InlineLogoMark
-          src={resolvedLogoSrc}
-          width={logoWidth}
-          height={logoHeight}
-          fit={logoFit}
-          position={logoPosition}
-          variant={logoVariant}
-        />
-      )
-    }
+  <span class="inline-logo-chip__mark" aria-hidden="true">
+    <InlineLogoMark
+      src={logoSrc}
+      width={logoWidth}
+      height={logoHeight}
+      fit={logoFit}
+      position={logoPosition}
+      variant={logoVariant}
+    />
   </span>
   <span class="inline-logo-chip__label">{label}</span>
   {
@@ -107,7 +65,7 @@ const resolvedLogoSrc = logoSrc ?? "";
     )
   }
   {suffix && <span class="inline-logo-chip__suffix">{suffix}</span>}
-</Tag>
+</a>
 
 <style>
   .inline-logo-chip {
@@ -127,10 +85,6 @@ const resolvedLogoSrc = logoSrc ?? "";
     -webkit-tap-highlight-color: transparent;
   }
 
-  .inline-logo-chip--interactive {
-    cursor: pointer;
-  }
-
   .inline-logo-chip__label,
   .inline-logo-chip__suffix {
     color: currentColor;
@@ -143,7 +97,7 @@ const resolvedLogoSrc = logoSrc ?? "";
      tucked just under the baseline, where it sits with the letters and the
      descenders of y, g and p cross it — which is what lets `skip-ink` carve
      round them. Light ink, so it annotates the name without underscoring it. */
-  .inline-logo-chip--interactive .inline-logo-chip__label {
+  .inline-logo-chip__label {
     text-decoration-line: underline;
     text-decoration-thickness: max(1px, 0.05em);
     text-decoration-color: transparent;
@@ -151,8 +105,7 @@ const resolvedLogoSrc = logoSrc ?? "";
     text-decoration-skip-ink: auto;
   }
 
-  .inline-logo-chip--interactive:is(:hover, :focus-visible, [data-state="open"])
-    .inline-logo-chip__label {
+  .inline-logo-chip:is(:hover, :focus-visible) .inline-logo-chip__label {
     text-decoration-color: color-mix(in srgb, currentColor 30%, transparent);
   }
 
@@ -182,28 +135,6 @@ const resolvedLogoSrc = logoSrc ?? "";
     }
   }
 
-  /* A custom mark (an emoji, say) sizes its own width and may rise to
-     ascender height — still seated on the baseline — when cap height would
-     draw it too small to read. */
-  .inline-logo-chip__mark--custom {
-    width: auto;
-    height: 1.12cap;
-    overflow: visible;
-  }
-
-  @supports not (width: 1cap) {
-    .inline-logo-chip__mark--custom {
-      height: 0.75em;
-    }
-  }
-
-  .inline-logo-chip__mark--custom > :global(*) {
-    display: block;
-    height: 100%;
-    line-height: 1;
-  }
-
-  .inline-logo-chip__mark :global(.iconic-icon),
   .inline-logo-chip__end :global(.iconic-icon) {
     display: block;
     width: 100%;
@@ -223,21 +154,11 @@ const resolvedLogoSrc = logoSrc ?? "";
     opacity: 0.85;
   }
 
-  /* The filled X silhouette has much more optical mass than the outlined
-     social marks, so it needs a smaller drawing box to read at the same size. */
-  .inline-logo-chip__mark--x :global(.iconic-icon) {
-    transform: scale(0.72);
-  }
-
   @media (forced-colors: active) {
     .inline-logo-chip {
       outline: 1px solid CanvasText;
       outline-offset: -1px;
       background: Canvas;
-      color: CanvasText;
-    }
-
-    .inline-logo-chip--interactive {
       color: LinkText;
     }
 

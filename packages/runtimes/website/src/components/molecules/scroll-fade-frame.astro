@@ -3,16 +3,12 @@ import HazeBar from "../atoms/haze-bar.astro";
 
 interface Props {
   class?: string;
-  initialFade?: "none" | "bottom" | "both";
-  tone?: "default" | "subtle";
   mobile?: boolean;
   smooth?: boolean;
 }
 
 const {
   class: className,
-  initialFade = "none",
-  tone = "default",
   mobile = false,
   smooth = false,
   ...rest
@@ -20,12 +16,7 @@ const {
 ---
 
 <div
-  class:list={[
-    "scroll-fade-frame",
-    tone !== "default" && `scroll-fade-frame--${tone}`,
-    initialFade !== "none" && `scroll-fade-frame--initial-${initialFade}`,
-    className,
-  ]}
+  class:list={["scroll-fade-frame", className]}
   {...rest}
   data-scroll-fade-root
   data-scroll-fade-mobile={mobile || undefined}
@@ -40,8 +31,6 @@ const {
 <style>
   .scroll-fade-frame {
     --scroll-edge-height: 44px;
-    --scroll-edge-top-strength: 0;
-    --scroll-edge-bottom-strength: 1;
     --scroll-edge-top-fade-size: 0px;
     --scroll-edge-bottom-fade-size: 0px;
     position: relative;
@@ -115,16 +104,6 @@ const {
 
   .scroll-fade-frame__haze--bottom {
     --haze-bar-size: var(--scroll-edge-bottom-fade-size);
-  }
-
-  .scroll-fade-frame--initial-bottom,
-  .scroll-fade-frame--initial-both {
-    --scroll-edge-bottom-fade-size: var(--scroll-edge-height);
-  }
-
-  .scroll-fade-frame--initial-both {
-    --scroll-edge-top-strength: 1;
-    --scroll-edge-top-fade-size: var(--scroll-edge-height);
   }
 
   @media (max-width: 760px) {

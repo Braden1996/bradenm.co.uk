@@ -8,11 +8,7 @@ interface Props {
    * logo has neither, and `exactOptionalPropertyTypes` treats a missing property
    * and an explicitly undefined one as different things. */
   bezel?: LogoBezel | undefined;
-  class?: string;
-  decoding?: "async" | "auto" | "sync";
-  fetchpriority?: "auto" | "high" | "low";
   height?: number;
-  loading?: "eager" | "lazy";
   mark?: string;
   src?: string | undefined;
   width?: number;
@@ -21,11 +17,7 @@ interface Props {
 const {
   alt,
   bezel,
-  class: className,
-  decoding = "async",
-  fetchpriority,
   height,
-  loading = "lazy",
   mark,
   src,
   width,
@@ -46,7 +38,7 @@ const style = [
   .join("; ");
 ---
 
-<span class:list={["logo-squircle", className]} style={style || undefined}>
+<span class="logo-squircle" style={style || undefined}>
   <span class="logo-squircle__well">
     {
       src ? (
@@ -56,9 +48,6 @@ const style = [
           alt={alt}
           width={width}
           height={height}
-          loading={loading}
-          decoding={decoding}
-          fetchpriority={fetchpriority}
         />
       ) : (
         <span class="logo-squircle__fallback" aria-hidden="true">

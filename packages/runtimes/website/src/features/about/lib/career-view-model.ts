@@ -18,11 +18,7 @@ export type CareerImageMap = Record<
   {
     bezel?: LogoBezel;
     height?: number;
-    palette?: string[];
     src?: string;
-    viewerHeight?: number;
-    viewerSrc?: string;
-    viewerWidth?: number;
     width?: number;
   }
 >;

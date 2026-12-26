@@ -433,7 +433,6 @@ export function mountBookshelf(root: HTMLElement) {
   function hideTooltip() {
     for (const animation of tooltipAnimations) animation.cancel();
     tooltipAnimations = [];
-    hovered?.card.removeAttribute("data-hovered");
     hovered?.button.removeAttribute("aria-describedby");
     hovered = null;
     if (tooltip) tooltip.hidden = true;

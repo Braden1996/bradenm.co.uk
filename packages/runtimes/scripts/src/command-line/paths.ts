@@ -20,7 +20,6 @@ export const paths = {
   bookshelf: from("packages/libraries/pure/bookshelf/src"),
   atlas: from("packages/libraries/dom/book-atlas/src"),
   portraitCanvas: from("packages/libraries/dom/portrait-canvas/src"),
-  signatureRig: from("packages/libraries/pure/signature/src"),
   portrait: from("packages/runtimes/website/src/images/about-portrait"),
   images: from("images/source"),
   fonts: from("fonts/source"),

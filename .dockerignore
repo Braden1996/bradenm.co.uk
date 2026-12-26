@@ -5,4 +5,3 @@ artifacts
 .git
 .DS_Store
 *.tsbuildinfo
-packages/runtimes/website/public/fonts/Inter-Regular.subset.woff2

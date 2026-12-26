@@ -19,14 +19,7 @@
 
   /* Paper stock, warmest at the top of the scale. */
   --palette-paper-050: oklch(98.4% 0.011 92);
-  --palette-paper-100: oklch(97.4% 0.015 90);
-  --palette-paper-150: oklch(96.4% 0.018 88);
   --palette-paper-175: oklch(96.3% 0.0165 87);
-  --palette-paper-200: oklch(95.4% 0.022 86);
-  --palette-paper-300: oklch(93% 0.024 85);
-  --palette-paper-400: oklch(89.4% 0.026 84);
-  --palette-paper-050-95: oklch(98.4% 0.011 92 / 0.95);
-  --palette-paper-300-70: oklch(93% 0.024 85 / 0.7);
 
   /* Ink, as solid marks and as translucent washes over the stock. */
   --palette-ink-900: oklch(25.5% 0.015 74);
@@ -35,10 +28,7 @@
   --palette-ink-16: oklch(28% 0.02 74 / 0.16);
   --palette-ink-12: oklch(28% 0.02 74 / 0.12);
   --palette-ink-10: oklch(28% 0.02 74 / 0.1);
-  --palette-ink-08: oklch(28% 0.02 74 / 0.08);
   --palette-ink-07: oklch(28% 0.02 74 / 0.07);
-  --palette-ink-06: oklch(28% 0.02 74 / 0.06);
-  --palette-ink-05: oklch(28% 0.02 74 / 0.05);
   --palette-ink-04: oklch(28% 0.02 74 / 0.04);
 
   /* Specular highlights read as light catching the sheet, so they stay white. */
@@ -47,61 +37,15 @@
 
   --palette-shadow-12: oklch(32% 0.03 70 / 0.12);
   --palette-shadow-10: oklch(32% 0.03 70 / 0.1);
-  --palette-shadow-08: oklch(32% 0.03 70 / 0.08);
   --palette-shadow-06: oklch(32% 0.03 70 / 0.06);
   --palette-shadow-04: oklch(32% 0.03 70 / 0.04);
 
   --palette-link-500: oklch(44% 0.08 250);
   --palette-accent-500: oklch(45% 0.086 268);
-  --palette-accent-600: oklch(40% 0.16 270);
   --palette-accent-500-42: oklch(45% 0.086 268 / 0.42);
-  --palette-accent-500-35: oklch(45% 0.086 268 / 0.35);
 
-  /*
-   * Accent tones: ivory through clay. Amber and clay carry most of the chroma
-   * and the rest sit close to grey, which is what lets a row of them read as
-   * one family rather than as confetti.
-   */
-  --palette-tone-ivory: oklch(96.3% 0.012 80);
-  --palette-tone-sand: oklch(91.4% 0.021 75);
-  --palette-tone-sage: oklch(84.7% 0.014 135);
-  --palette-tone-mist: oklch(77.8% 0.028 238);
-  --palette-tone-steel: oklch(72% 0.043 245);
-  --palette-tone-amber: oklch(84.4% 0.107 75);
-  --palette-tone-clay: oklch(76.9% 0.089 45);
-
-  /*
-   * Tag ramps, one per tone. Every tone uses the same three lightness steps —
-   * surface 94.2%, edge 85.5%, ink 47.5% — so a tag carries the same visual
-   * weight whatever its hue, and ink on its own surface clears 5.5:1 across the
-   * whole set. Only hue and chroma vary. To add a tone, pick a hue and hold
-   * those three lightnesses; chroma is capped just short of the sRGB boundary
-   * so browsers never gamut-map and shift the hue underneath us.
-   *
-   * The tone hues are the swatch hues above, pulled apart where two swatches
-   * shared one (sand and amber both sit at 75) so tags stay tellable apart at
-   * the size they are actually rendered.
-   */
-  --palette-tag-neutral-surface: oklch(94.2% 0.006 74);
-  --palette-tag-neutral-edge: oklch(85.5% 0.011 74);
-  --palette-tag-neutral-ink: oklch(47.5% 0.016 74);
-  --palette-tag-sand-surface: oklch(94.2% 0.024 68);
-  --palette-tag-sand-edge: oklch(85.5% 0.042 68);
-  --palette-tag-sand-ink: oklch(47.5% 0.064 68);
-  --palette-tag-clay-surface: oklch(94.2% 0.03 42);
-  --palette-tag-clay-edge: oklch(85.5% 0.068 42);
   --palette-tag-clay-ink: oklch(47.5% 0.104 42);
-  --palette-tag-amber-surface: oklch(94.2% 0.042 85);
-  --palette-tag-amber-edge: oklch(85.5% 0.075 85);
-  --palette-tag-amber-ink: oklch(47.5% 0.094 85);
-  --palette-tag-sage-surface: oklch(94.2% 0.022 138);
-  --palette-tag-sage-edge: oklch(85.5% 0.039 138);
   --palette-tag-sage-ink: oklch(47.5% 0.06 138);
-  --palette-tag-mist-surface: oklch(94.2% 0.025 232);
-  --palette-tag-mist-edge: oklch(85.5% 0.044 232);
-  --palette-tag-mist-ink: oklch(47.5% 0.068 232);
-  --palette-tag-steel-surface: oklch(94.2% 0.027 255);
-  --palette-tag-steel-edge: oklch(85.5% 0.05 255);
   --palette-tag-steel-ink: oklch(47.5% 0.077 255);
 
   /* ------------------------------------------------------------ typography */
@@ -166,16 +110,6 @@
   --leading-tight: 1.2;
   --leading-snug: 1.35;
   --leading-normal: 1.5;
-  --leading-loose: 1.76;
-
-  /* ---------------------------------------------------------------- symbols */
-
-  /*
-   * Icon box sizes. Shared rather than kept private to `symbol.astro`, because
-   * anything that has to sit level beside an icon — a cap box, say — has to be
-   * able to name the same number instead of guessing at it.
-   */
-  --symbol-size: 0.875rem; /* 16.8px, painting at 16px after the cap box's 2px snap */
 
   /* --------------------------------------------------------------- spacing */
 
@@ -213,65 +147,34 @@
    *
    * Only `--control-sm` is safe as a `--cap-box-height`: the cap box snaps to
    * even pixels, and 24px is the only step that snaps to itself. The others
-   * land 19.2→20, 28.8→28, 33.6→34, 38.4→38, 43.2→44, 52.8→52.
+   * land 19.2→20, 33.6→34, 52.8→52.
    */
   --control-xs: 1rem; /* 19.2px */
   --control-sm: 1.25rem; /* 24.0px — the only cap-box-safe step */
-  --control-md: 1.5rem; /* 28.8px */
   --control-lg: 1.75rem; /* 33.6px */
-  --control-xl: 2rem; /* 38.4px */
-  --control-2xl: 2.25rem; /* 43.2px */
   --control-3xl: 2.75rem; /* 52.8px */
 
-  /*
-   * Radius is derived where it can be. `--radius-md` is a third of the control
-   * it usually wraps, which keeps the curve proportional to the box instead of
-   * being an independent guess.
-   */
   --radius-xs: 0.25rem; /* 4.8px */
-  --radius-md: calc(var(--control-lg) / 3); /* 11.2px */
-  --radius-lg: 1.25rem; /* 24px */
   --radius-pill: 999px;
 
   /* ---------------------------------------------------------------- motion */
 
   --ease-emphasised: cubic-bezier(0.22, 1, 0.36, 1);
-  /* Gentler than emphasised: it takes a moment to get going and settles over a
-     long tail, so something large travelling under a small opening reads as
-     drifting rather than as being flicked. Mirrored by motion.ts's EASE_GENTLE
-     for the moves the script owns. */
-  --ease-gentle: cubic-bezier(0.36, 0.04, 0.18, 1);
   --duration-fast: 180ms;
-  --duration-base: 240ms;
-  --duration-slow: 700ms;
 
   /* -------------------------------------------------------------- surfaces */
 
   --color-bg-canvas: var(--palette-paper-175);
-  --color-surface-panel: var(--palette-paper-100);
-  /* The colour the panel gradient actually starts at, for anything pinned to its top edge. */
+  /* The fill for anything opaque laid over the sheet. */
   --color-surface-panel-top: var(--palette-paper-050);
   --color-surface-subtle: var(--palette-ink-04);
-  --color-surface-elevated: var(--palette-paper-400);
-  --color-surface-overlay: var(--palette-paper-300-70);
-  --color-surface-overlay-strong: var(--palette-paper-050-95);
-  --color-surface-interactive: var(--palette-ink-06);
-  --color-surface-interactive-hover: var(--palette-ink-08);
-  --color-surface-interactive-hover-strong: var(--palette-ink-10);
   --color-surface-sheen: var(--palette-sheen-55);
-  --color-surface-panel-translucent-soft: color-mix(in srgb, var(--color-surface-panel) 42%, transparent);
-  --color-surface-panel-translucent: color-mix(in srgb, var(--color-surface-panel) 82%, transparent);
-  --color-surface-panel-translucent-strong: color-mix(in srgb, var(--color-surface-panel) 94%, transparent);
 
   /* --------------------------------------------------------------- borders */
 
   --color-border-soft: var(--palette-ink-12);
   --color-border-strong: var(--palette-ink-16);
   --color-border-ghost: var(--palette-ink-07);
-  --color-border-interactive: color-mix(in srgb, var(--color-border-soft) 55%, transparent);
-  --color-border-interactive-soft: color-mix(in srgb, var(--color-border-soft) 35%, transparent);
-  --color-border-accent-soft: color-mix(in srgb, var(--color-accent) 32%, transparent);
-  --color-border-accent-ghost: color-mix(in srgb, var(--color-accent) 16%, transparent);
 
   /* ------------------------------------------------------------------ text */
 
@@ -279,59 +182,18 @@
   --color-text-muted: var(--palette-ink-700);
   --color-text-faint: var(--palette-ink-600);
   --color-text-warm: var(--palette-tag-clay-ink);
-  --color-text-placeholder: color-mix(in srgb, var(--color-text-faint) 58%, transparent);
-  --color-text-interactive: color-mix(in srgb, var(--color-text-primary) 36%, transparent);
-  --color-text-interactive-hover: color-mix(in srgb, var(--color-text-primary) 65%, transparent);
-  --color-text-interactive-active: color-mix(in srgb, var(--color-text-primary) 88%, transparent);
   --color-link: var(--palette-link-500);
   --color-accent: var(--palette-accent-500);
-  --color-accent-strong: var(--palette-accent-600);
-  --color-focus-ring: var(--palette-accent-500-35);
   --color-focus-ring-strong: var(--palette-accent-500-42);
-
-  /* ------------------------------------------------------------------ tags */
-
-  --color-tag-neutral-bg: var(--palette-tag-neutral-surface);
-  --color-tag-neutral-border: var(--palette-tag-neutral-edge);
-  --color-tag-neutral-text: var(--palette-tag-neutral-ink);
-  --color-tag-sand-bg: var(--palette-tag-sand-surface);
-  --color-tag-sand-border: var(--palette-tag-sand-edge);
-  --color-tag-sand-text: var(--palette-tag-sand-ink);
-  --color-tag-clay-bg: var(--palette-tag-clay-surface);
-  --color-tag-clay-border: var(--palette-tag-clay-edge);
-  --color-tag-clay-text: var(--palette-tag-clay-ink);
-  --color-tag-amber-bg: var(--palette-tag-amber-surface);
-  --color-tag-amber-border: var(--palette-tag-amber-edge);
-  --color-tag-amber-text: var(--palette-tag-amber-ink);
-  --color-tag-sage-bg: var(--palette-tag-sage-surface);
-  --color-tag-sage-border: var(--palette-tag-sage-edge);
-  --color-tag-sage-text: var(--palette-tag-sage-ink);
-  --color-tag-mist-bg: var(--palette-tag-mist-surface);
-  --color-tag-mist-border: var(--palette-tag-mist-edge);
-  --color-tag-mist-text: var(--palette-tag-mist-ink);
-  --color-tag-steel-bg: var(--palette-tag-steel-surface);
-  --color-tag-steel-border: var(--palette-tag-steel-edge);
-  --color-tag-steel-text: var(--palette-tag-steel-ink);
 
   /* ------------------------------------------------------------- elevation */
 
   --color-shadow-subtle: var(--palette-shadow-04);
   --color-shadow-strong: var(--palette-shadow-12);
   --color-shadow-outline: var(--palette-shadow-06);
-  /*
-   * The ramp holds at the top colour before it starts to fall. Anything opaque
-   * pinned to the top of the panel paints `--color-surface-panel-top` as a flat
-   * fill, and a ramp that drops from the very first pixel leaves that fill a
-   * shade lighter than the panel it abuts — a hard line along its bottom edge.
-   * The hold gives those fills a band where the token is exactly right, and the
-   * ramp still reaches the same colour at the foot of the panel.
-   */
-  --surface-panel-background: linear-gradient(180deg, var(--palette-paper-050) 0 30%, var(--palette-paper-150) 100%);
   --shadow-panel:
     0 0 0 1px var(--palette-ink-10), 0 1.25rem 2.75rem var(--palette-shadow-10),
     0 0.25rem 0.75rem var(--palette-shadow-06), inset 0 1px 0 var(--palette-sheen-70);
-  --shadow-elevated:
-    0 0 0 1px var(--palette-ink-10), 0 0.4rem 0.9rem var(--palette-shadow-08), inset 0 1px 0 var(--palette-sheen-55);
 }
 
 /*
@@ -341,9 +203,7 @@
 @media (color-gamut: p3) {
   :root {
     --palette-accent-500: oklch(45% 0.115 268);
-    --palette-accent-600: oklch(40% 0.21 270);
     --palette-accent-500-42: oklch(45% 0.115 268 / 0.42);
-    --palette-accent-500-35: oklch(45% 0.115 268 / 0.35);
     --palette-link-500: oklch(44% 0.105 250);
   }
 }
@@ -399,36 +259,6 @@
   --cap-box-baseline: round(calc((var(--cap-box-size) + var(--cap-box-band, 1cap)) / 2), 1px);
   --cap-box-padding-block: calc(var(--cap-box-baseline) - var(--cap-box-band, 1cap) - var(--cap-box-border, 0px))
     calc(var(--cap-box-size) - var(--cap-box-baseline) - var(--cap-box-border, 0px));
-}
-
-/*
- * Small caps are a shorter band than capitals, so a cap box around them has to
- * centre on that band instead — otherwise the word sits low in its own pill by
- * half the difference. `1cap` measures the capital band whatever the text does,
- * so the band has to be named separately from the trim keyword.
- *
- * Set `lowercase` rather than leaving the source cased: `font-variant-caps`
- * only substitutes small caps for LOWERCASE letters, so an already-uppercase
- * string renders as full capitals and silently ignores the whole treatment.
- */
-.cap-box--small-caps {
-  /*
-   * The band and the trim have to name the SAME metric or the padding either
-   * side is computed against a box the text does not actually fill, and the
-   * control stops closing on its declared height.
-   *
-   * There is no `text-box-edge` keyword for the small-cap band, and `ex` is the
-   * closest one: measured on the shipped subset the small-cap height is 510/1000
-   * against an x-height of 478/1000, so trimming to `ex` sits 0.032em under the
-   * true band — about 0.1px at label sizes, an order of magnitude below the
-   * whole-pixel snap above. Naming both as `1ex` keeps the arithmetic exact and
-   * spends that tenth of a pixel where nothing can see it.
-   */
-  --cap-box-band: 1ex;
-  --cap-box-trim: ex;
-
-  font-variant-caps: small-caps;
-  text-transform: lowercase;
 }
 
 /* The depth of a scroll-fade frame's edges. Registered here rather than beside the frame, because
