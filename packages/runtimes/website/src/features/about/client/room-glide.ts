@@ -45,7 +45,7 @@ export interface Glide {
   cancel: () => void;
 }
 
-export interface GlidingRooms {
+interface GlidingRooms {
   leaving: HTMLElement;
   arriving: HTMLElement;
   /** Makes the new room the page's own and leaves the old one lying over it. */
