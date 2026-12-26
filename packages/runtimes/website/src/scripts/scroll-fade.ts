@@ -20,11 +20,9 @@ function updateScrollFade(root: HTMLElement, viewport: HTMLElement, edgeFadeDist
   const bottomStrength = hasOverflow ? Math.min(bottomDistance / edgeFadeDistance, 1) : 0;
   const topFadeSize = hasOverflow ? edgeFadeDistance * topStrength : 0;
   const bottomFadeSize = hasOverflow ? edgeFadeDistance * bottomStrength : 0;
-  const top = topStrength.toFixed(3);
-  const bottom = bottomStrength.toFixed(3);
   const topSize = `${topFadeSize.toFixed(2)}px`;
   const bottomSize = `${bottomFadeSize.toFixed(2)}px`;
-  const nextState = `${top}|${bottom}|${topSize}|${bottomSize}`;
+  const nextState = `${topSize}|${bottomSize}`;
 
   // Most scrolling happens between the two edges, where both fades are
   // already full. Leave their inherited properties and masks untouched there.
@@ -32,13 +30,8 @@ function updateScrollFade(root: HTMLElement, viewport: HTMLElement, edgeFadeDist
     return previousState;
   }
 
-  root.dataset["scrollTop"] = String(topStrength > 0.01);
-  root.dataset["scrollBottom"] = String(bottomStrength > 0.01);
-  root.style.setProperty("--scroll-edge-top-strength", top);
-  root.style.setProperty("--scroll-edge-bottom-strength", bottom);
   root.style.setProperty("--scroll-edge-top-fade-size", topSize);
   root.style.setProperty("--scroll-edge-bottom-fade-size", bottomSize);
-  root.dataset["scrollFadeReady"] = "true";
 
   return nextState;
 }

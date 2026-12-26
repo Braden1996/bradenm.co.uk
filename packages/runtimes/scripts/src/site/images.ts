@@ -5,11 +5,9 @@ import sharp from "sharp";
 
 import { fingerprint, toJson } from "../command-line/files";
 import { paths } from "../command-line/paths";
-import { createBezel, createPalette } from "./logo-colours";
+import { createBezel } from "./logo-colours";
 
 const CAREER_EDGE = 384;
-const CAREER_VIEWER_EDGE = 2048;
-const PROFILE_EDGE = 144;
 const IMAGE_EXTENSIONS = new Set([".avif", ".jpg", ".jpeg", ".png", ".webp"]);
 // These marks also appear in biography detail cards. Keep the social-only
 // assets out of the career manifest, while letting the content entries use the
@@ -44,27 +42,15 @@ async function describeCareerImage(name: string, source: string, output: string)
   // with the same square `cover` crop the browser applies, so a sector lines
   // up with the arc of rim drawn over it whatever the source aspect was.
   const bezel = await createBezel(source);
-  const palette = await createPalette(source);
-  const entry = {
+  return {
     ...(bezel && { bezel }),
     height: image.height,
-    ...(palette && { palette }),
     src: `/career/generated/${filename}`,
     width: image.width,
   };
-  if (!name.includes("-explainer.")) return entry;
-  const viewer = await shrink(source, CAREER_VIEWER_EDGE);
-  const viewerFilename = `${base}.viewer.${fingerprint(viewer.data)}.webp`;
-  await writeFile(path.join(output, viewerFilename), viewer.data);
-  return {
-    ...entry,
-    viewerHeight: viewer.height,
-    viewerSrc: `/career/generated/${viewerFilename}`,
-    viewerWidth: viewer.width,
-  };
 }
 
-async function syncCareerImages() {
+export async function syncSiteImages(): Promise<void> {
   const output = path.join(paths.public, "career", "generated");
   const sources = [
     ...(await listImages(path.join(paths.siteImages, "career"), () => true)),
@@ -81,17 +67,5 @@ async function syncCareerImages() {
     ),
   );
   await writeFile(path.join(paths.siteData, "career-images.json"), toJson({ images }));
-  return sources.length;
-}
-
-async function syncProfileImage() {
-  const src = "/braden.webp";
-  const { data, width, height } = await shrink(path.join(paths.images, "braden.jpg"), PROFILE_EDGE);
-  await writeFile(path.join(paths.public, src), data);
-  await writeFile(path.join(paths.siteData, "profile-image.json"), toJson({ src, width, height }));
-}
-
-export async function syncSiteImages(): Promise<void> {
-  const [careerImages] = await Promise.all([syncCareerImages(), syncProfileImage()]);
-  console.log(`Prepared ${careerImages} career images and the profile picture.`);
+  console.log(`Prepared ${sources.length} career images.`);
 }

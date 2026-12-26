@@ -57,7 +57,7 @@ const coverAlt = entry.explainerAlt ?? `${heading} cover image`;
     )
   }
 
-  <PopoverHeader class="career-card__identity" data-career-card-identity>
+  <PopoverHeader class="career-card__identity">
     <h3 class="career-card__org" id={`${id}-title`} tabindex="-1">{heading}</h3>
     <span class="career-card__tenure" title={`${entry.period} · ${entry.duration}`}>
       <span class="career-card__visually-hidden">{entry.period}, {entry.duration}</span>
@@ -348,19 +348,8 @@ const coverAlt = entry.explainerAlt ?? `${heading} cover image`;
     opacity: 0.65;
   }
 
-  .career-card :global(.career-card__visit) :global(.career-card__visit-icon) {
-    width: 1em;
-    height: 1em;
-    align-self: center;
-    transition: transform 240ms var(--ease-emphasised);
-  }
-
   .career-card :global(.career-card__visit) :global(path) {
     stroke-width: 1.5;
-  }
-
-  .career-card :global(.career-card__visit):hover :global(.career-card__visit-icon) {
-    transform: translate(2px, -2px);
   }
 
   .career-card :global(.career-card__visit):focus-visible {
@@ -598,9 +587,7 @@ const coverAlt = entry.explainerAlt ?? `${heading} cover image`;
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .career-card__close,
-    .career-card :global(.career-card__visit) :global(.career-card__visit-icon),
-    .career-card :global(.career-card__visit):hover :global(.career-card__visit-icon) {
+    .career-card__close {
       transition: none;
       transform: none;
     }

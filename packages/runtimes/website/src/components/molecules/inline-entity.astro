@@ -1,30 +1,15 @@
 ---
-import IconicIcon from "../atoms/iconic-icon.astro";
-
 interface Props {
   /** Career entry this name discloses; also the no-JS hash target (#<cardId>). */
-  cardId?: string;
-  external?: boolean;
-  href?: string;
+  cardId: string;
   label: string;
-  /** Popover this entity opens; href stays the real destination. */
-  popoverId?: string;
   /** The painted underline — an image URL (a data URI from the build's bake). */
   stroke?: string | undefined;
   /** Punctuation set immediately after the link, outside the stroke. */
   suffix?: string | undefined;
 }
 
-const { cardId, external = false, href, label, popoverId, stroke, suffix } = Astro.props;
-const controlledId = popoverId ?? cardId;
-
-if (cardId && popoverId) {
-  throw new Error(`inline-entity ${label} cannot control two disclosures`);
-}
-
-if (!href && !controlledId) {
-  throw new Error(`inline-entity ${label} needs an href or a disclosure`);
-}
+const { cardId, label, stroke, suffix } = Astro.props;
 
 if (stroke?.includes('"')) {
   throw new Error(`inline-entity ${label} stroke must be a plain URL (no quotes)`);
@@ -42,26 +27,13 @@ if (stroke?.includes('"')) {
 }
 <a
   class:list={["inline-entity", stroke && "inline-entity--stroked"]}
-  href={href ?? `#${controlledId}`}
-  aria-label={external ? `${label} (opens in a new tab)` : undefined}
-  aria-controls={controlledId}
-  aria-expanded={controlledId ? "false" : undefined}
-  aria-haspopup={popoverId ? "dialog" : undefined}
-  data-inline-entity
-  data-career-entity={cardId ? "" : undefined}
-  data-inline-popover-trigger={popoverId ? "" : undefined}
-  rel={external ? "noopener noreferrer" : undefined}
-  target={external ? "_blank" : undefined}
+  href={`#${cardId}`}
+  aria-controls={cardId}
+  aria-expanded="false"
+  data-career-entity
   style={stroke ? `--entity-stroke:url("${stroke}")` : undefined}
 >
   <span class="inline-entity__label">{label}</span>
-  {
-    external && (
-      <span class="inline-entity__end" aria-hidden="true">
-        <IconicIcon name="external" />
-      </span>
-    )
-  }
   {suffix && <span class="inline-entity__suffix">{suffix}</span>}
 </a>
 
@@ -182,25 +154,6 @@ if (stroke?.includes('"')) {
   .inline-entity:focus-visible {
     outline: 1px solid var(--color-focus-ring-strong);
     outline-offset: 2px;
-  }
-
-  /* Off-site links carry the ↗ after the name: a small glyph centred on the
-     cap band, so it reads as an annotation of the word, not a word itself. */
-  .inline-entity__end {
-    display: inline-block;
-    flex: none;
-    align-self: center;
-    width: 0.68em;
-    height: 0.68em;
-    margin-inline-start: 0.08em;
-    line-height: 0;
-    opacity: 0.85;
-  }
-
-  .inline-entity__end :global(.iconic-icon) {
-    display: block;
-    width: 100%;
-    height: 100%;
   }
 
   @media (forced-colors: active), print {

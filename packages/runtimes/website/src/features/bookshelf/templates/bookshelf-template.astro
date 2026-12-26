@@ -16,7 +16,6 @@ const { books, eagerCoverCount = 9, instanceId = "bookshelf", payloadJson } = As
 
 <div
   class="bookshelf-page"
-  data-bookshelf-page
   data-bookshelf-root
   data-bookshelf-instance={instanceId}
 >
@@ -31,8 +30,6 @@ const { books, eagerCoverCount = 9, instanceId = "bookshelf", payloadJson } = As
 
 <style>
   .bookshelf-page {
-    --bookshelf-text-muted: var(--color-text-muted);
-    --bookshelf-stroke: var(--color-border-soft);
     --bookshelf-inline-padding: var(--panel-gutter);
     flex: 1 0 auto;
     display: flex;

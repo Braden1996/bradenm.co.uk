@@ -108,11 +108,11 @@ function interpolateHue(from: number, to: number, t: number) {
  * Reads an image the same way the browser will: cropped square to `cover`, so a
  * sample's colour lines up with the stretch of image drawn in front of it.
  */
-async function readSquarePixels(inputPath: string, size: number) {
+async function readSquarePixels(inputPath: string) {
   const { data } = await sharp(inputPath)
     .rotate()
     .ensureAlpha()
-    .resize(size, size, { fit: "cover", position: "centre" })
+    .resize(bezelSampleSize, bezelSampleSize, { fit: "cover", position: "centre" })
     .raw()
     .toBuffer({ resolveWithObject: true });
   const pixels: Pixel[] = [];
@@ -130,8 +130,8 @@ async function readSquarePixels(inputPath: string, size: number) {
       blue: data[offset + 2] ?? 0,
       green: data[offset + 1] ?? 0,
       red: data[offset] ?? 0,
-      x: index % size,
-      y: Math.floor(index / size),
+      x: index % bezelSampleSize,
+      y: Math.floor(index / bezelSampleSize),
     });
   }
 
@@ -270,7 +270,7 @@ function createLchReader() {
 }
 
 export async function createBezel(inputPath: string): Promise<Bezel | undefined> {
-  const pixels = await readSquarePixels(inputPath, bezelSampleSize);
+  const pixels = await readSquarePixels(inputPath);
 
   if (pixels.length === 0) {
     return undefined;
@@ -337,111 +337,4 @@ export async function createBezel(inputPath: string): Promise<Bezel | undefined>
     fill: fromLch(fallback.lightness, achromatic ? 0 : fallback.chroma, keyHue),
     rim: sectors.map(toRimStop),
   };
-}
-
-/*
- * Palette sampling.
- *
- * An image is also the source of the paint behind its career tooltip, so the
- * manifest carries the two or three pigments the picture is actually MADE of,
- * most telling first. The bezel above cannot answer this: it deliberately
- * normalises every ring into one narrow band of lightness and chroma, which is
- * exactly what turns Cardiff's crimson and Cleo's brown into the same dusty
- * rose once they are flattened.
- *
- * "Most telling" is not "most of it". A mark is known by its colour, and
- * Theodo's icon is white card around a chevron that covers a twentieth of it.
- * So samples are grouped by hue and lightness and the groups ranked by their
- * share of the picture lifted by a chroma boost — which puts the chevron
- * first and keeps the card behind it as the second, quieter pigment.
- */
-const paletteSampleSize = 64;
-const paletteHueSectors = 24;
-const paletteLightnessBands = 4;
-const paletteSize = 3;
-/** Below this a sample has no hue of its own, and joins one achromatic group per band. */
-const paletteAchromaticChroma = 0.02;
-/** How hard chroma outranks area. Squared, so a vivid twentieth beats a flat half. */
-const paletteChromaBoost = 12;
-/**
- * Two pigments nearer than this are one pigment: the grid fragments a single
- * ink across neighbouring sectors, and a palette of three shades of the same
- * green tells the paint nothing a single green would not.
- */
-const paletteMinDistance = 0.14;
-
-function paletteGroupKey({ chroma, hue, lightness }: Lch) {
-  const band = Math.min(paletteLightnessBands - 1, Math.floor(lightness * paletteLightnessBands));
-
-  if (chroma < paletteAchromaticChroma) {
-    return `grey:${band}`;
-  }
-
-  const sector = Math.floor((((hue % 360) + 360) % 360) / (360 / paletteHueSectors));
-
-  return `${sector}:${band}`;
-}
-
-/** Perceptual gap between two pigments; hue only counts as far as chroma carries it. */
-function paletteDistance(left: Lch, right: Lch) {
-  const hueGap = Math.abs(((((right.hue - left.hue) % 360) + 540) % 360) - 180);
-  const chroma = Math.min(left.chroma, right.chroma);
-
-  return Math.hypot(left.lightness - right.lightness, (left.chroma - right.chroma) * 2, (hueGap / 180) * chroma * 4);
-}
-
-function measurePalette(samples: Lch[]): string[] {
-  const groups = new Map<string, { chroma: number; count: number; lightness: number; x: number; y: number }>();
-
-  for (const sample of samples) {
-    const key = paletteGroupKey(sample);
-    const group = groups.get(key) ?? { chroma: 0, count: 0, lightness: 0, x: 0, y: 0 };
-
-    group.chroma += sample.chroma;
-    group.count += 1;
-    group.lightness += sample.lightness;
-    // Hue averaged as a chroma-weighted vector, so a near-grey member of a
-    // sector cannot drag the group's hue anywhere.
-    group.x += Math.cos((sample.hue * Math.PI) / 180) * sample.chroma;
-    group.y += Math.sin((sample.hue * Math.PI) / 180) * sample.chroma;
-    groups.set(key, group);
-  }
-
-  const ranked = Array.from(groups.values(), (group) => {
-    const chroma = group.chroma / group.count;
-
-    return {
-      chroma,
-      hue: group.x || group.y ? ((Math.atan2(group.y, group.x) * 180) / Math.PI + 360) % 360 : bezelPaperHue,
-      lightness: group.lightness / group.count,
-      score: (group.count / samples.length) * (1 + chroma * paletteChromaBoost) ** 2,
-    };
-  }).toSorted((left, right) => right.score - left.score);
-
-  const palette: Lch[] = [];
-
-  for (const candidate of ranked) {
-    if (palette.every((kept) => paletteDistance(kept, candidate) >= paletteMinDistance)) {
-      palette.push(candidate);
-    }
-
-    if (palette.length === paletteSize) {
-      break;
-    }
-  }
-
-  return palette.map(({ chroma, hue, lightness }) => fromLch(lightness, chroma, hue));
-}
-
-export async function createPalette(inputPath: string): Promise<string[] | undefined> {
-  const pixels = await readSquarePixels(inputPath, paletteSampleSize);
-
-  if (pixels.length === 0) {
-    return undefined;
-  }
-
-  const lchFor = createLchReader();
-  const palette = measurePalette(pixels.map(lchFor));
-
-  return palette.length > 0 ? palette : undefined;
 }

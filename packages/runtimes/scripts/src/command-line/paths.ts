@@ -19,7 +19,6 @@ export const paths = {
   catalogue: from("packages/libraries/pure/bookshelf/src/data"),
   bookshelf: from("packages/libraries/pure/bookshelf/src"),
   atlas: from("packages/libraries/dom/book-atlas/src"),
-  signatureRig: from("packages/libraries/pure/signature/src"),
   images: from("images/source"),
   fonts: from("fonts/source"),
   scripts: from("packages/runtimes/scripts"),

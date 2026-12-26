@@ -8,10 +8,7 @@ const {
   fetchpriority,
   height,
   loading = "lazy",
-  placeholderSrc,
   src,
-  srcset,
-  sizes,
   width,
   ...rest
 } = Astro.props;
@@ -19,26 +16,10 @@ const {
 
 <span class:list={["progressive-image", className]} {...rest}>
   {
-    placeholderSrc && (
-      <img
-        class="progressive-image__placeholder"
-        src={placeholderSrc}
-        alt=""
-        aria-hidden="true"
-        width={width}
-        height={height}
-        loading="eager"
-        decoding="async"
-      />
-    )
-  }
-  {
     src && (
       <Image
         class="progressive-image__image"
         src={src}
-        srcset={srcset}
-        sizes={sizes}
         alt={alt}
         width={width}
         height={height}
@@ -54,11 +35,7 @@ const {
   .progressive-image {
     --progressive-image-fit: cover;
     --progressive-image-image-position: center;
-    --progressive-image-placeholder-fit: var(--progressive-image-fit);
-    --progressive-image-placeholder-position: var(--progressive-image-image-position);
     --progressive-image-radius: 0;
-    --progressive-image-placeholder-filter: none;
-    --progressive-image-placeholder-transform: none;
     position: relative;
     display: block;
     width: 100%;
@@ -68,7 +45,6 @@ const {
     overflow: hidden;
   }
 
-  .progressive-image__placeholder,
   .progressive-image__image {
     position: absolute;
     inset: 0;
@@ -76,13 +52,6 @@ const {
     height: 100%;
     display: block;
     border-radius: var(--progressive-image-radius);
-  }
-
-  .progressive-image__placeholder {
-    object-fit: var(--progressive-image-placeholder-fit);
-    object-position: var(--progressive-image-placeholder-position);
-    filter: var(--progressive-image-placeholder-filter);
-    transform: var(--progressive-image-placeholder-transform);
   }
 
   .progressive-image__image {

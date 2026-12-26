@@ -2,11 +2,10 @@
 import { formatBookshelfResultsCount } from "@bradenm/bookshelf/bookshelf-data";
 
 interface Props {
-  instanceId?: string;
   total: number;
 }
 
-const { instanceId, total } = Astro.props;
+const { total } = Astro.props;
 const label = formatBookshelfResultsCount(total, total, false);
 ---
 
@@ -14,9 +13,7 @@ const label = formatBookshelfResultsCount(total, total, false);
   class="shelf-count"
   aria-atomic="true"
   aria-live="polite"
-  data-bookshelf-results-for={instanceId}
   data-results-count
-  data-results-total={total}
 >
   {label}
 </p>
