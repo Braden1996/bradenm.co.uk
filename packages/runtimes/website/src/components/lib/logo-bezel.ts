@@ -1,7 +1,7 @@
 /**
  * A logo's bezel: the colour its squircle ring is built out of.
  *
- * Measured at build time by `scripts/sync-site-image-metadata.effect.mjs` and carried
+ * Measured ahead of time by `bun cli site images` and carried
  * through `data/career-images.json`. Everything here is plain sRGB hex, because
  * the perceptual colour library that derived it stays on the build side — see
  * `paper-gradient.ts` for the same arrangement.

@@ -27,7 +27,8 @@ const options: PlaywrightTestConfig & Record<string, unknown> = {
   webServer: externalPreview
     ? []
     : {
-        command: "bun scripts/performance-server.mjs",
+        command: "bun cli measure serve",
+        cwd: "../../..",
         url: "http://127.0.0.1:4175",
         reuseExistingServer: !process.env["CI"],
         timeout: 10000,

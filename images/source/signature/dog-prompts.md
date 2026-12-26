@@ -5,7 +5,7 @@ Generated with the built-in ChatGPT image generation tool from the dog in
 The model returned an opaque background; the final prompt requests white so
 the export script can remove the surrounding background and preserve the white chest.
 
-Run `bun images/source/signature/export-dog.mjs` to align and export the atlases.
+Run `bun cli signature dog` to align and export the atlases.
 Each output cell is 150 × 180; all frames share a ground line. The transition
 atlas, `packages/runtimes/website/public/about/signature/dog-sprites.webp`, has five columns and three rows.
 Columns in its first and last rows are left, front, right, up, down. The middle

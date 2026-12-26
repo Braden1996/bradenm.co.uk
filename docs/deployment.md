@@ -28,10 +28,10 @@ sgt providers install --frozen
 sgt install
 BOOKSHELF_METADATA_OFFLINE=1 bun run check
 BOOKSHELF_METADATA_OFFLINE=1 bun run build
-bun run check:deployment
+bun cli site verify
 bunx playwright install --with-deps chromium
-bun run check:browser
-bun run check:performance
+bun cli test browser
+bun cli measure budgets
 ```
 
 Offline metadata generation uses the committed catalogue sources. Refresh and commit those sources
@@ -45,7 +45,7 @@ succeed before deployment.
 
 [Browser tests](../.github/workflows/browser-tests.yml) run for the same events in their own workflow,
 which deployment does not wait for. They are slow because GitHub's runners draw WebGL without a GPU,
-so run `bun run check:browser` locally before merging a change they cover. The workflow makes its own
+so run `bun cli test browser` locally before merging a change they cover. The workflow makes its own
 build and tests it in three shards, each with one browser worker on its own machine. A failure is
 reported on the commit but does not hold back or undo a deployment. Evidence is kept for 14 days in
 `browser-1` through `browser-3`.
@@ -63,8 +63,8 @@ deploy. There is no separate unchecked manual deployment trigger.
 The normal build uses committed assets in `packages/runtimes/website/public/`, including every font referenced by the site.
 Astro includes the shared layout and route styles in the HTML so direct visits and fetched rooms
 can paint without another stylesheet request.
-Docker is optional: `bun run build:docker` packages a static build, and `bun run build:fonts`
-regenerates font subsets from `fonts/source/`. Review and commit regenerated `packages/runtimes/website/public/fonts/` files
+Docker is optional: `docker build --output .sergeant/out/bradenm/website .` packages a static build.
+`bun cli site fonts` regenerates font subsets from `fonts/source/`. Review and commit regenerated `packages/runtimes/website/public/fonts/` files
 when changing fonts; CI does not regenerate them during deployment.
 
 ## Cloudflare and GitHub configuration

@@ -33,7 +33,7 @@ export const measure = buildRouteMap({
             .optional()
             .describe("Measure a running site instead of the built one"),
           output,
-          samples: wholeNumber(1, 100).default(3).describe("How often to measure each page"),
+          samples: wholeNumber(1, 100).default(5).describe("How often to measure each page"),
         })
         .refine(({ site, url }) => !(site && url), { error: "Choose one of --site and --url" }),
       load: async () => (await import("./render")).measureRender,

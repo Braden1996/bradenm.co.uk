@@ -71,9 +71,13 @@ jobs:
           github-token: ${{ github.token }}
           run-id: ${{ github.event.workflow_run.id }}
 
+      - name: Install the scripts
+        if: steps.current.outputs.deploy == 'true'
+        run: bun install --frozen-lockfile --ignore-scripts --filter @bradenm/scripts
+
       - name: Validate downloaded output
         if: steps.current.outputs.deploy == 'true'
-        run: bun packages/runtimes/website/scripts/check-deployment.effect.mjs "$RUNNER_TEMP/pages-deployment/dist"
+        run: bun cli site verify --site "$RUNNER_TEMP/pages-deployment/dist"
 
       - name: Verify deployment credentials
         if: steps.current.outputs.deploy == 'true'

@@ -10,7 +10,7 @@ The website layers share a 1000 × 334 transparent canvas:
 - `packages/runtimes/website/public/about/signature/landscape.webp`: the coastal illustration without lettering, occupying
   x = 7–282, y = 151–284. White connected to the outside of the generated source is removed
   mechanically; enclosed white details remain opaque.
-- `packages/runtimes/website/src/features/about/lib/signature-strokes.ts`: ordered pen movements in the same coordinates.
+- `packages/libraries/pure/signature/src/strokes.ts`: ordered pen movements in the same coordinates.
   Each entry provides SVG path data, a reveal brush width, and a duration in milliseconds.
 
 The static drawing sits underneath a sequence of animated SVG mask paths, retaining the original
@@ -18,9 +18,8 @@ signature instead of replacing it with a font. The paths cover more than 99.8% o
 ink outside the overlapping illustrations. The stroke order follows the initial capital, each
 connected letter, the surname, and finally the long underline from right to left.
 
-Run `bun images/source/signature/export-layers.mjs` from the repository to export the two website
-assets again. The script also writes two temporary previews for visual inspection. Both website
-layers are lossless WebP with an alpha channel.
+Run `bun cli signature layers` from the repository to export the two website
+assets again. Both website layers are lossless WebP with an alpha channel.
 
 ## Landscape generation
 

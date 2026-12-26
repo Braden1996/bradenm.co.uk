@@ -20,7 +20,7 @@ The intended yaw angles are −75, −50, −25, 0, 25, 50, and 75 degrees. Rows
 | `down-15.png` | Down 15 degrees | 1774 × 887  |
 | `down-30.png` | Down 30 degrees | 2172 × 724  |
 
-Run `bun images/source/signature/export-dog.mjs` from the repository to export the atlas. The
+Run `bun cli signature dog` from the repository to export the atlas. The
 script crops the measured source gutters, removes the connected white background while retaining
 the white chest, and aligns each drawing to a shared ground line. It also exports the lying atlas
 and the original transition frames.

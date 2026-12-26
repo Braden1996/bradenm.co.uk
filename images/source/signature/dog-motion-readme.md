@@ -1,6 +1,6 @@
 # Dog motion measurements
 
-`build-dog-motion.py` measures how features move between the existing painted dog drawings. It
+`bun cli signature motion` measures how features move between the existing painted dog drawings. It
 reads the three exported WebP atlases and produces numeric mesh offsets. It does not generate,
 retouch, or replace the artwork.
 
@@ -11,21 +11,22 @@ the measured geometry cannot make those textures identical.
 
 ## Rebuild
 
-Use Python 3.11 or newer in an isolated environment, with the project's Bun toolchain available.
-These dependencies are only required when rebuilding the measurements; the site has no Python
-dependency. Bun reads the compositor's head ownership mask directly from `rig-dog.mjs`, so the
-numeric measurements and artwork use exactly the same chest and jaw boundaries.
-
 ```sh
-python3 -m venv /tmp/braden-dog-motion
-/tmp/braden-dog-motion/bin/python -m pip install opencv-python-headless==5.0.0.93 numpy==2.3.5
-/tmp/braden-dog-motion/bin/python images/source/signature/build-dog-motion.py
-bunx prettier --write packages/runtimes/website/public/about/signature/dog-motion.json
+bun cli signature motion
 ```
 
-Run this after exporting the artwork with `export-dog.mjs`. The metadata records the input
-hashes, ownership source hash, dependency versions, and output hash so stale measurements can be
-detected. Rebuild after changing the ownership mask as well as after exporting new artwork.
+Run this after exporting the artwork with `bun cli signature dog`; it takes several minutes. `--output`
+writes the measurements somewhere else, to compare them first. The metadata records the input hashes,
+the ownership source hash and the output hash so stale measurements can be detected. Rebuild after
+changing the ownership mask as well as after exporting new artwork.
+
+The command reads the compositor's head ownership mask from the same `dog-rig.ts`, so the numeric
+measurements and artwork use exactly the same chest and jaw boundaries.
+
+The committed measurements were made by an earlier Python script with OpenCV 5.0.0 and NumPy 2.3.5,
+which is what their `generator` entry records. The command follows the same method, and OpenCV itself
+gives slightly different numbers on different machines, so expect a small difference from them rather
+than the same bytes.
 
 ## Output format
 
@@ -81,7 +82,7 @@ reducing the complete head's movement. Fixed body points and unavailable directi
 Pins that apply to only one destination angle are exact equalities inside each solve update;
 the shared spatial basis must not move them just because another angle owns that jaw region.
 Enforcing them during the solve avoids creating a new sharp gradient by zeroing them afterwards.
-The small constrained solve uses NumPy and leaves the browser implementation unchanged.
+The small constrained solve runs only here and leaves the browser implementation unchanged.
 
 The constraints include horizontal, vertical, and diagonal combinations through `u, v = 0.62`.
 The gradient is bilinear in these coordinates, and its norm is convex, so bounding the corners

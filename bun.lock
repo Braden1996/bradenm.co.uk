@@ -141,7 +141,6 @@
         "@sgt-build/playwright": "catalog:",
         "@types/bun": "catalog:",
         "@types/node": "catalog:",
-        "lighthouse": "catalog:",
         "sharp": "catalog:",
         "valibot": "catalog:",
       },

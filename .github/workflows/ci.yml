@@ -58,7 +58,7 @@ jobs:
         run: bun run build
 
       - name: Validate Cloudflare Pages output
-        run: bun run check:deployment
+        run: bun cli site verify
 
       - name: Save production output
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -97,7 +97,7 @@ jobs:
           path: .sergeant/out/bradenm/website/
 
       - name: Performance budgets
-        run: bun run check:performance
+        run: bun cli measure budgets
 
       - name: Save performance evidence
         if: always()

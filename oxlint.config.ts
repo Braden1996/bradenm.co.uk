@@ -6,7 +6,7 @@ export default defineConfig(
     overrides: [
       {
         // Scripts work through one file, page or request at a time on purpose.
-        files: ["**/scripts/**", "**/*.mjs"],
+        files: ["packages/runtimes/scripts/**", "**/*.mjs"],
         rules: { "no-await-in-loop": "off" },
       },
       {
