@@ -92,3 +92,36 @@ test("a reader who asked for less motion changes rooms without the dots", async 
   await expect(page.locator("[data-about-rooms]")).toHaveAttribute("data-room", "bookshelf");
   await expect(page.locator("html")).not.toHaveAttribute("data-test-crossed");
 });
+
+test("the letter's words wait for the dots, and come up where they stay", async ({ page }) => {
+  await wakePortrait(page);
+  await page.getByRole("link", { name: "Bookshelf", exact: true }).click();
+  await expect(page.locator("[data-about-rooms]")).toHaveAttribute("data-room", "bookshelf");
+  await expect(page.locator(crossing)).toHaveCount(0);
+  const frames = await page.evaluate(async () => {
+    const seen: { opacity: number; place: string }[] = [];
+    document.querySelector<HTMLAnchorElement>('[data-site-menu-path="/"]')?.click();
+    const until = performance.now() + 20_000;
+    while (performance.now() < until) {
+      await new Promise<void>((resolve) => {
+        requestAnimationFrame(() => {
+          resolve();
+        });
+      });
+      const print = document.querySelector<HTMLElement>("[data-about-portrait]");
+      const line = print?.querySelector("p")?.getBoundingClientRect();
+      const under = document.querySelector("canvas[data-crossing]") !== null;
+      if (!under && seen.length > 0) break;
+      if (print && line && line.height > 0) {
+        const opacity = Number(getComputedStyle(print).opacity);
+        seen.push({ opacity, place: `${line.x.toFixed(1)} ${line.y.toFixed(1)}` });
+      }
+    }
+    return seen;
+  });
+  expect(frames.at(0)?.opacity).toBe(0);
+  expect(frames.at(-1)?.opacity).toBe(1);
+  expect(new Set(frames.map(({ place }) => place)).size).toBe(1);
+  const shades = frames.map(({ opacity }) => opacity);
+  expect(shades).toEqual(shades.toSorted((one, other) => one - other));
+});

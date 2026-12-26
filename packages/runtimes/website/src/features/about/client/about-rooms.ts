@@ -6,7 +6,7 @@ import { initOverlayScrollbars } from "../../../components/client/overlay-scroll
 import { markMenuPath } from "../../../components/client/site-menu";
 import { clearOfOpening, popoverAtRest } from "../../../components/popover-kit/popover-motion";
 import { initScrollFades } from "../../../scripts/scroll-fade";
-import { aboutRoomForPath, aboutRoomPaths, aboutRoomTitles, type AboutRoom } from "../lib/about-room";
+import { aboutRoomForPath, aboutRoomPaths, aboutRoomTitles, type AboutRoom, type RoomCarry } from "../lib/about-room";
 import { firstCoversShown } from "./first-covers";
 import { type Glide, glideRooms, paleRoom } from "./room-glide";
 import { loadRoomRuntime, mountRoomRuntime } from "./room-runtime";
@@ -77,6 +77,8 @@ const painted = new WeakSet<HTMLElement>();
 const phone = window.matchMedia("(max-width: 760px)");
 let frame = 0;
 let glide: Glide | undefined;
+// The portrait's dots, while they cross over the rooms.
+let carry: RoomCarry | undefined;
 let endWait: (() => void) | undefined;
 // Whether `frame` is a soak, which a newer request may take over, rather than a scrub.
 let soaking = false;
@@ -173,8 +175,15 @@ function roomElements(stage: HTMLElement): RoomElements {
   };
 }
 
-function announceRoom(room: AboutRoom, phase: "start" | "settled", animated = false) {
-  document.dispatchEvent(new CustomEvent("site:room-change", { detail: { animated, room, phase } }));
+/** Says that the rooms start to change. The portrait may answer that its dots will cross with them. */
+function announceStart(room: AboutRoom, animated: boolean) {
+  carry = undefined;
+  const carryOver = (answer: RoomCarry) => {
+    carry = answer;
+  };
+  document.dispatchEvent(
+    new CustomEvent("site:room-change", { detail: { animated, carryOver, phase: "start", room } }),
+  );
 }
 
 function updateMetadata(room: AboutRoom) {
@@ -207,7 +216,7 @@ function settle(stage: HTMLElement, room: AboutRoom, elements = roomElements(sta
   drain = room === "bookshelf" ? 1 : 0;
   markMenuPath(aboutRoomPaths[room]);
   updateMetadata(room);
-  announceRoom(room, "settled");
+  document.dispatchEvent(new CustomEvent("site:room-change", { detail: { animated: false, phase: "settled", room } }));
   initScrollFades();
   initOverlayScrollbars();
 }
@@ -298,7 +307,7 @@ function glideToRoom(stage: HTMLElement, room: AboutRoom, elements: RoomElements
   };
   heading = room;
   drain = room === "bookshelf" ? 1 : 0;
-  glide = glideRooms({ arriving, direction: room === "bookshelf" ? 1 : -1, leaving, swap }, () => {
+  glide = glideRooms({ arriving, dotsInPlace: carry?.inPlace, leaving, swap }, () => {
     glide = undefined;
     settle(stage, room, elements);
   });
@@ -316,8 +325,11 @@ function showAboutRoom(stage: HTMLElement, room: AboutRoom, animate: boolean) {
   cancelAnimationFrame(frame);
   frame = 0;
   soaking = false;
-  announceRoom(room, "start", animate);
-  if (animate && readEnhancementTier() !== "static" && !scrubs()) {
+  announceStart(room, animate);
+  // The ink cannot write the letter back on while the dots are still in front of it. They bring it up instead.
+  // Only ink that has already begun to lift goes back the way it came.
+  const plain = !scrubs() || (carry !== undefined && room === "letter" && drain > SOAK_HOLD.letter - 0.01);
+  if (animate && readEnhancementTier() !== "static" && plain) {
     glideToRoom(stage, room, roomElements(stage));
     return;
   }
@@ -613,6 +625,8 @@ async function requestRoom(room: AboutRoom, animate: boolean, replaceAddress = t
     showAboutRoom(stage, room, animate);
     if (glides) {
       await glide?.done;
+      // Starting the room's controllers under the dots would make them stumble.
+      await carry?.over;
       if (revision === requestRevision) await mount();
     }
   } catch {

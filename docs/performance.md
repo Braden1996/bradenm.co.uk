@@ -50,11 +50,11 @@ Home's local Lighthouse scores stay at 98 on mobile and 100 on desktop, with mob
 ## Room glide — 25 December 2026
 
 Phones and other light-tier devices change rooms with one short glide (`room-glide.ts`): the old room
-fades in 110 ms, the new one slides in over 280 ms. The ink scrub stays on the full tier, shortened
+fades in 110 ms, the new one comes up in its place over 280 ms. The ink scrub stays on the full tier, shortened
 from 620 and 460 ms to 420 and 320 ms.
 
 - **Compositor only.** The arriving room takes the sheet in its final layout before anything moves,
-  and only `opacity` and `transform` animate, so work on the main thread cannot stall the motion.
+  and only `opacity` animates, so nothing shifts and work on the main thread cannot stall the motion.
 - **Ready before the tap.** Right after load a phone fetches the other room's document and lays it out
   once. Its covers and scripts wait for the first touch or four quiet seconds, which keeps them out
   of the first load's budget. The work is split into idle pieces so a tap can come between them.

@@ -42,3 +42,7 @@ last one the spoon goes, the face falls, and a few seconds later the cup is full
 - **The rooms do not wait for the crossing.** Pressing a tab changes the room as it always did. The portrait's own
   canvas plays over the top for 1.25 seconds, and any press, scroll or key ends it. The shelf starts no graphics
   of its own. If the dots are not awake, the rooms simply change.
+- **Print waits for the dots.** While they cross, the old room stays until the dots stand in for its picture, and
+  the new room's words and books come up only once the dots have left or filled their place. Nothing moves
+  beneath them. In the last moments each dot goes over to the way the portrait itself is drawn, so the
+  spoon does not pop back.
