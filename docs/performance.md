@@ -45,6 +45,9 @@ from 620 and 460 ms to 420 and 320 ms.
 - **The hidden room keeps its layout** on phones through `content-visibility: hidden`. Do not set
   `inert` or a custom property on a room while it changes: both are inherited, and restyling every
   book cost about 200 ms on a throttled CPU.
+- **Only new rules are added.** Each document carries the site's shared rules inline. `adoptStyle` leaves
+  out the ones already on the page, because repeating a universal rule or an `@property` restyles every
+  element. Register shared properties in `theme.css`, never beside a component only one room uses.
 
 Tap to settled in Chromium's iPhone emulation, with a 4× slower CPU, 12 Mbps and 70 ms latency: the
 first change fell from 1.4 s to 0.7–0.8 s, frames that a software-drawn lens slows down included.
