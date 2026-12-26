@@ -207,8 +207,11 @@ for (const { name, viewport, travel, lift, rest, paths } of [
         height: 640,
       });
       await page.goto(path, { waitUntil: "domcontentloaded" });
+      // A phone's wash is part of the page: it starts below the window and rises as the end does.
+      const expectedFoot = (frame: Awaited<ReturnType<typeof geometry>>) =>
+        frame.viewportBottom + (name === "phone" ? frame.bottom - frame.scrollTop : 0);
       const firstPaint = await geometry(page);
-      expect(firstPaint.footBottom).toBeCloseTo(firstPaint.viewportBottom, 0);
+      expect(Math.abs(firstPaint.footBottom - expectedFoot(firstPaint))).toBeLessThanOrEqual(1);
       expect(firstPaint.footLeft).toBe(0);
       expect(firstPaint.footRight).toBe(firstPaint.viewportWidth);
       await expect(page.locator("[data-paper-foot-wash]")).toHaveCSS("opacity", "1");
@@ -223,11 +226,11 @@ for (const { name, viewport, travel, lift, rest, paths } of [
         return;
       }
       expect(initial.bottom).toBeGreaterThan(80);
-      expect(initial.footBottom).toBeCloseTo(initial.viewportBottom, 0);
+      expect(Math.abs(initial.footBottom - expectedFoot(initial))).toBeLessThanOrEqual(1);
       for (const distance of [-initial.bottom / 2, -Math.min(80, initial.bottom), 0]) {
         await scrollFromEnd(page, distance);
         const frame = await geometry(page);
-        expect(frame.footBottom).toBeCloseTo(frame.viewportBottom, 0);
+        expect(Math.abs(frame.footBottom - expectedFoot(frame))).toBeLessThanOrEqual(1);
         expect(frame.footLeft).toBe(0);
         expect(frame.footRight).toBe(frame.viewportWidth);
         // A long page of fractional rows can round to either side of a whole pixel.
@@ -428,9 +431,16 @@ test("the scrollbar reaches the end with the page, and stays away when the lette
 test.describe("on a phone", () => {
   test.use({ viewport: { width: 390, height: 700 } });
 
-  test("Safari's toolbar can carry the wash on, but only below the letter", async ({ page }) => {
+  test("Safari's toolbar carries the wash on, but only at the end of the letter", async ({ page }) => {
     await page.goto("/");
+    await expect(page.locator("html")).toHaveAttribute("data-paper-overscroll-ready", "true");
+    await page.evaluate(() => document.fonts.ready);
     const edge = page.locator("[data-paper-foot-edge]");
+    await expect(edge).toBeHidden();
+    await scrollFromEnd(page, -100);
+    await expect(edge).toBeHidden();
+    await scrollFromEnd(page, 0);
+    await expect(edge).toBeVisible();
     const box = await edge.evaluate((element) => {
       const { left, right, bottom } = element.getBoundingClientRect();
       const { position, backgroundColor } = getComputedStyle(element);
@@ -440,7 +450,22 @@ test.describe("on a phone", () => {
     // Safari ignores a translucent colour.
     expect(box.backgroundColor).toMatch(/^(?:rgb|color)\([^/]+\)$/);
     await page.goto("/bookshelf");
+    await expect(page.locator("html")).toHaveAttribute("data-paper-overscroll-ready", "true");
+    await scrollFromEnd(page, 0);
     await expect(edge).toBeHidden();
+  });
+
+  test("a stretched wash stays on the end of the page when the page scrolls back", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.locator("html")).toHaveAttribute("data-paper-overscroll-ready", "true");
+    await page.evaluate(() => document.fonts.ready);
+    await holdPull(page, 200);
+    await scrollFromEnd(page, -60);
+    const { footBottom } = await geometry(page);
+    const canvas = await page
+      .locator("[data-paper-overscroll]")
+      .evaluate((element) => element.getBoundingClientRect().bottom);
+    expect(Math.abs(canvas - footBottom)).toBeLessThanOrEqual(1);
   });
 
   test("the browser keeps its own bounce at the top of the letter", async ({ page }) => {
@@ -467,8 +492,6 @@ test.describe("on a phone", () => {
     await page.setViewportSize({ width: 390, height: 660 });
     await expect.poll(() => page.evaluate(() => innerHeight)).toBe(660);
     await expect(sheet).toHaveCSS("transform", held);
-    const frame = await geometry(page);
-    expect(frame.footBottom).toBeCloseTo(frame.viewportBottom, 0);
   });
 
   test("the bookshelf's wash is painted at the foot of the sheet and nothing scrolls past it", async ({ page }) => {
@@ -565,11 +588,14 @@ for (const mode of ["without JavaScript", "with reduced motion"]) {
       { width: 820, height: 640 },
       { width: 390, height: 640 },
     ]) {
-      test(`${viewport.width}px wash stays on the viewport edge ${mode}`, async ({ page }) => {
+      test(`${viewport.width}px wash stays where it belongs ${mode}`, async ({ page }) => {
         await page.setViewportSize(viewport);
         await page.goto("/", { waitUntil: "domcontentloaded" });
+        // Pinned to the window, except on a phone, where it is painted at the end of the page.
+        const expectedFoot = (frame: Awaited<ReturnType<typeof geometry>>) =>
+          frame.viewportBottom + (viewport.width <= 760 ? frame.bottom - frame.scrollTop : 0);
         const firstPaint = await geometry(page);
-        expect(firstPaint.footBottom).toBeCloseTo(firstPaint.viewportBottom, 0);
+        expect(Math.abs(firstPaint.footBottom - expectedFoot(firstPaint))).toBeLessThanOrEqual(1);
         await page.evaluate(() => document.fonts.ready);
         const initial = await geometry(page);
         expect(initial.bottom).toBeGreaterThan(80);
@@ -581,7 +607,7 @@ for (const mode of ["without JavaScript", "with reduced motion"]) {
             owner?.scrollTo({ top, behavior: "instant" });
           }, initial.bottom + distance);
           const frame = await geometry(page);
-          expect(frame.footBottom).toBeCloseTo(frame.viewportBottom, 0);
+          expect(Math.abs(frame.footBottom - expectedFoot(frame))).toBeLessThanOrEqual(1);
           expect(frame.footLeft).toBe(0);
           expect(frame.footRight).toBe(frame.viewportWidth);
           expect(Math.abs(frame.scrollHeight - initial.scrollHeight)).toBeLessThanOrEqual(1);

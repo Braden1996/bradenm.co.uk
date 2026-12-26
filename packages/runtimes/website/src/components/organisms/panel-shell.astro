@@ -165,28 +165,11 @@ const isAbout = room === "about";
       min-height: auto;
     }
 
+    /* On a phone the paint lies at the end of the sheet and is reached by
+       scrolling, so nothing covers the letter while it is being read. */
     .paper-foot-wash {
       --paper-foot-height: var(--paper-wash-height);
-    }
-
-    /* The shelf's search bar floats at the bottom of the window with the covers
-       passing behind it, so there the paint lies at the foot of the sheet. */
-    .page-wrap:has([data-room="bookshelf"]:not([data-room-transition="glide"])) .paper-foot-wash {
       position: absolute;
-    }
-
-    .page-wrap:has([data-room="letter"][data-room-transition="glide"]) .paper-foot-wash {
-      animation: paper-foot-arrive 240ms ease-out;
-    }
-
-    .page-wrap:has([data-room="bookshelf"][data-room-transition="glide"]) .paper-foot-wash {
-      animation: paper-foot-arrive 160ms ease-in reverse forwards;
-    }
-  }
-
-  @keyframes paper-foot-arrive {
-    from {
-      opacity: 0;
     }
   }
 </style>
