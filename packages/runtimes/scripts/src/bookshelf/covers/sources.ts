@@ -69,13 +69,7 @@ function bestOf(candidates: Scored[]) {
 /** The searches of one sync. A provider that says it is over its quota is left alone for the rest of it. */
 export class CoverSources {
   readonly #exhausted = new Set<string>();
-  readonly #keepEdition: boolean;
   #nextOpenLibraryRequest = 0;
-
-  /** `keepEdition` only fetches the recorded source again, so that an upgrade never swaps the edition. */
-  constructor(keepEdition: boolean) {
-    this.#keepEdition = keepEdition;
-  }
 
   async #fetchJson<Schema extends z.ZodType>(url: URL, schema: Schema): Promise<z.output<Schema>> {
     if (this.#exhausted.has(url.hostname)) throw new Error(`${url.hostname} is unavailable for this sync`);
@@ -162,8 +156,11 @@ export class CoverSources {
     return undefined;
   }
 
-  /** The first source with a cover wide enough, or else the widest found. */
-  async find(book: ShelfBook, existing: Cover | undefined): Promise<FetchedCover | undefined> {
+  /**
+   * The first source with a cover wide enough, or else the widest found. `keepEdition` only fetches the
+   * recorded source again, so that an upgrade never swaps the edition.
+   */
+  async find(book: ShelfBook, existing: Cover | undefined, keepEdition: boolean): Promise<FetchedCover | undefined> {
     const attempts: { host?: string; find: () => Promise<Candidate | undefined> }[] = [];
     if (existing?.sourceUrl) {
       const { provider, sourceUrl, matchedTitle, matchedAuthor } = existing;
@@ -171,7 +168,7 @@ export class CoverSources {
       const recorded = { provider, imageUrl: sourceUrl, edge, matchedTitle, matchedAuthor } as const;
       attempts.push({ find: () => Promise.resolve(recorded) });
     }
-    if (!this.#keepEdition) {
+    if (!keepEdition) {
       attempts.push(
         { host: "openlibrary.org", find: () => this.#searchOpenLibrary(book) },
         { host: "www.googleapis.com", find: () => this.#searchGoogleBooks(book) },

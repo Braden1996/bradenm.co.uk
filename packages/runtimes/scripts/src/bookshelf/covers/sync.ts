@@ -46,7 +46,12 @@ async function mapInTurn<Item, Result>(items: Item[], work: (item: Item) => Prom
   return results;
 }
 
-async function syncCover(book: ShelfBook, manifest: Manifest, sources: CoverSources | undefined) {
+async function syncCover(
+  book: ShelfBook,
+  manifest: Manifest,
+  sources: CoverSources,
+  refresh: "force" | "upgrade" | false,
+) {
   const found = findStored(book, manifest.covers);
   const stored = found && (await coverExists(found.filename)) ? found : undefined;
   const current = manifest.assetVersion === ASSET_VERSION;
@@ -54,7 +59,7 @@ async function syncCover(book: ShelfBook, manifest: Manifest, sources: CoverSour
     if (reason) console.log(`${stored ? "Kept " : "Miss "} ${book.title} (${reason})`);
     return stored && reuseCover(book, stored, current);
   };
-  if (stored && !sources) return keep();
+  if (stored && !refresh) return keep();
 
   /*
    * A cover already on disk is never given up for a failed fetch: a book that
@@ -62,7 +67,7 @@ async function syncCover(book: ShelfBook, manifest: Manifest, sources: CoverSour
    * keeps the asset it has, and a download that fails on every URL is a miss for
    * that one book rather than the end of the run.
    */
-  const fetched = await (sources ?? new CoverSources(false)).find(book, found);
+  const fetched = await sources.find(book, found, refresh === "upgrade" && found !== undefined);
   if (!fetched) return keep("no usable source found");
   const { candidate, image, ...source } = fetched;
   if (stored && image.width < (stored.scan ?? stored).width) {
@@ -96,14 +101,16 @@ export async function syncCovers({ force, upgrade, only }: CoverOptions): Promis
   await mkdir(COVERS, { recursive: true });
   const books = readShelf(await readFile(path.join(paths.catalogue, "bookshelf.csv"), "utf8"));
   const manifest = await readManifest();
-  const sources = new CoverSources(upgrade);
+  // Shared by every book, so that one limit on requests covers the whole run.
+  const sources = new CoverSources();
   const wanted = only && normalizeText(only);
-  const refreshing = (book: ShelfBook) => (force || upgrade) && (!wanted || normalizeText(book.title).includes(wanted));
-  console.log(`Syncing ${books.length} unique titles${force || upgrade ? " from their sources" : ""}...`);
+  const refresh = upgrade ? "upgrade" : force && "force";
+  const refreshing = (book: ShelfBook) => (!wanted || normalizeText(book.title).includes(wanted)) && refresh;
+  console.log(`Syncing ${books.length} unique titles${refresh ? " from their sources" : ""}...`);
 
   const synced = await mapInTurn(books, async (book) => ({
     book,
-    cover: await syncCover(book, manifest, refreshing(book) ? sources : undefined),
+    cover: await syncCover(book, manifest, sources, refreshing(book)),
   }));
   const covers = synced.flatMap(({ book, cover }) => (cover ? [[book.key, cover] as const] : []));
   const missing = synced.flatMap(({ book, cover }) => (cover ? [] : [book]));
