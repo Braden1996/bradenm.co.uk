@@ -10,7 +10,7 @@ import { drawShelf, findBooks } from "./shelf-picture";
 const CROSSING_SECONDS = 1.25;
 /** One late frame does not make the dots jump, and a machine that is always late still gets there. */
 const LONGEST_STEP = 0.1;
-/** The other room has this long to be laid out. After that it is simply shown. */
+/** The other room has this long to be laid out, and then its books to arrive. After that it is simply shown. */
 const LONGEST_WAIT_MS = 600;
 /** Dots overlap a little where they land, so that no paper shows between them. */
 const LANDED_SHARE = 0.86;
@@ -58,6 +58,12 @@ function everyFrame(signal: AbortSignal, step: (now: number) => boolean) {
   });
 }
 const nextFrame = (signal: AbortSignal) => everyFrame(signal, () => true);
+
+/** Answers once the longest wait is over, for something that may never come. */
+const tooLate = () =>
+  new Promise<undefined>((resolve) => {
+    setTimeout(resolve, LONGEST_WAIT_MS);
+  });
 
 const roomElement = (room: AboutRoom) => document.querySelector<HTMLElement>(`[data-about-room="${room}"]`);
 
@@ -120,7 +126,9 @@ export function createPortraitCrossing(
 
   /** Gives every dot a place on the books, a step a frame so that the rooms keep moving meanwhile. */
   async function land(found: ReturnType<typeof findBooks>, signal: AbortSignal) {
-    const picture = drawShelf(await found);
+    const arrived = await Promise.race([found, tooLate()]);
+    if (!arrived || signal.aborted) return undefined;
+    const picture = drawShelf(arrived);
     await nextFrame(signal);
     if (!picture || signal.aborted) return undefined;
     const { places, solidShare } = meetPlaces(renderer.startOf, renderer.crossers, picture.coverage);

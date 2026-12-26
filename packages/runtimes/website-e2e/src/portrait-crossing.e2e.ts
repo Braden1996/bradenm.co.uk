@@ -74,6 +74,15 @@ test("a press during the crossing gives the shelf straight to the reader", async
   await expect(page.locator("[data-atlas-stage]")).toHaveCSS("opacity", "1");
 });
 
+test("books that never arrive leave the shelf in view", async ({ page }) => {
+  await page.route("**/atlas/previews.*.webp", () => new Promise<void>(() => {}));
+  await wakePortrait(page);
+  await page.getByRole("link", { name: "Bookshelf", exact: true }).click();
+  await expect(page.locator("[data-about-rooms]")).toHaveAttribute("data-room", "bookshelf");
+  await expect(page.locator(crossing)).toHaveCount(0);
+  await expect(page.locator("[data-atlas-stage]")).toHaveCSS("opacity", "1");
+});
+
 test("a reader who asked for less motion changes rooms without the dots", async ({ page }) => {
   await watchCanvases(page);
   await wakePortrait(page);

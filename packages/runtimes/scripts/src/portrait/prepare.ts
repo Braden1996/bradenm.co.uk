@@ -1,4 +1,4 @@
-import { mkdir } from "node:fs/promises";
+import { mkdir, rm } from "node:fs/promises";
 import path from "node:path";
 
 import sharp from "sharp";
@@ -18,6 +18,7 @@ import { readTones } from "./tones";
 const CUPS_ACROSS = 4;
 const CUPS_DOWN = 2;
 /** AVIF quality. The dots hide what is lost, so this is as low as it goes before they change. */
+const STORY_PICTURES = ["mouth", "arm", "cup", "ending"] as const;
 const QUALITY = { body: 42, mouth: 40, cup: 38, ending: 42 };
 
 interface Grey {
@@ -106,6 +107,8 @@ export async function preparePortrait(options: {
     const ink = fade ? plane((pixel) => (portrait.ink[pixel] ?? 0) * (fade[pixel] ?? 0)) : portrait.ink;
     sheet.shapes.body = halfSize(portrait.inside);
     await save("body", { tones: fillUnseen(ink, portrait.inside), width: WIDTH });
+    // The poster tells the gelato's story whenever its pictures are there, so another photo must not keep them.
+    await Promise.all(STORY_PICTURES.map((name) => rm(path.join(output, `${name}.avif`), { force: true })));
   } else {
     const story = gelatoStory;
     const tones = await readStoryTones(source, story, portrait);
