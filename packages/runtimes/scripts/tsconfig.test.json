@@ -1,0 +1,6 @@
+{
+  "extends": "@sgt-build/tsconfig/bun-test",
+  "compilerOptions": {
+    "lib": ["es2024", "dom", "dom.iterable"]
+  }
+}

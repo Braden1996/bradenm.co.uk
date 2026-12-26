@@ -9,6 +9,7 @@ This repository is a static Astro site for `bradenm.co.uk`.
 - A library never imports a runtime, pure code never reaches `dom` or `node` code, those two never import each other, and units never form a cycle. `sgt check` enforces the platforms from the folder names.
 - Prefer Astro-native patterns before introducing new frameworks or client-side abstractions.
 - Keep the site buildable with `bun run build` and keep checks passing with `bun run check`. `sgt check` covers formatting, lint, types, spelling, boundaries, unused code, secrets, workflows, Markdown and links and, through Syncpack, version drift. `sgt test` runs the unit tests. Shared versions belong in the `catalog` in `package.json`.
+- Every script is a command of `bun cli`, in `packages/runtimes/scripts`: Stricli for the command, Zod for all its input, run by Bun. Do not add loose scripts, package-level scripts or Python. Its `readme.md` says how to add a command.
 - Cloudflare Pages deploys from the generated static output.
 
 ## Code Style

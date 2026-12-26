@@ -17,26 +17,12 @@
     "url": "git+https://github.com/braden1996/bradenm.co.uk.git"
   },
   "scripts": {
-    "dev": "bun run --cwd packages/runtimes/website dev",
-    "sync": "bun run --cwd packages/runtimes/website sync",
-    "build": "bun run bookshelf:metadata --build && sgt build website",
-    "build:offline": "bun run bookshelf:metadata --offline && sgt build website",
-    "build:docker": "docker build --output .sergeant/out/bradenm/website .",
-    "build:fonts": "docker build --target fonts-out --output packages/runtimes/website/public/fonts .",
-    "check": "bun run sync && sgt check && sgt test",
-    "check:deployment": "bun run --cwd packages/runtimes/website check:deployment",
-    "check:browser": "bun run --cwd packages/runtimes/website-e2e browser",
-    "check:performance": "bun run --cwd packages/runtimes/website-e2e performance",
+    "cli": "bun packages/runtimes/scripts/src/main.effect.ts",
+    "dev": "bun cli dev",
+    "build": "bun cli build",
+    "check": "bun cli check",
     "fix": "sgt fix",
-    "measure:render": "bun run --cwd packages/runtimes/website-e2e render",
-    "preview:performance": "bun run --cwd packages/runtimes/website-e2e serve",
-    "bookshelf:atlas-assets": "bun run --cwd packages/runtimes/website bookshelf:atlas-assets",
-    "bookshelf:covers": "bun run --cwd packages/runtimes/website bookshelf:covers",
-    "bookshelf:covers:force": "bun run --cwd packages/runtimes/website bookshelf:covers --force",
-    "bookshelf:covers:upgrade": "bun run --cwd packages/runtimes/website bookshelf:covers --upgrade",
-    "bookshelf:metadata": "bun run --cwd packages/runtimes/website bookshelf:metadata",
-    "portrait:silhouette": "bun run --cwd packages/runtimes/website portrait:silhouette",
-    "site:images": "bun run --cwd packages/runtimes/website site:images"
+    "portrait:silhouette": "bun run --cwd packages/runtimes/website portrait:silhouette"
   },
   "devDependencies": {
     "@playwright/test": "catalog:",
@@ -60,15 +46,21 @@
       "@playwright/test": "1.63.0",
       "@sgt-build/playwright": "0.27.0",
       "@sgt-build/tsconfig": "0.27.0",
+      "@stricli/core": "1.3.0",
+      "@tensorflow/tfjs-backend-wasm": "4.22.0",
+      "@tensorflow/tfjs-core": "4.22.0",
       "@types/bun": "1.3.14",
       "@types/node": "26.2.0",
       "@types/three": "0.185.4",
       "astro": "7.2.0",
+      "harfbuzzjs": "1.6.4",
       "helmlab": "1.0.0",
       "lighthouse": "13.4.1",
       "sharp": "0.35.3",
       "three": "0.185.1",
-      "valibot": "1.4.2"
+      "valibot": "1.4.2",
+      "wawoff2": "2.0.1",
+      "zod": "4.6.7"
     }
   },
   "type": "module"

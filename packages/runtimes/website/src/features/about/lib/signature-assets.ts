@@ -4,10 +4,10 @@ import { readFile } from "node:fs/promises";
 import sharp from "sharp";
 
 import { generatedAsset } from "@bradenm/paper-images/generated-asset";
+import { SIGNATURE_STROKES } from "@bradenm/signature/strokes";
 
 import motionMetadata from "../../../../public/about/signature/dog-motion.json" with { type: "json" };
 import { siteFile } from "../../../site-file";
-import { SIGNATURE_STROKES } from "./signature-strokes";
 
 async function drawnSignature(landscape: Buffer, lettering: Buffer, width: number) {
   const layers = await Promise.all(

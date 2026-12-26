@@ -1,0 +1,26 @@
+{
+  "name": "@bradenm/scripts",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Every script in the repository, as one command line tool.",
+  "type": "module",
+  "dependencies": {
+    "@bradenm/book-atlas": "workspace:*",
+    "@bradenm/bookshelf": "workspace:*",
+    "@bradenm/paper": "workspace:*",
+    "@bradenm/signature": "workspace:*",
+    "@playwright/test": "catalog:",
+    "@stricli/core": "catalog:",
+    "@tensorflow/tfjs-backend-wasm": "catalog:",
+    "@tensorflow/tfjs-core": "catalog:",
+    "harfbuzzjs": "catalog:",
+    "helmlab": "catalog:",
+    "lighthouse": "catalog:",
+    "sharp": "catalog:",
+    "wawoff2": "catalog:",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@types/bun": "catalog:"
+  }
+}

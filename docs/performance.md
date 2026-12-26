@@ -371,15 +371,15 @@ sgt install
 bunx playwright install chromium
 bun run check
 bun run build
-bun run check:browser
-bun run check:performance
-bun run measure:render
+bun cli test browser
+bun cli measure budgets
+bun cli measure render
 ```
 
 On Linux, install browser system dependencies with `bunx playwright install --with-deps chromium`.
 An existing Chrome binary can be selected with `CHROME_PATH`. Both browser commands start a local
 server for `.sergeant/out/bradenm/website/`, applying the repository's response headers and gzip compression. Stop any
-other server on port 4175 first. `bun run preview:performance` starts the same server manually.
+other server on port 4175 first. `bun cli measure serve` starts the same server manually.
 
 The Lighthouse script runs three cold mobile samples and one cold desktop sample per route,
 serially to avoid measurement contention. Mobile uses 412 × 823 at DPR 1.75, simulated 150 ms RTT,
@@ -387,7 +387,7 @@ serially to avoid measurement contention. Mobile uses 412 × 823 at DPR 1.75, si
 10240 Kbps throughput, and no CPU slowdown. Reports record the browser version. These are local
 lab measurements, not production field data or a simulation of Cloudflare's entire network.
 
-`measure:render` separately records five fresh browser-context samples per route and profile
+`measure render` separately records five fresh browser-context samples per route and profile
 without network or CPU throttling. It starts its own server on an available port and writes
 raw samples, document hashes, environment details, medians and p75 values to `artifacts/render/`.
 It records first paint, largest paint, response start, DOM readiness, window load, font completion
@@ -395,9 +395,9 @@ and layout shift without screenshots or induced interaction during the measureme
 last candidate observed through three seconds after window load. Mobile is emulation on the
 same desktop hardware; browser process, operating-system and GPU caches may be warm.
 
-Use `RENDER_OUTPUT=artifacts/render/baseline bun run measure:render` to retain a comparison,
-or `BASE_URL=https://bradenm.co.uk bun run measure:render` to sample a deployment. An external
-sample does not establish that the deployed source matches this worktree. `RENDER_SAMPLES`
+Use `bun cli measure render --output artifacts/render/baseline` to retain a comparison,
+or `bun cli measure render --url https://bradenm.co.uk` to sample a deployment. An external
+sample does not establish that the deployed source matches this worktree. `--samples`
 changes the sample count. The command fails on missing metrics or page/request errors; its
 per-metric 100 ms comparisons are informational, not a new network budget. First contentful
 paint is a [visual milestone](https://web.dev/articles/fcp); the

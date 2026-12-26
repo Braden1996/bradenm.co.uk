@@ -45,8 +45,8 @@
     "dog-sprites.webp": "d1ec7675a196c8426056851de851402110a590aeb6f184a9fade2f036c47e30f"
   },
   "ownership": {
-    "source": "images/source/signature/rig-dog.mjs",
-    "sha256": "a7b8d05f87958f264080bc9cf738c4ccee191b1ee99c6c32ab0469c91c89f1b3",
+    "source": "packages/libraries/pure/signature/src/dog-rig.ts",
+    "sha256": "22c884d81f32ac1ef4cef58adb70b6fd814f6e209b402a9a6c6c163cffea24f8",
     "supportRadius": 10,
     "samplingStep": 1,
     "rule": "minimum compositor ownership across each vertex support in both drawings"

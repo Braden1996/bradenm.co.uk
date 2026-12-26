@@ -1,11 +1,12 @@
 import { describe, expect, test } from "bun:test";
-import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 
 import sharp from "sharp";
-import { array, number, object, parse, record, string } from "valibot";
+import { number, object, parse, record, string } from "valibot";
+
+import { headWeight } from "@bradenm/signature/dog-rig";
 
 import { signatureDogFrame } from "./signature-dog";
 import { createSignatureDogVertices, decodeSignatureDogMotion, signatureDogVertices } from "./signature-dog-morph";
@@ -30,18 +31,9 @@ if (!decodedMotion) throw new Error("The checked-in motion image could not be de
 const motion = decodedMotion;
 // A fixed torso pixel belongs to a mesh cell. All four corners must stay fixed
 // so interpolation cannot drag the pixel even when its own position is static.
-const fixedVertices = parse(
-  array(array(array(number()))),
-  JSON.parse(
-    execFileSync(
-      process.execPath,
-      [
-        "--eval",
-        `
-import { headWeight } from "./images/source/signature/rig-dog.mjs";
-const result = ["seated", "lying"].map((pose) =>
+const fixedVertices = (["seated", "lying"] as const).map((pose) =>
   Array.from({ length: 35 }, (_, frame) => {
-    const fixed = new Set();
+    const fixed = new Set<number>();
     for (let y = 0; y < 180; y++) {
       for (let x = 0; x < 150; x++) {
         if (headWeight(x * 2, y * 2, pose, frame)) continue;
@@ -52,15 +44,8 @@ const result = ["seated", "lying"].map((pose) =>
         }
       }
     }
-    return [...fixed];
+    return fixed;
   }),
-);
-process.stdout.write(JSON.stringify(result));
-`,
-      ],
-      { cwd: fileURLToPath(new URL("../../../../../../../", import.meta.url)), encoding: "utf8" },
-    ),
-  ),
 );
 
 const columns = 16;

@@ -5,5 +5,5 @@
     "declaration": false,
     "types": ["bun"]
   },
-  "include": ["types", "astro.config.ts", "scripts/**/*.ts"]
+  "include": ["types", "astro.config.ts"]
 }

@@ -139,10 +139,10 @@ development and Astro emits the production stylesheet with the page. It is not r
 long-lived server module or served through a separate generated CSS endpoint.
 
 ```sh
-bun run bookshelf:covers:upgrade
+bun cli bookshelf covers --upgrade
 bunx playwright install chromium
-bun run bookshelf:atlas-assets
-bun run bookshelf:atlas-assets --check
+bun cli bookshelf atlas
+bun cli bookshelf atlas --check
 ```
 
 The atlas command renders transparent 640px previews and the 384px standing pictures phones show,
@@ -162,11 +162,11 @@ the 250, 205 reach 1000px on the longest edge; the other 45 are listed in
 - Match the picture against the current cover before replacing it. If the edition changes, put its
   publisher, date and pages in `bookshelf-details.json`, since the caption describes the cover shown.
 
-`scripts/enhance-bookshelf-covers.py` enlarges covers under 1000px with Real-ESRGAN and brightens
+`bun cli bookshelf enhance` enlarges covers under 1000px with Real-ESRGAN and brightens
 photographs that came out dark, though not artwork from a shop, which may be dark by design. It also
 trims the thin dark frame some covers have around them. It keeps each original beside the result, as
 `scan` in the manifest, so a better one can still replace both. Lettering in the very smallest scans
-stays soft. Run `bun run bookshelf:covers` after it to cut the smaller sizes, then the atlas command.
+stays soft. Run `bun cli bookshelf covers` after it to cut the smaller sizes, then the atlas command.
 
 Cover candidates use 256/512/768px widths where originals permit; inspection masters are capped
 at 1536px on the longest edge. Recorded source URLs and edition matches remain
@@ -177,14 +177,14 @@ in `packages/libraries/pure/bookshelf/src/data/bookshelf-covers.json`.
 ```sh
 bun run check
 bun run build
-bun run check:browser
-bun run check:performance
+bun cli test browser
+bun cli measure budgets
 ```
 
 For an already running development server, run the bookshelf checks against that same server:
 
 ```sh
-BROWSER_TEST_BASE_URL=http://localhost:4321 bun run check:browser atlas-search atlas-visual bookshelf-scroll
+BROWSER_TEST_BASE_URL=http://localhost:4321 bun cli test browser --only atlas-search,atlas-visual,bookshelf-scroll
 ```
 
 The visual checks assert a positive table height and styled icon controls before 3D loads, as

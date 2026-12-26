@@ -1,0 +1,13 @@
+{
+  "name": "@bradenm/signature",
+  "version": "0.0.0",
+  "private": true,
+  "description": "The pen movements of the signature, and how the painted dog beside it is put together.",
+  "type": "module",
+  "exports": {
+    "./*": "./src/*.ts"
+  },
+  "devDependencies": {
+    "@types/bun": "catalog:"
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "extends": ["@sgt-build/tsconfig/node", "@sgt-build/tsconfig/src"],
+  "compilerOptions": {
+    // A script measures pages from inside them, so its callbacks see the browser's types as well.
+    "lib": ["es2024", "dom", "dom.iterable"],
+    "types": ["bun"]
+  }
+}
