@@ -2,6 +2,9 @@ import { readAllowsWarmup, readEnhancementTier, watchEnhancementPolicy } from "@
 
 import { LETTER_AWAY } from "../lib/about-room";
 
+/** A finger has left the page alone this long before the dots are fetched, so that they never slow a scroll or a tap. */
+const AFTER_TOUCH_MS = 1000;
+
 let bound = false;
 let warmed = false;
 let pending: Promise<void> | undefined;
@@ -20,7 +23,7 @@ function syncAccessibility() {
     root.setAttribute(
       "aria-label",
       interactive
-        ? "Interactive portrait of Braden. Click or press Enter to reset."
+        ? "Interactive portrait of Braden eating gelato. Click or press Enter to start again."
         : "Braden smiling while eating gelato, rendered as a typographic portrait.",
     );
     if (interactive) root.tabIndex = 0;
@@ -69,11 +72,34 @@ function clearTouch() {
   touch = undefined;
 }
 
+function warmUp() {
+  if (warmed || !readAllowsWarmup()) return;
+  for (const root of document.querySelectorAll<HTMLElement>(".about-portrait")) {
+    if (requestPortrait(root)) warmed = true;
+  }
+}
+
+function warmAfterTouch() {
+  let waiting = 0;
+  const again = (event: PointerEvent) => {
+    if (event.pointerType !== "touch" || warmed) return;
+    window.clearTimeout(waiting);
+    if (event.type === "pointerdown") return;
+    waiting = window.setTimeout(() => {
+      if (window.requestIdleCallback) window.requestIdleCallback(warmUp, { timeout: 2000 });
+      else warmUp();
+    }, AFTER_TOUCH_MS);
+  };
+  for (const type of ["pointerdown", "pointerup", "pointercancel"] as const) {
+    document.addEventListener(type, again, { passive: true });
+  }
+}
+
 /**
- * The complete SSR print needs no import, network request, or GPU until a
- * person is present. A mouse moving anywhere on the sheet warms the live print
- * behind the identical poster, so the dots answer the cursor when it arrives
- * instead of waiting for their first hover to start downloading.
+ * The page is complete with its still portrait, and fetches nothing more until
+ * a person is there. A mouse moving anywhere on the sheet, or the end of a first
+ * touch, brings the dots to life behind the identical still, so that they are
+ * ready when the pointer reaches them.
  */
 export function bindVisiblePortraitLifecycle() {
   syncAccessibility();
@@ -83,13 +109,11 @@ export function bindVisiblePortraitLifecycle() {
   document.addEventListener(
     "pointermove",
     (event) => {
-      if (warmed || event.pointerType === "touch" || !readAllowsWarmup()) return;
-      for (const root of document.querySelectorAll<HTMLElement>(".about-portrait")) {
-        if (requestPortrait(root)) warmed = true;
-      }
+      if (event.pointerType !== "touch") warmUp();
     },
     { passive: true },
   );
+  warmAfterTouch();
   document.addEventListener("pointerover", (event) => {
     const root = portraitFor(event.target);
     if (root && event.pointerType !== "touch") requestPortrait(root);

@@ -1,3 +1,4 @@
+import { detach } from "@bradenm/browser-kit/detach";
 // One shared margin annotation, using the real server-rendered career entries.
 import { bindHoverDisclosure, type HoverDisclosure } from "@bradenm/browser-kit/hover-disclosure";
 import { prefersReducedMotion } from "@bradenm/browser-kit/motion";
@@ -574,7 +575,13 @@ export function bindCareerPopoverLifecycle() {
     const trigger = event.target instanceof Element && event.target.closest<HTMLElement>(TRIGGER);
     if (trigger) warmCareerCard(cardFor(trigger), !window.matchMedia("(max-width: 999px)").matches);
   };
-  document.addEventListener("pointerdown", (event) => void clearOfOpening(event), { passive: true });
+  document.addEventListener(
+    "pointerdown",
+    (event) => {
+      detach(clearOfOpening(event));
+    },
+    { passive: true },
+  );
   for (const type of ["pointerdown", "pointerover", "focusin"] as const) {
     document.addEventListener(type, reach, { passive: true });
   }

@@ -13,6 +13,7 @@ bun cli bookshelf atlas --help # Says what one does and takes
 | ----------- | ------------------------------------------------------------------- |
 | (none)      | `dev`, `sync`, `build` and `check`, for the whole repository        |
 | `bookshelf` | Looks up book details, fetches and enhances covers, draws the books |
+| `portrait`  | Turns a photo into the files the portrait is grown from             |
 | `signature` | Cuts out the signature and the dog, and measures the dog's movement |
 | `site`      | Makes the favicon, image data and fonts, and verifies a built site  |
 | `measure`   | Serves the built site, and holds it to its performance budgets      |

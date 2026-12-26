@@ -1,12 +1,8 @@
-import sharp from "sharp";
-
 import { generatedAsset } from "@bradenm/paper-images/generated-asset";
 import { encodeRgbaWebp } from "@bradenm/paper-images/webp";
 import { renderPaintedBlock, type PaintedBlockSpec } from "@bradenm/paper/paint";
 import { renderPaintedStroke } from "@bradenm/paper/stroke";
-
-import { siteFile } from "../../../site-file";
-import { frontAboutStrokes, rearAboutBlocks } from "./about-blocks";
+import { frontAboutStrokes, rearAboutBlocks } from "@bradenm/portrait-dots/collage";
 
 function imageAsset(name: string, dataUri: string) {
   return generatedAsset(name, Buffer.from(dataUri.slice(dataUri.indexOf(",") + 1), "base64"), "image/webp");
@@ -50,27 +46,13 @@ async function paintedFootAssets() {
   return { foot400, foot800, foot };
 }
 
-/**
- * The interpolation bake authors the frame-correspondence atlas as PNG. Its
- * texels are cell IDs read with NEAREST sampling, so only a lossless encode
- * will do: lossless WebP that keeps the RGB under transparent texels ships the
- * identical RGBA about a third smaller.
- */
-async function correspondenceAsset() {
-  const bytes = await sharp(siteFile("src/images/about-motion/packed/portrait-correspondence.png"))
-    .webp({ effort: 6, exact: true, lossless: true })
-    .toBuffer();
-  return generatedAsset("portrait-correspondence.webp", bytes, "image/webp");
-}
-
 async function buildAssets() {
-  const [green, blue, foot, correspondence] = await Promise.all([
+  const [green, blue, foot] = await Promise.all([
     paintedBlock("portrait-green.webp", rearAboutBlocks.green),
     paintedBlock("portrait-blue.webp", rearAboutBlocks.blue),
     paintedFootAssets(),
-    correspondenceAsset(),
   ]);
-  return { green, blue, ...foot, correspondence };
+  return { green, blue, ...foot };
 }
 
 let pending: ReturnType<typeof buildAssets> | undefined;

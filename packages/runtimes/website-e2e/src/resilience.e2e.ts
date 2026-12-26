@@ -37,7 +37,6 @@ test("a lost portrait context returns to the complete accessible print", async (
   await expect(portrait).not.toHaveAttribute("tabindex");
   await expect(page.locator("[data-about-portrait]")).not.toHaveAttribute("data-motion-ready");
   await expect(page.locator(".about-portrait__poster")).toHaveCSS("opacity", "1");
-  await expect(page.locator(".about-portrait video")).toHaveCount(0);
   await portrait.hover();
   await expect(page.locator("[data-about-portrait]")).not.toHaveAttribute("data-motion-ready");
 });
@@ -45,7 +44,9 @@ test("a lost portrait context returns to the complete accessible print", async (
 test.describe("native touch scrolling", () => {
   test.use({ viewport: { width: 390, height: 667 }, hasTouch: true, isMobile: true });
 
-  test("a vertical gesture over the portrait scrolls without acquiring its effects", async ({ page }) => {
+  test("a vertical gesture over the portrait only scrolls, and the dots come once the finger has gone", async ({
+    page,
+  }) => {
     const requests: string[] = [];
     page.on("request", (request) => requests.push(request.url()));
     await page.goto("/");
@@ -76,16 +77,13 @@ test.describe("native touch scrolling", () => {
             }),
         );
       }
-      /* eslint-enable no-await-in-loop */
-      await session.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
       await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
-      await page.waitForLoadState("networkidle");
       await expect(portrait).not.toHaveAttribute("data-enhancement-requested");
-      expect(
-        requests.filter((url) =>
-          /portrait-packed|portrait-correspondence|glyph-atlas|prop-support|about-portrait\.[^/]+\.js/.test(url),
-        ),
-      ).toEqual([]);
+      expect(requests.filter((url) => /portrait-worker|figure-[^/]+\.bin|about-portrait\.[^/]+\.js/.test(url))).toEqual(
+        [],
+      );
+      await session.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+      await expect(portrait).toHaveAttribute("data-enhancement-requested");
     } finally {
       await session.detach();
     }
@@ -98,6 +96,11 @@ test("cached room switches keep listener and scrollbar counts stable", async ({ 
   const switchTo = async (room: "letter" | "bookshelf") => {
     await page.getByRole("link", { name: room === "letter" ? "About" : "Bookshelf", exact: true }).click();
     await settledRoom(page, room);
+    if (room === "letter") {
+      await expect(page.locator("[data-about-portrait]")).toHaveAttribute("data-motion-ready", "true");
+    }
+    // The dots may still be on their way over.
+    await expect(page.locator("canvas[data-crossing]")).toHaveCount(0);
   };
   const snapshot = async () => {
     await session.send("HeapProfiler.collectGarbage");
