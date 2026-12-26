@@ -1,5 +1,5 @@
 # Stage 1: Subset fonts
-FROM python:3.14.6-slim AS fonts
+FROM python:3.15.2-slim AS fonts
 RUN python -m pip install --no-cache-dir --root-user-action=ignore --upgrade \
   pip==26.2.1 \
   fonttools==4.63.0 \
@@ -71,7 +71,7 @@ COPY --from=fonts /fonts/newsreader-italic.subset.woff2 /newsreader-italic.subse
 COPY --from=fonts /fonts/caveat-medium.latin.woff2 /caveat-medium.latin.woff2
 
 # Stage 2: Build site
-FROM oven/bun:1.3.14 AS build
+FROM oven/bun:1.5.0 AS build
 RUN apt-get update && apt-get install --yes --no-install-recommends ca-certificates curl && \
   rm -rf /var/lib/apt/lists/*
 COPY --from=node:24.11.0-slim /usr/local/bin/node /usr/local/bin/node
