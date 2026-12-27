@@ -436,7 +436,7 @@ export function mountBookshelf(root: HTMLElement) {
     hovered?.button.removeAttribute("aria-describedby");
     hovered = null;
     if (tooltip) tooltip.hidden = true;
-    tooltipArrow?.setAttribute("hidden", "");
+    tooltipArrow?.setAttribute("data-hidden", "");
     veil?.removeAttribute("data-drawn");
     if (print) print.hidden = true;
     renderer?.raise(null);
@@ -539,7 +539,7 @@ export function mountBookshelf(root: HTMLElement) {
     tooltip.hidden = false;
     if (veil) veil.dataset["drawn"] = "true";
     const travel = positionTooltip(entry);
-    tooltipArrow?.removeAttribute("hidden");
+    tooltipArrow?.removeAttribute("data-hidden");
     if (changed && motion() && tooltipArrow) {
       // A longer line takes longer to draw, but never keeps anyone waiting.
       const drawn = Math.min(620, 240 + travel);

@@ -347,7 +347,7 @@
   stroke-linejoin: round;
   opacity: 0.75;
 }
-.atlas-tooltip-arrow[hidden] {
+.atlas-tooltip-arrow[data-hidden] {
   display: none;
 }
 @media (max-width: 760px) {
