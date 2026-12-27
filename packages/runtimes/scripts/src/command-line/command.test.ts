@@ -3,20 +3,18 @@ import { describe, expect, test } from "bun:test";
 import { buildApplication, buildRouteMap, run, type StricliProcess } from "@stricli/core";
 import { z } from "zod";
 
-import { command } from "./command";
+import { command, defaulted, option } from "./command";
 import { toggle, wholeNumber } from "./flags";
 
-const input = z
-  .object({
-    dry: toggle("Say what would happen"),
-    maxCount: wholeNumber(1, 10).default(3).describe("How many"),
-    only: z.string().min(1).optional().describe("Which one"),
-  })
-  .refine(({ dry, only }) => !(dry && only), { error: "Choose one of --dry and --only" });
+interface DrawInput {
+  readonly dry: boolean;
+  readonly maxCount: number;
+  readonly only?: string;
+}
 
 /** Types a command line, and answers with what it ran on, what it printed and how it ended. */
 async function type(...line: string[]) {
-  const ran: z.output<typeof input>[] = [];
+  const ran: DrawInput[] = [];
   let printed = "";
   const stream = {
     write: (text: string) => {
@@ -26,9 +24,14 @@ async function type(...line: string[]) {
   const process: StricliProcess = { stdout: stream, stderr: stream };
   const draw = command({
     brief: "Draw",
-    input,
+    flags: {
+      dry: toggle("Say what would happen"),
+      maxCount: defaulted(wholeNumber(1, 10), 3, "How many"),
+      only: option(z.string().min(1), "Which one"),
+    },
+    check: ({ dry, only }) => (dry && only ? "Choose one of --dry and --only" : undefined),
     load: () =>
-      Promise.resolve((given: z.output<typeof input>) => {
+      Promise.resolve((given: DrawInput) => {
         ran.push(given);
       }),
   });

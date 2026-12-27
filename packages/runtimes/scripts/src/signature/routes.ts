@@ -1,5 +1,4 @@
 import { buildRouteMap } from "@stricli/core";
-import { z } from "zod";
 
 import { command } from "../command-line/command";
 import { directory } from "../command-line/flags";
@@ -9,17 +8,17 @@ export const signature = buildRouteMap({
   routes: {
     layers: command({
       brief: "Separate the lettering and the landscape",
-      input: z.object({}),
+      flags: {},
       load: async () => (await import("./layers")).exportLayers,
     }),
     dog: command({
       brief: "Cut the dog's drawings into the sheets the site animates",
-      input: z.object({}),
+      flags: {},
       load: async () => (await import("./dog")).exportDog,
     }),
     motion: command({
       brief: "Measure how the dog's drawings turn into each other",
-      input: z.object({ output: directory("Where to write the measurements [default: the site]") }),
+      flags: { output: directory("Where to write the measurements [default: the site]") },
       load: async () => (await import("./motion/write")).measureMotion,
     }),
   },
