@@ -1,5 +1,5 @@
 # Stage 1: Build site
-FROM oven/bun:1.3.14 AS build
+FROM oven/bun:1.5.0 AS build
 RUN apt-get update && apt-get install --yes --no-install-recommends ca-certificates curl && \
   rm -rf /var/lib/apt/lists/*
 COPY --from=node:24.11.0-slim /usr/local/bin/node /usr/local/bin/node
