@@ -30,7 +30,7 @@
     "@sgt-build/syncpack-config": "0.27.0",
     "@sgt-build/tsconfig": "catalog:",
     "@types/bun": "catalog:",
-    "oxlint": "1.98.0",
+    "oxlint": "1.99.0",
     "oxlint-tsgolint": "7.1.2000",
     "syncpack": "15.6.0",
     "typescript": "6.0.3"
@@ -38,7 +38,7 @@
   "workspaces": {
     "packages": ["packages/libraries/*/*", "packages/runtimes/*"],
     "catalog": {
-      "@astrojs/check": "0.9.10",
+      "@astrojs/check": "0.9.11",
       "@leeoniya/ufuzzy": "1.0.19",
       "@playwright/test": "1.66.1",
       "@sgt-build/playwright": "0.27.0",
@@ -48,13 +48,13 @@
       "@tensorflow/tfjs-core": "4.22.0",
       "@types/bun": "1.5.0",
       "@types/node": "26.6.12",
-      "@types/three": "0.187.0",
-      "astro": "7.5.2",
+      "@types/three": "0.188.0",
+      "astro": "7.5.3",
       "harfbuzzjs": "1.6.4",
       "helmlab": "1.0.2",
-      "lighthouse": "13.9.0",
+      "lighthouse": "13.9.1",
       "sharp": "0.35.6",
-      "three": "0.187.0",
+      "three": "0.188.0",
       "valibot": "1.6.0",
       "wawoff2": "2.0.1",
       "zod": "4.6.7"
